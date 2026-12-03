@@ -154,7 +154,7 @@ class SKUMetadataTests(unittest.TestCase):
         ui = (ROOT / "tui.py").read_text(encoding="utf-8")
         runner = (ROOT / "sku_check_runner.py").read_text(encoding="utf-8")
         self.assertIn("sku_check_runner.py", ui)
-        self.assertIn("SUPPORTED OFFERS", ui)
+        self.assertIn("OBSERVED OFFERS (READ-ONLY)", ui)
         self.assertNotIn('id="sku_explorer"', ui)
         self.assertNotIn("SKUExplorer(", ui)
         self.assertNotIn("launchBillingFlow", runner)
@@ -190,8 +190,8 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(app.query_one("#step", Select).value, 1)
                 self.assertEqual(len(app.query("#sku_explorer")), 0)
                 self.assertGreater(app.query_one("#quickstart", Button).region.width, 25)
-                self.assertEqual(len(app.query("#workflow .workflow-step")), 6)
-                self.assertFalse(app.query_one("#stage_5", Static).display)
+                self.assertEqual(len(app.query("#workflow .workflow-step")), 5)
+                self.assertEqual(len(app.query("#stage_5")), 0)
                 app._offer_report = {"offers": [
                     {"id": "12months-eft", "product": "g1.2tb.ai.subs_variant",
                      "micros": "0", "period": "P1Y"}
@@ -246,39 +246,30 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                 await pilot.pause()
                 self.assertEqual(len(app.query("#sku_explorer")), 0)
 
-    async def test_only_supported_optional_offer_appears_in_step_picker(self):
+    async def test_primary_offers_never_add_a_checkout_stage(self):
         from tempfile import TemporaryDirectory
-        from textual.widgets import Button, Select, Static
-        from offer_discovery import parse_step1
+        from textual.widgets import Select
         from tui import GoogleAITUI
 
         with TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory))
             async with app.run_test(size=(110, 35)) as pilot:
-                self.assertFalse(app.query_one("#stage_5", Static).display)
                 app._offer_check_ready = True
-                app._offer_ready_device = "emulator-5554"
-                app._update_discovered(parse_step1({"offers": [
-                    {"product": "g1.play.20tb", "id": "offer-a"},
-                    {"product": "g1.30tb", "id": "offer-b"},
-                ]}))
-                await pilot.pause()
-                self.assertFalse(app._extra_offers)
-                self.assertFalse(app.query_one("#stage_5", Static).display)
-                app._update_discovered(parse_step1({"offers": [
+                app._offer_report = {"offers": [
                     {"product": "g1.2tb.ai.subs_variant", "id": "6months-eft-ss-2026", "micros": "0"},
-                ]}))
+                    {"product": "g1.play.20tb", "id": "offer-a"},
+                ]}
+                app._render_offer_catalog()
                 await pilot.pause()
-                self.assertTrue(app.query_one("#stage_5", Static).display)
-                self.assertFalse(list(app.query("#stage_6")))
-                app._update_discovered([], replace=True)
-                await pilot.pause()
-                self.assertFalse(app.query_one("#stage_5", Static).display)
+                self.assertEqual([node.id for node in app.query("#workflow .workflow-step")],
+                                 [f"stage_{step}" for step in range(5)])
                 self.assertEqual(app.query_one("#step", Select).value, 1)
+                with patch.object(app, "_start") as start:
+                    app._confirm_stage(5, False)
+                    start.assert_not_called()
 
     async def test_secondary_sku_metadata_never_unlocks_optional_step(self):
         from tempfile import TemporaryDirectory
-        from offer_discovery import parse_sku_check, parse_step1
         from textual.widgets import RichLog, Static
         from tui import GoogleAITUI
 
@@ -298,27 +289,16 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                     "phases": [{"price_amount_micros": "0", "currency": "USD",
                                 "billing_period": "P6M"}],
                 }], ["g1.2tb.ai.subs_variant"])
-                app._update_discovered(parse_sku_check(metadata))
                 app._known_skus_finished(metadata, "fixture-device",
                                          "fixture@example.invalid", app._extra_scan_generation)
                 await pilot.pause()
-                self.assertFalse(app._extra_offers)
-                self.assertFalse(app.query_one("#stage_5", Static).display)
+                self.assertEqual(len(app.query("#stage_5")), 0)
                 rendered = "\\n".join(segment.text for strip in
                                       app.query_one("#offer_view", RichLog).lines
                                       for segment in strip)
                 self.assertIn("PLAY ACCOUNT UNVERIFIED", rendered)
                 self.assertIn("6months-eft-ss-2026", rendered)
                 self.assertFalse(metadata["account_binding_verified"])
-                # The pre-existing primary-report logic remains intact.
-                app._update_discovered(parse_step1({"offers": [{
-                    "product": "g1.2tb.ai.subs_variant",
-                    "id": "6months-eft-ss-2026", "micros": "0",
-                }]}))
-                self.assertTrue(app.query_one("#stage_5", Static).display)
-                app._update_discovered(parse_sku_check(metadata))
-                self.assertEqual(app._extra_offers[0].source, "step1")
-
     async def test_sku_scan_requires_same_verified_step_one_identity(self):
         from tempfile import TemporaryDirectory
         from textual.widgets import RichLog
@@ -347,7 +327,6 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                 app._known_skus_finished(result, "emulator-5554",
                                          "verified@example.test", app._extra_scan_generation)
                 self.assertEqual(app._sku_report["status"], "observed")
-                self.assertFalse(app._extra_offers)
                 self.assertTrue(app.query_one("#offer_view", RichLog).display)
                 previous = app._sku_report
                 app._extra_scan_generation += 1
@@ -425,7 +404,7 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(app._sku_report, {"status": "cancelled"})
                 self.assertFalse(app._sku_pending)
 
-    async def test_optional_step_five_survives_retry_with_same_verified_identity(self):
+    async def test_last_plan_a_stage_requires_fresh_approval_on_retry(self):
         from tempfile import TemporaryDirectory
         from device_diagnostics import ConnectionStatus
         from textual.widgets import Button, Select
@@ -451,20 +430,20 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                 app.screen.dismiss(False)
                 await pilot.pause()
                 self.assertTrue(app._offer_check_ready)
-                for step in (2, 3, 4, 5):
+                for step in (2, 3, 4):
                     app.query_one("#step", Select).value = step
                     app._update_run_mode()
                     self.assertFalse(app.query_one("#run", Button).disabled)
-                app.current_step = 5
+                app.current_step = 4
                 app._checked_device = "fixture-device"
                 app._selected_account = "preview@example.invalid"
                 app._verified_account = "preview@example.invalid"
-                app._finished(5, Outcome("purchase_unavailable", "Unavailable", "Review Google Play"), None)
+                app._finished(4, Outcome("purchase_unavailable", "Unavailable", "Review Google Play"), None)
                 await pilot.pause()
                 self.assertTrue(app._offer_check_ready)
                 self.assertFalse(app.query_one("#run", Button).disabled)
                 with patch.object(app, "run_stage") as run:
-                    app._confirm_stage(5, False)
+                    app._confirm_stage(4, False)
                     await pilot.pause()
                     self.assertIsInstance(app.screen, Approval)
                     self.assertIn("RETRY SAFETY", app.screen.message_text)
@@ -507,13 +486,12 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                 self.assertIs(app._offer_report, report)
                 self.assertEqual(app._sku_report["status"], "timeout")
                 self.assertTrue(app._offer_check_ready)
-                for step in (2, 3, 4, 5):
+                for step in (2, 3, 4):
                     app.query_one("#step", Select).value = step
                     app._update_run_mode()
                     self.assertFalse(app.query_one("#run", Button).disabled)
                 app._connection_polled(ConnectionStatus("disconnected"), startup=True)
                 self.assertFalse(app._offer_check_ready)
-                self.assertFalse(app._extra_offers)
                 self.assertIsNone(app._offer_report)
                 self.assertIsNone(app._sku_report)
 

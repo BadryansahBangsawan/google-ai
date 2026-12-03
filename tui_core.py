@@ -340,9 +340,9 @@ def command_for_step(step: int, repo: Path, shell: str | None = None,
         if device:
             cmd.extend(["--serial", device])
         return cmd
-    # Step 2: Plan A offer query (g1.30gb + g1.workspace_addon + g1.ai.pro)
+    # Step 2 - Ultra: open checkout popup (same behavior as old ePlus Step 2)
     if step == 2:
-        cmd = [sys.executable, str(repo / "multiline_ultra.py"), "--stage", "inspect"]
+        cmd = [sys.executable, str(repo / "multiline_ultra.py"), "--stage", "add-ultra"]
         if account:
             state = repo / "multiline-ultra-report" / (account.replace("@", "_").replace(".", "_") + ".json")
             state.parent.mkdir(parents=True, exist_ok=True)

@@ -784,10 +784,39 @@ def configure_console():
             pass
 
 
+
+def write_tui_report(state_path: Path, stage: str, status: str, message: str = "", email: str = "") -> None:
+    """Write a minimal report that the ePlus TUI can read after the step finishes."""
+    report_dir = state_path.parent
+    report_dir.mkdir(parents=True, exist_ok=True)
+    data = {
+        "status": status,
+        "stage": stage,
+        "email": email,
+        "message": message,
+        "at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+    }
+    # Write where the ePlus TUI looks (ultra0-report) and next to the state file
+    tui_dir = Path("ultra0-report")
+    tui_dir.mkdir(parents=True, exist_ok=True)
+    # Name must not be current.json for step >= 2
+    name = f"{stage}-{int(time.time())}.json"
+    (tui_dir / name).write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    (report_dir / f"step-{stage}.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
 def main(argv=None):
     configure_console()
     args = parse_args(argv)
     store = StateStore(args.state)
+    # Derive a display email from the state filename when possible
+    email = ""
+    try:
+        stem = Path(args.state).stem
+        if stem and stem != "plan-a-state":
+            email = stem.replace("_", "@", 1).replace("_", ".")
+    except Exception:
+        pass
     try:
         with FridaBridge(timeout=args.timeout, frida_port=args.frida_port,
                          billing_module=args.billing_module,
@@ -797,6 +826,7 @@ def main(argv=None):
                 print_offers(bridge.query(products_for_query(STAGE_INSPECT)))
                 print("\n=== Purchases ===")
                 print_purchases(bridge.verify())
+                write_tui_report(Path(args.state), args.stage, "listed", "Offers listed", email)
                 return 0
             controller = StageController(
                 bridge, store, manual_confirm, verify_retries=6, retry_delay=5,
@@ -806,15 +836,20 @@ def main(argv=None):
             else:
                 controller.run(args.stage)
             print("本阶段已回查并保存。状态文件：%s" % store.path.resolve())
+            write_tui_report(Path(args.state), args.stage, "checkout_requested",
+                             "Stage finished and verified by library.db", email)
             return 0
     except UserAborted as exc:
         print("已停止：%s" % exc)
+        write_tui_report(Path(args.state), args.stage, "user_aborted", str(exc), email)
         return 2
     except (OfferSelectionError, StateError, RuntimeError) as exc:
         print("错误：%s" % exc)
+        write_tui_report(Path(args.state), args.stage, "error", str(exc), email)
         return 1
     except KeyboardInterrupt:
         print("用户中断。")
+        write_tui_report(Path(args.state), args.stage, "interrupted", "User interrupted", email)
         return 130
 
 

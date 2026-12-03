@@ -34,8 +34,10 @@ def needs_setup() -> bool:
 
 STAGES = (
     Stage(0, "Environment", ""),
-    Stage(1, "Available offers", ""),
-    Stage(2, "Step 2 - Ultra", "inspect"),
+    Stage(1, "Available offers (Plan A)", ""),
+    Stage(2, "1. Initial: 30GB + Gmail Add-on", "initial"),
+    Stage(3, "2. Add Ultra: Keep 30GB, replace Gmail → Ultra", "add-ultra"),
+    Stage(4, "3. Strip base: Remove 30GB, keep only Ultra", "strip-base"),
 )
 
 
@@ -332,7 +334,8 @@ def validate_step(step: int) -> int:
 def command_for_step(step: int, repo: Path, shell: str | None = None,
                      account: str | None = None, device: str | None = None) -> list[str]:
     validate_step(step)
-    # Step 1: offer check with Plan A SKUs
+    # Plan A flow stages (ZIP)
+    stage_map = {2: "initial", 3: "add-ultra", 4: "strip-base"}
     if step == 1:
         cmd = [sys.executable, str(repo / "ultra0.py"), "--plan", "plana", "--list"]
         if account:
@@ -340,13 +343,15 @@ def command_for_step(step: int, repo: Path, shell: str | None = None,
         if device:
             cmd.extend(["--serial", device])
         return cmd
-    # Step 2 - Ultra: open checkout popup (same behavior as old ePlus Step 2)
-    if step == 2:
-        cmd = [sys.executable, str(repo / "multiline_ultra.py"), "--stage", "add-ultra"]
+    if step in stage_map:
+        stage = stage_map[step]
+        cmd = [sys.executable, str(repo / "multiline_ultra.py"), "--stage", stage]
         if account:
-            state = repo / "multiline-ultra-report" / (account.replace("@", "_").replace(".", "_") + ".json")
+            safe = account.replace("@", "_").replace(".", "_")
+            state = repo / "multiline-ultra-report" / f"{safe}.json"
             state.parent.mkdir(parents=True, exist_ok=True)
             cmd.extend(["--state", str(state)])
+        # Pass serial if the script supports it later; for now state is per-account
         return cmd
     if sys.platform in ("darwin", "linux") and shell is None:
         bridge = repo / "macos_runner.py"

@@ -35,7 +35,7 @@ def needs_setup() -> bool:
 STAGES = (
     Stage(0, "Environment", ""),
     Stage(1, "Available offers", ""),
-    Stage(2, "ZIP Step (add-ultra)", "add-ultra"),
+    Stage(2, "Ultra Offers", "5x"),
 )
 
 
@@ -332,13 +332,13 @@ def validate_step(step: int) -> int:
 def command_for_step(step: int, repo: Path, shell: str | None = None,
                      account: str | None = None, device: str | None = None) -> list[str]:
     validate_step(step)
-    # Step 2 of ePlus is fully replaced by the ZIP Plan A step
+    # Step 2: query offers for Ultra (works, uses ePlus engine)
     if step == 2:
-        cmd = [sys.executable, str(repo / "multiline_ultra.py"), "--stage", "add-ultra"]
+        cmd = [sys.executable, str(repo / "ultra0.py"), "--plan", "5x", "--list"]
         if account:
-            state = repo / "multiline-ultra-report" / (account.replace("@", "_").replace(".", "_") + ".json")
-            state.parent.mkdir(parents=True, exist_ok=True)
-            cmd.extend(["--state", str(state)])
+            cmd.extend(["--account", account, "--no-add", "--no-switch"])
+        if device:
+            cmd.extend(["--serial", device])
         return cmd
     if sys.platform in ("darwin", "linux") and shell is None:
         bridge = repo / "macos_runner.py"

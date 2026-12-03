@@ -35,7 +35,7 @@ def needs_setup() -> bool:
 STAGES = (
     Stage(0, "Environment", ""),
     Stage(1, "Available offers", ""),
-    Stage(2, "Ultra Offers", "5x"),
+    Stage(2, "Plan A Offers", "inspect"),
 )
 
 
@@ -332,13 +332,13 @@ def validate_step(step: int) -> int:
 def command_for_step(step: int, repo: Path, shell: str | None = None,
                      account: str | None = None, device: str | None = None) -> list[str]:
     validate_step(step)
-    # Step 2: query offers for Ultra (works, uses ePlus engine)
+    # Step 2: Plan A offer query (g1.30gb + g1.workspace_addon + g1.ai.pro)
     if step == 2:
-        cmd = [sys.executable, str(repo / "ultra0.py"), "--plan", "5x", "--list"]
+        cmd = [sys.executable, str(repo / "multiline_ultra.py"), "--stage", "inspect"]
         if account:
-            cmd.extend(["--account", account, "--no-add", "--no-switch"])
-        if device:
-            cmd.extend(["--serial", device])
+            state = repo / "multiline-ultra-report" / (account.replace("@", "_").replace(".", "_") + ".json")
+            state.parent.mkdir(parents=True, exist_ok=True)
+            cmd.extend(["--state", str(state)])
         return cmd
     if sys.platform in ("darwin", "linux") and shell is None:
         bridge = repo / "macos_runner.py"

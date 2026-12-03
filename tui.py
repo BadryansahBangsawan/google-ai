@@ -606,6 +606,7 @@ class GoogleAITUI(App[None]):
                         for stage in STAGES:
                             yield Static(f"○  {stage.number}. {stage.label}",
                                          id=f"stage_{stage.number}", classes="workflow-step")
+                        yield Static("", id="stage_5", classes="workflow-step")
                     yield Button("Help & Guide", id="nav_help")
                     yield Button("Diagnose Android connection", id="diagnose")
                     yield Button("Show technical details", id="debug")
@@ -1306,35 +1307,25 @@ class GoogleAITUI(App[None]):
             self._set_message("Reconnect the device checked in Step 1 and run Check Device & Offers again. No checkout started.")
             return
         if step == 2:
-            title = "Switch from Gmail Professional Add On to Ultra?"
-            message = ("In Google Play, check that your 30 GB plan stays active and Ultra replaces "
-                       "Gmail Professional Add On. Review the amount due today and the renewal "
-                       "price before confirming.")
-        elif step >= 3:
-            title = f"Start Step {step} (+6 months)?"
-            message = ("Google AI Pro must already be active. Verify the previous "
-                       "subscription and renewal date in Google Play. Google may reject "
-                       "additional free offers or apply paid renewal terms.")
+            title = "Review the 30 GB plan and Gmail add-on?"
+            message = "Check that Google Play lists both items."
+        elif step == 3:
+            title = "Replace the Gmail add-on with Ultra?"
+            message = "Check that Google Play keeps the 30 GB plan and replaces the Gmail add-on with Ultra."
+        elif step == 4:
+            title = "Remove the 30 GB plan?"
+            message = "Check that Google Play removes the 30 GB plan and keeps Ultra."
+        elif step >= 5:
+            title = f"Review the offer for Step {step}?"
+            message = "Check the offer shown in Google Play."
         else:
             self._start(step, sequence)
             return
+        message += (" Confirming in Google Play can charge your payment method. Check the amount "
+                    "due today, renewal price and renewal date before confirming.")
         account = self._selected_account or self._offer_ready_account
         if step >= 2 and account:
             message += f" Expected account: {mask_email(account)}. Check the checkout account."
-        if step in (3, 4):
-            number = step - 1
-            message += (
-                f"\n\nCard check {number} of 3 in the reported example: "
-                "about US$1 each, NOT one US$3 payment. "
-                "It may be a temporary hold, not a final charge. "
-                "Verify the amount and renewal date in Google Play. "
-                "24 months is not guaranteed."
-            )
-        elif step == 5:
-            message += (
-                "\n\nStep 5 is optional, outside the 3 x US$1 / 24-month example. "
-                "Check the actual amount and renewal terms in Google Play."
-            )
         if previous_verified:
             message = ("Confirm the previous stage ACTUALLY changed the Google Play "
                        "subscription/renewal date. " + message)
@@ -1568,8 +1559,10 @@ class GoogleAITUI(App[None]):
             for stage in STAGES:
                 self._set_workflow(stage.number, "pending")
             for entry in entries:
-                if isinstance(entry, dict) and entry.get("step") in range(6):
-                    step = entry["step"]
+                if not isinstance(entry, dict):
+                    continue
+                step = entry.get("step")
+                if type(step) is int and 0 <= step < len(STAGES):
                     self.query_one(f"#stage_{step}", Static).update(
                         f"↺  {step}. {STAGES[step].label}")
         for entry in reversed(entries[-6:]):

@@ -35,7 +35,7 @@ def needs_setup() -> bool:
 STAGES = (
     Stage(0, "Environment", ""),
     Stage(1, "Available offers", ""),
-    Stage(2, "Plan A Offers", "inspect"),
+    Stage(2, "Plan A (30GB + Gmail + AI Pro)", "inspect"),
 )
 
 

@@ -1306,9 +1306,10 @@ class GoogleAITUI(App[None]):
             self._set_message("Reconnect the device checked in Step 1 and run Check Device & Offers again. No checkout started.")
             return
         if step == 2:
-            title = "Open Google Play checkout for Ultra?"
-            message = ("Review the plan, amount due today, and renewal price in Google Play "
-                       "before confirming a subscription change.")
+            title = "Switch from Gmail Professional Add On to Ultra?"
+            message = ("In Google Play, check that your 30 GB plan stays active and Ultra replaces "
+                       "Gmail Professional Add On. Review the amount due today and the renewal "
+                       "price before confirming.")
         elif step >= 3:
             title = f"Start Step {step} (+6 months)?"
             message = ("Google AI Pro must already be active. Verify the previous "

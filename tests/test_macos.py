@@ -164,13 +164,13 @@ class MacStageAdapterTests(unittest.TestCase):
 
     def test_launcher_help_is_explicit_about_real_charges(self):
         src = (Path(__file__).resolve().parents[1] / "run-macos.sh").read_text(encoding="utf-8")
-        self.assertIn("Steps 2–5 can submit real charges", src)
+        self.assertIn("Steps 2–4 can submit real charges", src)
         self.assertIn("sh run-macos.sh", src)
         self.assertNotIn("ultra0.py --force", src)
 
 
 class MacTuiTests(unittest.IsolatedAsyncioTestCase):
-    async def test_macos_exposes_all_six_steps_but_never_auto_runs(self):
+    async def test_macos_exposes_only_plan_a_steps_and_never_auto_runs(self):
         from textual.widgets import Button, Select
         from tui import GoogleAITUI
         with tempfile.TemporaryDirectory() as temp:
@@ -179,7 +179,8 @@ class MacTuiTests(unittest.IsolatedAsyncioTestCase):
             with patch("tui.subprocess.Popen") as child:
                 async with app.run_test(size=(100, 30)) as pilot:
                     self.assertEqual(app.query_one("#step", Select).value, 3)
-                    self.assertEqual(len(app.query("#workflow .workflow-step")), 6)
+                    self.assertEqual([node.id for node in app.query("#workflow .workflow-step")],
+                                     [f"stage_{step}" for step in range(5)])
                     self.assertFalse(app.query_one("#mode", Select).disabled)
                     self.assertFalse(app.busy)
                     await pilot.pause()

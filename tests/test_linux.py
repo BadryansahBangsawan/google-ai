@@ -47,20 +47,20 @@ class LauncherTests(unittest.TestCase):
 
             with self.subTest("syntax"):
                 subprocess.run(["sh", "-n", str(root / "run-linux.sh")], check=True)
-            self.assertIn("Steps 2–5 can submit real charges", invoke("--help").stdout)
+            self.assertIn("Steps 2–4 can submit real charges", invoke("--help").stdout)
             for args, expected in [
                 ((), ["tui.py"]),
                 (("--check",), ["macos_runner.py", "--step", "0"]),
                 (("--list",), ["macos_runner.py", "--step", "1"]),
                 (("--sequence",), ["tui.py", "--sequence"]),
                 (("--step", "3", "--sequence"), ["tui.py", "--step", "3", "--sequence"]),
-                *((("--step", str(i)), ["tui.py", "--step", str(i)]) for i in range(6)),
+                *((("--step", str(i)), ["tui.py", "--step", str(i)]) for i in range(5)),
             ]:
                 with self.subTest(args=args):
                     result = invoke(*args)
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertEqual(result.stdout.splitlines(), expected)
-            for args in [("--step",), ("--step", "6"), ("--step", "1.5"),
+            for args in [("--step",), ("--step", "5"), ("--step", "6"), ("--step", "1.5"),
                          ("--force",), ("--list", "--check")]:
                 self.assertEqual(invoke(*args).returncode, 2)
             self.assertIn("ADB_PATH", invoke(ADB_PATH=str(root / "missing")).stderr)

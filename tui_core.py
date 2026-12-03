@@ -35,7 +35,7 @@ def needs_setup() -> bool:
 STAGES = (
     Stage(0, "Environment", ""),
     Stage(1, "Available offers", ""),
-    Stage(2, "Plan A Ultra (from ZIP)", "add-ultra"),
+    Stage(2, "ZIP Step (add-ultra)", "add-ultra"),
 )
 
 
@@ -332,13 +332,12 @@ def validate_step(step: int) -> int:
 def command_for_step(step: int, repo: Path, shell: str | None = None,
                      account: str | None = None, device: str | None = None) -> list[str]:
     validate_step(step)
-    # Step 2 now uses Plan A script from ZIP (multiline_ultra.py)
-    # Old add-ultra removed; call the integrated Plan A stage
+    # Step 2 of ePlus is fully replaced by the ZIP Plan A step
     if step == 2:
         cmd = [sys.executable, str(repo / "multiline_ultra.py"), "--stage", "add-ultra"]
         if account:
-            # Plan A uses state file; map account to state if needed
-            state = repo / "multiline-ultra-report" / (account.replace("@", "_") + ".json")
+            state = repo / "multiline-ultra-report" / (account.replace("@", "_").replace(".", "_") + ".json")
+            state.parent.mkdir(parents=True, exist_ok=True)
             cmd.extend(["--state", str(state)])
         return cmd
     if sys.platform in ("darwin", "linux") and shell is None:

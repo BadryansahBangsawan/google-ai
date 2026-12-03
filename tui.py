@@ -1306,9 +1306,9 @@ class GoogleAITUI(App[None]):
             self._set_message("Reconnect the device checked in Step 1 and run Check Device & Offers again. No checkout started.")
             return
         if step == 2:
-            title = "Start initial 12-month checkout?"
-            message = ("Confirm this Google Play account has NO active Google One subscription. "
-                       "This step can automatically press Subscribe and create real charges.")
+            title = "Open Google Play checkout for Ultra?"
+            message = ("Review the plan, amount due today, and renewal price in Google Play "
+                       "before confirming a subscription change.")
         elif step >= 3:
             title = f"Start Step {step} (+6 months)?"
             message = ("Google AI Pro must already be active. Verify the previous "
@@ -1320,7 +1320,7 @@ class GoogleAITUI(App[None]):
         account = self._selected_account or self._offer_ready_account
         if step >= 2 and account:
             message += f" Expected account: {mask_email(account)}. Check the checkout account."
-        if step in (2, 3, 4):
+        if step in (3, 4):
             number = step - 1
             message += (
                 f"\n\nCard check {number} of 3 in the reported example: "
@@ -1329,8 +1329,6 @@ class GoogleAITUI(App[None]):
                 "Verify the amount and renewal date in Google Play. "
                 "24 months is not guaranteed."
             )
-            if step == 2:
-                message += " Have at least US$3 available for the reported three-step sequence."
         elif step == 5:
             message += (
                 "\n\nStep 5 is optional, outside the 3 x US$1 / 24-month example. "

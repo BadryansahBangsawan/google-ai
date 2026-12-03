@@ -35,7 +35,7 @@ def needs_setup() -> bool:
 STAGES = (
     Stage(0, "Environment", ""),
     Stage(1, "Available offers", ""),
-    Stage(2, "Ultra", "inspect"),
+    Stage(2, "Step 2 - Ultra", "inspect"),
 )
 
 

@@ -5,15 +5,15 @@ cd "$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
 
 usage() {
   printf '%s\n' \
-    "ePlus AI Toolkit — macOS (Textual, Steps 0–5)" \
+    "ePlus AI Toolkit — macOS (Plan A, Steps 0–4)" \
     "Usage: sh run-macos.sh [--check | --list | --step N [--sequence] | --sequence | --help]" \
     "  (no flags)    Textual dashboard, including optional confirmed checkout" \
     "  --check       Android/Frida setup diagnostics" \
     "  --list        Query offers (no checkout)" \
-    "  --step N      Open the dashboard with Step 0..5 selected" \
+    "  --step N      Open the dashboard with Step 0..4 selected" \
     "  --sequence    Open dashboard with guided sequence controls" \
     "  --help        Display usage" \
-    "Steps 2–5 can submit real charges after explicit TUI confirmations."
+    "Steps 2–4 can submit real charges after explicit TUI confirmations."
 }
 if [ "$#" -eq 1 ] && { [ "$1" = "--help" ] || [ "$1" = "-h" ]; }; then
   usage
@@ -32,7 +32,7 @@ case "$#" in
   2|3)
     if [ "$1" != "--step" ]; then usage >&2; exit 2; fi
     case "$2" in
-      0|1|2|3|4|5) : ;;
+      0|1|2|3|4) : ;;
       *) usage >&2; exit 2 ;;
     esac
     if [ "$#" -eq 3 ] && [ "$3" != "--sequence" ]; then usage >&2; exit 2; fi

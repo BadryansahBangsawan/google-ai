@@ -869,9 +869,9 @@ def build_js(plan: str = "auto", list_only: bool = False, stack: bool = False, o
     if plan == "20x":
         js = js.replace('var PRODUCTS=["g1.play.20tb","g1.play.ai.pro","g1.30tb"];',
                         'var PRODUCTS=["g1.play.ai.pro","g1.ai.pro","g1.30tb"];')
-    elif plan == "5x":
+    elif plan == "5x" or plan == "direct-ultra":
         js = js.replace('var PRODUCTS=["g1.play.20tb","g1.play.ai.pro","g1.30tb"];',
-                        'var PRODUCTS=["g1.play.20tb"];')
+                        'var PRODUCTS=["g1.play.20tb"];')  # Direct Ultra 20TB / 5x (replaces old multi-step)
     elif plan.startswith("pro"):
         # Google AI Pro 5TB（g1.2tb.ai.subs_variant）：12months-eft / 6months-eft / 6months-eft-2 / 6months-eft-ss-2026
         prefer = {"pro12": "12months-eft", "pro6": "6months-eft",
@@ -1449,7 +1449,7 @@ def main():
     ap.add_argument("--no-add", action="store_true", help="Do not add the account to Android")
     ap.add_argument("--no-switch", action="store_true",
                     help="Verify the current Google Play account without switching automatically")
-    ap.add_argument("--plan", default="auto", choices=["auto", "5x", "20x", "pro12", "pro6", "pro6b", "pro6c"],
+    ap.add_argument("--plan", default="auto", choices=["auto", "5x", "20x", "pro12", "pro6", "pro6b", "pro6c", "direct-ultra"],
                     help="auto=query available products; 5x=Ultra 20TB; 20x=Ultra 30TB")
     a = ap.parse_args()
 

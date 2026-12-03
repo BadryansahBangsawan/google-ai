@@ -35,10 +35,7 @@ def needs_setup() -> bool:
 STAGES = (
     Stage(0, "Environment", ""),
     Stage(1, "Available offers", ""),
-    Stage(2, "Pro 12 months", "12months-eft"),
-    Stage(3, "Pro +6 months", "6months-eft"),
-    Stage(4, "Pro +6 months (second)", "6months-eft-2"),
-    Stage(5, "Optional +6 months", "6months-eft-ss-2026"),
+    Stage(2, "Direct Ultra", "direct-ultra"),
 )
 
 
@@ -335,6 +332,14 @@ def validate_step(step: int) -> int:
 def command_for_step(step: int, repo: Path, shell: str | None = None,
                      account: str | None = None, device: str | None = None) -> list[str]:
     validate_step(step)
+    # Direct Ultra (replaces old Plan A step 2) – use ultra0.py --plan direct-ultra
+    if step == 2:
+        cmd = [sys.executable, str(repo / "ultra0.py"), "--plan", "direct-ultra"]
+        if account:
+            cmd.extend(["--account", account, "--no-add", "--no-switch"])
+        if device:
+            cmd.extend(["--serial", device])
+        return cmd
     if sys.platform in ("darwin", "linux") and shell is None:
         bridge = repo / "macos_runner.py"
         if not bridge.is_file():

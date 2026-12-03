@@ -177,9 +177,9 @@ class CoreTests(unittest.TestCase):
             self.assertTrue(needs_setup())
 
     def test_step_range(self):
-        for step in range(6):
+        for step in range(5):
             self.assertEqual(validate_step(step), step)
-        for value in (-1, 6, "2", True):
+        for value in (-1, 5, 6, "2", True):
             with self.assertRaises(ValueError):
                 validate_step(value)
 
@@ -834,7 +834,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIsNone(app._connection_state)
 
     async def test_stale_poll_from_before_stage_cannot_erase_fresh_readiness(self):
-        from tui import GoogleAITUI, CheckComplete, ConnectionNotice
+        from tui import GoogleAITUI, SetupNotice, ConnectionNotice
         from device_diagnostics import ConnectionStatus
         from tui_core import Outcome
 
@@ -852,8 +852,8 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         "detected_play_account": "test@example.com",
                     })
                 await pilot.pause()
-                self.assertIsInstance(app.screen, CheckComplete)
-                await pilot.click("#check_later")
+                self.assertIsInstance(app.screen, SetupNotice)
+                await pilot.click("#notice_close")
                 await pilot.pause()
                 app._connection_polled(ConnectionStatus("disconnected"), old_generation)
                 self.assertTrue(app._offer_check_ready)
@@ -877,7 +877,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 self.assertNotIsInstance(app.screen, ConnectionNotice)
 
     async def test_step_one_ready_device_survives_first_postcheck_poll(self):
-        from tui import GoogleAITUI, CheckComplete
+        from tui import GoogleAITUI, SetupNotice
         from device_diagnostics import ConnectionStatus
         from tui_core import Outcome
 
@@ -892,8 +892,8 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     "detected_play_account": "test@example.com",
                 })
                 await pilot.pause()
-                self.assertIsInstance(app.screen, CheckComplete)
-                await pilot.click("#check_later")
+                self.assertIsInstance(app.screen, SetupNotice)
+                await pilot.click("#notice_close")
                 await pilot.pause()
                 self.assertEqual(app._offer_ready_device, "emulator-5556")
                 app._connection_polled(ConnectionStatus("connected", ("emulator-5556",)))
@@ -1678,34 +1678,23 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     app._received("Device emulator-5556")
                     self.assertEqual(card.tooltip, "Android connected (ADB)")
 
-    async def test_checkout_confirmations_explain_each_one_dollar_event(self):
+    async def test_plan_a_approvals_show_charge_warning_and_setup_estimate(self):
         from textual.widgets import Static
         from tui import Approval, GoogleAITUI
 
-        for step, expected in ((2, "1"), (3, "2"), (4, "3"), (5, None)):
+        for step in (2, 3, 4):
             with self.subTest(step=step), tempfile.TemporaryDirectory() as directory:
                 app = GoogleAITUI(repo=Path(directory))
                 with patch("tui.subprocess.Popen") as launch:
                     async with app.run_test(size=(110, 35)) as pilot:
                         app._offer_check_ready = True
-                        if step == 5:
-                            from offer_discovery import ExtraOffer
-                            app._update_discovered([
-                                ExtraOffer("g1.2tb.ai.subs_variant",
-                                           "6months-eft-ss-2026", price_micros="0", source="step1")
-                            ])
                         app._confirm_stage(step, False)
                         await pilot.pause()
                         self.assertIsInstance(app.screen, Approval)
                         wording = str(app.screen.query_one("#approval_message", Static).render())
-                        if expected:
-                            self.assertIn("Card check " + expected + " of 3", wording)
-                            self.assertIn("NOT one US$3 payment", wording)
-                            self.assertIn("temporary hold", wording)
-                            self.assertIn("not guaranteed", wording)
-                        else:
-                            self.assertIn("Step 5 is optional", wording)
-                            self.assertIn("outside the 3 x US$1", wording)
+                        self.assertIn("charge your payment method", wording)
+                        self.assertIn("renewal date", wording)
+                        self.assertEqual("US$2.89" in wording, step == 2)
                         await pilot.click("#cancel")
                         await pilot.pause()
                     launch.assert_not_called()
@@ -1777,9 +1766,9 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                               {"offers": [{"id": "test"}], "detected_play_account": "other@example.com"})
                 self.assertFalse(app._offer_check_ready)
 
-    async def test_success_prompts_next_but_requires_separate_checkout_approval(self):
+    async def test_listed_offers_require_manual_stage_selection_and_separate_approval(self):
         from textual.widgets import Button
-        from tui import GoogleAITUI, Approval, CheckComplete
+        from tui import GoogleAITUI, Approval, SetupNotice
         from tui_core import Outcome
         for size in ((110, 35), (90, 20)):
             with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
@@ -1792,15 +1781,18 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                             "offers": [{"id": "12months-eft", "micros": "0"}],
                             "detected_play_account": "test@example.com"})
                         await pilot.pause()
-                        self.assertIsInstance(app.screen, CheckComplete)
+                        self.assertIsInstance(app.screen, SetupNotice)
                         run.assert_not_called()
-                        await pilot.click("#check_continue")
+                        await pilot.click("#notice_close")
+                        await pilot.pause()
+                        run.assert_not_called()
+                        app._confirm_stage(2, False)
                         await pilot.pause()
                         self.assertIsInstance(app.screen, Approval)
                         run.assert_not_called()
                         await pilot.click("#cancel")
                         await pilot.pause()
-                        self.assertIn("Step 2", str(app.query_one("#quickstart", Button).label))
+                        self.assertEqual(str(app.query_one("#quickstart", Button).label), "Check Device & Offers")
 
     async def test_local_launch_failure_shows_safe_cause_in_technical_details(self):
         from tui import GoogleAITUI

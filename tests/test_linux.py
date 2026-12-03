@@ -449,10 +449,17 @@ class LinuxEntryTests(unittest.TestCase):
     def test_cli_step_and_sequence_open_advanced_without_starting_stage(self):
         for args, step, guided in [([], 1, False), (["--step", "0"], 0, False),
                                    (["--sequence"], 2, True),
-                                   (["--step", "5", "--sequence"], 5, True)]:
+                                   (["--step", "4", "--sequence"], 4, True)]:
             with self.subTest(args=args), patch("tui.sys.platform", "linux"), \
                  patch("tui.GoogleAITUI") as create:
                 self.assertEqual(main(args), 0)
                 self.assertEqual(create.call_args.kwargs["selected_step"], step)
                 self.assertEqual(create.call_args.kwargs["start_sequence"], guided)
                 self.assertEqual(create.call_args.kwargs["show_advanced"], bool(args))
+
+    def test_retired_step_is_rejected_before_dashboard_creation(self):
+        with patch("tui.GoogleAITUI") as create, patch("sys.stderr", new_callable=StringIO):
+            with self.assertRaises(SystemExit) as error:
+                main(["--step", "5"])
+        self.assertEqual(error.exception.code, 2)
+        create.assert_not_called()

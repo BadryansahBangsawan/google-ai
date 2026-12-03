@@ -332,6 +332,14 @@ def validate_step(step: int) -> int:
 def command_for_step(step: int, repo: Path, shell: str | None = None,
                      account: str | None = None, device: str | None = None) -> list[str]:
     validate_step(step)
+    # Step 1: offer check with Plan A SKUs
+    if step == 1:
+        cmd = [sys.executable, str(repo / "ultra0.py"), "--plan", "plana", "--list"]
+        if account:
+            cmd.extend(["--account", account, "--no-add", "--no-switch"])
+        if device:
+            cmd.extend(["--serial", device])
+        return cmd
     # Step 2: Plan A offer query (g1.30gb + g1.workspace_addon + g1.ai.pro)
     if step == 2:
         cmd = [sys.executable, str(repo / "multiline_ultra.py"), "--stage", "inspect"]

@@ -1321,6 +1321,8 @@ class GoogleAITUI(App[None]):
         else:
             self._start(step, sequence)
             return
+        if step in (2, 3, 4):
+            message += " Plan A reference price: US$2.89/month. Verify the price shown in Google Play."
         message += (" Confirming in Google Play can charge your payment method. Check the amount "
                     "due today, renewal price and renewal date before confirming.")
         account = self._selected_account or self._offer_ready_account

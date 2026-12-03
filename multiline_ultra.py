@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 STAGE_INITIAL = "initial"
-STAGE_ADD_ULTRA = "direct-ultra"  # replaced old add-ultra
+STAGE_ADD_ULTRA = "add-ultra"
 STAGE_STRIP_BASE = "strip-base"
 STAGE_AUTO = "auto"
 STAGE_INSPECT = "inspect"
@@ -159,7 +159,8 @@ def build_launch_message(stage, offers, state):
         ultra_token = saved_tokens.get(ULTRA_SKU)
         if not ultra_token:
             raise StateError("缺少 Ultra 原始 Offer token；请从 add-ultra 重新执行")
-        items = [{"product": ULTRA_SKU, "offerToken": ultra_token, "keep": False}]
+        # Ultra is already subscribed; do not buy it again. KEEP_EXISTING keeps only Ultra.
+        items = [{"product": ULTRA_SKU, "offerToken": ultra_token, "keep": True}]
     else:
         raise ValueError("不支持的下单阶段：%s" % stage)
 
@@ -170,8 +171,6 @@ def build_launch_message(stage, offers, state):
         "items": items,
         "expectedProducts": [row["product"] for row in items],
     }
-    if stage == STAGE_STRIP_BASE:
-        message["replacementMode"] = WITHOUT_PRORATION
     return message
 
 
@@ -728,7 +727,7 @@ def print_offers(rows):
             "%s/%s" % (phase.get("formatted"), phase.get("period"))
             for phase in row.get("phases", [])
         )
-        print("%s | %s | %s" % (row.get("product"), row.get("id"), phases))
+        print("%s | %s | %s\n    TOKEN=%s" % (row.get("product"), row.get("id"), phases, row.get("token")))
 
 
 def print_purchases(rows):

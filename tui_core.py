@@ -326,8 +326,8 @@ def safe_launch_diagnostic(error: Exception) -> str:
 
 
 def validate_step(step: int) -> int:
-    if type(step) is not int or not 0 <= step <= 5:
-        raise ValueError("Step must be a number between 0 and 5")
+    if type(step) is not int or step not in range(len(STAGES)):
+        raise ValueError(f"Plan A step must be a number between 0 and {len(STAGES) - 1}")
     return step
 
 

@@ -115,14 +115,14 @@ class DeviceDiagnosticsTests(unittest.TestCase):
                '<node package="com.android.vending" />']
         profile = [{"desc": "Account and settings", "text": "", "x": 12, "y": 34}]
         email = [{"desc": "example@example.com", "text": "", "x": 12, "y": 34}]
-        called = []
+        launcher = "com.android.vending/.LauncherAlias"
         with patch.object(mod, "ui_xml", side_effect=xml), \
              patch.object(mod, "nodes", side_effect=[profile, email]), \
              patch.object(mod, "tap"), patch.object(mod.time, "sleep"), \
-             patch.object(mod, "sh", side_effect=lambda *a, **kw: called.append(a) or ""):
+             patch.object(mod, "sh", side_effect=[f"preferredOrder=0\n{launcher}", "", ""]) as adb:
             result = mod.current_play_account()
             self.assertEqual(result, "example@example.com")
-            self.assertTrue(any("am start -n com.android.vending/" in " ".join(a) for a in called))
+            adb.assert_any_call("shell", f"am start -n {launcher}", timeout=25)
 
     def test_missing_google_one_is_not_launched(self):
         with patch.object(mod, "sh", return_value="") as adb:

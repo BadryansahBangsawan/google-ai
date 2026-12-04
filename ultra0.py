@@ -749,7 +749,12 @@ def current_play_account() -> str:
     xml = ui_xml()
     if f'package="{VENDING}"' not in xml:
         note("Opening Play Store to verify the account (Google One may be foreground)...")
-        sh("shell", f"am start -n {VENDING}/com.google.android.finsky.activities.MainActivity", timeout=25)
+        launcher = sh(
+            "shell", "cmd package resolve-activity --brief -a android.intent.action.MAIN "
+            f"-c android.intent.category.LAUNCHER -p {VENDING}", timeout=8)
+        component = re.search(rf"^{re.escape(VENDING)}/[A-Za-z0-9_.$]+\s*$", launcher, re.MULTILINE)
+        target = component.group().strip() if component else f"{VENDING}/com.google.android.finsky.activities.MainActivity"
+        sh("shell", f"am start -n {shlex.quote(target)}", timeout=25)
         time.sleep(3)
         xml = ui_xml()
     if f'package="{VENDING}"' not in xml:

@@ -9,12 +9,11 @@ from tui import GoogleAITUI  # noqa: E402
 from tui_core import Outcome  # noqa: E402
 from device_diagnostics import ConnectionStatus  # noqa: E402
 from textual.widgets import Button, Select, Static  # noqa: E402
-from offer_discovery import parse_step1  # noqa: E402
 
 SCENARIOS = {"startup", "disconnected", "offer_found", "step_picker", "approval", "review",
              "linux_startup", "linux_step_picker", "sku_offers", "sku_missing",
              "sku_extra_steps",
-             "environment_ready", "adb_missing", "account_picker", "offer_error", "offer_running", "approval_3", "approval_4", "approval_5", "review_3", "review_4", "review_5", "retry_3", "account_unverified", "approval_2", "optional_picker"}
+             "environment_ready", "adb_missing", "account_picker", "offer_error", "offer_running", "approval_3", "approval_4", "review_3", "review_4", "retry_3", "account_unverified", "approval_2", "direct_step_picker"}
 scenario = os.environ.get("PREVIEW_SCENARIO", "")
 if scenario not in SCENARIOS:
     raise SystemExit("Invalid preview scenario")
@@ -28,6 +27,7 @@ class PreviewApp(GoogleAITUI):
         self.linux_mode = scenario.startswith("linux_")
         self.macos_mode = False
         self.native_mode = self.linux_mode
+        self.windows_mode = not self.native_mode
 
     def _poll_connection(self):
         pass  # Never probe host devices from a screenshot run.
@@ -35,13 +35,16 @@ class PreviewApp(GoogleAITUI):
     def run_stage(self, step):
         raise RuntimeError("Real stages are disabled in terminal previews")
 
-    def _start(self, step, sequence):
+    def _start(self, step, sequence, **kwargs):
         raise RuntimeError("Real operations are disabled in terminal previews")
 
     def _save_history(self, account, step, status):
         pass  # Do not persist fixture accounts or history.
 
-    def _preview_ready(self, optional=False):
+    def _account_runtime_value(self, *args, **kwargs):
+        raise RuntimeError("Real account lookups are disabled in terminal previews")
+
+    def _preview_ready(self):
         self._checked_device = "emulator-5554"
         self._connection_state = ConnectionStatus("connected", ("emulator-5554",))
         self._selected_account = self._verified_account = "preview.one@example.invalid"
@@ -52,11 +55,6 @@ class PreviewApp(GoogleAITUI):
         self.query_one("#account", Static).update("Account  •  p***@example.invalid (SIMULATED)")
         self._set_workflow(0, "done")
         self._set_workflow(1, "done")
-        if optional:
-            self._update_discovered(parse_step1({"offers": [
-                {"product": "g1.2tb.ai.subs_variant", "id": "6months-eft-ss-2026",
-                 "micros": "0", "period": "P6M"},
-            ]}), replace=True)
 
     def on_mount(self):
         super().on_mount()
@@ -100,12 +98,12 @@ class PreviewApp(GoogleAITUI):
             return
         if scenario.startswith("approval_"):
             step = int(scenario.rsplit("_", 1)[1])
-            self._preview_ready(optional=step == 5)
+            self._preview_ready()
             self._confirm_stage(step, False)
             return
         if scenario.startswith("review_"):
             step = int(scenario.rsplit("_", 1)[1])
-            self._preview_ready(optional=step == 5)
+            self._preview_ready()
             self.current_step = step
             self.sequence = step == 3
             self._finished(step, Outcome("checkout_requested", f"Step {step} submitted (SIMULATED)",
@@ -117,10 +115,10 @@ class PreviewApp(GoogleAITUI):
             self._last_outcome = Outcome("tool_error", "Synthetic previous failure", "Review Google Play.")
             self._confirm_stage(3, False)
             return
-        if scenario == "optional_picker":
-            self._preview_ready(optional=True)
+        if scenario == "direct_step_picker":
+            # Direct step selection without a prior catalogue scan.
             self.advanced_pressed()
-            self.query_one("#step", Select).value = 5
+            self.query_one("#step", Select).value = 3
             self._update_run_mode()
             # Display the real advanced hint in the same screenshot as Run.
             self.call_after_refresh(lambda: self._reveal_step_control("#mode_hint"))
@@ -155,7 +153,7 @@ class PreviewApp(GoogleAITUI):
         elif scenario in {"step_picker", "linux_step_picker"}:
             self.advanced_pressed()
         elif scenario == "approval":
-            self._offer_check_ready = True
+            self._preview_ready()
             self._confirm_stage(2, True)
         elif scenario == "review":
             self._offer_check_ready = True

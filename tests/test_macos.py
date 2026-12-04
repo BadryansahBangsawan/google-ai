@@ -126,7 +126,7 @@ class MacStageAdapterTests(unittest.TestCase):
                 self.assertEqual(command[command.index("--expected-device") + 1], "device-a")
                 self.assertEqual(command[command.index("--expected-account") + 1], "alice@example.com")
 
-    def test_darwin_dashboard_passes_explicit_approval_only_for_paid_stages(self):
+    def test_darwin_dashboard_routes_selected_step_with_identity_binding(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "macos_runner.py").touch()
@@ -134,9 +134,15 @@ class MacStageAdapterTests(unittest.TestCase):
             with patch("tui_core.sys.platform", "darwin"):
                 for step in range(5):
                     with self.subTest(step=step):
-                        command = command_for_step(step, root)
-                        self.assertEqual("--confirmed" in command, step >= 2)
-                        self.assertEqual("--active-confirmed" in command, step >= 3)
+                        if step >= 2:
+                            command = command_for_step(step, root, account="verified@example.test", device="fixture-device")
+                            self.assertEqual(command[command.index("--expected-account") + 1], "verified@example.test")
+                            self.assertEqual(command[command.index("--expected-device") + 1], "fixture-device")
+                            self.assertEqual(command.count("--stage"), 1)
+                        else:
+                            command = command_for_step(step, root)
+                            self.assertNotIn("--stage", command)
+                        self.assertNotIn("--force", command)
 
     def test_reports_must_be_fresh(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -194,6 +200,8 @@ class MacTuiTests(unittest.IsolatedAsyncioTestCase):
             with patch("tui.subprocess.Popen") as child:
                 async with app.run_test(size=(100, 30)) as pilot:
                     app._offer_check_ready = True
+                    app._offer_ready_account = "verified@example.test"
+                    app._offer_ready_device = "fixture-device"
                     app._confirm_stage(3, False)
                     await pilot.pause()
                     self.assertIsInstance(app.screen, Approval)

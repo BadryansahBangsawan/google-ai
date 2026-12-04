@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
+<!-- Source README.md git-blob: 29674bcb1f1aac75c8bac202e07783543276b5b7 -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -10,7 +10,7 @@
 
 ![Giao diện ePlus AI Toolkit](images/terminal-ui-overview.png)
 
-*Giao diện mới nhất do CI tạo. [Xem toàn bộ ảnh giao diện](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). Tài khoản, ưu đãi và kết quả thanh toán đều là dữ liệu mô phỏng; không phát sinh thanh toán thật.*
+*Giao diện khởi động hiện tại với Settings, Ultra và Pro. [Xem ảnh giao diện CI của bản phát hành](https://github.com/hoangsvit/google-ai/pull/125#issuecomment-7419337766). Các ảnh CI sử dụng tài khoản, ưu đãi và kết quả thanh toán mô phỏng; không thực hiện thanh toán thật trong CI.*
 
 > [!CAUTION]
 > **Công cụ không chính thức. Có thể phát sinh phí.** Step 2–4 trong giao diện mở màn hình thanh toán để bạn tự xác nhận. CLI Pro cũ ở Step 2–5 có thể tự nhấn **Subscribe** sau các bước kiểm tra. Hãy đối chiếu tài khoản, khoản phải trả hôm nay, giá kỳ sau và ngày gia hạn trên Google Play. Danh sách ưu đãi và thông báo gửi giao dịch chưa xác nhận gói đã kích hoạt.

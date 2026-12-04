@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
+<!-- Source README.md git-blob: 29674bcb1f1aac75c8bac202e07783543276b5b7 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -10,7 +10,7 @@
 
 ![ePlus AI Toolkit 界面](images/terminal-ui-overview.png)
 
-*由 CI 生成的最新界面。[查看全部终端截图](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121)。账户、优惠和结账结果均为模拟数据，未进行真实支付。*
+*当前启动界面包含 Settings、Ultra 和 Pro。[查看本次发布的 CI 终端预览](https://github.com/hoangsvit/google-ai/pull/125#issuecomment-7419337766)。CI 预览使用模拟账户、优惠和结账结果；CI 中未进行真实支付。*
 
 > [!CAUTION]
 > **非官方工具，可能产生实际费用。** 界面的 Step 2–4 会打开 Google Play 结账页面，由用户手动确认。旧版 Pro CLI 的 Step 2–5 在完成收银台校验后可能自动点击 **Subscribe**。请在 Google Play 核对账号、今日应付金额、续费价格和日期。优惠列表或结账消息本身无法确认订阅已生效。

@@ -1,21 +1,17 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: 86d1f4754c18b764241760fb2f19e1364ad17bc9 -->
+<!-- Source README.md git-blob: 16e019b82f0643299ebb8392675033bf365dd953 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
-
 
 > **原文：** [英語版 README](README.md)。この日本語版では、操作方法と注意点を分かりやすく説明しています。コマンドや技術的な条件は原文に合わせていますが、記載と実際の動作が異なる場合はコードと英語版をご確認ください。
 
 **ePlus AI Toolkit** は、Android 端末上の Google One / Google Play で表示される Google AI Pro の特典を確認するためのツールです。**Windows** では PowerShell、**macOS** と **Linux** では Terminal（zsh/bash）から起動します。画面操作用の Textual UI とコマンドライン操作には、共通の Python・ADB・Frida エンジンを使用しています。
 
-![ePlus AI Toolkit の画面](images/terminal-ui-overview.png)
+![ePlus AI Toolkit の画面](https://raw.githubusercontent.com/hoangsvit/google-ai/55e388067688d98a1a964d739ad8a1704550da05/images/01-startup.png)
 
 > [!CAUTION]
 > **非公式のツールです。実際に請求される場合があります。** Plan A の Step 2〜4 では Google Play の決済画面が開き、ユーザーが手動で確認します。旧 Pro CLI の Step 2–5 は所定の確認後に **Subscribe** を自動で押す場合があります。Google Play でアカウント、本日の請求額、更新料金、更新日を確認してください。オファー一覧や決済メッセージだけでは契約の成立を確認できません。
-
-> [!NOTE]
-> **旧 Pro CLI の事例。** **必要な利用可能残高の目安は最低 3 米ドルです。3 米ドルの一括決済ではなく、1 米ドルずつ計 3 回の取引です。** 報告されている **24 か月**の例では、Step 2（最初の 12 か月）、Step 3（+6 か月）、Step 4（さらに +6 か月）で、それぞれ**カード確認または決済として 1 米ドルの取引**が発生します。合計は **3 × US$1 = US$3** です。ただし、1 米ドルが確定請求ではなく一時的な仮承認の場合もあり、金額は銀行・アカウント・Google Play の条件によって異なることがあります。**最低 3 米ドルはこの報告例の目安であり、固定手数料や 24 か月の利用保証ではありません。** 仮承認によって利用可能残高が減り、解除には銀行により通常 **1～14 営業日**かかります。各ステップの後に Google Play で取引状態と更新日を確認してください。任意の Step 5 は**この 3 回に含みません**。[Google Play の公式説明](https://support.google.com/googleplay/answer/6224192?hl=en)。
 
 ## 免責事項
 
@@ -66,7 +62,9 @@ cd google-ai
 既にクローン済みの場合：
 
 ```powershell
-git pull --ff-only
+git fetch origin
+git switch main
+git pull --ff-only origin main
 .\run-all.ps1
 ```
 
@@ -128,11 +126,9 @@ sh run-linux.sh
 
 **Steps 2–4 では、Google Play で実際に請求が発生することがあります。** 各ステップで個別に承認し、現在の Play アカウントと対象のオファーを確認します。次のステップに進む前に、Google Play で登録状況と更新日を確認してください。Linux の決済は模擬テストで検証しており、実機での一連の動作確認は未完了です。 [Linux の設定、USB のトラブル対処と検証](docs/LINUX.md).
 
-
 ## 3. ダッシュボードの使い方
 
 ステップの実行中は、**Check Device & Offers**、**Run**、実行モードやステップの切り替えを一時的に無効にし、複数の処理が同時に始まらないようにします。Step 0 ではローカル設定が変更される場合があります。Step 1 は購入を開始しませんが、事前準備で ADB / Frida の設定が変わることがあります。次に進む前に Google Play で結果を確認してください。**Stop や Exit では、送信済みの決済を取り消せません。**
-
 
 **Check Device & Offers** を押すと **Step 1 — Available offers** が実行され、オファーを照会します。**購入処理は開始しません**。**Live Status** と **Show technical details** で進行状況を確認します。ログ更新が 30 秒ない場合の警告は、フリーズの確定ではありません。
 
@@ -147,8 +143,6 @@ Windows では、ホーム画面の **Run Step 2** を押すと、30 GB プラ�
 Step 2、3、4 は個別に実行できます。Step 3 には選択した Play アカウントの **30 GB + Gmail アドオン**、Step 4 には **30 GB + Ultra** の購入が必要です。30 GB の削除が更新日まで延期される場合があります。ツール外で購入したプランも、選択したアカウントの Google Play 購入記録と一致すれば利用できます。
 
 **US$2.89/月** は **30 GB + Gmail アドオン** の例です。**Due today**、**Upcoming charges** と適用日をそれぞれ確認してください。Google Play で手動で確定した後、**Check subscription** で結果を確認します。処理中の支払いがある場合は、再試行する前に注文の状況を確認してください。
-
-旧 Pro ダッシュボードの画面例には、`12months-eft` の確認後に **Continue to Step 2** が表示されます。Plan A では上記の操作を使います。
 
 **Choose another step** のモード：
 
@@ -168,20 +162,6 @@ Step 2、3、4 は個別に実行できます。Step 3 には選択した Play �
 | **3 — Add Ultra** | 30 GB を維持し、Gmail アドオンを Ultra に変更します。 | **実際に請求される可能性あり** |
 | **4 — Strip base** | 30 GB を削除し、Ultra を維持します。 | **実際に請求される可能性あり** |
 
-
-**旧 Pro CLI の事例。** **報告されている 24 か月の例（Google Play での確認が必要）：**
-
-| Step | 適用された場合の累計期間 | 個別の取引 |
-| --- | --- | --- |
-| **2 — Pro 12 months** | 最初の **12 か月** | **1 米ドル**（1 回目） |
-| **3 — Pro +6 months** | 合計 **18 か月** | **1 米ドル**（2 回目） |
-| **4 — Pro +6 months (second)** | 合計 **24 か月** | **1 米ドル**（3 回目） |
-| **Step 4 までの合計** | 確認できた場合 **24 か月** | **3 × US$1 = US$3**。3 米ドルの一括決済ではありません |
-
-**任意の Step 5 はこの 3 回に含まれません。** 表示期間やカードの仮承認だけでは更新成功を確認できません。各 Step の後に Google Play の契約と更新日を確認してください。
-
-月数は**従来のステップ名**であり、延長を保証するものではありません。既に契約がある場合、**Step 2 を再実行しないでください**。
-
 TUI では**購入ステップごとに明示的な承認**が必要です。チェックアウトを送信した旨が表示されても、[Google Play の定期購入](https://play.google.com/store/account/subscriptions)で現在の契約、料金、更新日を確認してください。実際に変更を確認した場合のみ **Verified in Google Play → Next** を選びます。ツール単体では契約成立を証明できません。
 
 **Stop / Exit：**Step 0〜1 の Stop はローカル処理の中止を要求します。Step 2〜4 の **Stop after this step** は後続ステップを止めますが、**処理中の決済を強制終了しません**。決済中の **Q / Exit** は現在の処理終了後に終了します。**D** は詳細ログ、**R** は選択中のモード実行です。
@@ -200,49 +180,9 @@ Windows では、操作する MuMu インスタンスだけを ADB で接続し�
 
 接続切れの画面には **Retry connection** があり、処理中は **Retrying…** と経過秒数を表示します。**Got it** で閉じられます。Windows ではローカルのエミュレーターへの再接続を試みます。ステップ開始時に ADB 端末が見つからない場合も同様です。参照処理でアプリが起動しない場合は一度だけ再起動を試みます。失敗した場合は MuMu を閉じて開き直し、Android の起動完了後に Step 1 を再実行してください。Windows の Plan A ダッシュボードでは、Step 1〜4 で Google Play Store と Google One を開き直してから、特典の照会や契約変更を始めます。**Reload toolkit** は処理待機中の画面をローカルのコードで再起動し、新しいセッションを開始します。
 
-**旧 Pro CLI の事例。** **Subscribe** を自動で押す前に、支払い画面のメールアドレス、本日の合計がゼロであること、試用期間が予定どおりであることを確認します。要求した特典も一致する必要があります。メールがない場合や異なる場合は自動操作を止め、手動確認を求めます。支払いステップごとに個別の承認が必要です。送信後は Google Play で契約、更新日、請求を確認してください。3 回のカード確認に関する案内は支払い承認画面に表示されます。
+## 4. 旧コマンドライン
 
-## 4. PowerShell コマンド（上級者向け）
-
-**Windows 専用のコマンドです。** Mac では PowerShell を使わず、`run-macos.sh` と[macOS 向けガイド](docs/MACOS-PREVIEW.md)に従ってください。起動時に引数を指定すると、Textual 画面ではなく CLI モードが実行されます。
-
-**照会・診断（購入処理なし）：**
-
-```powershell
-.\run-all.ps1 -Step 1
-.\run-all.ps1 -Step 1 -Debug
-.\run-all.ps1 -Step 0
-.\run-all.ps1 -Cli
-```
-
-**次のコマンドは実際の決済を開始する可能性があります：**
-
-```powershell
-.\run-all.ps1 -Step 2
-.\run-all.ps1 -Step 3
-.\run-all.ps1 -Step 4
-.\run-all.ps1 -Step 5
-```
-
-TUI とは異なり、個別の `-Step 2..5` には **PowerShell 側で追加の承認ダイアログがありません**。条件を確認し、実際の決済を意図する場合にのみ実行してください。
-
-確認付き CLI フロー：
-
-```powershell
-.\run-all.ps1 -AllStages
-.\run-all.ps1 -AllStages -StartStep 3
-```
-
-入力は **1 = Continue（続行）、2 = End run（終了）、0 = Stop（中止）**。各ステップ後、Google Play で自分で結果を確認してください。`-StartStep 3` は以前の延長成功を保証しません。
-
-端末・アカウントの指定：
-
-```powershell
-.\run-all.ps1 -Step 1 -Serial emulator-5554
-.\run-all.ps1 -AllStages -Email "account@gmail.com"
-```
-
-実際の ADB シリアルのみ指定してください。`-Force` はアカウント一致確認を回避するため**推奨しません**。Google のオファー資格や決済制限を回避するものではありません。
+現在の Plan A ダッシュボードを使用してください。旧 CLI は実際の決済を自動で開始する場合があります。
 
 ## 5. よくある問題と結果
 
@@ -272,7 +212,7 @@ ePlus AI Toolkit のインストールや使用に問題があれば、[ePlus �
 | ファイル・フォルダー | 内容 |
 | --- | --- |
 | `run-all.ps1` | Windows 用。Textual ダッシュボードと CLI を起動 |
-| `run-macos.sh`、`ePlus-AI-Toolkit.command`、`macos_runner.py` | Mac 用。Steps 0–5 の起動・制御を担当。実機での決済は未検証 |
+| `run-macos.sh`、`ePlus-AI-Toolkit.command`、`macos_runner.py` | Mac 用。Steps 0–4 の起動・制御を担当。実機での決済は未検証 |
 | `tui.py`、`tui_core.py`、`ultra0.py`、`setup_env.py`、`device_selector.py`、`query_sku.py` | 現在使用している Python の処理と補助ツール |
 | [`tools/windows/`](tools/windows/README.md) | 必要な場合に使う Windows の手動セットアップ |
 | [`legacy/windows/`](legacy/windows/README.md) | 以前の .bat ファイル。一部は `--force` でアカウント確認を省略するため、**実際の課金につながる可能性**があります |

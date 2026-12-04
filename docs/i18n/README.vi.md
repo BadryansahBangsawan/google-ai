@@ -15,6 +15,8 @@ Bộ công cụ dòng lệnh dành chủ yếu cho **Windows**, sử dụng **Po
 
 ![Giao diện ePlus AI Toolkit](../../images/terminal-ui-overview.png)
 
+*Ảnh giao diện hiện tại; nội dung lịch sử bên dưới có thể không còn phù hợp. Xem README hiện hành ở liên kết phía trên.*
+
 > [!CAUTION]
 > **Đây là công cụ không chính thức và có rủi ro thanh toán.** Các bước **2–5** có thể mở quy trình thanh toán thật trên Google Play và tự nhấn **Subscribe**. Việc nhìn thấy ưu đãi hoặc mức giá ban đầu bằng 0 **không chứng minh** tài khoản đủ điều kiện, được miễn phí, đã kích hoạt hay đã gia hạn. Trước khi checkout, phải xác minh tài khoản, số tiền trả hôm nay, giá gia hạn và ngày thanh toán tiếp theo **trên Google Play**. Dừng công cụ không thể hoàn tác giao dịch đã gửi.
 

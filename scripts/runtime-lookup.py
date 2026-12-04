@@ -69,7 +69,7 @@ def read_active_play_profile():
         return {"status": "adb_shell_unresponsive"}
     ultra0.ADB, ultra0.SERIAL = adb, serial
     try:
-        account = ultra0.current_play_account()
+        account = ultra0.current_play_account(restart=True)
     except ultra0.UICaptureError:
         return {"status": "ui_capture_failed"}
     if not account:

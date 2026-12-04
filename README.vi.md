@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: b67edb26777b6a7ac9617c90886ff2fa96f89cab -->
+<!-- Source README.md git-blob: 9beaef8e1636a40f119bce7442f9b38852bd0521 -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -197,7 +197,7 @@ Trên Windows, chỉ kết nối phiên MuMu cần dùng qua ADB rồi mở **Ch
 
 Khi mở toolkit mà chưa có thiết bị Android, hoặc khi kết nối bị mất lúc đang chờ, thông báo sẽ tự hiện. Sau khi bạn đóng, thông báo chỉ hiện lại khi trạng thái kết nối thay đổi.
 
-Popup mất kết nối có **Retry connection**, hiển thị **Retrying…** cùng số giây; **Got it** đóng popup. Trên Windows, nút thử nối lại máy ảo cục bộ; khi bắt đầu bước mà ADB chưa có thiết bị, công cụ cũng thử nối lại. Trong lượt tra cứu, nếu ứng dụng chưa khởi động, công cụ thử mở lại một lần. Nếu vẫn lỗi, đóng MuMu, mở lại, đợi Android khởi động xong rồi chạy Step 1. Google One được khởi động lại trước khi truy vấn; Play Store tiếp tục chạy nếu đã sẵn sàng. **Reload toolkit** nạp lại giao diện bằng code cục bộ khi rảnh và tạo phiên mới.
+Popup mất kết nối có **Retry connection**, hiển thị **Retrying…** cùng số giây; **Got it** đóng popup. Trên Windows, nút thử nối lại máy ảo cục bộ; khi bắt đầu bước mà ADB chưa có thiết bị, công cụ cũng thử nối lại. Trong lượt tra cứu, nếu ứng dụng chưa khởi động, công cụ thử mở lại một lần. Nếu vẫn lỗi, đóng MuMu, mở lại, đợi Android khởi động xong rồi chạy Step 1. Trên giao diện Plan A của Windows, Step 1–4 mở lại cả Google Play Store và Google One trước khi tra cứu ưu đãi hoặc bắt đầu thay đổi gói. **Reload toolkit** nạp lại giao diện bằng code cục bộ khi rảnh và tạo phiên mới.
 
 Trước khi tự bấm **Subscribe**, màn hình thanh toán phải có đúng email dự kiến, tổng tiền hôm nay bằng 0 và đúng thời hạn dùng thử; ưu đãi được yêu cầu cũng phải khớp. Thiếu hoặc sai email sẽ dừng thao tác tự bấm để bạn kiểm tra. Mỗi bước thanh toán cần xác nhận riêng. Sau khi gửi yêu cầu, tự kiểm tra gói, ngày gia hạn và khoản phí trong Google Play. Nội dung nhắc ba lần xác minh thẻ nằm trong hộp xác nhận thanh toán.
 

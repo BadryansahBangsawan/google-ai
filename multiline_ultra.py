@@ -708,7 +708,7 @@ class FridaBridge:
         ultra0.ensure_root()
         print("Checking the active Google Play account.", flush=True)
         try:
-            active = ultra0.current_play_account()
+            active = ultra0.current_play_account(restart=True)
         except ultra0.UICaptureError:
             print("EPLUS_ISSUE:ui_capture_failed", flush=True)
             raise StateError("Could not read the active Google Play account.") from None

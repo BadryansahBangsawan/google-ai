@@ -59,8 +59,10 @@ CASES = [
      ("Review the offer check", "Offer browsing does not verify eligibility", "Got it")),
     ("25-step2-approval-wide", "approval_2", 120, 42,
      ("Review the 30 GB plan and Gmail add-on?", "Cancel", "Continue")),
-    ("26-direct-step-picker", "direct_step_picker", 120, 52,
-     ("Choose a step", "Run this step", "Step 3 checks the existing 30 GB + Gmail Add-on bundle")),
+    # Leave enough vertical space for both lines of the Step 3 guidance.
+    ("26-direct-step-picker", "direct_step_picker", 120, 64,
+     ("Choose a step", "Run this step", "Step 3 checks the existing 30 GB + Gmail Add-on bundle",
+      "Offer browsing is optional.", "before checkout.")),
 ]
 
 

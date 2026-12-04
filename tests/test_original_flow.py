@@ -23,6 +23,52 @@ def mock_dev(device_id, name="com.google.android.apps.subscriptions.red"):
 
 
 class OriginalFlowGuardrails(unittest.TestCase):
+    def test_plan_a_prerequisite_failure_reports_required_stage_without_opening_bridge(self):
+        from multiline_ultra import main
+        from tui_core import cli_issue_outcome
+
+        cases = (
+            ("add-ultra", "plan_a_initial_required", 3, "Step 2"),
+            ("strip-base", "plan_a_add_ultra_required", 4, "Step 3"),
+        )
+        for stage, code, step, required in cases:
+            with self.subTest(stage=stage), tempfile.TemporaryDirectory() as directory, \
+                    patch("multiline_ultra.FridaBridge") as bridge, \
+                    patch("multiline_ultra.configure_console"), patch("builtins.print") as output:
+                state = Path(directory) / "state.json"
+                report = Path(directory) / "result.json"
+                exit_code = main([
+                    "--stage", stage, "--state", str(state), "--result-file", str(report),
+                    "--expected-account", "selected@example.test", "--expected-device", "fixture-device",
+                ])
+                self.assertEqual(exit_code, 1)
+                bridge.assert_not_called()
+                self.assertFalse(state.exists())
+                self.assertEqual(json.loads(report.read_text(encoding="utf-8")),
+                                 {"stage": stage, "status": code})
+                outcome = cli_issue_outcome([call.args[0] for call in output.call_args_list], step)
+                self.assertEqual(outcome.code, code)
+                self.assertIn(required, outcome.title)
+                self.assertFalse(outcome.can_review)
+
+    def test_plan_a_verified_initial_result_can_start_step_three(self):
+        from multiline_ultra import BASE_SKU, GMAIL_SKU, StateStore, main
+
+        with tempfile.TemporaryDirectory() as directory, \
+                patch("multiline_ultra.FridaBridge"), \
+                patch("multiline_ultra.StageController") as controller, \
+                patch("multiline_ultra.configure_console"):
+            state = Path(directory) / "state.json"
+            data = StateStore.empty()
+            data.update(last_stage="initial", products=[BASE_SKU, GMAIL_SKU], latest_token="fixture")
+            state.write_text(json.dumps(data), encoding="utf-8")
+            report = Path(directory) / "result.json"
+            self.assertEqual(main([
+                "--stage", "add-ultra", "--state", str(state), "--result-file", str(report),
+                "--expected-account", "selected@example.test", "--expected-device", "fixture-device",
+            ]), 0)
+            controller.return_value.run.assert_called_once_with("add-ultra")
+
     def test_plan_a_paid_preflight_blocks_wrong_account_and_disconnected_device(self):
         import ultra0
         from multiline_ultra import FridaBridge, StateError

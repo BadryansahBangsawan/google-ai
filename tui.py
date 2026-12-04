@@ -2069,6 +2069,9 @@ class GoogleAITUI(App[None]):
         if step == 1 and outcome.code == "listed":
             self.push_screen(SetupNotice(outcome.title if catalog_only else "Review the offer check", instruction))
             return
+        if outcome.code in ("plan_a_initial_required", "plan_a_add_ultra_required"):
+            self.push_screen(SetupNotice(outcome.title, instruction))
+            return
         if step <= 1 and outcome.code not in ("listed", "environment_ok", "cancelled"):
             # Step 0/1 errors are always actionable for non-technical users,
             # including unknown setup failures and newly added engine codes.

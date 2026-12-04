@@ -151,7 +151,7 @@ While the dashboard is idle, it checks existing ADB connections about every five
 
 On Windows, **Check Device & Offers** looks for ADB and, if necessary, attempts to download official Android SDK Platform-Tools. Downloads or installation can fail; check **Show technical details** if they do. On macOS, install Platform-Tools following the Mac instructions. Install and start MuMu separately, enable root and ADB debugging, and sign in to Google Play and Google One.
 
-On Windows, choose Steps 2–4 of Plan A directly. The approval dialog shows the active Play profile. Use **Choose account** only to specify another profile. The toolkit checks the device, active Play account and offer before checkout.
+On Windows, select **Run Step 2** on the home screen to open the approval for the 30 GB plan and Gmail add-on. **Check Device & Offers** is optional. Use **Choose another step** for Steps 3 and 4. The approval dialog shows the active Play profile. Use **Choose account** only to specify another profile. The toolkit checks the device, active Play account and offer before checkout.
 
 In the legacy Pro dashboard workflow, Steps 2–5 stay locked until a fresh Step 1 check returns offers and verifies the Play account. If the 12-month offer `12months-eft` has a zero-priced first phase, the completion popup and main screen show **Continue to Step 2**. Otherwise, review the listed offers. The button opens a separate approval; it does not prove eligibility or final cost. After checkout, verify the actual subscription, renewal date and charges in Google Play before choosing **Verified in Google Play → Next**. Each later stage requires its own approval. A new check, failed paid stage or device change can lock the paid steps again.
 

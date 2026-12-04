@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: b1028c98f8a9f78a85c94c7350be3a0f76f3cd0e -->
+<!-- Source README.md git-blob: b67edb26777b6a7ac9617c90886ff2fa96f89cab -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
@@ -143,7 +143,7 @@ Mientras la interfaz está inactiva, la herramienta comprueba las conexiones ADB
 
 En Windows, al ejecutar **Check Device & Offers**, la herramienta busca ADB y, si hace falta, intenta descargar Android SDK Platform-Tools oficial. La descarga o instalación puede fallar; consulta **Show technical details** si ocurre. En macOS, instala Platform-Tools siguiendo las instrucciones para Mac. Instala e inicia MuMu por separado, activa root y la depuración ADB e inicia sesión en Google Play y Google One.
 
-En Windows, puedes seleccionar directamente los pasos 2–4 de Plan A. La ventana de confirmación muestra el perfil activo de Play. Usa **Choose account** si quieres indicar otro perfil. La herramienta comprueba el dispositivo, la cuenta activa de Play y la oferta antes de abrir la pantalla de pago.
+En Windows, selecciona **Run Step 2** en la pantalla inicial para abrir la confirmación del plan de 30 GB y el complemento de Gmail. **Check Device & Offers** es opcional. Para los pasos 3 y 4, abre **Choose another step**. La ventana de confirmación muestra el perfil activo de Play. Usa **Choose account** si quieres indicar otro perfil. La herramienta comprueba el dispositivo, la cuenta activa de Play y la oferta antes de abrir la pantalla de pago.
 
 En el procedimiento anterior del panel Pro, los pasos 2–5 solo se desbloquean cuando una nueva comprobación del paso 1 devuelve ofertas y verifica la cuenta de Play. Si la oferta de 12 meses `12months-eft` tiene una primera fase de precio 0, la ventana de resultado y la pantalla principal muestran **Continue to Step 2**; de lo contrario, revisa la lista. Este botón abre una confirmación independiente y no garantiza la elegibilidad ni el coste final. Tras solicitar el pago, comprueba la suscripción, la fecha de renovación y los cargos reales en Google Play antes de elegir **Verified in Google Play → Next**. Cada paso posterior requiere una confirmación propia. Una nueva comprobación, un fallo en un paso de pago o un cambio de dispositivo pueden bloquear de nuevo los pasos de pago.
 

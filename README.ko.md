@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: b1028c98f8a9f78a85c94c7350be3a0f76f3cd0e -->
+<!-- Source README.md git-blob: b67edb26777b6a7ac9617c90886ff2fa96f89cab -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -142,7 +142,7 @@ Plan A 대시보드의 **Check Device & Offers**는 `g1.30gb`, `g1.workspace_add
 
 Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한 경우 공식 Android SDK Platform-Tools 다운로드를 시도합니다. 다운로드나 설치가 실패할 수 있으므로 오류가 나면 **Show technical details**를 확인하세요. macOS에서는 Mac 안내에 따라 Platform-Tools를 설치합니다. MuMu는 별도로 설치하고 실행한 뒤 root와 ADB 디버깅을 켜고 Google Play와 Google One에 로그인해야 합니다.
 
-Windows에서는 Plan A의 Step 2–4를 바로 선택할 수 있습니다. 승인 창에는 활성 Play 계정이 표시됩니다. 다른 계정을 지정하려면 **Choose account**를 사용하세요. 도구는 결제 화면을 열기 전에 기기와 활성 Play 계정, 혜택을 확인합니다.
+Windows에서는 홈 화면의 **Run Step 2**를 눌러 30 GB 요금제와 Gmail 부가 기능의 확인 창을 엽니다. **Check Device & Offers**는 선택 사항입니다. Step 3 또는 Step 4는 **Choose another step**에서 선택하세요. 승인 창에는 활성 Play 계정이 표시됩니다. 다른 계정을 지정하려면 **Choose account**를 사용하세요. 도구는 결제 화면을 열기 전에 기기와 활성 Play 계정, 혜택을 확인합니다.
 
 이전 Pro 대시보드 절차에서는 새 Step 1 검사에서 프로모션 목록을 가져오고 Play 계정이 확인되어야 Step 2–5가 열립니다. 12개월 프로모션 `12months-eft`의 첫 기간 가격이 0이면 완료 팝업과 메인 화면에 **Continue to Step 2**가 표시됩니다. 그렇지 않으면 프로모션 목록을 확인하세요. 이 버튼은 별도의 확인 창을 열 뿐, 자격이나 최종 비용을 보장하지 않습니다. 결제 요청 후에는 Google Play에서 실제 구독, 갱신일과 요금을 확인한 다음 **Verified in Google Play → Next**를 선택하세요. 이후 단계마다 별도 확인이 필요합니다. 다시 검사하거나 결제 단계가 실패하거나 기기가 바뀌면 결제 단계가 다시 잠길 수 있습니다.
 

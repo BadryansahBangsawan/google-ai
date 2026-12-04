@@ -50,7 +50,7 @@ def open_android_accounts(serial, *, single_device=False):
 
 def read_active_play_profile():
     from device_diagnostics import locate_adb
-    from device_selector import online_serials, prefer_alias, same_boot_transports
+    from device_selector import adb_command, online_serials, prefer_alias, same_boot_transports
     import ultra0
 
     adb = locate_adb()
@@ -64,6 +64,9 @@ def read_active_play_profile():
     serial = prefer_alias(online)
     if not same_boot_transports(adb, serial, online):
         return {"status": "device_ambiguous"}
+    probe = adb_command(adb, "-s", serial, "shell", "echo", "eplus-adb-check", timeout=6)
+    if probe is None or probe.returncode or probe.stdout.strip() != "eplus-adb-check":
+        return {"status": "adb_shell_unresponsive"}
     ultra0.ADB, ultra0.SERIAL = adb, serial
     try:
         account = ultra0.current_play_account()

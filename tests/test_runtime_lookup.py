@@ -23,6 +23,8 @@ class RuntimeLookupTests(unittest.TestCase):
         with patch("device_diagnostics.locate_adb", return_value="adb"), \
              patch("device_selector.online_serials", return_value=aliases), \
              patch("device_selector.boot_uuid", return_value="single-device") as boot, \
+             patch("device_selector.adb_command", return_value=subprocess.CompletedProcess(
+                 [], 0, "eplus-adb-check\n", "")) as probe, \
              patch.object(ultra0, "ADB"), patch.object(ultra0, "SERIAL"), \
              patch.object(ultra0, "current_play_account", return_value="profile@example.test") as profile, \
              patch.object(ultra0, "available_google_accounts") as candidates:
@@ -30,17 +32,33 @@ class RuntimeLookupTests(unittest.TestCase):
                 "status": "ready", "account": "profile@example.test", "serial": "emulator-5554",
             })
             self.assertEqual(ultra0.SERIAL, "emulator-5554")
+            probe.assert_called_once_with(
+                "adb", "-s", "emulator-5554", "shell", "echo", "eplus-adb-check", timeout=6)
             profile.reset_mock()
+            probe.reset_mock()
             boot.side_effect = ("first", "second")
             self.assertEqual(json.loads(module.resolve_value("active-play-profile")), {"status": "device_ambiguous"})
             profile.assert_not_called()
+            probe.assert_not_called()
             candidates.assert_not_called()
+
+    def test_online_transport_without_shell_response_stops_before_profile_lookup(self):
+        with patch("device_diagnostics.locate_adb", return_value="adb"), \
+             patch("device_selector.online_serials", return_value=["emulator-5554"]), \
+             patch("device_selector.adb_command", return_value=None), \
+             patch("ultra0.current_play_account") as profile:
+            self.assertEqual(json.loads(module.resolve_value("active-play-profile")), {
+                "status": "adb_shell_unresponsive",
+            })
+        profile.assert_not_called()
 
     def test_active_play_profile_returns_no_identity_after_failed_capture(self):
         import ultra0
 
         with patch("device_diagnostics.locate_adb", return_value="adb"), \
              patch("device_selector.online_serials", return_value=["emulator-5554"]), \
+             patch("device_selector.adb_command", return_value=subprocess.CompletedProcess(
+                 [], 0, "eplus-adb-check\n", "")), \
              patch.object(ultra0, "ADB"), patch.object(ultra0, "SERIAL"), \
              patch.object(ultra0, "current_play_account", side_effect=ultra0.UICaptureError):
             self.assertEqual(json.loads(module.resolve_value("active-play-profile")), {"status": "ui_capture_failed"})

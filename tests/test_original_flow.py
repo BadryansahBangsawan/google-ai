@@ -68,6 +68,36 @@ class OriginalFlowGuardrails(unittest.TestCase):
             target.assert_called_once_with(123, "fixture-device")
             target.return_value.attach.assert_called_once_with(123)
 
+    def test_plan_a_purchase_check_keeps_only_selected_account_and_cleans_up(self):
+        import sqlite3
+        from multiline_ultra import query_library_purchases
+
+        local_files = []
+
+        def adb(*args, **kwargs):
+            if args[0] != "pull":
+                return
+            local = Path(args[2])
+            local_files.append(local)
+            database = sqlite3.connect(local)
+            try:
+                database.execute("create table ownership (doc_id text, account text, inapp_purchase_data text)")
+                for account, token in (("selected@example.com", "fixture-a"),
+                                       ("other@example.com", "fixture-b")):
+                    data = {"purchaseToken": token, "productIds": ["g1.30gb"], "purchaseState": 0}
+                    database.execute("insert into ownership values (?, ?, ?)",
+                                     ("g1.30gb", account, json.dumps(data)))
+                database.commit()
+            finally:
+                database.close()
+
+        device = MagicMock()
+        device.sh.side_effect = adb
+        purchases = query_library_purchases(device, "selected@example.com")
+        self.assertEqual([purchase["purchaseToken"] for purchase in purchases], ["fixture-a"])
+        device.sh.assert_called_with("shell", "rm", "-f", device.sh.call_args_list[1].args[1], timeout=10)
+        self.assertFalse(local_files[0].exists())
+
     def test_catalog_main_reports_plans_without_account_lookup_or_checkout(self):
         from multiline_ultra import DEFAULT_BILLING_MODULE_SOURCE, FridaBridge
 

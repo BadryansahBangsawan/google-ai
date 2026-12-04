@@ -4,7 +4,7 @@ from __future__ import annotations
 import importlib.util
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import sku_check_core as core
 import sku_check_runner as runner
@@ -277,6 +277,15 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                     app.screen.dismiss(True)
                     await pilot.pause()
                     run.assert_called_once_with(2)
+                    child = Mock()
+                    app._child = child
+                    app.manual_pressed()
+                    child.stdin.write.assert_not_called()
+                    app._received("EPLUS_PLAN_A_REVIEW")
+                    child.stdin.write.assert_not_called()
+                    app.manual_pressed()
+                    child.stdin.write.assert_called_once_with("y\n")
+                    app._child = None
 
     async def test_primary_offers_never_add_a_checkout_stage(self):
         from tempfile import TemporaryDirectory

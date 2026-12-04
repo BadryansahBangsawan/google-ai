@@ -45,7 +45,7 @@ class ReadmeLocalesTests(unittest.TestCase):
             with self.subTest(file=overview):
                 text = content(overview)
                 self.assertIn("[!CAUTION]", text)
-                self.assertIn("2–5", text)
+                self.assertIn("2–4", text)
                 self.assertIn("Google Play", text)
                 self.assertIn("MuMuPlayer", text)
                 self.assertIn(".\\run-all.ps1", text)

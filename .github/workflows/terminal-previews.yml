@@ -93,52 +93,40 @@ jobs:
           number = int(os.environ['PR_NUMBER'])
           head = os.environ['PR_HEAD']
           base = os.environ['BASE_SHA']
-          expected = [
-              '01-startup.png', '02-disconnected.png', '03-offer-found.png',
-              '04-step-picker-compact.png', '05-approval-compact.png', '06-play-review.png',
-              '07-linux-startup.png', '08-linux-step-picker.png',
-              '09-step1-sku-offers.png', '10-step1-sku-missing.png',
-              '11-step1-discovered-offers.png',
-              '12-step0-ready.png',
-              '13-step0-adb-missing.png',
-              '14-account-picker.png',
-              '15-step1-error.png',
-              '16-step1-running.png',
-              '17-step3-approval.png',
-              '18-step4-approval.png',
-              '19-step5-approval.png',
-              '20-step3-review.png',
-              '21-step4-review.png',
-              '22-step5-review.png',
-              '23-step3-retry.png',
-              '24-step1-unverified.png',
-              '25-step2-approval-wide.png',
-              '26-step5-picker.png',
-          ]
-          labels = ['Start', 'Disconnected', 'Offers found', 'Choose a step (90×20)',
-                    'Step 2 confirmation (90×20)', 'Review in Google Play',
-                    'Linux dashboard (110×35)', 'Linux step picker (110×35)',
-                    'Step 1 — supported offer list (synthetic)', 'Step 1 — no supported offers (synthetic)',
-                    'Step 1 — optional Step 5 (synthetic)',
-                    'Step 0 — environment ready',
-                    'Step 0 — ADB missing popup',
-                    'Choose account popup',
-                    'Step 1 — error popup',
-                    'Step 1 — checking progress',
-                    'Step 3 — confirmation popup',
-                    'Step 4 — confirmation popup',
-                    'Step 5 — optional confirmation popup',
-                    'Step 3 — review in Google Play',
-                    'Step 4 — review in Google Play',
-                    'Step 5 — review in Google Play',
-                    'Step 3 — retry safety popup',
-                    'Step 1 — unverified account popup',
-                    'Step 2 — confirmation popup (wide)',
-                    'Step 5 — optional step selection',
-                    ]
+          # Keep a trusted, explicit allowlist in the publish job; never execute
+          # downloaded artifact content. Map filenames to labels together.
+          previews = {
+              "01-startup.png": "Start",
+              "02-disconnected.png": "Disconnected",
+              "03-offer-found.png": "Offers found",
+              "04-step-picker-compact.png": "Choose a step (90×20)",
+              "05-approval-compact.png": "Step 2 confirmation (90×20)",
+              "06-play-review.png": "Review in Google Play",
+              "07-linux-startup.png": "Linux dashboard (110×35)",
+              "08-linux-step-picker.png": "Linux step picker (110×35)",
+              "09-step1-sku-offers.png": "Step 1 — observed offer list (synthetic)",
+              "10-step1-sku-missing.png": "Step 1 — no observed offers (synthetic)",
+              "11-step1-discovered-offers.png": "Step 1 — observed offers (read-only, synthetic)",
+              "12-step0-ready.png": "Step 0 — environment ready",
+              "13-step0-adb-missing.png": "Step 0 — ADB missing popup",
+              "14-account-picker.png": "Choose account popup",
+              "15-step1-error.png": "Step 1 — error popup",
+              "16-step1-running.png": "Step 1 — checking progress",
+              "17-step3-approval.png": "Step 3 — confirmation popup",
+              "18-step4-approval.png": "Step 4 — confirmation popup",
+              "20-step3-review.png": "Step 3 — review in Google Play",
+              "21-step4-review.png": "Step 4 — review in Google Play",
+              "23-step3-retry.png": "Step 3 — retry safety popup",
+              "24-step1-unverified.png": "Step 1 — unverified account popup",
+              "25-step2-approval-wide.png": "Step 2 — confirmation popup (wide)",
+              "26-direct-step-picker.png": "Direct step selection — no prior offer check",
+          }
+          expected = sorted(previews)
           paths = sorted(p.name for p in Path('images').iterdir())
           if paths != expected:
-              raise SystemExit('Unexpected preview artifact contents')
+              missing = sorted(set(expected) - set(paths))
+              unexpected = sorted(set(paths) - set(expected))
+              raise SystemExit(f'Unexpected preview artifact contents: missing={missing}; unexpected={unexpected}')
 
           def api(path, method='GET', data=None, allow_missing=False):
               cmd = ['gh', 'api', '--method', method, path]
@@ -182,7 +170,8 @@ jobs:
           lines = [marker, '## Terminal UI previews',
                    f'Actual Textual UI rendered in a PTY with xterm.js on Linux. PR commit: `{head[:12]}`.',
                    '**All accounts, offers and checkout results below are simulated. No emulator or payment was used.**', '']
-          for label, name in zip(labels, expected):
+          for name in expected:
+              label = previews[name]
               url = f'https://raw.githubusercontent.com/{repo}/{commit}/images/{name}'
               lines.extend([f'### {label}', f'![{label}]({url})', ''])
           body = '\n'.join(lines)

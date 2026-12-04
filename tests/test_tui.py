@@ -486,7 +486,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    async def test_header_clock_shows_local_date_time_and_utc_offset(self):
+    async def test_header_clock_shows_local_time_and_utc_offset(self):
         from datetime import datetime, timedelta, timezone
         from tui import GoogleAITUI, LocalClock
 
@@ -501,15 +501,17 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     async with app.run_test(size=size) as pilot:
                         await pilot.pause()
                         clock = app.query_one(LocalClock)
-                        self.assertEqual(str(clock.render()), "2026-11-25 23:59:59 UTC+07:00")
-                        self.assertEqual(clock.region.right, size[0])
+                        self.assertEqual(str(clock.render()), "23:59:59 UTC+07:00")
                         self.assertGreaterEqual(clock.region.width, len(str(clock.render())))
-                        self.assertLessEqual(app.query_one("HeaderTitle").region.right, clock.region.x)
+                        self.assertLessEqual(app.query_one("#dashboard_title").region.right, clock.region.x)
+                        link = app.query_one("#play_subscriptions")
+                        self.assertLessEqual(clock.region.right, link.region.x)
+                        self.assertLessEqual(link.region.right, size[0])
                         host_time.now.return_value.astimezone.return_value = datetime(
                             2026, 11, 26, tzinfo=local_zone,
                         )
                         clock.update_time()
-                        self.assertEqual(str(clock.render()), "2026-11-26 00:00:00 UTC+07:00")
+                        self.assertEqual(str(clock.render()), "00:00:00 UTC+07:00")
 
     async def test_mode_refresh_ignores_unmounted_widgets(self):
         from tui import GoogleAITUI
@@ -684,7 +686,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(app.query_one("#step", Select).value, step)
                         self.assertFalse(app.query_one("#run", Button).disabled)
                         hint = str(app.query_one("#mode_hint", Static).render())
-                        self.assertIn("Offer browsing is optional", hint)
+                        self.assertIn("Each paid run checks the device, Play account and offer", hint)
                         self.assertIn("before checkout", hint)
                         if step == 3:
                             self.assertIn("existing 30 GB + Gmail Add-on bundle", hint)
@@ -853,34 +855,33 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         app.selected_pressed()
                         confirm.assert_called_with(2, False)
 
-    async def test_run_hint_sits_below_the_run_button_not_beside_it(self):
+    async def test_ultra_run_layout_and_responsive_hint(self):
         from tui import GoogleAITUI
         for size in ((110, 35), (90, 20)):
             with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
                 app = GoogleAITUI(repo=Path(directory))
                 with patch.object(GoogleAITUI, "_confirm_stage"):
                     async with app.run_test(size=size) as pilot:
-                        app.advanced_pressed()
-                        # Windows runners can need several refreshes for the
-                        # deferred scroll and layout to settle.
+                        await pilot.click("#tab_ultra")
                         for _ in range(30):
                             await pilot.pause(0.1)
                             viewport = app.query_one("#results").region
-                            hint = app.query_one("#mode_hint").region
-                            if viewport.y <= hint.y and hint.bottom <= viewport.bottom:
+                            run = app.query_one("#run").region
+                            if run.height and viewport.y <= run.y and run.bottom <= viewport.bottom:
                                 break
-                        run = app.query_one("#run").region
                         step = app.query_one("#step").region
-                        hint = app.query_one("#mode_hint").region
-                        # The primary action must match the step selector in
-                        # both compact and regular terminal layouts.
-                        self.assertEqual(run.x, step.x)
-                        self.assertEqual(run.width, step.width)
-                        self.assertGreaterEqual(hint.y, run.bottom)
-                        viewport = app.query_one("#results").region
-                        for region in (run, hint):
-                            self.assertGreaterEqual(region.y, viewport.y)
-                            self.assertLessEqual(region.bottom, viewport.bottom)
+                        hint = app.query_one("#mode_hint")
+                        self.assertGreater(step.height, 0)
+                        self.assertGreater(run.height, 0)
+                        self.assertGreaterEqual(run.x, step.right)
+                        self.assertGreaterEqual(run.y, viewport.y)
+                        self.assertLessEqual(run.bottom, viewport.bottom)
+                        if size[1] >= 27:
+                            self.assertTrue(hint.display)
+                            self.assertGreaterEqual(hint.region.y, run.bottom)
+                            self.assertLessEqual(hint.region.bottom, viewport.bottom)
+                        else:
+                            self.assertFalse(hint.display)
 
     async def test_connection_monitor_warns_once_and_recovers_without_unlocking_checkout(self):
         from tui import GoogleAITUI, ConnectionNotice
@@ -1891,8 +1892,14 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     await pilot.pause()
                     self.assertIsInstance(app.screen, Approval)
                     start.assert_not_called()
-                    await pilot.click("#approve")
-                    await pilot.pause()
+                    # Exercise the focused confirmation button through the keyboard,
+                    # independent of Windows mouse-event scheduling.
+                    app.screen.query_one("#approve").focus()
+                    await pilot.press("enter")
+                    for _ in range(30):
+                        await pilot.pause(0.1)
+                        if start.called:
+                            break
                     start.assert_called_once_with(3, False)
                     await pilot.click("#run")
                     await pilot.pause()
@@ -1918,6 +1925,8 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     app._start(2, False)
                     self.assertFalse(app.busy)
                     run.assert_not_called()
+                    await pilot.click("#tab_ultra")
+                    await pilot.pause()
                     app.action_run_selected()
                     await app.workers.wait_for_complete()
                     await pilot.pause()

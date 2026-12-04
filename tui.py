@@ -35,7 +35,7 @@ from tui_core import STAGES, Outcome, command_for_step, mask_email, account_pick
     needs_setup, outcome_for_stage, read_fresh_report, cli_issue_outcome, \
     readable_issue_line, report_summary, safe_launch_diagnostic, validate_step
 from device_diagnostics import (
-    ConnectionDiagnosis, ConnectionStatus, inspect_connection, open_google_one_listing, poll_connection,
+    ConnectionDiagnosis, ConnectionStatus, inspect_connection, locate_adb, open_google_one_listing, poll_connection,
 )
 from stage_history import latest_history, read_history, record_history
 
@@ -1673,6 +1673,11 @@ class GoogleAITUI(App[None]):
         child_env["EPLUS_TUI"] = "1"
         if self._cancel_requested:
             return -1
+        if os.name == "nt" and self.current_step == 1:
+            # Step 1 runs Python directly, so the PowerShell preflight never sets ADB_PATH.
+            adb = locate_adb()
+            if adb:
+                child_env["ADB_PATH"] = adb
         options = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
                    if os.name == "nt" else {"start_new_session": True})
         with subprocess.Popen(

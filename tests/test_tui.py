@@ -1,5 +1,6 @@
 """Offline tests for the Textual frontend and its safe execution boundary."""
 import json
+import os
 from pathlib import Path
 import tempfile
 import time
@@ -354,6 +355,28 @@ class CoreTests(unittest.TestCase):
 
 
 class AccountCommandTests(unittest.TestCase):
+    @unittest.skipUnless(os.name == "nt", "Windows subprocess environment")
+    def test_direct_step_one_uses_dashboard_adb(self):
+        from tui import GoogleAITUI
+
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            (repo / "ultra0.py").touch()
+            adb = str(repo / "platform-tools" / "adb.exe")
+            app = GoogleAITUI(repo=repo)
+            app.current_step = 1
+            command = command_for_step(1, repo)
+            with patch.dict(os.environ, {"ADB_PATH": ""}), \
+                 patch("tui.locate_adb", return_value=adb), \
+                 patch("tui.subprocess.Popen") as launch:
+                child = launch.return_value.__enter__.return_value
+                child.stdout = []
+                child.wait.return_value = 0
+                self.assertEqual(app._execute(command), 0)
+                self.assertEqual(launch.call_args.kwargs["env"]["ADB_PATH"], adb)
+                self.assertEqual(os.environ["ADB_PATH"], "")
+                self.assertIn("--list", launch.call_args.args[0])
+
     def test_windows_paid_step_pins_selected_account(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

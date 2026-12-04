@@ -23,7 +23,7 @@ def mock_dev(device_id, name="com.google.android.apps.subscriptions.red"):
 
 
 class OriginalFlowGuardrails(unittest.TestCase):
-    def test_plan_a_prerequisite_failure_reports_required_stage_without_opening_bridge(self):
+    def test_plan_a_missing_bundle_reports_a_failure_without_opening_checkout(self):
         from multiline_ultra import main
         from tui_core import cli_issue_outcome
 
@@ -42,7 +42,7 @@ class OriginalFlowGuardrails(unittest.TestCase):
                     "--expected-account", "selected@example.test", "--expected-device", "fixture-device",
                 ])
                 self.assertEqual(exit_code, 1)
-                bridge.assert_not_called()
+                bridge.return_value.__enter__.return_value.launch.assert_not_called()
                 self.assertFalse(state.exists())
                 self.assertEqual(json.loads(report.read_text(encoding="utf-8")),
                                  {"stage": stage, "status": code})
@@ -51,26 +51,39 @@ class OriginalFlowGuardrails(unittest.TestCase):
                 self.assertIn(required, outcome.title)
                 self.assertFalse(outcome.can_review)
 
-    def test_plan_a_changes_use_the_matching_bundle_without_a_stage_history(self):
+    def test_plan_a_changes_use_active_account_purchases_without_local_state(self):
         from multiline_ultra import BASE_SKU, GMAIL_SKU, ULTRA_SKU, StateStore, main
 
         cases = (("add-ultra", [BASE_SKU, GMAIL_SKU], BASE_SKU),
                  ("strip-base", [BASE_SKU, ULTRA_SKU], ULTRA_SKU))
         for stage, products, retained in cases:
             with self.subTest(stage=stage), tempfile.TemporaryDirectory() as directory, \
-                    patch("multiline_ultra.FridaBridge"), \
-                    patch("multiline_ultra.StageController") as controller, \
+                    patch("multiline_ultra.FridaBridge") as fake_bridge, \
+                    patch("multiline_ultra.manual_confirm", return_value=True), \
                     patch("multiline_ultra.configure_console"):
                 state = Path(directory) / "state.json"
-                data = StateStore.empty()
-                data.update(products=products, latest_token="fixture", offer_tokens={retained: "fixture-offer"})
-                state.write_text(json.dumps(data), encoding="utf-8")
+                bridge = fake_bridge.return_value.__enter__.return_value
+                bridge.expected_account = "selected@example.test"
+                existing = {"products": products, "purchaseState": 1, "purchaseToken": "fixture-existing"}
+                changed = {"products": [BASE_SKU, ULTRA_SKU] if stage == "add-ultra" else [ULTRA_SKU],
+                           "purchaseState": 1, "purchaseToken": "fixture-changed"}
+                stale = dict(existing, purchaseToken="fixture-stale")
+                bridge.verify.side_effect = [[existing, stale], [changed]]
+                bridge.active_purchases.return_value = [existing]
+                bridge.query.return_value = [{
+                    "product": ULTRA_SKU, "token": "fixture-ultra",
+                    "phases": [{"period": "P1M", "micros": 1000}],
+                }]
+                bridge.launch.return_value = {"code": 0}
                 report = Path(directory) / "result.json"
                 self.assertEqual(main([
                     "--stage", stage, "--state", str(state), "--result-file", str(report),
                     "--expected-account", "selected@example.test", "--expected-device", "fixture-device",
                 ]), 0)
-                controller.return_value.run.assert_called_once_with(stage)
+                message, = bridge.launch.call_args.args
+                self.assertEqual(message["oldToken"], "fixture-existing")
+                self.assertEqual(message["items"][0], {"product": retained, "keep": True})
+                self.assertEqual(StateStore(state).load()["last_stage"], stage)
 
     def test_plan_a_change_checks_that_the_existing_purchase_matches_before_checkout(self):
         from multiline_ultra import BASE_SKU, GMAIL_SKU, ULTRA_SKU, StageController, StagePrerequisiteError
@@ -86,11 +99,18 @@ class OriginalFlowGuardrails(unittest.TestCase):
             "product": ULTRA_SKU, "token": "fixture-ultra",
             "phases": [{"period": "P1M", "micros": 1000}],
         }]
-        for purchases in ([], [{"purchaseToken": "fixture", "purchaseState": 0,
-                                "products": [BASE_SKU, GMAIL_SKU]}],
-                          [{"purchaseToken": "fixture", "purchaseState": 1, "products": [BASE_SKU]}]):
-            with self.subTest(purchases=purchases):
+        existing = {"purchaseToken": "fixture", "purchaseState": 1, "products": [BASE_SKU, GMAIL_SKU]}
+        second = dict(existing, purchaseToken="fixture-two")
+        bridge.expected_account = "selected@example.test"
+        for purchases, active in (
+                ([], [existing]),
+                ([existing], []),
+                ([existing], [dict(existing, purchaseState=2)]),
+                ([dict(existing, products=[BASE_SKU])], [existing]),
+                ([existing, second], [existing, second])):
+            with self.subTest(purchases=purchases, active=active):
                 bridge.verify.return_value = purchases
+                bridge.active_purchases.return_value = active
                 with self.assertRaises(StagePrerequisiteError):
                     StageController(bridge, store, MagicMock()).run("add-ultra")
                 bridge.launch.assert_not_called()

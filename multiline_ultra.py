@@ -25,6 +25,10 @@ STAGE_INSPECT = "inspect"
 BASE_SKU = "g1.30gb"
 GMAIL_SKU = "g1.workspace_addon"
 ULTRA_SKU = "g1.ai.pro"
+BUNDLES_TO_CHANGE = {
+    STAGE_ADD_ULTRA: {BASE_SKU, GMAIL_SKU},
+    STAGE_STRIP_BASE: {BASE_SKU, ULTRA_SKU},
+}
 WITHOUT_PRORATION = 3
 DEFAULT_STATE_PATH = "multiline-ultra-report/plan-a-state.json"
 DEFAULT_BILLING_MODULE = "/data/local/tmp/module_910.apk"
@@ -144,10 +148,8 @@ class StateStore:
         return state
 
 
-def build_launch_message(stage, offers, state):
+def build_launch_message(stage, offers, old_token=""):
     """Build the Frida launch message for the selected Plan A stage."""
-    saved_tokens = state.get("offer_tokens") or {}
-    old_token = "" if stage == STAGE_INITIAL else state.get("latest_token") or ""
     if stage != STAGE_INITIAL and not old_token:
         raise StateError("The existing purchase reference is missing.")
 
@@ -157,11 +159,8 @@ def build_launch_message(stage, offers, state):
             {"product": GMAIL_SKU, "offerToken": select_regular_offer(offers, GMAIL_SKU)["token"], "keep": False},
         ]
     elif stage == STAGE_ADD_ULTRA:
-        base_token = saved_tokens.get(BASE_SKU)
-        if not base_token:
-            raise StateError("The original 30 GB offer reference is missing.")
         items = [
-            {"product": BASE_SKU, "offerToken": base_token, "keep": True},
+            {"product": BASE_SKU, "keep": True},
             {
                 "product": ULTRA_SKU,
                 "offerToken": select_regular_offer(offers, ULTRA_SKU)["token"],
@@ -171,11 +170,8 @@ def build_launch_message(stage, offers, state):
             },
         ]
     elif stage == STAGE_STRIP_BASE:
-        ultra_token = saved_tokens.get(ULTRA_SKU)
-        if not ultra_token:
-            raise StateError("The original Ultra offer reference is missing.")
         # Ultra is already subscribed; do not buy it again. KEEP_EXISTING keeps only Ultra.
-        items = [{"product": ULTRA_SKU, "offerToken": ultra_token, "keep": True}]
+        items = [{"product": ULTRA_SKU, "keep": True}]
     else:
         raise ValueError("Unsupported checkout stage: %s" % stage)
 
@@ -575,18 +571,13 @@ def products_for_query(stage):
     return [BASE_SKU, GMAIL_SKU, ULTRA_SKU]
 
 
-def validate_stage_state(stage, state):
-    prerequisites = {
-        STAGE_ADD_ULTRA: ({BASE_SKU, GMAIL_SKU}, BASE_SKU),
-        STAGE_STRIP_BASE: ({BASE_SKU, ULTRA_SKU}, ULTRA_SKU),
+def matching_bundle_tokens(purchases, stage):
+    return {
+        row["purchaseToken"] for row in purchases
+        if isinstance(row.get("purchaseToken"), str) and row["purchaseToken"]
+        and row.get("purchaseState") == 1
+        and set(row.get("products") or []) == BUNDLES_TO_CHANGE[stage]
     }
-    if stage not in prerequisites:
-        return
-    expected_products, retained_product = prerequisites[stage]
-    if (set(state.get("products") or []) != expected_products
-            or not state.get("latest_token")
-            or not (state.get("offer_tokens") or {}).get(retained_product)):
-        raise StagePrerequisiteError(stage)
 
 
 class StageController:
@@ -599,18 +590,20 @@ class StageController:
 
     def run(self, stage):
         state = self.store.load()
-        validate_stage_state(stage, state)
-        offers = self.bridge.query(products_for_query(stage))
-        message = build_launch_message(stage, offers, state)
         purchases = self.bridge.verify()
+        old_token = ""
+        if stage in BUNDLES_TO_CHANGE:
+            matches = matching_bundle_tokens(purchases, stage)
+            if matches:
+                matches &= matching_bundle_tokens(self.bridge.active_purchases(), stage)
+            if not self.bridge.expected_account:
+                matches &= {state["latest_token"]}
+            if len(matches) != 1:
+                raise StagePrerequisiteError(stage)
+            old_token = next(iter(matches))
+        offers = self.bridge.query(products_for_query(stage))
+        message = build_launch_message(stage, offers, old_token)
         previous_tokens = {row.get("purchaseToken") for row in purchases if row.get("purchaseToken")}
-        if message["oldToken"] and not any(
-            row.get("purchaseToken") == message["oldToken"]
-            and row.get("purchaseState") == 1
-            and set(row.get("products") or []) == set(state["products"])
-            for row in purchases
-        ):
-            raise StagePrerequisiteError(stage)
         previous_tokens.add(message["oldToken"])
         launched = self.bridge.launch(message)
         if launched.get("code") != 0:
@@ -634,7 +627,7 @@ class StageController:
         if not can_advance(launched, purchase):
             raise StateError("Google Play did not return a purchase matching this change. Check your subscriptions before retrying.")
 
-        offer_tokens = {row["product"]: row["offerToken"] for row in message["items"]}
+        offer_tokens = {row["product"]: row["offerToken"] for row in message["items"] if "offerToken" in row}
         self.store.record(purchase, offer_tokens, stage)
         return purchase
 
@@ -834,6 +827,17 @@ class FridaBridge:
             raise StateError("The Android device is not connected.")
         return query_library_purchases(self.device, self.expected_account)
 
+    def active_purchases(self):
+        self.events.setdefault("purchases", threading.Event()).clear()
+        self.payloads.pop("purchases", None)
+        self.payloads.pop("error", None)
+        self.script.post({"type": "command", "action": "verify"})
+        result = self._wait("purchases")
+        rows = result.get("rows")
+        if result.get("code") != 0 or not isinstance(rows, list):
+            raise StateError("Google Play could not list active subscriptions.")
+        return rows
+
 
 def print_offers(rows):
     for row in rows:
@@ -941,8 +945,6 @@ def main(argv=None):
     stem = Path(args.state).stem
     email = args.expected_account or (stem.replace("_", "@", 1).replace("_", ".") if stem != "plan-a-state" else "")
     try:
-        if args.stage in (STAGE_ADD_ULTRA, STAGE_STRIP_BASE):
-            validate_stage_state(args.stage, store.load())
         with FridaBridge(timeout=args.timeout, frida_port=args.frida_port,
                          billing_module=args.billing_module,
                          billing_module_source=args.billing_module_source,

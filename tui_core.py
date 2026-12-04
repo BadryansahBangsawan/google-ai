@@ -348,19 +348,6 @@ def plan_a_state_path(repo: Path, account: str) -> Path:
     return repo / "multiline-ultra-report" / f"account-{digest}.json"
 
 
-def plan_a_step_three_warning(repo: Path, account: str) -> Outcome | None:
-    from multiline_ultra import STAGE_ADD_ULTRA, StagePrerequisiteError, StateError, StateStore, validate_stage_state
-
-    try:
-        validate_stage_state(STAGE_ADD_ULTRA, StateStore(plan_a_state_path(repo, account)).load())
-    except StagePrerequisiteError as error:
-        return cli_issue_outcome([f"EPLUS_ISSUE:{error.issue}"], 3)
-    except StateError:
-        return Outcome("plan_a_state_unreadable", "Could not read the saved purchase details",
-                       "Check Google Play subscriptions and payment history on this account before retrying.")
-    return None
-
-
 def command_for_step(step: int, repo: Path, shell: str | None = None,
                      account: str | None = None, device: str | None = None) -> list[str]:
     validate_step(step)

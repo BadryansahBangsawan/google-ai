@@ -31,7 +31,7 @@ from textual.widgets import Button, Footer, Header, Link, RichLog, Select, Stati
 from offer_discovery import parse_step1, offer_details
 from tui_core import STAGES, Outcome, command_for_step, mask_email, account_picker_options, redact_diagnostic, \
     needs_setup, outcome_for_stage, read_fresh_report, cli_issue_outcome, \
-    readable_issue_line, report_summary, safe_launch_diagnostic, validate_step, plan_a_step_three_warning
+    readable_issue_line, report_summary, safe_launch_diagnostic, validate_step
 from device_diagnostics import (
     ConnectionDiagnosis, ConnectionStatus, inspect_connection, locate_adb, open_google_one_listing, poll_connection,
 )
@@ -1338,10 +1338,6 @@ class GoogleAITUI(App[None]):
                     "due today, renewal price and renewal date before confirming.")
         if step >= 2 and account:
             message += f" Expected account: {mask_email(account)}. Check the checkout account."
-        if step == 3 and account:
-            warning = plan_a_step_three_warning(self.repo, account)
-            if warning:
-                message = f"{warning.title}. {warning.instruction}\n\n{message}"
         if previous_verified:
             message = ("Confirm the previous stage ACTUALLY changed the Google Play "
                        "subscription/renewal date. " + message)

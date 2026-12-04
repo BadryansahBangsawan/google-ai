@@ -188,6 +188,7 @@ class CoreTests(unittest.TestCase):
             root = Path(folder)
             (root / "run-all.ps1").touch()
             (root / "macos_runner.py").touch()
+            (root / "ultra0.py").touch()
             for platform in ("win32", "linux", "darwin"):
                 shell = "pwsh" if platform == "win32" else None
                 for step, stage in enumerate((None, None, "initial", "add-ultra", "strip-base")):
@@ -357,6 +358,7 @@ class AccountCommandTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "run-all.ps1").touch()
+            (root / "ultra0.py").touch()
             with patch("tui_core.sys.platform", "win32"):
                 cmd = command_for_step(3, root, shell="powershell.exe",
                                        account="selected@example.com")

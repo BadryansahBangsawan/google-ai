@@ -1476,6 +1476,27 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                             ))
                         self.assertNotIsInstance(app.screen, Approval)
 
+    async def test_step_two_reports_unresponsive_android_instead_of_account_failure(self):
+        from textual.widgets import Button
+        from tui import GoogleAITUI, SetupNotice
+
+        with tempfile.TemporaryDirectory() as directory:
+            app = GoogleAITUI(repo=Path(directory))
+            app.windows_mode = True
+            with patch.object(app, "_poll_connection"), \
+                    patch.object(app, "_read_checkout_profile"), \
+                    patch.object(app, "_start") as start:
+                async with app.run_test(size=(90, 20)) as pilot:
+                    await pilot.pause()
+                    self.assertTrue(await pilot.click("#review_step2"))
+                    app._checkout_profile_ready(2, False, False, {"status": "adb_shell_unresponsive"})
+                    await pilot.pause()
+                    self.assertIsInstance(app.screen, SetupNotice)
+                    self.assertIn("Restart the Android instance", app.screen.instruction)
+                    start.assert_not_called()
+                    await pilot.click("#notice_close")
+                    self.assertFalse(app.query_one("#review_step2", Button).disabled)
+
     async def test_quick_check_starts_readonly_step_without_approval(self):
         from textual.widgets import Button
         from tui import GoogleAITUI

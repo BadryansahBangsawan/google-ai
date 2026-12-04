@@ -1220,7 +1220,9 @@ class GoogleAITUI(App[None]):
     def _read_checkout_profile(self, step: int, sequence: bool, previous_verified: bool) -> None:
         try:
             data = json.loads(self._account_runtime_value("active-play-profile"))
-        except (OSError, RuntimeError, ValueError, subprocess.TimeoutExpired):
+        except subprocess.TimeoutExpired:
+            data = {"status": "lookup_timeout"}
+        except (OSError, RuntimeError, ValueError):
             data = None
         self.call_from_thread(self._checkout_profile_ready, step, sequence, previous_verified, data)
 
@@ -1256,9 +1258,24 @@ class GoogleAITUI(App[None]):
             "device_missing": ("Android is not connected", "Start MuMu and connect the intended device over ADB."),
             "device_ambiguous": ("Multiple Android devices are connected", "Leave the intended device connected and retry."),
             "adb_missing": ("ADB is unavailable", "Run Diagnose Android connection and check the ADB installation."),
+            "adb_error": ("Could not query ADB", "Run Diagnose Android connection, then retry the selected step."),
+            "adb_shell_unresponsive": (
+                "Android is not responding over ADB",
+                "ADB lists the device, but Android is not responding to shell commands. "
+                "Restart the Android instance, wait for the home screen to load, then retry the selected step.",
+            ),
+            "ui_capture_failed": (
+                "Could not read the Android screen",
+                "Unlock Android, open Google Play and dismiss any system dialogs. Retry the selected step "
+                "once Google Play is visible. If the error persists, restart the Android instance.",
+            ),
+            "lookup_timeout": (
+                "Google Play account lookup timed out",
+                "Open Google Play and wait for the home screen to load. Then retry the selected step.",
+            ),
         }.get(status if isinstance(status, str) else "", (
             "Could not identify the active Play account",
-            "Open the intended profile in Google Play on Android and retry this step.",
+            "On Android, select the intended account in Google Play, close the profile menu, then retry this step.",
         ))
         self._set_status(title)
         self._set_message(guidance)

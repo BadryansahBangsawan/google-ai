@@ -1886,12 +1886,12 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_step_click_requires_approval_before_subprocess(self):
         from multiline_ultra import BASE_SKU, GMAIL_SKU, StateStore
-        from tui import GoogleAITUI, Approval, SetupNotice
+        from tui import GoogleAITUI, Approval
         from tui_core import plan_a_state_path
 
         with tempfile.TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory), selected_step=3)
-            with patch("tui.subprocess.Popen") as popen:
+            with patch.object(app, "_poll_connection"), patch.object(app, "_start") as start:
                 async with app.run_test(size=(110, 35)) as pilot:
                     app._offer_check_ready = True
                     app._offer_ready_account = "selected@example.test"
@@ -1901,10 +1901,12 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     await pilot.pause()
                     await pilot.click("#run")
                     await pilot.pause()
-                    self.assertIsInstance(app.screen, SetupNotice)
-                    self.assertEqual(app.screen.notice_title, "Step 3 requires a verified Step 2")
-                    popen.assert_not_called()
-                    await pilot.click("#notice_close")
+                    self.assertIsInstance(app.screen, Approval)
+                    self.assertIn("Step 3 requires a verified Step 2", app.screen.message_text)
+                    start.assert_not_called()
+                    await pilot.click("#approve")
+                    await pilot.pause()
+                    start.assert_called_once_with(3, False)
                     path = plan_a_state_path(Path(directory), "selected@example.test")
                     path.parent.mkdir()
                     state = StateStore.empty()
@@ -1913,9 +1915,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     await pilot.click("#run")
                     await pilot.pause()
                     self.assertIsInstance(app.screen, Approval)
+                    self.assertNotIn("Step 3 requires a verified Step 2", app.screen.message_text)
                     await pilot.click("#cancel")
                     await pilot.pause()
-                    popen.assert_not_called()
+                    start.assert_called_once_with(3, False)
 
     async def test_native_paid_steps_require_verified_identity_and_approval_not_catalogue(self):
         from textual.widgets import Button

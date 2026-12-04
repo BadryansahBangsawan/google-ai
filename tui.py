@@ -1162,7 +1162,7 @@ class GoogleAITUI(App[None]):
             hint = ("Offer browsing is optional. Each paid run checks the device, "
                     "Play account and offer before checkout.")
         if step == 3 and mode != "all":
-            hint = "Step 3 requires a verified Step 2 on the same Google Play account."
+            hint = "Step 3 checks the Step 2 purchase before changing the plan."
         self.query_one("#mode_hint", Static).update(hint)
 
     def action_toggle_advanced(self) -> None:
@@ -1319,13 +1319,6 @@ class GoogleAITUI(App[None]):
             self._set_status("Android device changed")
             self._set_message("Reconnect the intended device and retry the selected step. No checkout started.")
             return
-        if step == 3 and account:
-            warning = plan_a_step_three_warning(self.repo, account)
-            if warning:
-                self._set_status(warning.title)
-                self._set_message(warning.instruction)
-                self.push_screen(SetupNotice(warning.title, warning.instruction))
-                return
         if step == 2:
             title = "Review the 30 GB plan and Gmail add-on?"
             message = "Check that Google Play lists both items."
@@ -1345,6 +1338,10 @@ class GoogleAITUI(App[None]):
                     "due today, renewal price and renewal date before confirming.")
         if step >= 2 and account:
             message += f" Expected account: {mask_email(account)}. Check the checkout account."
+        if step == 3 and account:
+            warning = plan_a_step_three_warning(self.repo, account)
+            if warning:
+                message = f"{warning.title}. {warning.instruction}\n\n{message}"
         if previous_verified:
             message = ("Confirm the previous stage ACTUALLY changed the Google Play "
                        "subscription/renewal date. " + message)

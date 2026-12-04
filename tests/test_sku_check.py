@@ -270,7 +270,7 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
 
     async def test_secondary_sku_metadata_never_unlocks_optional_step(self):
         from tempfile import TemporaryDirectory
-        from textual.widgets import RichLog, Static
+        from textual.widgets import RichLog
         from tui import GoogleAITUI
 
         # The same exact offer identifier in a secondary scan must not
@@ -299,6 +299,7 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                 self.assertIn("PLAY ACCOUNT UNVERIFIED", rendered)
                 self.assertIn("6months-eft-ss-2026", rendered)
                 self.assertFalse(metadata["account_binding_verified"])
+
     async def test_sku_scan_requires_same_verified_step_one_identity(self):
         from tempfile import TemporaryDirectory
         from textual.widgets import RichLog

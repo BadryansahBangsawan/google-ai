@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
+<!-- Source README.md git-blob: 29674bcb1f1aac75c8bac202e07783543276b5b7 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
@@ -12,7 +12,7 @@
 
 ![Interface ePlus AI Toolkit](images/terminal-ui-overview.png)
 
-*Dernière interface générée par la CI. [Voir toutes les captures du terminal](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). Les comptes, offres et résultats de paiement sont simulés ; aucun paiement réel n’a été effectué.*
+*Tableau de bord de démarrage actuel avec Settings, Ultra et Pro. [Voir les aperçus du terminal CI de cette version](https://github.com/hoangsvit/google-ai/pull/125#issuecomment-7419337766). Les aperçus CI utilisent des comptes, des offres et des résultats de paiement simulés ; aucun paiement réel n’a été effectué dans la CI.*
 
 > [!CAUTION]
 > **Projet non officiel. Des frais peuvent s’appliquer.** Les étapes 2 à 4 du tableau de bord ouvrent la page de paiement Google Play pour une confirmation manuelle. L’ancienne interface Pro en ligne de commande (étapes 2–5) peut appuyer automatiquement sur **Subscribe** après ses vérifications. Contrôlez le compte, le montant dû aujourd’hui, le prix et la date de renouvellement dans Google Play. Une offre affichée ou un message de paiement ne suffit pas à confirmer un abonnement.

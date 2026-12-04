@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: c2c65842c705710b131bb60a0664370d3fcc4903 -->
+<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -135,29 +135,42 @@ sh run-linux.sh
 
 ステップの実行中は、**Check Device & Offers**、**Run**、実行モードやステップの切り替えを一時的に無効にし、複数の処理が同時に始まらないようにします。Step 0 ではローカル設定が変更される場合があります。Step 1 は購入を開始しませんが、事前準備で ADB / Frida の設定が変わることがあります。次に進む前に Google Play で結果を確認してください。**Stop や Exit では、送信済みの決済を取り消せません。**
 
-**Check Device & Offers** を押すと **Step 1 — Available offers** が実行され、オファーを照会します。**購入処理は開始しません**。**Live Status** と **Show technical details** で進行状況を確認します。ログ更新が 30 秒ない場合の警告は、フリーズの確定ではありません。
+**Check Device & Offers** を押すと **Step 1 — Available offers** が実行され、オファーを照会します。**購入処理は開始しません**。**Live Status** と **Technical details** で進行状況を確認します。ログ更新が 30 秒ない場合の警告は、フリーズの確定ではありません。
 
 ダッシュボードで **Check Device & Offers** を選ぶと、`g1.30gb`、`g1.workspace_addon`、`g1.ai.pro` を読み取り専用で一度だけ照会します。Google Play が返した、料金設定が 1 段階の有料月額プランを一覧で確認できます。一覧はスクロールできます。中止を要求するには **Stop check** または Exit を選んでください。一覧表示は利用資格の確認や決済の許可を意味しません。[SKU 照会](docs/SKU-EXPLORER.md)を参照してください。
 
 画面が待機中は、既存の ADB 接続を約5秒ごとに確認します。ADB または Android 端末が見つからない場合は、対処方法をポップアップで案内します。確認は自動的に続き、端末の状態が更新されますが、再接続だけで決済ステップは解除されません。ステップ実行中や別のダイアログ表示中は監視を一時停止します。バックグラウンドでのインストールや端末への接続は行いませんが、`adb devices` により PC 上の ADB サーバーが起動する場合があります。
 
-Windows で **Check Device & Offers** を実行すると ADB を探し、必要に応じて公式の Android SDK Platform-Tools のダウンロードを試みます。ダウンロードやインストールに失敗した場合は **Show technical details** を確認してください。macOS では Mac 向けの手順で Platform-Tools をインストールします。MuMu は別途インストールして起動し、root と ADB デバッグを有効にして、Google Play と Google One にログインしてください。
+Windows で **Check Device & Offers** を実行すると ADB を探し、必要に応じて公式の Android SDK Platform-Tools のダウンロードを試みます。ダウンロードやインストールに失敗した場合は **Technical details** を確認してください。macOS では Mac 向けの手順で Platform-Tools をインストールします。MuMu は別途インストールして起動し、root と ADB デバッグを有効にして、Google Play と Google One にログインしてください。
 
-Windows では、ホーム画面の **Run Step 2** を押すと、30 GB プランと Gmail アドオンの確認画面が開きます。**Check Device & Offers** は任意です。Step 3 または Step 4 は **Choose another step** から選びます。 承認画面には現在の Play アカウントが表示されます。別のアカウントを指定する場合は **Choose account** を使います。ツールは決済画面を開く前に端末、現在の Play アカウント、対象プランを確認します。
+### プランの選び方：Ultra と Pro
+
+ダッシュボードにはプラン用のタブが 2 つあります。**Ultra** は 3 つの保護されたステップで既存のサブスクリプションを変更します。**Pro** は 1 ステップのみで、最初の料金フェーズが 0 円の Google AI Pro オファーをまとめた Google Play のチェックアウトを 1 つ開きます。提供状況、料金、サブスクリプションの有効化は、必ず Google Play で別途確認してください。
+
+| | **Ultra** | **Pro** |
+|---|---|---|
+| ダッシュボードのタブ | **Ultra**：3 ステップ（CLI と履歴では Step 2–4） | **Pro**：1 ステップ、**Stack free trials → checkout** |
+| できること | **30 GB + Gmail Add-on** から始め、Gmail Add-on を **Ultra** に置き換え、その後 **30 GB** を削除します | 最初のフェーズが 0 円の Pro オファーを検索し、すべてを選択した状態のチェックアウトを **1 つ** 開きます |
+| 必要な金額 | 実際のサブスクリプション料金が発生します。文書上の初回バンドルは US$3.08 です（この README の冒頭を参照） | Google が確認できるよう、カードに少なくとも約 **US$1** の残高が必要です（プロジェクト管理者の報告。金額と扱いは Google が決定します） |
+| チェックアウトの前 | ステップごとに個別の承認が必要です | Google One と Google Pay が開いていれば閉じ、有効な Play アカウントを読み取り、検索したうえで、オファー一覧付きの個別承認を求めます |
+| 最終確認 | Google Play で確認します | Google Play で **Subscribe** を自分で押します。ツールが代わりに押すことはありません |
+| アカウント | 2 番目と 3 番目のステップには一致する購入が必要です | 有効な Google One サブスクリプションがないこと（手順作者のメモによる。ツールは確認しません） |
+| 更新 | Google Play の規定に従います | オファーごとに別々に更新されます。不要なものは終了前に Google Play で解約してください |
+| 結果 | Google Play で確認してください | Google Play で確認してください。トライアル期間は加算されず、対象になることも保証されません |
+
+どちらのタブも、利用資格、無料での登録、返金を保証するものではありません。Pro の手順は、実際の Windows・macOS・Linux 端末や本番の Google Play ではまだ検証されていません。
+
+**Settings** では端末とオファーを、**Pro** では無料トライアルのオファーをまとめて 1 回のチェックアウトにできます。**Ultra** の進捗欄では実行中のステップが強調されます。Google Play で結果を確認した後に **Verified** が表示されます。上部には現地時刻、右下には **Support** リンクがあります。作者情報の確認やツールの再読み込みは **Help** から行えます。
+
+Windows では、**Ultra** を開き、Step 1、2、3 のいずれか（コマンドラインと履歴では Step 2–4）を選んで **Run this step** を押します。**Check Device & Offers** は任意です。確認画面には現在の Play アカウントが表示されます。別のアカウントを指定する場合は **Choose account** を使います。ツールは決済画面を開く前に、端末、現在の Play アカウント、対象プランを確認します。
 
 Step 2、3、4 は個別に実行できます。Step 3 には選択した Play アカウントの **30 GB + Gmail アドオン**、Step 4 には **30 GB + Ultra** の購入が必要です。30 GB の削除が更新日まで延期される場合があります。ツール外で購入したプランも、選択したアカウントの Google Play 購入記録と一致すれば利用できます。
 
 **Due today**、**Upcoming charges** と適用日をそれぞれ確認してください。Google Play で手動で確定した後、**Check subscription** で結果を確認します。処理中の支払いがある場合は、再試行する前に注文の状況を確認してください。
 
-**Choose another step** のモード：
+**Ultra** のモード：
 
-初期設定では選択したステップだけを実行します。ガイド付きの連続実行モードは **Choose another step** 内のステップ一覧の最後にある **More run options…** を選ぶと表示されます。
-
-| モード | 動作 |
-| --- | --- |
-| **Stop after this step** | 選択した Step 0〜4 だけを実行します。 |
-| **Offer the next step** | 選択した Step 2〜5 から確認付きのフローを開始 |
-| **Start at Step 2** | Step 2 から Step 4 まで順番に案内します。 |
+**Run this step** は選択したステップだけを実行します。ランチャーからガイド付きモードで開いた場合は、**Start sequence** で選択中の Ultra ステップから開始します。
 
 | Step | 内容 | リスク |
 | --- | --- | --- |
@@ -175,15 +188,15 @@ TUI では**購入ステップごとに明示的な承認**が必要です。チ
 
 Device 欄には、取得できた Android のバージョン、SDK、ABI、ADB 接続情報が表示されます。マウスを重ねると詳細を確認できます。Account 欄の横にある **Choose account** は Android にログイン済みのアカウントを一覧表示します。Play Store と Google One の両方で目的のアカウントを選び、実行したいステップを再試行してください。Play Store が使用中のプロフィールのメールアドレスを明示している場合、その情報で識別します。
 
-**Live Status** に進行状況と経過時間が表示されます。**Show technical details** でログを開き、**Run this step** で選択したステップを実行します。
+**Live Status** に進行状況と経過時間が表示されます。**Technical details** でログを開き、**Run this step** で選択したステップを実行します。
 
 Windows では、操作する MuMu インスタンスだけを ADB で接続し、**Choose account** を開き、**Remove account in Android** を選びます。Android の設定画面で対象のアカウントを選び、**アカウントを削除**を確定します。そのインスタンスからアカウントと同期済みのデータが削除されます。定期購入は Google Play で別途管理します。ダッシュボードに戻り、**Done managing** を選んでから、使用するアカウントで Step 1 を実行してください。PowerShell を使う場合は、実行中のステップが完了してからダッシュボードを閉じ、`adb devices` で確認したシリアル番号を指定して `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>` を実行します。
 
-**Recent history** は実行開始、結果、**Verified in Google Play → Next** の操作を `logs/stage-history/` に保存します。起動時に最新の履歴が表示されます。アカウントを選ぶと、そのアカウントの履歴を確認できます。**↺** は実行を試みたステップです。契約内容は Google Play で確認してください。
+**Activity history** は実行開始、結果、**Verified in Google Play → Next** の操作を `logs/stage-history/` に保存します。起動時に最新の履歴が表示されます。アカウントを選ぶと、そのアカウントの履歴を確認できます。**↺** は実行を試みたステップです。契約内容は Google Play で確認してください。
 
 起動時に Android 端末が未接続の場合や、待機中に接続が切れた場合に通知が表示されます。閉じた通知は、接続状態が変わるまで再表示されません。
 
-接続切れの画面には **Retry connection** があり、処理中は **Retrying…** と経過秒数を表示します。**Got it** で閉じられます。Windows ではローカルのエミュレーターへの再接続を試みます。ステップ開始時に ADB 端末が見つからない場合も同様です。参照処理でアプリが起動しない場合は一度だけ再起動を試みます。失敗した場合は MuMu を閉じて開き直し、Android の起動完了後に Step 1 を再実行してください。Windows の ダッシュボードでは、Step 1〜4 で Google Play Store と Google One を開き直してから、特典の照会や契約変更を始めます。**Reload toolkit** は処理待機中の画面をローカルのコードで再起動し、新しいセッションを開始します。
+接続切れの画面には **Retry connection** があり、処理中は **Retrying…** と経過秒数を表示します。**Got it** で閉じられます。Windows ではローカルのエミュレーターへの再接続を試みます。ステップ開始時に ADB 端末が見つからない場合も同様です。参照処理でアプリが起動しない場合は一度だけ再起動を試みます。失敗した場合は MuMu を閉じて開き直し、Android の起動完了後に Step 1 を再実行してください。Windows の ダッシュボードでは、Step 1〜4 で Google Play Store と Google One を開き直してから、特典の照会や契約変更を始めます。**Reload** は処理待機中の画面をローカルのコードで再起動し、新しいセッションを開始します。
 
 ## 4. 旧コマンドライン
 

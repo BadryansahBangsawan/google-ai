@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: c2c65842c705710b131bb60a0664370d3fcc4903 -->
+<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -135,31 +135,44 @@ Dùng phiên bản có tệp `run-linux.sh`. Tập lệnh mở giao diện và c
 
 ## 3. Sử dụng giao diện
 
-Nhấn **Check Device & Offers** để chạy **Step 1 — Available offers** và kiểm tra ưu đãi mà **không bắt đầu thanh toán**. Bạn có thể theo dõi tiến trình tại **Live Status**, chọn **Show technical details** để xem thông tin kỹ thuật và kiểm tra đúng tài khoản trong Google Play. Nếu 30 giây không có thông báo mới, công cụ sẽ cảnh báo; điều đó **chưa có nghĩa là chương trình đã bị treo**.
+Nhấn **Check Device & Offers** để chạy **Step 1 — Available offers** và kiểm tra ưu đãi mà **không bắt đầu thanh toán**. Bạn có thể theo dõi tiến trình tại **Live Status**, chọn **Technical details** để xem thông tin kỹ thuật và kiểm tra đúng tài khoản trong Google Play. Nếu 30 giây không có thông báo mới, công cụ sẽ cảnh báo; điều đó **chưa có nghĩa là chương trình đã bị treo**.
 
 Trong giao diện, **Check Device & Offers** chạy một lượt truy vấn chỉ đọc cho `g1.30gb`, `g1.workspace_addon` và `g1.ai.pro`. Kết quả hiển thị các gói trả phí theo tháng có một kỳ giá do Google Play trả về. Cuộn danh sách để xem chi tiết. Dùng **Stop check** hoặc Exit để yêu cầu dừng. Việc gói xuất hiện trong danh sách không xác nhận tài khoản đủ điều kiện hay cho phép thanh toán. Xem [kiểm tra SKU](docs/SKU-EXPLORER.md).
 
-Step 1 không mua hàng, nhưng quá trình chuẩn bị vẫn có thể tải hoặc sửa ADB/Frida và thay đổi cấu hình máy ảo hoặc mạng. **Step 0 — Environment cũng có thể thay đổi môi trường trên máy**, nên không được xem là thao tác hoàn toàn chỉ đọc. Thanh bên hiển thị Step 0–4; thông tin trong Android Device và Google Account được lấy từ kết quả thực tế, đồng thời che bớt dữ liệu nhận dạng tài khoản. Những terminal có hỗ trợ liên kết sẽ cho phép mở trang của tác giả gốc và người duy trì.
+Step 1 không mua hàng, nhưng quá trình chuẩn bị vẫn có thể tải hoặc sửa ADB/Frida và thay đổi cấu hình máy ảo hoặc mạng. **Step 0 — Environment cũng có thể thay đổi môi trường trên máy**, nên không được xem là thao tác hoàn toàn chỉ đọc. Thông tin thiết bị và tài khoản lấy từ kết quả thực tế và che bớt dữ liệu nhận dạng tài khoản. Những terminal có hỗ trợ liên kết sẽ cho phép mở trang của tác giả gốc và người duy trì.
 
 Khi giao diện đang rảnh, công cụ kiểm tra các kết nối ADB hiện có khoảng 5 giây/lần. Nếu không tìm thấy ADB hoặc thiết bị Android, popup sẽ hướng dẫn cách xử lý. Công cụ tiếp tục kiểm tra và cập nhật trạng thái thiết bị; kết nối lại không tự mở khóa bước thanh toán. Việc theo dõi tạm dừng khi một bước đang chạy hoặc có hộp thoại khác. Công cụ không cài hay tự kết nối thiết bị ở chế độ nền, dù lệnh `adb devices` có thể khởi động máy chủ ADB trên máy tính.
 
-Trên Windows, khi chạy **Check Device & Offers**, công cụ tìm ADB và thử tải Android SDK Platform-Tools chính thức nếu cần. Quá trình tải hoặc cài có thể thất bại; hãy xem **Show technical details** khi gặp lỗi. Trên macOS, cài Platform-Tools theo hướng dẫn dành cho Mac. Người dùng cần tự cài và mở MuMu, bật root và ADB debugging, rồi đăng nhập Google Play và Google One.
+Trên Windows, khi chạy **Check Device & Offers**, công cụ tìm ADB và thử tải Android SDK Platform-Tools chính thức nếu cần. Quá trình tải hoặc cài có thể thất bại; hãy xem **Technical details** khi gặp lỗi. Trên macOS, cài Platform-Tools theo hướng dẫn dành cho Mac. Người dùng cần tự cài và mở MuMu, bật root và ADB debugging, rồi đăng nhập Google Play và Google One.
 
-Trên Windows, bấm **Run Step 2** ngay trên màn hình chính để mở hộp xác nhận gói 30 GB và tiện ích Gmail. **Check Device & Offers** là tùy chọn. Để chạy Step 3 hoặc Step 4, mở **Choose another step**. Hộp phê duyệt hiển thị hồ sơ Play đang hoạt động. Dùng **Choose account** nếu muốn chỉ định hồ sơ khác. Toolkit kiểm tra thiết bị, tài khoản Play đang hoạt động và ưu đãi trước khi mở thanh toán.
+### Chọn gói — Ultra hay Pro
+
+Giao diện có hai tab gói. **Ultra** thay đổi gói đăng ký hiện có qua ba bước có kiểm soát. **Pro** chỉ có một bước, mở một màn hình thanh toán Google Play gồm các ưu đãi Google AI Pro có giai đoạn đầu giá 0. Bạn vẫn phải tự kiểm tra tình trạng khả dụng, giá và việc kích hoạt trong Google Play.
+
+| | **Ultra** | **Pro** |
+|---|---|---|
+| Tab trong giao diện | **Ultra** — ba bước (Step 2–4 trong CLI và lịch sử) | **Pro** — một bước, **Stack free trials → checkout** |
+| Chức năng | Bắt đầu từ **30 GB + Gmail Add-on**, đổi Gmail Add-on thành **Ultra**, rồi gỡ **30 GB** | Quét các ưu đãi Pro có giai đoạn đầu giá 0 và mở **một** màn hình thanh toán chọn sẵn tất cả |
+| Số tiền cần có | Phí đăng ký thật. Gói ban đầu theo tài liệu là US$3.08, như nêu ở đầu README này | Thẻ cần có ít nhất khoảng **US$1** để Google xác thực (theo người duy trì dự án; Google quyết định số tiền và cách xử lý khoản này) |
+| Trước khi thanh toán | Mỗi bước cần được duyệt riêng | Đóng Google One và Google Pay nếu đang mở, đọc tài khoản Play đang dùng, quét rồi hỏi duyệt riêng kèm danh sách ưu đãi |
+| Xác nhận cuối | Bạn xác nhận trong Google Play | Bạn tự bấm **Subscribe** trong Google Play; công cụ không bao giờ bấm thay |
+| Tài khoản | Cần có giao dịch khớp cho bước thứ hai và thứ ba | Không có gói Google One nào đang hoạt động (theo ghi chú của tác giả quy trình; công cụ không kiểm tra) |
+| Gia hạn | Theo Google Play | Mỗi ưu đãi gia hạn riêng; hãy hủy ưu đãi không cần trong Google Play trước khi hết hạn |
+| Kết quả | Kiểm tra trong Google Play | Kiểm tra trong Google Play; thời gian dùng thử không cộng dồn và không đảm bảo đủ điều kiện |
+
+Không tab nào đảm bảo đủ điều kiện, đăng ký miễn phí hay hoàn tiền. Quy trình Pro chưa được kiểm chứng trên thiết bị Windows, macOS, Linux thật hay Google Play thật.
+
+Mở **Settings** để kiểm tra thiết bị và ưu đãi, hoặc **Pro** để gộp các ưu đãi dùng thử vào một lần thanh toán. Trong **Ultra**, hàng trạng thái làm nổi bật bước đang chạy và chỉ hiện **Verified** sau khi bạn xác nhận trên Google Play. Đồng hồ địa phương nằm ở đầu màn hình, liên kết **Support** nằm ở góc dưới bên phải. Mở **Help** để xem thông tin tác giả hoặc tải lại công cụ.
+
+Trên Windows, mở tab **Ultra**, chọn bước 1, 2 hoặc 3 (tương ứng Step 2–4 trong dòng lệnh và lịch sử) rồi bấm **Run this step**. **Check Device & Offers** là tùy chọn. Hộp xác nhận hiển thị hồ sơ Play đang hoạt động. Dùng **Choose account** nếu muốn chọn hồ sơ khác. Công cụ kiểm tra thiết bị, tài khoản Play đang hoạt động và ưu đãi trước khi mở thanh toán.
 
 Chọn riêng Step 2, 3 hoặc 4 theo gói hiện có. Step 3 cần một giao dịch **30 GB + Gmail Add-on** trên đúng tài khoản Play. Step 4 cần **30 GB + Ultra** và có thể gỡ 30 GB vào ngày gia hạn. Toolkit có thể đối chiếu cả gói mua bên ngoài công cụ với bản ghi Google Play của tài khoản đã chọn.
 
 Kiểm tra riêng **Due today**, **Upcoming charges** và ngày hiệu lực. Sau khi tự xác nhận trong Google Play, bấm **Check subscription** để kiểm tra kết quả. Nếu giao dịch đang chờ, hãy xem trạng thái đơn trước khi thử lại.
 
-Mục **Choose another step** gồm:
+Mục **Ultra** gồm:
 
-Mặc định, công cụ chỉ chạy bước đã chọn. Trong **Choose another step**, chọn **More run options…** ở cuối danh sách bước để mở chế độ chạy tuần tự.
-
-| Chế độ | Chức năng |
-| --- | --- |
-| **Stop after this step** | Chỉ chạy bước đã chọn từ 0 đến 4. |
-| **Offer the next step** | Bắt đầu chuỗi có hướng dẫn từ Step 2–4 |
-| **Start at Step 2** | Chạy theo hướng dẫn từ Step 2 đến Step 4. |
+**Run this step** chỉ chạy bước đang chọn. Khi mở dashboard ở chế độ hướng dẫn từ trình khởi chạy, **Start sequence** bắt đầu chuỗi tại bước Ultra đang chọn.
 
 | Bước | Vai trò | Rủi ro |
 | --- | --- | --- |
@@ -179,15 +192,15 @@ Khi một bước đang chạy, các nút **Check Device & Offers**, **Run** và
 
 Ô Device hiển thị phiên bản Android, SDK, ABI và kết nối ADB khi đọc được; rê chuột để xem đầy đủ. **Choose account** nằm cạnh ô Account và liệt kê tài khoản đã đăng nhập trên Android. Chọn đúng hồ sơ trong Play Store và Google One rồi thử lại bước cần chạy. Công cụ dùng email hồ sơ đang hoạt động khi Play Store cung cấp thông tin rõ ràng.
 
-**Live Status** hiển thị trạng thái và thời gian chạy. **Show technical details** mở nhật ký, còn **Run this step** chạy bước bạn đã chọn.
+**Live Status** hiển thị trạng thái và thời gian chạy. **Technical details** mở nhật ký, còn **Run this step** chạy bước bạn đã chọn.
 
 Trên Windows, chỉ kết nối phiên MuMu cần dùng qua ADB rồi mở **Choose account** rồi bấm **Remove account in Android**. Trong phần cài đặt Android, chọn tài khoản rồi xác nhận **Xóa tài khoản**. Android sẽ gỡ tài khoản và dữ liệu đã đồng bộ khỏi phiên đó. Các gói đăng ký được quản lý riêng trong Google Play. Quay lại giao diện toolkit, bấm **Done managing** rồi chạy Step 1 cho tài khoản bạn muốn dùng. Nếu dùng PowerShell, hãy đợi bước đang chạy kết thúc, đóng giao diện rồi chạy `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>` với mã thiết bị từ `adb devices`.
 
-**Recent history** lưu các lần bắt đầu, kết quả và thao tác **Verified in Google Play → Next** tại `logs/stage-history/`. Khi mở lại công cụ, lịch sử gần nhất sẽ hiện. Chọn tài khoản để xem lịch sử của tài khoản đó. **↺** đánh dấu bước từng được thử. Hãy xác nhận gói trên Google Play.
+**Activity history** lưu các lần bắt đầu, kết quả và thao tác **Verified in Google Play → Next** tại `logs/stage-history/`. Khi mở lại công cụ, lịch sử gần nhất sẽ hiện. Chọn tài khoản để xem lịch sử của tài khoản đó. **↺** đánh dấu bước từng được thử. Hãy xác nhận gói trên Google Play.
 
 Khi mở toolkit mà chưa có thiết bị Android, hoặc khi kết nối bị mất lúc đang chờ, thông báo sẽ tự hiện. Sau khi bạn đóng, thông báo chỉ hiện lại khi trạng thái kết nối thay đổi.
 
-Popup mất kết nối có **Retry connection**, hiển thị **Retrying…** cùng số giây; **Got it** đóng popup. Trên Windows, nút thử nối lại máy ảo cục bộ; khi bắt đầu bước mà ADB chưa có thiết bị, công cụ cũng thử nối lại. Trong lượt tra cứu, nếu ứng dụng chưa khởi động, công cụ thử mở lại một lần. Nếu vẫn lỗi, đóng MuMu, mở lại, đợi Android khởi động xong rồi chạy Step 1. Trên giao diện của Windows, Step 1–4 mở lại cả Google Play Store và Google One trước khi tra cứu ưu đãi hoặc bắt đầu thay đổi gói. **Reload toolkit** nạp lại giao diện bằng code cục bộ khi rảnh và tạo phiên mới.
+Popup mất kết nối có **Retry connection**, hiển thị **Retrying…** cùng số giây; **Got it** đóng popup. Trên Windows, nút thử nối lại máy ảo cục bộ; khi bắt đầu bước mà ADB chưa có thiết bị, công cụ cũng thử nối lại. Trong lượt tra cứu, nếu ứng dụng chưa khởi động, công cụ thử mở lại một lần. Nếu vẫn lỗi, đóng MuMu, mở lại, đợi Android khởi động xong rồi chạy Step 1. Trên giao diện của Windows, Step 1–4 mở lại cả Google Play Store và Google One trước khi tra cứu ưu đãi hoặc bắt đầu thay đổi gói. **Reload** nạp lại giao diện bằng code cục bộ khi rảnh và tạo phiên mới.
 
 ## 4. Dòng lệnh cũ
 

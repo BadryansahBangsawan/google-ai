@@ -3,6 +3,7 @@
 import os
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tui import GoogleAITUI  # noqa: E402
@@ -29,7 +30,7 @@ class PreviewApp(GoogleAITUI):
         self.native_mode = self.linux_mode
         self.windows_mode = not self.native_mode
 
-    def _poll_connection(self):
+    def _poll_connection(self, startup=False):
         pass  # Never probe host devices from a screenshot run.
 
     def run_stage(self, step):
@@ -45,6 +46,7 @@ class PreviewApp(GoogleAITUI):
         raise RuntimeError("Real account lookups are disabled in terminal previews")
 
     def _preview_ready(self):
+        self._show_group("ultra")
         self._checked_device = "emulator-5554"
         self._connection_state = ConnectionStatus("connected", ("emulator-5554",))
         self._selected_account = self._verified_account = "preview.one@example.invalid"
@@ -117,10 +119,10 @@ class PreviewApp(GoogleAITUI):
             return
         if scenario == "direct_step_picker":
             # Direct step selection without a prior catalogue scan.
-            self.advanced_pressed()
+            self._show_group("ultra")
             self.query_one("#step", Select).value = 3
             self._update_run_mode()
-            # Display the real advanced hint in the same screenshot as Run.
+            # Display the step hint in the same screenshot as Run.
             self.call_after_refresh(lambda: self._reveal_step_control("#mode_hint"))
             return
         if scenario in ("sku_offers", "sku_missing", "sku_extra_steps"):
@@ -135,8 +137,8 @@ class PreviewApp(GoogleAITUI):
             self._offer_report = {"status": "listed" if offers else "offer_query_failed", "offers": offers}
             self.query_one("#offer_view").styles.height = 24
             self._render_offer_catalog()
-            self.query_one("#state", Static).update("Step 1 complete (SIMULATED)")
-            self.query_one("#activity", Static).update("Review the Plan A monthly plans below.")
+            self._set_status("Step 1 complete (SIMULATED)")
+            self._set_activity("Review the Plan A monthly plans below.")
             self.query_one("#status_panel").scroll_end(animate=False)
             return
         if scenario == "disconnected":
@@ -151,11 +153,12 @@ class PreviewApp(GoogleAITUI):
                 "offers": [{"id": "12months-eft", "micros": "0", "period": "P1Y"}],
             })
         elif scenario in {"step_picker", "linux_step_picker"}:
-            self.advanced_pressed()
+            self._show_group("ultra")
         elif scenario == "approval":
             self._preview_ready()
             self._confirm_stage(2, True)
         elif scenario == "review":
+            self._show_group("ultra")
             self._offer_check_ready = True
             self.sequence = True
             self.current_step = 2
@@ -163,4 +166,6 @@ class PreviewApp(GoogleAITUI):
                                      "Check Google Play subscriptions and renewal date.", True), {})
 
 
-PreviewApp(repo=Path(__file__).resolve().parents[2]).run()
+if __name__ == "__main__":
+    with TemporaryDirectory(prefix="eplus-terminal-preview-") as directory:
+        PreviewApp(repo=Path(directory)).run()

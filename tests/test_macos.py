@@ -184,10 +184,15 @@ class MacTuiTests(unittest.IsolatedAsyncioTestCase):
                 app = GoogleAITUI(repo=Path(temp), selected_step=3)
             with patch("tui.subprocess.Popen") as child:
                 async with app.run_test(size=(100, 30)) as pilot:
+                    await pilot.click("#tab_ultra")
+                    await pilot.pause()
                     self.assertEqual(app.query_one("#step", Select).value, 3)
-                    self.assertEqual([node.id for node in app.query("#workflow .workflow-step")],
-                                     [f"stage_{step}" for step in range(5)])
-                    self.assertFalse(app.query_one("#mode", Select).disabled)
+                    self.assertEqual([node.id for node in app.query("#progress Static")],
+                                     [f"stage_{step}" for step in range(2, 5)])
+                    self.assertEqual([node.id for node in app.query("#settings_group .workflow-step")],
+                                     ["stage_0", "stage_1"])
+                    self.assertFalse(app.query("#mode"))
+                    self.assertFalse(app.query_one("#step", Select).disabled)
                     self.assertFalse(app.busy)
                     await pilot.pause()
                 child.assert_not_called()

@@ -75,6 +75,25 @@ Nếu phiên bản mới nhất chạy từ source gặp lỗi, bạn có thể 
 
 ## 3. Sử dụng giao diện
 
+### Chọn gói — Ultra hay Pro
+
+Giao diện có hai tab gói. **Ultra** thay đổi gói đăng ký hiện có qua ba bước có kiểm soát. **Pro** chỉ có một bước, mở một màn hình thanh toán Google Play gồm các ưu đãi Google AI Pro có giai đoạn đầu giá 0. Bạn vẫn phải tự kiểm tra tình trạng khả dụng, giá và việc kích hoạt trong Google Play.
+
+| | **Ultra** | **Pro** |
+|---|---|---|
+| Tab trong giao diện | **Ultra** — ba bước (Step 2–4 trong CLI và lịch sử) | **Pro** — một bước, **Stack free trials → checkout** |
+| Chức năng | Bắt đầu từ **30 GB + Gmail Add-on**, đổi Gmail Add-on thành **Ultra**, rồi gỡ **30 GB** | Quét các ưu đãi Pro có giai đoạn đầu giá 0 và mở **một** màn hình thanh toán chọn sẵn tất cả |
+| Số tiền cần có | Phí đăng ký thật. Gói ban đầu theo tài liệu là US$3.08, như nêu ở đầu README này | Thẻ cần có ít nhất khoảng **US$1** để Google xác thực (theo người duy trì dự án; Google quyết định số tiền và cách xử lý khoản này) |
+| Trước khi thanh toán | Mỗi bước cần được duyệt riêng | Đóng Google One và Google Pay nếu đang mở, đọc tài khoản Play đang dùng, quét rồi hỏi duyệt riêng kèm danh sách ưu đãi |
+| Xác nhận cuối | Bạn xác nhận trong Google Play | Bạn tự bấm **Subscribe** trong Google Play; công cụ không bao giờ bấm thay |
+| Tài khoản | Cần có giao dịch khớp cho bước thứ hai và thứ ba | Không có gói Google One nào đang hoạt động (theo ghi chú của tác giả quy trình; công cụ không kiểm tra) |
+| Gia hạn | Theo Google Play | Mỗi ưu đãi gia hạn riêng; hãy hủy ưu đãi không cần trong Google Play trước khi hết hạn |
+| Kết quả | Kiểm tra trong Google Play | Kiểm tra trong Google Play; thời gian dùng thử không cộng dồn và không đảm bảo đủ điều kiện |
+
+Không tab nào đảm bảo đủ điều kiện, đăng ký miễn phí hay hoàn tiền. Quy trình Pro chưa được kiểm chứng trên thiết bị Windows, macOS, Linux thật hay Google Play thật.
+
+> Bảng bước bên dưới là bố cục CLI cũ; giao diện hiện tại dùng hai tab Ultra và Pro như trên.
+
 Chọn **Check Device & Offers** để thực hiện **Step 1 — Available offers**, truy vấn ưu đãi **không khởi tạo checkout**. Theo dõi **Live Status**, mở **Show technical details** khi cần và kiểm tra tài khoản trong Google Play. Việc không có log mới trong 30 giây chỉ là cảnh báo thiếu hoạt động, **không phải kết luận treo**.
 
 Mục **Advanced: Run by step** gồm:

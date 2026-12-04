@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
+<!-- Source README.md git-blob: 29674bcb1f1aac75c8bac202e07783543276b5b7 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
@@ -12,7 +12,7 @@
 
 ![Interfaz de ePlus AI Toolkit](images/terminal-ui-overview.png)
 
-*Última interfaz generada por CI. [Ver todas las capturas de terminal](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). Las cuentas, ofertas y resultados de pago son simulados; no se realizó ningún pago real.*
+*Panel de inicio actual con Settings, Ultra y Pro. [Ver las vistas previas de terminal de CI de esta versión](https://github.com/hoangsvit/google-ai/pull/125#issuecomment-7419337766). Las vistas previas de CI utilizan cuentas, ofertas y resultados de pago simulados; no se realizaron pagos reales en CI.*
 
 > [!CAUTION]
 > **Proyecto no oficial. Pueden producirse cargos.** Los pasos 2–4 del panel abren el pago en Google Play para que lo confirmes. La antigua CLI de Pro (pasos 2–5) puede pulsar **Subscribe** automáticamente tras las comprobaciones. Verifica la cuenta, el importe de hoy, el precio de renovación y su fecha en Google Play. La lista de ofertas y los mensajes de pago por sí solos no confirman una suscripción.

@@ -183,14 +183,28 @@ class CoreTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_step(value)
 
-    def test_reuses_single_step_powershell_wrapper(self):
+    def test_dashboard_routes_only_the_selected_plan_a_step(self):
         with tempfile.TemporaryDirectory() as folder:
-            p = Path(folder)
-            (p / "run-all.ps1").write_text("# test")
-            command = command_for_step(3, p, shell="powershell.exe")
-            self.assertEqual(command[-4:], ["-File", str(p / "run-all.ps1"), "-Step", "3"])
-            self.assertNotIn("-AllStages", command)
-            self.assertNotIn("-Force", command)
+            root = Path(folder)
+            (root / "run-all.ps1").touch()
+            (root / "macos_runner.py").touch()
+            for platform in ("win32", "linux", "darwin"):
+                shell = "pwsh" if platform == "win32" else None
+                for step, stage in enumerate((None, None, "initial", "add-ultra", "strip-base")):
+                    with self.subTest(platform=platform, step=step), patch("tui_core.sys.platform", platform):
+                        command = command_for_step(step, root, shell=shell)
+                        if step == 0 and shell:
+                            self.assertEqual(command[-4:], ["-File", str(root / "run-all.ps1"), "-Step", "0"])
+                        elif step == 0:
+                            self.assertEqual(command[1:], [str(root / "macos_runner.py"), "--step", "0"])
+                        elif step == 1:
+                            self.assertEqual(command[1:], [str(root / "ultra0.py"), "--plan", "plana", "--list"])
+                        else:
+                            self.assertEqual(command[1], str(root / "multiline_ultra.py"))
+                            self.assertEqual(command.count("--stage"), 1)
+                            self.assertEqual(command[command.index("--stage") + 1], stage)
+                        for forbidden in ("-AllStages", "-Force", "--force", "auto"):
+                            self.assertNotIn(forbidden, command)
 
     def test_windows_paid_command_pins_verified_serial(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -201,7 +215,7 @@ class CoreTests(unittest.TestCase):
             self.assertEqual(command[-4:], ["-Email", "alice@example.com", "-Serial", "device-a"])
             self.assertNotIn("-Force", command)
 
-    def test_no_shell_or_script_fails_closed(self):
+    def test_missing_offer_script_fails_closed(self):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaises(FileNotFoundError):
                 command_for_step(1, Path(folder), shell="pwsh")

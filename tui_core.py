@@ -51,17 +51,19 @@ class Outcome:
 
 
 MESSAGES = {
+    "plan_a_frida_timeout": (
+        "Android billing tools timed out",
+        "Check Google One on Android and open Show technical details for the event that timed out.",
+    ),
     "plan_a_initial_required": (
-        "Step 3 requires a verified Step 2",
-        "Check the same Play account for the 30 GB plan and Gmail Add-on. "
-        "If a purchase is active or pending, stop here. If neither is present, run Step 2 "
-        "and use Check subscription after completing it in Google Play.",
+        "Could not match the existing 30 GB + Gmail Add-on purchase",
+        "Check Google Play on the selected account for the bundle you want to change. "
+        "If it is already active or pending, do not buy it again.",
     ),
     "plan_a_add_ultra_required": (
-        "Step 4 requires a verified Step 3",
-        "Check the same Play account for the 30 GB plan and Ultra. "
-        "If a change is already active or pending, stop here. Otherwise, complete Step 3 "
-        "and use Check subscription before running Step 4.",
+        "Could not match the existing 30 GB + Ultra purchase",
+        "Check Google Play on the selected account for the bundle you want to change. "
+        "If a change is already active or pending, review it before retrying.",
     ),
     "checkout_account_mismatch": (
         "Checkout is using a different account",
@@ -345,6 +347,11 @@ def validate_step(step: int) -> int:
     return step
 
 
+def plan_a_state_path(repo: Path, account: str) -> Path:
+    digest = hashlib.sha256(account.strip().lower().encode("utf-8")).hexdigest()
+    return repo / "multiline-ultra-report" / f"account-{digest}.json"
+
+
 def command_for_step(step: int, repo: Path, shell: str | None = None,
                      account: str | None = None, device: str | None = None) -> list[str]:
     validate_step(step)
@@ -371,8 +378,7 @@ def command_for_step(step: int, repo: Path, shell: str | None = None,
         # The same account/device binding is required on every dashboard host.
         # An unbound command is only suitable for offline route inspection.
         if account and device:
-            digest = hashlib.sha256(account.strip().lower().encode("utf-8")).hexdigest()
-            state = repo / "multiline-ultra-report" / f"account-{digest}.json"
+            state = plan_a_state_path(repo, account)
             return [*cmd, "--expected-account", account, "--expected-device", device, "--state", str(state)]
         if account or device:
             raise ValueError("Both a verified account and device are required for a paid step")

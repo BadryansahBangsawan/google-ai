@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: b67edb26777b6a7ac9617c90886ff2fa96f89cab -->
+<!-- Source README.md git-blob: 9beaef8e1636a40f119bce7442f9b38852bd0521 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
@@ -195,7 +195,7 @@ Sous Windows, connectez uniquement l’instance MuMu voulue via ADB, puis ouvrez
 
 L’avis s’affiche si aucun appareil Android n’est connecté à l’ouverture de l’outil ou si la connexion est perdue pendant que le tableau de bord est au repos. Une fois fermé, il ne réapparaît que si l’état de la connexion change.
 
-La fenêtre de déconnexion propose **Retry connection**, qui affiche **Retrying…** et les secondes; **Got it** ferme la fenêtre. Sous Windows, l’outil tente de reconnecter l’émulateur local, également au lancement d’une étape sans appareil ADB connecté. Lors des consultations, une application qui ne démarre pas fait l’objet d’une seule tentative de redémarrage. Si elle échoue, fermez puis rouvrez MuMu, attendez le démarrage complet d’Android et relancez Step 1. Google One redémarre avant la consultation; Play Store reste ouvert s’il est déjà disponible. **Reload toolkit** relance l’interface au repos avec le code local et crée une nouvelle session.
+La fenêtre de déconnexion propose **Retry connection**, qui affiche **Retrying…** et les secondes; **Got it** ferme la fenêtre. Sous Windows, l’outil tente de reconnecter l’émulateur local, également au lancement d’une étape sans appareil ADB connecté. Lors des consultations, une application qui ne démarre pas fait l’objet d’une seule tentative de redémarrage. Si elle échoue, fermez puis rouvrez MuMu, attendez le démarrage complet d’Android et relancez Step 1. Dans le tableau de bord Plan A sous Windows, les étapes 1 à 4 rouvrent Google Play Store et Google One avant de consulter les offres ou de modifier un abonnement. **Reload toolkit** relance l’interface au repos avec le code local et crée une nouvelle session.
 
 Avant d’appuyer automatiquement sur **Subscribe**, l’écran de paiement doit afficher exactement l’adresse attendue, un total nul pour aujourd’hui et la durée d’essai prévue; l’offre demandée doit aussi correspondre. Si l’adresse manque ou diffère, l’action automatique s’arrête pour permettre une vérification manuelle. Chaque étape de paiement exige son accord propre. Après l’envoi, vérifiez l’abonnement, la date de renouvellement et les frais dans Google Play. Le rappel des trois vérifications de carte figure dans les confirmations de paiement.
 

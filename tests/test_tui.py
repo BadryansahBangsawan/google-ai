@@ -1509,8 +1509,8 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     app._finished(3, result, None)
                     await pilot.pause()
                     self.assertIsInstance(app.screen, SetupNotice)
-                    self.assertEqual(app.screen.notice_title, "Step 3 requires a verified Step 2")
-                    self.assertIn("If a purchase is active or pending, stop here", app.screen.instruction)
+                    self.assertIn("30 GB + Gmail Add-on", app.screen.notice_title)
+                    self.assertIn("If it is already active or pending, do not buy it again", app.screen.instruction)
                     self.assertFalse(next_button.display)
 
     async def test_quick_check_starts_readonly_step_without_approval(self):
@@ -1859,7 +1859,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     app._received("Device emulator-5556")
                     self.assertEqual(card.tooltip, "Android connected (ADB)")
 
-    async def test_plan_a_approvals_show_charge_warning_and_setup_estimate(self):
+    async def test_plan_a_approvals_show_charge_warning_without_promising_a_price(self):
         from textual.widgets import Static
         from tui import Approval, GoogleAITUI
 
@@ -1877,7 +1877,9 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         wording = str(app.screen.query_one("#approval_message", Static).render())
                         self.assertIn("charge your payment method", wording)
                         self.assertIn("renewal date", wording)
-                        self.assertEqual("US$2.89" in wording, step == 2)
+                        self.assertNotIn("US$2.89", wording)
+                        if step == 3:
+                            self.assertIn("an unexpected charge due today, cancel", wording)
                         await pilot.click("#cancel")
                         await pilot.pause()
                     launch.assert_not_called()
@@ -1887,7 +1889,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
 
         with tempfile.TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory), selected_step=3)
-            with patch("tui.subprocess.Popen") as popen:
+            with patch.object(app, "_poll_connection"), patch.object(app, "_start") as start:
                 async with app.run_test(size=(110, 35)) as pilot:
                     app._offer_check_ready = True
                     app._offer_ready_account = "selected@example.test"
@@ -1898,9 +1900,16 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     await pilot.click("#run")
                     await pilot.pause()
                     self.assertIsInstance(app.screen, Approval)
+                    start.assert_not_called()
+                    await pilot.click("#approve")
+                    await pilot.pause()
+                    start.assert_called_once_with(3, False)
+                    await pilot.click("#run")
+                    await pilot.pause()
+                    self.assertIsInstance(app.screen, Approval)
                     await pilot.click("#cancel")
                     await pilot.pause()
-                    popen.assert_not_called()
+                    start.assert_called_once_with(3, False)
 
     async def test_native_paid_steps_require_verified_identity_and_approval_not_catalogue(self):
         from textual.widgets import Button

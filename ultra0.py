@@ -385,12 +385,16 @@ def read_purchase_token(sku_short: str, expected_account: str = "") -> str:
             pass
 
 
-def ensure_vending(*, retry_startup: bool = False) -> bool:
+def ensure_vending(*, retry_startup: bool = False, restart: bool = False) -> bool:
     """Google Play Store must be running for BillingClient queries to complete."""
     if sh("shell", f"pidof {VENDING}"):
-        ok("Google Play Store process is running")
-        return True
-    warn("Google Play Store is not running; attempting to start it...")
+        if not restart:
+            ok("Google Play Store process is running")
+            return True
+        note("Restarting Google Play Store before checking offers.")
+        sh("shell", f"am force-stop {VENDING}", timeout=15, check=True)
+    else:
+        warn("Google Play Store is not running; attempting to start it...")
     for attempt in range(2 if retry_startup else 1):
         if attempt:
             warn("Google Play Store did not start during the offer check; restarting it once.")
@@ -744,9 +748,14 @@ def is_account_settings(description: str) -> bool:
     return any(label.casefold() in description.casefold() for label in ACCOUNT_SETTINGS_LABELS)
 
 
-def current_play_account() -> str:
+def current_play_account(*, restart: bool = False) -> str:
     """Read the visible account from Play Store; unknown is not an account mismatch."""
-    xml = ui_xml()
+    if restart:
+        note("Restarting Google Play Store before verifying the account.")
+        sh("shell", f"am force-stop {VENDING}", timeout=15, check=True)
+        xml = ""
+    else:
+        xml = ui_xml()
     if f'package="{VENDING}"' not in xml:
         note("Opening Play Store to verify the account (Google One may be foreground)...")
         launcher = sh(
@@ -1067,7 +1076,7 @@ def list_plan_a_catalog() -> dict:
     from multiline_ultra import DEFAULT_BILLING_MODULE_SOURCE, FridaBridge
 
     report = {"status": "offer_query_failed", "offers": [], "account_binding_verified": False}
-    if not ensure_vending(retry_startup=True):
+    if not ensure_vending(retry_startup=True, restart=True):
         report["status"] = "play_store_not_started"
         return report
     pid = launch_app() or launch_app()

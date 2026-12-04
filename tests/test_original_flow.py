@@ -23,13 +23,13 @@ def mock_dev(device_id, name="com.google.android.apps.subscriptions.red"):
 
 
 class OriginalFlowGuardrails(unittest.TestCase):
-    def test_plan_a_prerequisite_failure_reports_required_stage_without_opening_bridge(self):
+    def test_plan_a_missing_bundle_reports_a_failure_without_opening_checkout(self):
         from multiline_ultra import main
         from tui_core import cli_issue_outcome
 
         cases = (
-            ("add-ultra", "plan_a_initial_required", 3, "Step 2"),
-            ("strip-base", "plan_a_add_ultra_required", 4, "Step 3"),
+            ("add-ultra", "plan_a_initial_required", 3, "30 GB + Gmail Add-on"),
+            ("strip-base", "plan_a_add_ultra_required", 4, "30 GB + Ultra"),
         )
         for stage, code, step, required in cases:
             with self.subTest(stage=stage), tempfile.TemporaryDirectory() as directory, \
@@ -42,7 +42,7 @@ class OriginalFlowGuardrails(unittest.TestCase):
                     "--expected-account", "selected@example.test", "--expected-device", "fixture-device",
                 ])
                 self.assertEqual(exit_code, 1)
-                bridge.assert_not_called()
+                bridge.return_value.__enter__.return_value.launch.assert_not_called()
                 self.assertFalse(state.exists())
                 self.assertEqual(json.loads(report.read_text(encoding="utf-8")),
                                  {"stage": stage, "status": code})
@@ -51,23 +51,72 @@ class OriginalFlowGuardrails(unittest.TestCase):
                 self.assertIn(required, outcome.title)
                 self.assertFalse(outcome.can_review)
 
-    def test_plan_a_verified_initial_result_can_start_step_three(self):
-        from multiline_ultra import BASE_SKU, GMAIL_SKU, StateStore, main
+    def test_plan_a_changes_use_account_purchase_records_without_local_state(self):
+        from multiline_ultra import BASE_SKU, GMAIL_SKU, ULTRA_SKU, StateStore, main
 
-        with tempfile.TemporaryDirectory() as directory, \
-                patch("multiline_ultra.FridaBridge"), \
-                patch("multiline_ultra.StageController") as controller, \
-                patch("multiline_ultra.configure_console"):
-            state = Path(directory) / "state.json"
-            data = StateStore.empty()
-            data.update(last_stage="initial", products=[BASE_SKU, GMAIL_SKU], latest_token="fixture")
-            state.write_text(json.dumps(data), encoding="utf-8")
-            report = Path(directory) / "result.json"
-            self.assertEqual(main([
-                "--stage", "add-ultra", "--state", str(state), "--result-file", str(report),
-                "--expected-account", "selected@example.test", "--expected-device", "fixture-device",
-            ]), 0)
-            controller.return_value.run.assert_called_once_with("add-ultra")
+        cases = (("add-ultra", [BASE_SKU, GMAIL_SKU], BASE_SKU),
+                 ("strip-base", [BASE_SKU, ULTRA_SKU], ULTRA_SKU))
+        for stage, products, retained in cases:
+            with self.subTest(stage=stage), tempfile.TemporaryDirectory() as directory, \
+                    patch("multiline_ultra.FridaBridge", autospec=True) as fake_bridge, \
+                    patch("multiline_ultra.manual_confirm", return_value=True), \
+                    patch("multiline_ultra.configure_console"):
+                state = Path(directory) / "state.json"
+                bridge = fake_bridge.return_value.__enter__.return_value
+                bridge.expected_account = "selected@example.test"
+                existing = {"products": products, "purchaseState": 1, "purchaseToken": "fixture-existing"}
+                changed = {"products": [BASE_SKU, ULTRA_SKU] if stage == "add-ultra" else [ULTRA_SKU],
+                           "purchaseState": 1, "purchaseToken": "fixture-changed"}
+                bridge.verify.side_effect = [[existing, dict(existing)], [changed]]
+                bridge.query.return_value = [{
+                    "product": ULTRA_SKU, "token": "fixture-ultra",
+                    "phases": [{"period": "P1M", "micros": 1000}],
+                }]
+                bridge.launch.return_value = {"code": 0}
+                report = Path(directory) / "result.json"
+                self.assertEqual(main([
+                    "--stage", stage, "--state", str(state), "--result-file", str(report),
+                    "--expected-account", "selected@example.test", "--expected-device", "fixture-device",
+                ]), 0)
+                message, = bridge.launch.call_args.args
+                self.assertEqual(message["oldToken"], "fixture-existing")
+                self.assertEqual(message["items"][0], {"product": retained, "keep": True})
+                self.assertEqual(StateStore(state).load()["last_stage"], stage)
+
+    def test_plan_a_change_checks_that_the_existing_purchase_matches_before_checkout(self):
+        from multiline_ultra import BASE_SKU, GMAIL_SKU, ULTRA_SKU, StageController, StagePrerequisiteError
+
+        store = MagicMock()
+        store.load.return_value = {
+            "products": [BASE_SKU, GMAIL_SKU],
+            "latest_token": "fixture",
+            "offer_tokens": {BASE_SKU: "fixture-offer"},
+        }
+        bridge = MagicMock()
+        bridge.query.return_value = [{
+            "product": ULTRA_SKU, "token": "fixture-ultra",
+            "phases": [{"period": "P1M", "micros": 1000}],
+        }]
+        existing = {"purchaseToken": "fixture", "purchaseState": 1, "products": [BASE_SKU, GMAIL_SKU]}
+        second = dict(existing, purchaseToken="fixture-two")
+        bridge.expected_account = "selected@example.test"
+        for purchases in ([], [dict(existing, purchaseState=2)],
+                          [dict(existing, products=[BASE_SKU])], [existing, second]):
+            with self.subTest(purchases=purchases):
+                bridge.verify.return_value = purchases
+                with self.assertRaises(StagePrerequisiteError):
+                    StageController(bridge, store, MagicMock()).run("add-ultra")
+                bridge.launch.assert_not_called()
+
+    def test_plan_a_frida_timeout_is_identified_in_the_dashboard(self):
+        from multiline_ultra import FridaBridge, StateError
+        from tui_core import cli_issue_outcome
+
+        with patch("builtins.print") as output, self.assertRaises(StateError):
+            FridaBridge(timeout=0)._wait("offers")
+        outcome = cli_issue_outcome([call.args[0] for call in output.call_args_list], 3)
+        self.assertEqual(outcome.code, "plan_a_frida_timeout")
+        self.assertFalse(outcome.can_review)
 
     def test_plan_a_paid_preflight_blocks_wrong_account_and_disconnected_device(self):
         import ultra0

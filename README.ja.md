@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: b67edb26777b6a7ac9617c90886ff2fa96f89cab -->
+<!-- Source README.md git-blob: 9beaef8e1636a40f119bce7442f9b38852bd0521 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -194,7 +194,7 @@ Windows では、操作する MuMu インスタンスだけを ADB で接続し�
 
 起動時に Android 端末が未接続の場合や、待機中に接続が切れた場合に通知が表示されます。閉じた通知は、接続状態が変わるまで再表示されません。
 
-接続切れの画面には **Retry connection** があり、処理中は **Retrying…** と経過秒数を表示します。**Got it** で閉じられます。Windows ではローカルのエミュレーターへの再接続を試みます。ステップ開始時に ADB 端末が見つからない場合も同様です。参照処理でアプリが起動しない場合は一度だけ再起動を試みます。失敗した場合は MuMu を閉じて開き直し、Android の起動完了後に Step 1 を再実行してください。特典照会前には Google One を再起動します。Play Store が既に利用可能なら、そのまま使用します。**Reload toolkit** は処理待機中の画面をローカルのコードで再起動し、新しいセッションを開始します。
+接続切れの画面には **Retry connection** があり、処理中は **Retrying…** と経過秒数を表示します。**Got it** で閉じられます。Windows ではローカルのエミュレーターへの再接続を試みます。ステップ開始時に ADB 端末が見つからない場合も同様です。参照処理でアプリが起動しない場合は一度だけ再起動を試みます。失敗した場合は MuMu を閉じて開き直し、Android の起動完了後に Step 1 を再実行してください。Windows の Plan A ダッシュボードでは、Step 1〜4 で Google Play Store と Google One を開き直してから、特典の照会や契約変更を始めます。**Reload toolkit** は処理待機中の画面をローカルのコードで再起動し、新しいセッションを開始します。
 
 **Subscribe** を自動で押す前に、支払い画面のメールアドレス、本日の合計がゼロであること、試用期間が予定どおりであることを確認します。要求した特典も一致する必要があります。メールがない場合や異なる場合は自動操作を止め、手動確認を求めます。支払いステップごとに個別の承認が必要です。送信後は Google Play で契約、更新日、請求を確認してください。3 回のカード確認に関する案内は支払い承認画面に表示されます。
 

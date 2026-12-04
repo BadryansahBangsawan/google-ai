@@ -32,6 +32,7 @@ class RuntimeLookupTests(unittest.TestCase):
                 "status": "ready", "account": "profile@example.test", "serial": "emulator-5554",
             })
             self.assertEqual(ultra0.SERIAL, "emulator-5554")
+            profile.assert_called_once_with(restart=True)
             probe.assert_called_once_with(
                 "adb", "-s", "emulator-5554", "shell", "echo", "eplus-adb-check", timeout=6)
             profile.reset_mock()

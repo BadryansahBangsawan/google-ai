@@ -19,6 +19,8 @@ While idle, the dashboard checks existing ADB connections roughly every five sec
 
 On Windows, Step 1 is optional for Plan A. Use it to view monthly plans for 30 GB, Gmail add-on and Ultra. After confirming a change in Google Play, use **Check subscription** to check the result.
 
+The **US$2.89/month** in the example is for the initial **30 GB + Gmail Add-on** bundle. During **Step 3**, compare the amount due today with the next renewal price and date shown by Google Play. Plan A requests that the Gmail Add-on be replaced with Ultra and billed at renewal. If Google Play shows an unexpected charge due today, cancel and review the change before confirming.
+
 **Important distinction:** Step 1 does not initiate a purchase, but underlying environment preflight can still install or repair ADB/Frida and change emulator/network settings. **Step 0 — Environment** is a setup/diagnostics stage, not a purchase-free guarantee of zero local side effects.
 
 On Windows, running the check locates ADB or attempts to download official Android SDK Platform-Tools when missing. Installation can fail because of connectivity, permissions or security software. On macOS, install Platform-Tools through the platform's setup instructions; the Windows installer is not used.
@@ -78,7 +80,7 @@ If Steps 2–5 are selected without a fresh verified check, the step panel shows
 During Steps 2–5, the same button shows **Running Step N…** and elapsed seconds until the step finishes.
 The **Run this step** button in step selection also shows the running step and elapsed seconds.
 **Reload toolkit** restarts the dashboard with the current local code. It is available while idle and starts a new session requiring a fresh Step 1 check.
-The engine restarts Google One after the device and account checks, before querying offers. **Live Status** reports when this restart begins. A failed stop command ends the attempt.
+In the Windows Plan A dashboard, Steps 1–4 reopen Google Play Store and then Google One before working with the plan. **Check subscription** verifies the resulting purchase without restarting either app. **Live Status** reports when this restart begins. A failed stop command ends the attempt.
 When the Windows offer check completes its Environment check, Step 0 receives a checkmark while Step 1 continues running.
 The action panel fits its controls, and **Live Status** fills the remaining height. Expanding the step controls keeps them in a scrollable panel.
 

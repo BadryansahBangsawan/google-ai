@@ -1497,6 +1497,22 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     await pilot.click("#notice_close")
                     self.assertFalse(app.query_one("#review_step2", Button).disabled)
 
+    async def test_step_three_explains_missing_step_two_result_in_a_dialog(self):
+        from tui import GoogleAITUI, SetupNotice
+
+        with tempfile.TemporaryDirectory() as directory:
+            app = GoogleAITUI(repo=Path(directory))
+            with patch.object(app, "_poll_connection"):
+                async with app.run_test(size=(90, 20)) as pilot:
+                    next_button = app.query_one("#next")
+                    result = cli_issue_outcome(["EPLUS_ISSUE:plan_a_initial_required"], 3)
+                    app._finished(3, result, None)
+                    await pilot.pause()
+                    self.assertIsInstance(app.screen, SetupNotice)
+                    self.assertEqual(app.screen.notice_title, "Step 3 requires a verified Step 2")
+                    self.assertIn("If a purchase is active or pending, stop here", app.screen.instruction)
+                    self.assertFalse(next_button.display)
+
     async def test_quick_check_starts_readonly_step_without_approval(self):
         from textual.widgets import Button
         from tui import GoogleAITUI

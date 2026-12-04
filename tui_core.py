@@ -51,6 +51,18 @@ class Outcome:
 
 
 MESSAGES = {
+    "plan_a_initial_required": (
+        "Step 3 requires a verified Step 2",
+        "Check the same Play account for the 30 GB plan and Gmail Add-on. "
+        "If a purchase is active or pending, stop here. If neither is present, run Step 2 "
+        "and use Check subscription after completing it in Google Play.",
+    ),
+    "plan_a_add_ultra_required": (
+        "Step 4 requires a verified Step 3",
+        "Check the same Play account for the 30 GB plan and Ultra. "
+        "If a change is already active or pending, stop here. Otherwise, complete Step 3 "
+        "and use Check subscription before running Step 4.",
+    ),
     "checkout_account_mismatch": (
         "Checkout is using a different account",
         "Review the account shown in Google Play checkout. Close checkout, select the intended account in Play Store and Google One, then run Check Device & Offers again. Verify any earlier purchase in Google Play.",

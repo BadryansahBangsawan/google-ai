@@ -43,6 +43,15 @@ class StateError(RuntimeError):
     """订单状态或设备流程不满足继续执行的条件。"""
 
 
+class StagePrerequisiteError(StateError):
+    def __init__(self, previous_stage):
+        self.issue = {
+            STAGE_INITIAL: "plan_a_initial_required",
+            STAGE_ADD_ULTRA: "plan_a_add_ultra_required",
+        }[previous_stage]
+        super().__init__(f"Plan A requires a verified result from {previous_stage}.")
+
+
 class UserAborted(RuntimeError):
     """用户没有确认收银台结果。"""
 
@@ -574,12 +583,10 @@ def validate_stage_state(stage, state):
     if stage not in prerequisites:
         return
     previous_stage, expected_products = prerequisites[stage]
-    if state.get("last_stage") != previous_stage or set(state.get("products") or []) != expected_products:
-        raise StateError(
-            "状态与 %s 不匹配；请先完成 %s 并回查商品 %s" % (
-                stage, previous_stage, sorted(expected_products),
-            )
-        )
+    if (state.get("last_stage") != previous_stage
+            or set(state.get("products") or []) != expected_products
+            or not state.get("latest_token")):
+        raise StagePrerequisiteError(previous_stage)
 
 
 class StageController:
@@ -931,6 +938,8 @@ def main(argv=None):
     stem = Path(args.state).stem
     email = args.expected_account or (stem.replace("_", "@", 1).replace("_", ".") if stem != "plan-a-state" else "")
     try:
+        if args.stage in (STAGE_ADD_ULTRA, STAGE_STRIP_BASE):
+            validate_stage_state(args.stage, store.load())
         with FridaBridge(timeout=args.timeout, frida_port=args.frida_port,
                          billing_module=args.billing_module,
                          billing_module_source=args.billing_module_source,
@@ -958,6 +967,11 @@ def main(argv=None):
         print("已停止：%s" % exc)
         write_tui_report(Path(args.state), args.stage, "user_aborted", str(exc), email, args.result_file)
         return 2
+    except StagePrerequisiteError as exc:
+        print(str(exc), flush=True)
+        print(f"EPLUS_ISSUE:{exc.issue}", flush=True)
+        write_tui_report(Path(args.state), args.stage, exc.issue, str(exc), email, args.result_file)
+        return 1
     except (OfferSelectionError, StateError, RuntimeError) as exc:
         print("错误：%s" % exc)
         write_tui_report(Path(args.state), args.stage, "error", str(exc), email, args.result_file)

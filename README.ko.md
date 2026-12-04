@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: da2ca4f9b591df7cdd74ca560a964758027a924b -->
+<!-- Source README.md git-blob: 3982cec554c7d2728a2f06ddc4f7806418e478da -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -16,7 +16,7 @@
 > **비공식 도구이며 실제 요금이 청구될 수 있습니다.** 대시보드의 Step 2–4에서는 Google Play 결제 화면이 열리며 사용자가 직접 확인합니다. 기존 Pro CLI의 Step 2–5는 확인 절차를 거친 뒤 **Subscribe**를 자동으로 누를 수 있습니다. Google Play에서 계정, 오늘 결제할 금액, 갱신 요금과 날짜를 확인하세요. 혜택 목록이나 결제 메시지만으로 구독을 확인할 수 없습니다.
 
 > [!NOTE]
-> **Google AI Ultra — 실제 결제 US$2.98.** 보고된 Google AI Ultra 최초 구매 결제액은 **US$2.98**입니다. 이는 유료 구독 결제이며 카드 확인용 승인 보류, 참고 잔액 또는 무료 혜택이 아닙니다. 할인 가격은 계정 자격이나 갱신 요금을 보장하지 않습니다. 결제 전에 Google Play에서 실제 금액과 갱신 조건을 확인하세요. 지속적인 이용과 환불은 보장되지 않습니다.
+> **Step 2 — 실제 최초 결제 US$2.98.** 프로젝트 유지관리자의 보고에 따르면 **30 GB + Gmail 부가 기능**으로 처음 업그레이드할 때 실제 결제액은 **US$2.98**입니다. 이는 실제 구독 결제이며 카드 확인용 승인 보류나 Google AI Ultra 직접 구매 비용이 아닙니다. 이후 구독 변경 및 갱신 요금은 별도이며 확정 전에 Google Play에서 금액과 조건을 확인하세요. 자격, 지속적인 이용 및 환불은 보장되지 않습니다.
 
 ## 면책 고지
 
@@ -147,7 +147,7 @@ Windows에서는 홈 화면의 **Run Step 2**를 눌러 30 GB 요금제와 Gmail
 
 Step 2, 3, 4는 개별적으로 실행할 수 있습니다. Step 3을 실행하려면 선택한 Play 계정에 **30 GB + Gmail 부가 기능** 구매 내역이 있어야 합니다. Step 4에는 **30 GB + Ultra** 구매가 필요하며, 30 GB 제거는 갱신일에 적용될 수 있습니다. 도구 밖에서 구입한 상품도 선택한 계정의 Google Play 구매 기록과 일치하면 사용할 수 있습니다.
 
-월 **US$2.89**는 **30 GB + Gmail 부가 기능**의 예시입니다. **Due today**, **Upcoming charges**, 적용 날짜를 각각 확인하세요. Google Play에서 직접 확인한 뒤 **Check subscription**을 눌러 결과를 확인합니다. 결제가 보류 중이라면 다시 시도하기 전에 주문 상태를 확인하세요.
+**Due today**, **Upcoming charges**, 적용 날짜를 각각 확인하세요. Google Play에서 직접 확인한 뒤 **Check subscription**을 눌러 결과를 확인합니다. 결제가 보류 중이라면 다시 시도하기 전에 주문 상태를 확인하세요.
 
 **Choose another step** 모드:
 

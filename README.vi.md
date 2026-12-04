@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: da2ca4f9b591df7cdd74ca560a964758027a924b -->
+<!-- Source README.md git-blob: 3982cec554c7d2728a2f06ddc4f7806418e478da -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -16,7 +16,7 @@
 > **Công cụ không chính thức. Có thể phát sinh phí.** Step 2–4 trong giao diện mở màn hình thanh toán để bạn tự xác nhận. CLI Pro cũ ở Step 2–5 có thể tự nhấn **Subscribe** sau các bước kiểm tra. Hãy đối chiếu tài khoản, khoản phải trả hôm nay, giá kỳ sau và ngày gia hạn trên Google Play. Danh sách ưu đãi và thông báo gửi giao dịch chưa xác nhận gói đã kích hoạt.
 
 > [!NOTE]
-> **Google AI Ultra — thanh toán thực tế US$2.98.** Khoản thanh toán ban đầu để mua Google AI Ultra được báo cáo là **US$2.98**. Đây là tiền mua gói thực tế, không phải khoản tạm giữ xác minh thẻ, số dư tham khảo hay ưu đãi miễn phí. Mức giá giảm không bảo đảm mọi tài khoản đủ điều kiện hoặc được gia hạn với cùng mức giá. Kiểm tra khoản phí và điều kiện gia hạn trên Google Play trước khi thanh toán. Không bảo đảm quyền truy cập hoặc hoàn tiền.
+> **Step 2 — thanh toán ban đầu thực tế US$2.98.** Khoản thanh toán để nâng cấp lên **30 GB + Gmail Add-on** là **US$2.98**, theo thông tin từ người duy trì dự án. Đây là tiền mua gói thực tế, không phải khoản tạm giữ xác minh thẻ hay khoản mua trực tiếp Google AI Ultra. Các thay đổi gói tiếp theo và phí gia hạn là riêng biệt; kiểm tra số tiền và điều khoản trên Google Play trước khi xác nhận. Không bảo đảm điều kiện tham gia, quyền truy cập hoặc hoàn tiền.
 
 ## Tuyên bố miễn trừ trách nhiệm
 
@@ -149,7 +149,7 @@ Trên Windows, bấm **Run Step 2** ngay trên màn hình chính để mở hộ
 
 Chọn riêng Step 2, 3 hoặc 4 theo gói hiện có. Step 3 cần một giao dịch **30 GB + Gmail Add-on** trên đúng tài khoản Play. Step 4 cần **30 GB + Ultra** và có thể gỡ 30 GB vào ngày gia hạn. Toolkit có thể đối chiếu cả gói mua bên ngoài công cụ với bản ghi Google Play của tài khoản đã chọn.
 
-Ví dụ **US$2.89/tháng** áp dụng cho **30 GB + Gmail Add-on**. Kiểm tra riêng **Due today**, **Upcoming charges** và ngày hiệu lực. Sau khi tự xác nhận trong Google Play, bấm **Check subscription** để kiểm tra kết quả. Nếu giao dịch đang chờ, hãy xem trạng thái đơn trước khi thử lại.
+Kiểm tra riêng **Due today**, **Upcoming charges** và ngày hiệu lực. Sau khi tự xác nhận trong Google Play, bấm **Check subscription** để kiểm tra kết quả. Nếu giao dịch đang chờ, hãy xem trạng thái đơn trước khi thử lại.
 
 Mục **Choose another step** gồm:
 

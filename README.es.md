@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: da2ca4f9b591df7cdd74ca560a964758027a924b -->
+<!-- Source README.md git-blob: 3982cec554c7d2728a2f06ddc4f7806418e478da -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
@@ -18,7 +18,7 @@
 > **Proyecto no oficial. Pueden producirse cargos.** Los pasos 2–4 del panel abren el pago en Google Play para que lo confirmes. La antigua CLI de Pro (pasos 2–5) puede pulsar **Subscribe** automáticamente tras las comprobaciones. Verifica la cuenta, el importe de hoy, el precio de renovación y su fecha en Google Play. La lista de ofertas y los mensajes de pago por sí solos no confirman una suscripción.
 
 > [!NOTE]
-> **Google AI Ultra — pago real de US$2.98.** El pago inicial comunicado para comprar Google AI Ultra es de **US$2.98**. Es una suscripción de pago, no una retención para verificar la tarjeta, un saldo orientativo ni una oferta gratuita. El descuento no garantiza la elegibilidad ni el precio de renovación. Confirma el cargo real y las condiciones de renovación en Google Play antes de pagar. No se garantizan el acceso continuado ni los reembolsos.
+> **Step 2 — pago inicial real de US$2.98.** Según el responsable del proyecto, el pago inicial para pasar a **30 GB + complemento de Gmail** es de **US$2.98**. Es un pago real de suscripción, no una retención de verificación de tarjeta ni una compra directa de Google AI Ultra. Los cambios posteriores de suscripción y los cargos de renovación son independientes; comprueba los importes y las condiciones en Google Play antes de confirmar. No se garantizan la elegibilidad, el acceso continuado ni los reembolsos.
 
 ## Descargo de responsabilidad
 
@@ -149,7 +149,7 @@ En Windows, selecciona **Run Step 2** en la pantalla inicial para abrir la confi
 
 Puedes ejecutar los pasos 2, 3 y 4 por separado. El paso 3 requiere una compra de **30 GB + complemento de Gmail** en la cuenta de Play elegida. El paso 4 requiere **30 GB + Ultra** y Play puede programar la retirada de los 30 GB para la renovación. El panel puede reconocer compras hechas fuera de la aplicación si coinciden con los registros de esa cuenta.
 
-El ejemplo de **US$2.89 al mes** corresponde a **30 GB + complemento de Gmail**. Revisa por separado **Due today**, **Upcoming charges** y la fecha de efecto. Tras confirmar en Google Play, pulsa **Check subscription**. Si el pago está pendiente, consulta el estado del pedido antes de repetirlo.
+Revisa por separado **Due today**, **Upcoming charges** y la fecha de efecto. Tras confirmar en Google Play, pulsa **Check subscription**. Si el pago está pendiente, consulta el estado del pedido antes de repetirlo.
 
 En **Choose another step**:
 

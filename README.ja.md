@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: da2ca4f9b591df7cdd74ca560a964758027a924b -->
+<!-- Source README.md git-blob: 3982cec554c7d2728a2f06ddc4f7806418e478da -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -16,7 +16,7 @@
 > **非公式のツールです。実際に請求される場合があります。** ダッシュボードの Step 2〜4 では Google Play の決済画面が開き、ユーザーが手動で確認します。旧 Pro CLI の Step 2–5 は所定の確認後に **Subscribe** を自動で押す場合があります。Google Play でアカウント、本日の請求額、更新料金、更新日を確認してください。オファー一覧や決済メッセージだけでは契約の成立を確認できません。
 
 > [!NOTE]
-> **Google AI Ultra — 実際の支払い US$2.98。** Google AI Ultra を購入した際の初回支払額は、報告によると **US$2.98** です。これは有料契約であり、カード確認の仮承認、参考残高、無料特典ではありません。割引価格は利用資格や更新料金を保証するものではありません。支払い前に Google Play で実際の請求額と更新条件を確認してください。継続利用や返金は保証されません。
+> **Step 2 — 初回の実際の支払い US$2.98。** メンテナーの報告によると、**30 GB + Gmail アドオン** への初回アップグレードの支払額は **US$2.98** です。これは実際の契約料金であり、カード確認の仮承認や Google AI Ultra の直接購入料金ではありません。その後の契約変更や更新料金は別途確認が必要です。確定前に Google Play で金額と条件を確認してください。利用資格、継続利用、返金は保証されません。
 
 ## 免責事項
 
@@ -147,7 +147,7 @@ Windows では、ホーム画面の **Run Step 2** を押すと、30 GB プラ�
 
 Step 2、3、4 は個別に実行できます。Step 3 には選択した Play アカウントの **30 GB + Gmail アドオン**、Step 4 には **30 GB + Ultra** の購入が必要です。30 GB の削除が更新日まで延期される場合があります。ツール外で購入したプランも、選択したアカウントの Google Play 購入記録と一致すれば利用できます。
 
-**US$2.89/月** は **30 GB + Gmail アドオン** の例です。**Due today**、**Upcoming charges** と適用日をそれぞれ確認してください。Google Play で手動で確定した後、**Check subscription** で結果を確認します。処理中の支払いがある場合は、再試行する前に注文の状況を確認してください。
+**Due today**、**Upcoming charges** と適用日をそれぞれ確認してください。Google Play で手動で確定した後、**Check subscription** で結果を確認します。処理中の支払いがある場合は、再試行する前に注文の状況を確認してください。
 
 **Choose another step** のモード：
 

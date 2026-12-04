@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: da2ca4f9b591df7cdd74ca560a964758027a924b -->
+<!-- Source README.md git-blob: 3982cec554c7d2728a2f06ddc4f7806418e478da -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
@@ -18,7 +18,7 @@
 > **Projet non officiel. Des frais peuvent s’appliquer.** Les étapes 2 à 4 du tableau de bord ouvrent la page de paiement Google Play pour une confirmation manuelle. L’ancienne interface Pro en ligne de commande (étapes 2–5) peut appuyer automatiquement sur **Subscribe** après ses vérifications. Contrôlez le compte, le montant dû aujourd’hui, le prix et la date de renouvellement dans Google Play. Une offre affichée ou un message de paiement ne suffit pas à confirmer un abonnement.
 
 > [!NOTE]
-> **Google AI Ultra — paiement réel de US$2.98.** Le paiement initial signalé pour acheter Google AI Ultra est de **US$2.98**. Il s’agit d’un abonnement payant, et non d’une préautorisation de vérification de carte, d’un solde indicatif ou d’une offre gratuite. Le tarif réduit ne garantit ni l’éligibilité ni le tarif de renouvellement. Vérifiez le montant réel et les conditions de renouvellement dans Google Play avant de payer. L’accès continu et les remboursements ne sont pas garantis.
+> **Step 2 — paiement initial réel de US$2.98.** Selon le responsable du projet, le paiement initial pour passer à **30 Go + option Gmail** est de **US$2.98**. Il s’agit d’un paiement réel d’abonnement, et non d’une préautorisation de carte ni d’un achat direct de Google AI Ultra. Les changements d’abonnement ultérieurs et les frais de renouvellement sont distincts ; vérifiez les montants et les conditions dans Google Play avant de confirmer. L’éligibilité, l’accès continu et les remboursements ne sont pas garantis.
 
 ## Avertissement et responsabilité
 
@@ -149,7 +149,7 @@ Sous Windows, cliquez sur **Run Step 2** sur l’écran d’accueil pour ouvrir 
 
 Vous pouvez lancer les étapes 2, 3 et 4 séparément. L’étape 3 requiert un achat **30 Go + option Gmail** sur le compte Play choisi. L’étape 4 requiert **30 Go + Ultra** et la suppression des 30 Go peut prendre effet au renouvellement. Le tableau de bord peut reconnaître un achat effectué hors de l’outil dans l’historique Google Play du compte sélectionné.
 
-L’exemple à **US$2.89 par mois** concerne **30 Go + option Gmail**. Consultez séparément **Due today**, **Upcoming charges** et la date de prise d’effet. Après avoir confirmé sur Google Play, cliquez sur **Check subscription**. Si le paiement est en attente, consultez l’état de la commande avant de réessayer.
+Consultez séparément **Due today**, **Upcoming charges** et la date de prise d’effet. Après avoir confirmé sur Google Play, cliquez sur **Check subscription**. Si le paiement est en attente, consultez l’état de la commande avant de réessayer.
 
 Dans **Choose another step** :
 

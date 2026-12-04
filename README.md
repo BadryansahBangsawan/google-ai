@@ -12,7 +12,7 @@ A terminal toolkit for **Windows, macOS and Linux** to inspect Google One offers
 > **Unofficial project. Potential billing charges.** dashboard Steps **2–4** can open a real Google Play checkout for manual confirmation. Older CLI scripts may automatically initiate purchases; use the maintained dashboard. Verify the exact account, today's charge, future pricing and renewal date directly in Google Play. Offer listings and checkout messages alone cannot establish eligibility or confirm a subscription.
 
 > [!NOTE]
-> **Google AI Ultra — actual payment of US$2.98.** The reported initial payment for Google AI Ultra is **US$2.98**. This is a paid subscription, not a card verification hold, an estimated starting balance, or a free offer. The discounted price is not a guarantee of eligibility or future renewal pricing. Confirm the actual charge and renewal terms in Google Play before paying. Access and refunds are not guaranteed.
+> **Step 2 — actual initial payment of US$2.98.** The initial upgrade to **30 GB + Gmail Add-on** costs **US$2.98**, as reported by the maintainer. This is a real subscription payment, not a card verification hold or a direct purchase of Google AI Ultra. Any subsequent subscription changes and renewal charges are separate; verify the amounts and terms in Google Play before confirming. Eligibility, continued access and refunds are not guaranteed.
 
 ## Disclaimer
 
@@ -167,7 +167,7 @@ On Windows, choose Steps 2–4 independently. Step 1 is optional. Open **Run Ste
 - **Step 3 — Add Ultra** keeps **30 GB** and replaces **Gmail Add-on** with **Ultra**. The selected Play account needs a matching **30 GB + Gmail Add-on** purchase.
 - **Step 4 — Strip base** removes **30 GB** and keeps **Ultra**. The selected Play account needs a matching **30 GB + Ultra** purchase. Google Play may schedule the removal for renewal.
 
-The dashboard can match a bundle purchased outside the toolkit through Google Play records on the selected account. Review the intended items, **Due today**, **Upcoming charges** and the effective date. The tutorial's **US$2.89/month** example refers to **30 GB + Gmail Add-on**. Google Play displays the actual charge and renewal price for the change.
+The dashboard can match a bundle purchased outside the toolkit through Google Play records on the selected account. Review the intended items, **Due today**, **Upcoming charges** and the effective date. Google Play displays the actual charge and renewal price for the change.
 
 Each paid step opens a separate approval. Confirm manually in Google Play, check the resulting subscription, then select **Check subscription** in the toolkit. If a transaction is pending or the tool stops after you submitted checkout, review the order in Google Play before trying again. In guided mode, only select **Verified in Google Play → Next** when you have verified the current change. [Detailed usage guide](docs/USAGE.md) · [Google Play Subscriptions](https://play.google.com/store/account/subscriptions) · [Google Play order history](https://support.google.com/googleplay/answer/2850369?hl=en).
 

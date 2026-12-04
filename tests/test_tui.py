@@ -657,9 +657,19 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 for step in (2, 3, 4):
                     with self.subTest(step=step):
                         app.query_one("#step", Select).value = step
+                        # Apply the selection before reading derived widget state,
+                        # independent of queued Select.Changed/layout events.
+                        app._update_run_mode()
                         await pilot.pause()
+                        self.assertEqual(app.query_one("#step", Select).value, step)
                         self.assertFalse(app.query_one("#run", Button).disabled)
-                        self.assertIn("before checkout", str(app.query_one("#mode_hint", Static).render()))
+                        hint = str(app.query_one("#mode_hint", Static).render())
+                        self.assertIn("Offer browsing is optional", hint)
+                        self.assertIn("before checkout", hint)
+                        if step == 3:
+                            self.assertIn("existing 30 GB + Gmail Add-on bundle", hint)
+                        else:
+                            self.assertNotIn("existing 30 GB + Gmail Add-on bundle", hint)
 
                 # A paid stage may fail before its runner emits fresh account
                 # details. That uncertainty is not evidence of a changed
@@ -674,7 +684,9 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 for step in (2, 3, 4):
                     with self.subTest(step_after_failure=step):
                         app.query_one("#step", Select).value = step
+                        app._update_run_mode()
                         await pilot.pause()
+                        self.assertEqual(app.query_one("#step", Select).value, step)
                         self.assertFalse(app.query_one("#run", Button).disabled)
 
     async def test_native_identity_failure_clears_binding_without_hiding_steps(self):

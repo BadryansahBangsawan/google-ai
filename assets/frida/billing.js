@@ -2,6 +2,7 @@
 var dexLoader=null, ctxRef=null, clientRef=null;
 var PRODUCTS=["g1.play.20tb","g1.play.ai.pro","g1.30tb"];   // 5x / 20x introductory offer / alternate 20x
 var PREFER="";        // Empty selects the longest introductory period; can prefer an offer ID such as "eft-12month".
+var PLAN_A_CATALOG=false;
 var ACTIVITY_METHOD="auto"; // auto=choose then ActivityThread; choose/thread force one
 function L(v){ Java.classFactory.loader=v; }
 function S(o){ send(o); }
@@ -85,7 +86,8 @@ function boot(){
    var SLL=Java.use("com.android.billingclient.api.BillingClientStateListener");
    var SL=Java.registerClass({name:"rc.B"+Date.now(), implements:[SLL], methods:{
      onBillingSetupFinished:function(r){ S({ev:"setup", code:r.getResponseCode()});
-        if(r.getResponseCode()===0) query(); },
+        if(r.getResponseCode()===0) query();
+        else if(PLAN_A_CATALOG) S({ev:"plan_a_catalog_done"}); },
      onBillingServiceDisconnected:function(){ S({ev:"disc"}); }}});
    clientRef.startConnection(SL.$new());
    S({ev:"connecting", products:PRODUCTS});
@@ -101,7 +103,10 @@ function query(){
   var PL=Java.registerClass({name:"rc.C"+Date.now(), implements:[PDL], methods:{
     onProductDetailsResponse:function(res,list){
       S({ev:"pd", code:res.getResponseCode(), n:(list?list.size():0)});
-      if(res.getResponseCode()!==0 || !list || list.size()===0) return;
+      if(res.getResponseCode()!==0 || !list || list.size()===0) {
+        if(PLAN_A_CATALOG) S({ev:"plan_a_catalog_done"});
+        return;
+      }
       L(dexLoader);
       var PD=Java.use("com.android.billingclient.api.ProductDetails");
       var SOD=Java.use("com.android.billingclient.api.ProductDetails$SubscriptionOfferDetails");
@@ -110,16 +115,27 @@ function query(){
       for(var i=0;i<list.size();i++){
         var pd=Java.cast(list.get(i), PD);
         var pid=String(pd.getProductId());
+        if(PLAN_A_CATALOG && PRODUCTS.indexOf(pid)===-1) continue;
         var offs=pd.getSubscriptionOfferDetails();
         if(!offs){ S({ev:"no_offers", product:pid}); continue; }
         for(var j=0;j<offs.size();j++){
           var o=Java.cast(offs.get(j), SOD);
-          var oid=String(o.getOfferId());
-          var tok=String(o.getOfferToken());
           var ph=o.getPricingPhases().getPricingPhaseList();
+          if(PLAN_A_CATALOG && ph.size()!==1) continue;
           var first=Java.cast(ph.get(0), PP);
           var micros=String(first.getPriceAmountMicros());
           var period=String(first.getBillingPeriod());
+          if(PLAN_A_CATALOG){
+            if(period==="P1M" && Number(micros)>0){
+              var offerId=o.getOfferId();
+              S({ev:"offer", product:pid, id:offerId===null ? "" : String(offerId),
+                 micros:micros, period:period, base_plan:String(o.getBasePlanId()),
+                 currency:String(first.getPriceCurrencyCode())});
+            }
+            continue;
+          }
+          var oid=String(o.getOfferId());
+          var tok=String(o.getOfferToken());
           S({ev:"offer", product:pid, id:oid, micros:micros, period:period, token:tok, title:String(pd.getTitle()), name:String(pd.getName())});
           if(micros!=="0") continue;
           var rank=periodRank(period);
@@ -129,6 +145,7 @@ function query(){
           }
         }
       }
+      if(PLAN_A_CATALOG){ S({ev:"plan_a_catalog_done"}); return; }
       if(!best){ S({ev:"no_trial"}); return; }
       S({ev:"chosen", product:best.product, id:best.id, period:best.period});
       if (typeof LIST_ONLY !== "undefined" && LIST_ONLY) {

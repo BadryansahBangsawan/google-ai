@@ -7,10 +7,10 @@ A terminal toolkit for **Windows, macOS and Linux** to inspect Google AI Pro off
 ![ePlus AI Toolkit — startup dashboard (110×35)](images/terminal-ui-overview.png)
 
 > [!CAUTION]
-> **Unofficial project. Potential billing charges.** Steps **2–5** can open a real Google Play checkout and may automatically tap **Subscribe**. An offer appearing in a list, a displayed first-phase price of zero, or a message indicating that the Subscribe action was attempted does **not** establish eligibility, an active subscription, a free subscription, or a changed renewal date. Verify the exact account, today's charge, future pricing and renewal date directly in Google Play before any checkout.
+> **Unofficial project. Potential billing charges.** Plan A dashboard Steps **2–4** can open a real Google Play checkout for manual confirmation. Legacy Pro CLI Steps **2–5** may automatically tap **Subscribe** after their checkout checks. Verify the exact account, today's charge, future pricing and renewal date directly in Google Play. Offer listings and checkout messages alone cannot establish eligibility or confirm a subscription.
 
 > [!NOTE]
-> **At least US$3 available for three separate US$1 transactions—not one US$3 charge.** In the currently reported **24-month** sequence, Step 2 (initial 12 months), Step 3 (first +6 months) and Step 4 (second +6 months) each involve a **US$1 card-verification/payment event**: **3 × US$1 = US$3** across three transactions. An event may be a temporary authorization hold rather than a settled charge; the actual amount can differ by bank, account or Google Play. US$3 is the minimum balance for this reported example, **not a universal Google fee or a guarantee that US$3 will always suffice**. Pending holds may reduce the available balance; according to Google, authorizations are not purchases and typically clear in **1–14 business days**, depending on the bank. Verify transaction status and subscription/renewal dates directly in Google Play after each stage. Step 5 is optional and is **not** part of this three-transaction example. [Google Play: Fees, charges & authorizations](https://support.google.com/googleplay/answer/6224192?hl=en).
+> **Historical Pro example.** In a reported **24-month** flow, Steps 2–4 involved three separate US$1 transactions for card verification or payment, **3 × US$1 = US$3**. The reported minimum balance was US$3. Actual amounts vary by bank, account and Google Play. Authorization holds can reduce available balance and typically clear in **1–14 business days**, depending on the bank. Step 5 was outside this example. Check actual charges and renewals in Google Play. [Google Play fees, charges and authorizations](https://support.google.com/googleplay/answer/6224192?hl=en).
 
 ## Disclaimer
 
@@ -35,7 +35,7 @@ Read the **[full disclaimer](DISCLAIMER.md)** and [security precautions](SECURIT
 | Frida | **16.5.9**, prepared by the Windows setup helper as needed | **16.5.9**, installed into the local `.venv` by the Mac launcher; Android-side compatibility must be checked | **16.5.9**, Android 16+ blocked |
 | Start command | `.\run-all.ps1` | `sh run-macos.sh` (or `ePlus-AI-Toolkit.command`) | `sh run-linux.sh` |
 
-All three platforms need an authorized, correctly configured Android environment. macOS and Linux expose Steps 0–5, but real Mac/MuMu checkout and Linux rooted-device end-to-end tests remain **unverified**. See the [Windows guide](docs/INSTALLATION.md), [macOS guide](docs/MACOS-PREVIEW.md) and [Linux guide](docs/LINUX.md).
+All three platforms need an authorized, correctly configured Android environment. The shared dashboard exposes Steps 0–4. Real Mac/MuMu checkout and Linux rooted-device end-to-end tests remain **unverified**. See the [Windows guide](docs/INSTALLATION.md), [macOS guide](docs/MACOS-PREVIEW.md) and [Linux guide](docs/LINUX.md).
 
 ### Windows requirements
 
@@ -96,7 +96,7 @@ A **source ZIP is not a prebuilt `.exe` or installer**. Keep the release in a **
 
 **macOS uses Terminal (zsh/bash), not PowerShell.** Do not run `.ps1` / `.bat` launchers or the Windows-only `setup_env.py` on a Mac.
 
-The native [macOS implementation](docs/MACOS-PREVIEW.md) supports **Steps 0–5**, including guided subscription stages, without using the Windows PowerShell setup helper. It reuses the existing Python/Frida Android engine and shared Textual dashboard. **Steps 2–5 can create real Google Play charges**, so each requires a separate confirmation, an identifiable current Play account and an available matching offer. The adapter never uses `--force`.
+The native [macOS launcher](docs/MACOS-PREVIEW.md) opens the shared Textual dashboard with **Steps 0–4** without using the Windows PowerShell setup helper. Steps 2–4 can create real Google Play charges. Each requires a separate confirmation, an identifiable current Play account and a matching offer. The native adapter rejects `--force`.
 
 **Requirements:** macOS, **Git**, Python 3.10+, Android SDK Platform-Tools/ADB (Homebrew: `brew install android-platform-tools`), and a rooted Android device/emulator with Google Play Store and Google One. **MuMuPlayer Pro for Mac supports Apple Silicon**; Intel Macs require another compatible rooted Android setup.
 
@@ -111,7 +111,7 @@ sh run-macos.sh
 
 The launcher prepares Textual and Frida 16.5.9 in a local `.venv`. Optional commands: `sh run-macos.sh --check` (Android/Frida check; may alter settings), `sh run-macos.sh --list` (offers only), and `sh run-macos.sh --step 2` (preselect Step 2 in the TUI; **does not automatically pay**). The `ePlus-AI-Toolkit.command` file is a Finder-friendly Terminal launcher, **not a signed or notarized .app**.
 
-The macOS adapter exposes **Steps 0–5**. **Steps 2–5 may initiate real Google Play charges** and require explicit confirmation. No real Mac/MuMu checkout or subscription activation has been validated. [Full macOS guide](docs/MACOS-PREVIEW.md).
+The macOS dashboard requires explicit confirmation for Steps 2–4. Real Mac/MuMu checkout and subscription activation remain unverified. [Full macOS guide](docs/MACOS-PREVIEW.md).
 
 
 ## Linux — Install and run
@@ -133,7 +133,7 @@ The `main` branch is the stable entrypoint for Linux after this integration merg
 
 **Android 16 and later:** The Linux launcher stops before device setup because pinned Frida 16.5.9 predates Android 16 support. **Diagnose Android connection** remains available for USB checks.
 
-**Steps 2–5 can incur real Google Play charges.** Each requires separate approval, a verified current Play account and a fresh exact-match offer with a zero-priced first phase. Guided continuation requires verifying the subscription and renewal date in Google Play. Linux checkout coverage uses mocks, and an end-to-end device check is pending. [Linux setup, USB troubleshooting and verification](docs/LINUX.md).
+**Dashboard Steps 2–4 can incur real Google Play charges.** Each requires separate approval, a verified current Play account and a matching offer. Verify the subscription and renewal date in Google Play before continuing in guided mode. Linux checkout coverage uses mocks. An end-to-end device check is pending. [Linux setup, USB troubleshooting and verification](docs/LINUX.md).
 
 
 ## Use the dashboard (recommended)
@@ -145,31 +145,43 @@ The `main` branch is the stable entrypoint for Linux after this integration merg
 3. Check the account and offer information on the Android screen. A listed offer is **not** a guarantee of eligibility or a successful subscription.
 4. Expand **Choose another step** only when you deliberately need to select a different stage.
 
-After a verified dashboard Step 1, the same action automatically runs a bounded, read-only SKU metadata scan using the existing device mapping. The scan instruments the authorized Android process, displays observed pricing phases and missing/no-offer statuses, and never starts checkout or authorizes a new paid step. Scroll the offer list to inspect metadata. Controls stay locked until the scan completes; **Stop SKU scan** or Exit requests cancellation. Guided checkout ends at Step 4; optional Step 5 requires the exact supported offer in the primary Step 1 report and separate approval. See [SKU inspection](docs/SKU-EXPLORER.md).
+In the Plan A dashboard, **Check Device & Offers** runs one read-only query for `g1.30gb`, `g1.workspace_addon` and `g1.ai.pro`. The results show single-phase paid monthly plans returned by Google Play. Scroll the offer list to review them. Use **Stop check** or Exit to request cancellation. A listed plan does not verify eligibility or authorize payment. See [SKU inspection](docs/SKU-EXPLORER.md).
 
 While the dashboard is idle, it checks existing ADB connections about every five seconds. If ADB or Android is unavailable, a popup explains what to check. It checks again automatically and updates the device status; reconnecting alone does not unlock paid steps. Monitoring pauses during a running step and other dialogs. It does not install or connect devices in the background, though `adb devices` may start the local ADB server.
 
 On Windows, **Check Device & Offers** looks for ADB and, if necessary, attempts to download official Android SDK Platform-Tools. Downloads or installation can fail; check **Show technical details** if they do. On macOS, install Platform-Tools following the Mac instructions. Install and start MuMu separately, enable root and ADB debugging, and sign in to Google Play and Google One.
 
-Steps 2–5 stay locked until a fresh Step 1 check returns offers and verifies the Play account. If the 12-month offer `12months-eft` has a zero-priced first phase, the completion popup and main screen show **Continue to Step 2**. Otherwise, review the listed offers. The button opens a separate approval; it does not prove eligibility or final cost. After checkout, verify the actual subscription, renewal date and charges in Google Play before choosing **Verified in Google Play → Next**. Each later stage requires its own approval. A new check, failed paid stage or device change can lock the paid steps again.
+### Run or verify a Plan A subscription change
+
+On Windows, choose Steps 2–4 independently. Step 1 is optional. Open **Run Step 2** from the welcome screen, or use **Choose another step** and **Run this step** for Steps 3 and 4. The toolkit checks the device and active Play account. Use **Choose account** to specify an account.
+
+- **Step 2 — Initial** opens checkout for **30 GB + Gmail Add-on**. Use it when that bundle is neither active nor pending.
+- **Step 3 — Add Ultra** keeps **30 GB** and replaces **Gmail Add-on** with **Ultra**. The selected Play account needs a matching **30 GB + Gmail Add-on** purchase.
+- **Step 4 — Strip base** removes **30 GB** and keeps **Ultra**. The selected Play account needs a matching **30 GB + Ultra** purchase. Google Play may schedule the removal for renewal.
+
+The dashboard can match a bundle purchased outside the toolkit through Google Play records on the selected account. Review the intended items, **Due today**, **Upcoming charges** and the effective date. The tutorial's **US$2.89/month** example refers to **30 GB + Gmail Add-on**. Google Play displays the actual charge and renewal price for the change.
+
+Each paid step opens a separate approval. Confirm manually in Google Play, check the resulting subscription, then select **Check subscription** in the toolkit. If a transaction is pending or the tool stops after you submitted checkout, review the order in Google Play before trying again. In guided mode, only select **Verified in Google Play → Next** when you have verified the current change. [Detailed usage guide](docs/USAGE.md) · [Google Play Subscriptions](https://play.google.com/store/account/subscriptions) · [Google Play order history](https://support.google.com/googleplay/answer/2850369?hl=en).
+
+Older Pro dashboard screenshots show **Continue to Step 2** after a verified check of the `12months-eft` offer. Plan A uses the step controls above. The original Pro checkout commands are documented under [PowerShell CLI](#powershell-cli-advanced).
 
 **Important distinction:** Step 1 does not initiate a purchase, but underlying environment preflight can still install or repair ADB/Frida and change emulator/network settings. **Step 0 — Environment** is a setup/diagnostics stage, not a purchase-free guarantee of zero local side effects.
 
-The sidebar lists Steps 0–4 and the supported optional Step 5 when observed. Android Device / Google Account cards update from observed output; account identifiers are masked. Original-author and maintainer credits link to their GitHub profiles in supported terminals.
+The sidebar lists Plan A Steps 0–4. The device and account cards update from observed output and mask account identifiers. Original-author and maintainer credits link to their GitHub profiles in supported terminals.
 
-The Device card shows the Android release, SDK, CPU ABI and ADB transport when read; hover for full details. **Choose account**, beside the Account card, lists signed-in Android account candidates. Select the intended profile in both Play Store and Google One, then repeat Step 1. When Play Store exposes an explicit active-profile email, the toolkit can distinguish it from other signed-in accounts.
+The Device card shows the Android release, SDK, CPU ABI and ADB transport when available. Hover for details. **Choose account**, beside the Account card, lists signed-in Android account candidates. Select the intended profile in Play Store and Google One before retrying the selected step. The toolkit verifies the active Play account separately.
 
 On Windows, with only the intended MuMu instance connected over ADB, open **Choose account** and select **Remove account in Android**. Select the account in Android settings and confirm **Remove account**. This removes the account and its synced data from that instance. Google Play subscriptions are managed separately. Return to the dashboard, select **Done managing**, and run Step 1 for the account you intend to use. For PowerShell, close the dashboard after the current stage finishes and run `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>` with the serial from `adb devices`.
 
-The action panel fits its controls and **Live Status** uses the remaining height, with the latest activity first. **Show technical details** opens a log that follows new output. Both the main button and **Run this step** show the running step and elapsed seconds. On Windows, Step 0 receives a checkmark once its environment check completes within the offer-check flow. If a paid step lacks a fresh verified check, the green **Check Device & Offers — Step 1** button appears in step selection.
+The action panel fits its controls and **Live Status** shows the latest activity first. **Show technical details** opens a log that follows new output. The main action and **Run this step** show the running step and elapsed seconds.
 
-**Recent history** saves stage starts, results and the user's **Verified in Google Play → Next** action locally under `logs/stage-history/`. Startup restores the latest saved history; selecting an account loads its own history. **↺** marks a previously attempted step. History alone cannot verify a subscription or unlock checkout. A fresh Step 1 check is required after reopening the toolkit or changing accounts. Runs before history recording was added are unavailable.
+**Recent history** saves stage starts, results and the user's **Verified in Google Play → Next** action locally under `logs/stage-history/`. Startup restores the latest saved history. Selecting an account loads its own history. **↺** marks a previously attempted step. The toolkit checks the current device and account for each paid step. Confirm subscription changes directly in Google Play.
 
 The dashboard shows a connection notice if Android is unavailable at startup or disconnects while the dashboard is idle. Once dismissed, the notice only reappears after the connection state changes.
 
-**Retry connection** in the disconnected-device popup shows **Retrying…** and elapsed seconds. On Windows it tries the existing local emulator connection routine; Windows stages also attempt reconnection when no ADB device is online. **Got it** dismisses the popup. During read-only checks, a failed app startup gets one restart attempt. If recovery fails, close and reopen MuMu, wait for Android to boot and repeat Step 1. The engine restarts Google One before querying offers; Play Store stays running when already available. **Reload toolkit** restarts the idle dashboard with local code and begins a new session.
+**Retry connection** in the disconnected-device popup shows **Retrying…** and elapsed seconds. On Windows it tries the existing local emulator connection routine; Windows stages also attempt reconnection when no ADB device is online. **Got it** dismisses the popup. During read-only checks, a failed app startup gets one restart attempt. If recovery fails, close and reopen MuMu, wait for Android to boot and repeat Step 1. In the Windows Plan A dashboard, Steps 1–4 reopen Google Play Store and Google One before reading offers or starting a subscription change. **Reload toolkit** restarts the idle dashboard with local code and begins a new session.
 
-Before automatically tapping **Subscribe**, checkout must show exactly the expected email, today's zero total and the expected trial duration, with the requested offer already matched. Missing or different checkout accounts stop the automatic tap and require manual review. The submitted checkout still needs independent subscription, renewal-date and charge verification in Google Play. Each paid stage requires its own approval. The three-card-event reminder appears in the payment approvals.
+The legacy Pro CLI can automatically tap **Subscribe** only after its offer, account, zero total and trial-duration checks. Missing or different checkout accounts stop the automatic tap. Verify the resulting subscription, renewal date and charge in Google Play.
 
 ### Additional run options
 
@@ -177,11 +189,11 @@ By default, only the selected step runs. In **Choose another step**, select **Mo
 
 | Mode | Behavior |
 | --- | --- |
-| **Stop after this step** | Runs only the selected Step **0–5**. |
+| **Stop after this step** | Runs only the selected Step **0–4**. |
 | **Offer the next step** | Begins a guided checkout sequence at the chosen Step **2–4**, without replaying earlier checkout steps; ends at Step 4. |
-| **Start at Step 2** | Begins the guided checkout sequence at **Step 2**. Step **5** is optional. |
+| **Start at Step 2** | Begins the guided sequence at Step 2 and ends at Step 4. |
 
-**Reported 24-month example (subject to Google Play confirmation):**
+**Historical Pro CLI 24-month example. Verify results in Google Play.**
 
 | Step | Duration if applied | Separate card event |
 | --- | --- | --- |
@@ -198,20 +210,19 @@ All checkout stages on the dashboard require **explicit approval per stage**. Af
 | --- | --- | --- |
 | **0 — Environment** | Diagnose/prepare Android, ADB and Frida | No subscription checkout; local/emulator changes possible |
 | **1 — Available offers** | Query offers for the active Google Play account | No subscription checkout; preflight changes possible |
-| **2 — Pro 12 months** | Original 12-month offer | **May start real checkout** |
-| **3 — Pro +6 months** | Original subscription update | **May start real checkout** |
-| **4 — Pro +6 months (second)** | Another original update | **May start real checkout** |
-| **5 — Optional +6 months** | Optional original update | **May start real checkout** |
+| **2 — Initial** | Subscribe to 30 GB + Gmail Add-on | **May start real checkout** |
+| **3 — Add Ultra** | Keep 30 GB and replace Gmail Add-on with Ultra | **May start real checkout** |
+| **4 — Strip base** | Remove 30 GB and keep Ultra | **May start real checkout** |
 
-If Google Play already shows an active subscription, do **not** repeat Step 2. The names and durations of offers are historical labels, not guaranteed entitlements or extensions.
+If Google Play already shows the required bundle, use the matching change stage. Always check the actual prices and renewal date before confirming.
 
 ### Controls, Stop and Exit
 
 While a stage is running, **Check Device & Offers**, Run, Run mode and Step selection are locked so another stage cannot be started. Help and technical details remain accessible.
 
-- **Stop check (Steps 0–1), including Stop SKU scan:** requests cancellation of the local process tree. Cancellation can fail if a child process is stuck; inspect technical details.
-- **Stop after this step (Steps 2–5):** prevents further stages, but **does not force-kill a checkout in progress**. The remote payment outcome could otherwise become unknown.
-- **Exit toolkit / Q:** exits immediately while idle; during Steps 0–1 it requests cancellation and exits afterward, and during Steps 2–5 it queues exit after the current stage.
+- **Stop check (Steps 0–1):** requests cancellation of the local process tree. Cancellation can fail if a child process is stuck; inspect technical details.
+- **Stop after this step (Steps 2–4)** prevents further stages and lets the current stage finish.
+- **Exit toolkit / Q** exits immediately while idle, requests cancellation during Steps 0–1, or queues exit after the current paid step during Steps 2–4.
 - **D** toggles technical details; **R** uses the selected advanced run mode. A **Next** button is available only for a reviewable checkout outcome in a guided sequence.
 
 Neither Stop nor closing the terminal reverses an existing Google Play transaction. Always verify the real transaction and subscription status directly.

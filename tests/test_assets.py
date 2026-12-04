@@ -2,6 +2,8 @@
 import base64
 import importlib.util
 import io
+import json
+import re
 import unittest
 import zipfile
 from pathlib import Path
@@ -37,6 +39,14 @@ class EmbeddedAssetsTests(unittest.TestCase):
             script = app.build_js(plan="pro12", list_only=True, activity_method=activity_method)
             self.assertIn('var ACTIVITY_METHOD="%s";' % activity_method, script)
             self.assertIn("12months-eft", script)
+
+    def test_plan_a_listing_uses_only_plan_a_products(self):
+        script = app.build_js(plan="plana", list_only=True)
+        products = re.search(r"var PRODUCTS=(\[.*?\]);", script)
+        self.assertIsNotNone(products)
+        self.assertEqual(json.loads(products.group(1)), ["g1.30gb", "g1.workspace_addon", "g1.ai.pro"])
+        self.assertIn("var PLAN_A_CATALOG=true;", script)
+        self.assertIn("var LIST_ONLY=true;", script)
 
 
 if __name__ == "__main__":

@@ -48,8 +48,39 @@ def open_android_accounts(serial, *, single_device=False):
     return "opened"
 
 
+def read_active_play_profile():
+    from device_diagnostics import locate_adb
+    from device_selector import adb_command, online_serials, prefer_alias, same_boot_transports
+    import ultra0
+
+    adb = locate_adb()
+    if not adb:
+        return {"status": "adb_missing"}
+    online = online_serials(adb, distinguish_failure=True)
+    if online is None:
+        return {"status": "adb_error"}
+    if not online:
+        return {"status": "device_missing"}
+    serial = prefer_alias(online)
+    if not same_boot_transports(adb, serial, online):
+        return {"status": "device_ambiguous"}
+    probe = adb_command(adb, "-s", serial, "shell", "echo", "eplus-adb-check", timeout=6)
+    if probe is None or probe.returncode or probe.stdout.strip() != "eplus-adb-check":
+        return {"status": "adb_shell_unresponsive"}
+    ultra0.ADB, ultra0.SERIAL = adb, serial
+    try:
+        account = ultra0.current_play_account(restart=True)
+    except ultra0.UICaptureError:
+        return {"status": "ui_capture_failed"}
+    if not account:
+        return {"status": "account_unverified"}
+    return {"status": "ready", "account": account, "serial": serial}
+
+
 def resolve_value(command, serial=None, vmindex=None):
     with contextlib.redirect_stdout(io.StringIO()):
+        if command == "active-play-profile":
+            return json.dumps(read_active_play_profile(), separators=(",", ":"))
         if command == "adb":
             import setup_env
             return str(setup_env.find_adb())
@@ -99,6 +130,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="ASCII-safe runtime metadata lookup")
     parser.add_argument("command", choices=("adb", "device", "connect-device", "start-mumu",
                                            "play-account", "play-accounts", "play-accounts-existing",
+                                           "active-play-profile",
                                            "android-account-settings", "android-account-settings-connected"))
     parser.add_argument("--serial", help="ADB device serial for account commands")
     parser.add_argument("--vmindex", type=int, help="Existing MuMu instance number")

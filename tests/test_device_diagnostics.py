@@ -5,7 +5,7 @@ import sys
 import unittest
 from contextlib import ExitStack
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 script = Path(__file__).resolve().parents[1] / "ultra0.py"
 spec = importlib.util.spec_from_file_location("ai_diagnostics", script)
@@ -95,6 +95,45 @@ class DeviceDiagnosticsTests(unittest.TestCase):
             mod.ensure_vending(retry_startup=True)
         adb.assert_called_once_with("shell", f"pidof {mod.VENDING}")
 
+    def test_catalog_restarts_play_store_even_when_running(self):
+        with (
+            patch.object(mod, "sh", side_effect=["1234", "", "", "5678"]) as adb,
+            patch.object(mod.time, "sleep"),
+        ):
+            self.assertTrue(mod.ensure_vending(retry_startup=True, restart=True))
+        self.assertEqual(adb.call_args_list, [
+            call("shell", f"pidof {mod.VENDING}"),
+            call("shell", f"am force-stop {mod.VENDING}", timeout=15, check=True),
+            call("shell", f"monkey -p {mod.VENDING} -c android.intent.category.LAUNCHER 1", timeout=30),
+            call("shell", f"pidof {mod.VENDING}"),
+        ])
+
+    def test_plan_a_catalog_requests_a_fresh_play_store(self):
+        with (
+            patch.object(mod, "ensure_vending", return_value=False) as play,
+            patch.object(mod, "launch_app") as google_one,
+        ):
+            self.assertEqual(mod.list_plan_a_catalog()["status"], "play_store_not_started")
+        play.assert_called_once_with(retry_startup=True, restart=True)
+        google_one.assert_not_called()
+
+    def test_checkout_account_read_restarts_play_store_before_ui_capture(self):
+        launcher = f"{mod.VENDING}/.LauncherAlias"
+        with (
+            patch.object(mod, "sh", side_effect=["", launcher, ""]) as adb,
+            patch.object(mod.time, "sleep"),
+            patch.object(mod, "nodes", return_value=[{"desc": "Google Account: selected@example.test"}]),
+        ):
+            def capture():
+                self.assertEqual(adb.call_args_list[0], call(
+                    "shell", f"am force-stop {mod.VENDING}", timeout=15, check=True))
+                self.assertEqual(adb.call_args_list[-1], call("shell", f"am start -n {launcher}", timeout=25))
+                return f'<node package="{mod.VENDING}"/>'
+
+            with patch.object(mod, "ui_xml", side_effect=capture) as ui:
+                self.assertEqual(mod.current_play_account(restart=True), "selected@example.test")
+                ui.assert_called_once_with()
+
     def test_unknown_account_fails_closed_without_launching(self):
         with patch.object(mod, "current_play_account", return_value=""), \
              patch.object(mod, "launch_app") as launch:
@@ -115,14 +154,14 @@ class DeviceDiagnosticsTests(unittest.TestCase):
                '<node package="com.android.vending" />']
         profile = [{"desc": "Account and settings", "text": "", "x": 12, "y": 34}]
         email = [{"desc": "example@example.com", "text": "", "x": 12, "y": 34}]
-        called = []
+        launcher = "com.android.vending/.LauncherAlias"
         with patch.object(mod, "ui_xml", side_effect=xml), \
              patch.object(mod, "nodes", side_effect=[profile, email]), \
              patch.object(mod, "tap"), patch.object(mod.time, "sleep"), \
-             patch.object(mod, "sh", side_effect=lambda *a, **kw: called.append(a) or ""):
+             patch.object(mod, "sh", side_effect=[f"preferredOrder=0\n{launcher}", "", ""]) as adb:
             result = mod.current_play_account()
             self.assertEqual(result, "example@example.com")
-            self.assertTrue(any("am start -n com.android.vending/" in " ".join(a) for a in called))
+            adb.assert_any_call("shell", f"am start -n {launcher}", timeout=25)
 
     def test_missing_google_one_is_not_launched(self):
         with patch.object(mod, "sh", return_value="") as adb:

@@ -346,17 +346,21 @@ class LinuxDashboardTests(unittest.IsolatedAsyncioTestCase):
                     with patch.object(app, "run_stage") as run:
                         async with app.run_test(size=size) as pilot:
                             await pilot.pause()
-                            for selector in ("#quickstart", "#state"):
+                            self.assertEqual(app.query_one("#settings_group").display, not guided)
+                            self.assertEqual(app.query_one("#welcome_panel").display, guided)
+                            for selector in (("#run", "#state") if guided else ("#quickstart", "#state")):
                                 widget = app.query_one(selector)
                                 self.assertTrue(widget.visible)
                                 self.assertGreater(widget.region.height, 0)
-                                if not guided:
-                                    self.assertLess(widget.region.y, size[1])
-                            self.assertEqual(app.query_one("#mode", Select).value, "from" if guided else "single")
-                            self.assertEqual(app.query_one("#step", Select).value, 2 if guided else 1)
+                                self.assertLess(widget.region.y, size[1])
+                            self.assertFalse(app.query("#mode"))
+                            self.assertEqual(app.start_sequence, guided)
+                            self.assertEqual(app.query_one("#step", Select).value, 2)
                             self.assertEqual(app.query_one("#workflow_actions").display, guided)
-                            self.assertEqual([node.id for node in app.query("#workflow .workflow-step")],
-                                             [f"stage_{step}" for step in range(5)])
+                            self.assertEqual([node.id for node in app.query("#progress Static")],
+                                             [f"stage_{step}" for step in range(2, 5)])
+                            self.assertEqual([node.id for node in app.query("#settings_group .workflow-step")],
+                                             ["stage_0", "stage_1"])
                             run.assert_not_called()
 
     async def test_decline_quick_check_stop_and_checkout_exit(self):

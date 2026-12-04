@@ -62,6 +62,8 @@ jobs:
           python -m unittest discover -s tests -p 'test_tui.py' -v
       - name: SKU Explorer read-only safety tests (offline)
         run: python -m unittest discover -s tests -p 'test_sku_check.py' -v
+      - name: Google AI Pro trial metadata tests (offline)
+        run: python -m unittest discover -s tests -p 'test_pro_trials.py' -v
       - name: Step 1 dynamic offer discovery tests (offline)
         run: python -m unittest discover -s tests -p 'test_offer_discovery.py' -v
       - name: Native Mac stage and payment-guard regressions (mock only)

@@ -26,6 +26,7 @@ Automated checks use mocks for billing on every platform. Real Mac/MuMu checkout
 | --- | --- |
 | Install Windows, MuMuPlayer, Python and ADB | [Installation & prerequisites](INSTALLATION.md) |
 | Start the dashboard and use the guided steps | [Dashboard & PowerShell CLI](USAGE.md) |
+| Inspect Google AI Pro trial pricing | [Pro trial metadata](PRO-TRIALS.md) |
 | Install and use the macOS version (Steps 0–5) | [macOS guide](MACOS-PREVIEW.md) |
 | Set up Ubuntu and a rooted USB phone | [Linux guide](LINUX.md) |
 | Diagnose ADB, Frida, account or billing errors | [Troubleshooting & results](TROUBLESHOOTING.md) |

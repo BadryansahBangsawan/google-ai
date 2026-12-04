@@ -128,6 +128,76 @@ class SetupNotice(ModalScreen[None]):
         self.dismiss(None)
 
 
+
+class ProTrialScreen(ModalScreen[None]):
+    """Independent read-only Pro view; never enters the Ultra stage dispatcher."""
+    CSS = """
+    ProTrialScreen { align: center middle; }
+    #pro_card { width: 76; max-width: 94%; height: auto; max-height: 90%;
+                padding: 1 2; background: #15243a; border: round #6cdbf8; }
+    #pro_scroll { height: auto; max-height: 1fr; }
+    #pro_scan, #pro_close { width: 100%; }
+    """
+
+    def __init__(self, repo: Path, serial: str) -> None:
+        super().__init__()
+        self.repo, self.serial = repo, serial
+
+    def compose(self) -> ComposeResult:
+        with Vertical(id="pro_card"):
+            yield Static("GOOGLE AI PRO - READ-ONLY", classes="section")
+            with VerticalScroll(id="pro_scroll"):
+                yield Static(
+                    "Inspect trial pricing metadata for the existing Pro product. "
+                    "The Play profile, eligibility and subscription remain unverified. "
+                    "Keep Google One open on the intended prepared Android device.",
+                    id="pro_result", markup=False)
+            yield Link("View official Google One offers", url="https://one.google.com/")
+            yield Link("Manage Google Play subscriptions",
+                       url="https://play.google.com/store/account/subscriptions")
+            yield Button("Scan Pro trial metadata", id="pro_scan", variant="primary")
+            yield Button("Close", id="pro_close")
+
+    @on(Button.Pressed, "#pro_scan")
+    def scan_pressed(self) -> None:
+        if self.query_one("#pro_scan", Button).disabled:
+            return
+        self.query_one("#pro_scan", Button).disabled = True
+        self.query_one("#pro_close", Button).disabled = True
+        self.query_one("#pro_result", Static).update("Reading Pro pricing metadata...")
+        self.scan_worker()
+
+    @work(thread=True, exclusive=True, group="pro-trial-readonly")
+    def scan_worker(self) -> None:
+        try:
+            result = subprocess.run(
+                [sys.executable, str(self.repo.resolve() / "pro_trials.py"),
+                 "--serial", self.serial],
+                cwd=self.repo, capture_output=True, encoding="utf-8",
+                errors="replace", timeout=60, check=False)
+            output = result.stdout[:24000].strip()
+            if not output.startswith("GOOGLE AI PRO - READ-ONLY TRIAL METADATA"):
+                output = "Pro metadata could not be read. Check Google One, ADB and Frida."
+        except subprocess.TimeoutExpired:
+            output = "Pro metadata scan timed out. No checkout was requested."
+        except OSError:
+            output = "Could not start the Pro scanner. Check the toolkit environment."
+        self.app.call_from_thread(self.scan_finished, output)
+
+    def scan_finished(self, output: str) -> None:
+        if not self.is_mounted:
+            return
+        self.query_one("#pro_result", Static).update(output)
+        self.query_one("#pro_scan", Button).disabled = False
+        self.query_one("#pro_close", Button).disabled = False
+        self.query_one("#pro_scroll").scroll_home(animate=False)
+
+    @on(Button.Pressed, "#pro_close")
+    def close_pro(self) -> None:
+        if not self.query_one("#pro_close", Button).disabled:
+            self.dismiss(None)
+
+
 class MissingAppNotice(SetupNotice):
     CSS = SetupNotice.CSS + """
     MissingAppNotice { align: center middle; }
@@ -403,7 +473,7 @@ class GoogleAITUI(App[None]):
     #workflow { height: auto; margin-bottom: 1; }
     .workflow-step { color: #b4cbe0; height: 1; }
     .extra-offer-step { color: #9fc9e8; }
-    #nav_help, #diagnose, #debug, #reload, #exit {
+    #nav_help, #diagnose, #debug, #reload, #exit, #pro_trials {
         width: 100%; height: 3; margin: 0;
     }
     #nav_home, #nav_quick, #advanced, #sequence, #run_all { display: none; }
@@ -578,6 +648,7 @@ class GoogleAITUI(App[None]):
                         for stage in STAGES:
                             yield Static(f"○  {stage.number}. {stage.label}",
                                          id=f"stage_{stage.number}", classes="workflow-step")
+                    yield Button("Google AI Pro", id="pro_trials", variant="success")
                     yield Button("Help & Guide", id="nav_help")
                     yield Button("Diagnose Android connection", id="diagnose")
                     yield Button("Show technical details", id="debug")
@@ -1373,6 +1444,23 @@ class GoogleAITUI(App[None]):
         view.display = True
         self.query_one("#offers_title", Static).display = True
         view.call_after_refresh(lambda: view.scroll_home(animate=False))
+
+    @on(Button.Pressed, "#pro_trials")
+    def pro_trials_pressed(self) -> None:
+        if self.busy or self._diagnosing or self._accounts_loading:
+            return
+        serial = self._checkout_device()
+        connection = self._connection_state
+        if not serial and connection and connection.state == "connected" and len(connection.devices) == 1:
+            serial = connection.devices[0]
+        if not serial:
+            self.push_screen(SetupNotice(
+                "Google AI Pro - device required",
+                "Connect the intended Android device and use Choose account or "
+                "Check Device & Offers first. Keep Google One open. "
+                "No checkout or account change is requested."))
+            return
+        self.push_screen(ProTrialScreen(self.repo, serial))
 
     @on(Button.Pressed, "#quickstart")
     def quickstart_pressed(self) -> None:

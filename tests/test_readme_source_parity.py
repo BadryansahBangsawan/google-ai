@@ -115,7 +115,8 @@ class ReadmeSourceParityTests(unittest.TestCase):
                 content = (ROOT / name).read_text(encoding="utf-8")
                 for detail in ("Choose account", "Recent history", "logs/stage-history/",
                                "Retry connection", "Retrying…", "Reload toolkit",
-                               "Run this step", "↺"):
+                               "Run this step", "Check subscription", "Due today",
+                               "Upcoming charges", "Add Ultra", "Strip base", "↺"):
                     self.assertIn(detail, content)
 
     def test_credits_are_centralized(self):

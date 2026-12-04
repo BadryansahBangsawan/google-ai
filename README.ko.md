@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: 9beaef8e1636a40f119bce7442f9b38852bd0521 -->
+<!-- Source README.md git-blob: 86d1f4754c18b764241760fb2f19e1364ad17bc9 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -12,10 +12,10 @@
 ![ePlus AI Toolkit 화면](images/terminal-ui-overview.png)
 
 > [!CAUTION]
-> **비공식 도구이며 실제 요금이 청구될 수 있습니다.** **Step 2–5**는 실제 Google Play 결제 화면을 열고 상황에 따라 **Subscribe(구독)**를 자동으로 누를 수 있습니다. 프로모션이 표시되거나 첫 결제 금액이 0이거나 결제 요청 메시지가 나타나더라도 **프로모션 적용, 무료 구독, 구독 활성화, 기간 연장이 확인된 것은 아닙니다**. 실행 전에 Google Play에서 계정, 오늘의 결제 금액, 이후 요금과 갱신일을 확인해야 합니다. 도구를 중지해도 이미 제출한 거래는 취소되지 않습니다.
+> **비공식 도구이며 실제 요금이 청구될 수 있습니다.** Plan A의 Step 2–4에서는 Google Play 결제 화면이 열리며 사용자가 직접 확인합니다. 기존 Pro CLI의 Step 2–5는 확인 절차를 거친 뒤 **Subscribe**를 자동으로 누를 수 있습니다. Google Play에서 계정, 오늘 결제할 금액, 갱신 요금과 날짜를 확인하세요. 혜택 목록이나 결제 메시지만으로 구독을 확인할 수 없습니다.
 
 > [!NOTE]
-> **미화 3달러가 한 번에 결제되는 것이 아니라, 1달러씩 세 번의 별도 거래가 진행되므로 최소 3달러의 사용 가능 잔액을 준비하세요.** 보고된 **24개월** 이용 사례는 Step 2(최초 12개월), Step 3(+6개월), Step 4(추가 +6개월)에서 **각각 1달러의 카드 확인 또는 결제 거래**가 발생한 흐름입니다. 합계는 **3 × US$1 = US$3**입니다. 다만 1달러는 실제 확정 청구가 아닌 임시 승인 보류일 수도 있으며, 은행·계정·Google Play에 따라 금액이 달라질 수 있습니다. **3달러는 이 사례의 최소 준비 잔액일 뿐 고정 수수료나 24개월 이용 보장이 아닙니다.** 임시 승인 금액은 사용 가능 잔액을 줄일 수 있으며 은행에 따라 보통 **영업일 기준 1~14일** 내 해제됩니다. 각 단계가 끝나면 Google Play에서 거래 상태와 갱신일을 직접 확인하세요. 선택 사항인 Step 5는 **이 세 거래에 포함되지 않습니다**. [Google Play 공식 안내](https://support.google.com/googleplay/answer/6224192?hl=en).
+> **기존 Pro CLI 사례.** **미화 3달러가 한 번에 결제되는 것이 아니라, 1달러씩 세 번의 별도 거래가 진행되므로 최소 3달러의 사용 가능 잔액을 준비하세요.** 보고된 **24개월** 이용 사례는 Step 2(최초 12개월), Step 3(+6개월), Step 4(추가 +6개월)에서 **각각 1달러의 카드 확인 또는 결제 거래**가 발생한 흐름입니다. 합계는 **3 × US$1 = US$3**입니다. 다만 1달러는 실제 확정 청구가 아닌 임시 승인 보류일 수도 있으며, 은행·계정·Google Play에 따라 금액이 달라질 수 있습니다. **3달러는 이 사례의 최소 준비 잔액일 뿐 고정 수수료나 24개월 이용 보장이 아닙니다.** 임시 승인 금액은 사용 가능 잔액을 줄일 수 있으며 은행에 따라 보통 **영업일 기준 1~14일** 내 해제됩니다. 각 단계가 끝나면 Google Play에서 거래 상태와 갱신일을 직접 확인하세요. 선택 사항인 Step 5는 **이 세 거래에 포함되지 않습니다**. [Google Play 공식 안내](https://support.google.com/googleplay/answer/6224192?hl=en).
 
 ## 면책 고지
 
@@ -36,7 +36,7 @@
 | Frida | **16.5.9**. Windows 설정 도구가 준비할 수 있음 | 로컬 `.venv`에 **16.5.9** 설치. Android 기기와의 호환성 확인 필요 | **16.5.9**, Android 16 이상 차단 |
 | 실행 | `.\run-all.ps1` | `sh run-macos.sh` 또는 `ePlus-AI-Toolkit.command` | `sh run-linux.sh` |
 
-두 운영체제 모두 사용할 권한이 있고 올바르게 설정된 Android 환경이 필요합니다. macOS용 코드에는 Steps 0–5가 포함되어 있지만, **실제 Mac/MuMu 환경에서 결제가 정상 동작하는지는 검증되지 않았습니다**. [Windows 안내](docs/INSTALLATION.md)와 [macOS 안내](docs/MACOS-PREVIEW.md)를 함께 확인하세요.
+두 운영체제 모두 사용할 권한이 있고 올바르게 설정된 Android 환경이 필요합니다. macOS용 코드에는 Steps 0–4가 포함되어 있지만, **실제 Mac/MuMu 환경에서 결제가 정상 동작하는지는 검증되지 않았습니다**. [Windows 안내](docs/INSTALLATION.md)와 [macOS 안내](docs/MACOS-PREVIEW.md)를 함께 확인하세요.
 
 ### Windows 요구 사항
 
@@ -103,7 +103,7 @@ adb devices
 sh run-macos.sh
 ```
 
-`sh run-macos.sh`는 **0–5단계**가 포함된 Textual 대시보드를 엽니다. `--check`는 환경을 확인하며 설정을 바꿀 수 있고, `--list`는 혜택 조회만 수행합니다. `--step 2`는 화면에서 단계를 선택할 뿐 **자동 결제하지 않습니다**. 2–5단계는 실제 요금이 발생할 수 있어 단계별 승인이 필요합니다. **실제 Mac/MuMu에서 결제는 아직 검증되지 않았습니다.** [Mac 상세 안내](docs/MACOS-PREVIEW.md)를 참고하세요.
+`sh run-macos.sh`는 **0–4단계**가 포함된 Textual 대시보드를 엽니다. `--check`는 환경을 확인하며 설정을 바꿀 수 있고, `--list`는 혜택 조회만 수행합니다. `--step 2`는 화면에서 단계를 선택할 뿐 **자동 결제하지 않습니다**. 2–4단계는 실제 요금이 발생할 수 있어 단계별 승인이 필요합니다. **실제 Mac/MuMu에서 결제는 아직 검증되지 않았습니다.** [Mac 상세 안내](docs/MACOS-PREVIEW.md)를 참고하세요.
 
 ## Linux — 설치 및 실행
 
@@ -126,7 +126,7 @@ sh run-linux.sh
 
 **Android 16 이상:** 고정 버전인 Frida 16.5.9는 Android 16을 지원하지 않으므로 Linux 실행 스크립트는 기기를 설정하기 전에 중단됩니다. **Diagnose Android connection**으로 USB 연결은 확인할 수 있습니다.
 
-**Steps 2–5에서는 Google Play에 실제 요금이 발생할 수 있습니다.** 각 단계마다 개별 승인, 현재 Play 계정 확인, 그리고 최신 조회 결과에서 정확히 일치하며 첫 기간 요금이 0인 혜택이 필요합니다. 다음 단계로 넘어가기 전에 Google Play에서 구독과 갱신일을 확인하세요. Linux 결제는 모의 테스트로 검증하며, 실기기 전체 검증은 아직 완료되지 않았습니다. [Linux 설치, USB 문제 해결 및 검증](docs/LINUX.md).
+**Steps 2–4에서는 Google Play에 실제 요금이 발생할 수 있습니다.** 각 단계에서 개별 승인과 활성 Play 계정 확인, 일치하는 혜택이 필요합니다. 다음 단계로 넘어가기 전에 Google Play에서 구독과 갱신일을 확인하세요. Linux 결제는 모의 테스트로 검증하며, 실기기 전체 검증은 아직 완료되지 않았습니다. [Linux 설치, USB 문제 해결 및 검증](docs/LINUX.md).
 
 
 ## 3. 대시보드 사용법
@@ -144,7 +144,11 @@ Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한
 
 Windows에서는 홈 화면의 **Run Step 2**를 눌러 30 GB 요금제와 Gmail 부가 기능의 확인 창을 엽니다. **Check Device & Offers**는 선택 사항입니다. Step 3 또는 Step 4는 **Choose another step**에서 선택하세요. 승인 창에는 활성 Play 계정이 표시됩니다. 다른 계정을 지정하려면 **Choose account**를 사용하세요. 도구는 결제 화면을 열기 전에 기기와 활성 Play 계정, 혜택을 확인합니다.
 
-이전 Pro 대시보드 절차에서는 새 Step 1 검사에서 프로모션 목록을 가져오고 Play 계정이 확인되어야 Step 2–5가 열립니다. 12개월 프로모션 `12months-eft`의 첫 기간 가격이 0이면 완료 팝업과 메인 화면에 **Continue to Step 2**가 표시됩니다. 그렇지 않으면 프로모션 목록을 확인하세요. 이 버튼은 별도의 확인 창을 열 뿐, 자격이나 최종 비용을 보장하지 않습니다. 결제 요청 후에는 Google Play에서 실제 구독, 갱신일과 요금을 확인한 다음 **Verified in Google Play → Next**를 선택하세요. 이후 단계마다 별도 확인이 필요합니다. 다시 검사하거나 결제 단계가 실패하거나 기기가 바뀌면 결제 단계가 다시 잠길 수 있습니다.
+Step 2, 3, 4는 개별적으로 실행할 수 있습니다. Step 3을 실행하려면 선택한 Play 계정에 **30 GB + Gmail 부가 기능** 구매 내역이 있어야 합니다. Step 4에는 **30 GB + Ultra** 구매가 필요하며, 30 GB 제거는 갱신일에 적용될 수 있습니다. 도구 밖에서 구입한 상품도 선택한 계정의 Google Play 구매 기록과 일치하면 사용할 수 있습니다.
+
+월 **US$2.89**는 **30 GB + Gmail 부가 기능**의 예시입니다. **Due today**, **Upcoming charges**, 적용 날짜를 각각 확인하세요. Google Play에서 직접 확인한 뒤 **Check subscription**을 눌러 결과를 확인합니다. 결제가 보류 중이라면 다시 시도하기 전에 주문 상태를 확인하세요.
+
+기존 Pro 대시보드 화면에서는 `12months-eft` 혜택을 확인한 뒤 **Continue to Step 2**가 나타납니다. Plan A에서는 위에 설명된 조작을 사용합니다.
 
 **Choose another step** 모드:
 
@@ -152,20 +156,20 @@ Windows에서는 홈 화면의 **Run Step 2**를 눌러 30 GB 요금제와 Gmail
 
 | 모드 | 기능 |
 | --- | --- |
-| **Stop after this step** | 선택한 Step 0–5 하나만 실행 |
+| **Stop after this step** | 선택한 Step 0–4 중 하나만 실행합니다. |
 | **Offer the next step** | 선택한 Step(2–4)부터 안내에 따라 여러 단계를 진행 |
-| **Start at Step 2** | Step 2부터 순서대로 진행하며, Step 5는 선택할 수 있음 |
+| **Start at Step 2** | Step 2에서 시작해 Step 4에서 끝나는 안내 모드입니다. |
 
 | Step | 기능 | 위험 |
 | --- | --- | --- |
 | **0 — Environment** | Android / ADB / Frida 점검과 준비 | 결제 없음. 환경 설정은 변경될 수 있음 |
 | **1 — Available offers** | Google Play 프로모션 조회 | 결제 없음. 사전 점검 중 환경 변경 가능 |
-| **2 — Pro 12 months** | 기존 12개월 프로모션 단계 | **실제 결제 가능** |
-| **3 — Pro +6 months** | 구독 변경 시도 | **실제 결제 가능** |
-| **4 — Pro +6 months (second)** | 두 번째 구독 변경 시도 | **실제 결제 가능** |
-| **5 — Optional +6 months** | 선택적 변경 시도 | **실제 결제 가능** |
+| **2 — Initial** | 30 GB 및 Gmail 부가 기능을 구독합니다. | **실제 결제 가능** |
+| **3 — Add Ultra** | 30 GB를 유지하며 Gmail 부가 기능을 Ultra로 바꿉니다. | **실제 결제 가능** |
+| **4 — Strip base** | 30 GB를 제거하고 Ultra를 유지합니다. | **실제 결제 가능** |
 
-**보고된 24개월 사례(Google Play에서 확인 필요):**
+
+**기존 Pro CLI 사례.** **보고된 24개월 사례(Google Play에서 확인 필요):**
 
 | Step | 정상 적용 시 누적 기간 | 별도 카드 거래 |
 | --- | --- | --- |
@@ -180,23 +184,23 @@ Windows에서는 홈 화면의 **Run Step 2**를 눌러 30 GB 요금제와 Gmail
 
 TUI에서 **각 결제 단계는 별도 승인이 필요합니다**. 도구가 결제 제출을 시도했다고 표시해도 [Google Play 구독 관리](https://play.google.com/store/account/subscriptions)에서 실제 구독, 요금과 갱신일을 확인하세요. 직접 변경 사항을 확인한 경우에만 **Verified in Google Play → Next**를 선택하세요. 도구는 구독 성공을 독립적으로 증명할 수 없습니다.
 
-**중지/종료:** Step 0–1에서는 Stop이 로컬 검사를 종료하도록 요청합니다. Step 2–5의 **Stop after this step**은 이후 단계를 막을 뿐 **진행 중인 결제를 강제 종료하지 않습니다**. 결제 중 **Q / Exit**는 현재 단계 종료 후 종료합니다. **D**는 기술 로그, **R**은 선택한 모드 실행입니다.
+**중지/종료:** Step 0–1에서는 Stop이 로컬 검사를 종료하도록 요청합니다. Step 2–4의 **Stop after this step**은 이후 단계를 막을 뿐 **진행 중인 결제를 강제 종료하지 않습니다**. 결제 중 **Q / Exit**는 현재 단계 종료 후 종료합니다. **D**는 기술 로그, **R**은 선택한 모드 실행입니다.
 
 ### 기기 정보, 계정 및 기록
 
-Device 카드에는 확인된 Android 버전, SDK, ABI 및 ADB 연결 정보가 표시됩니다. 마우스를 올리면 전체 정보를 볼 수 있습니다. Account 옆의 **Choose account**는 Android에 로그인된 계정을 나열합니다. Play Store와 Google One에서 원하는 계정을 선택한 뒤 Step 1을 다시 실행하세요. Play Store가 현재 사용 중인 프로필의 이메일을 명시하면 그 정보로 계정을 구분합니다.
+Device 카드에는 확인된 Android 버전, SDK, ABI 및 ADB 연결 정보가 표시됩니다. 마우스를 올리면 전체 정보를 볼 수 있습니다. Account 옆의 **Choose account**는 Android에 로그인된 계정을 나열합니다. Play Store와 Google One에서 원하는 계정을 선택한 뒤 선택한 단계를 다시 시도하세요. Play Store가 현재 사용 중인 프로필의 이메일을 명시하면 그 정보로 계정을 구분합니다.
 
-작업 패널은 내용에 맞게 줄어들고 **Live Status**가 남은 높이를 사용하며 최신 작업을 맨 위에 표시합니다. **Show technical details**의 로그는 새 줄을 따라 자동으로 스크롤됩니다. 기본 버튼과 **Run this step**에는 실행 중인 단계와 경과 초가 표시됩니다. Windows에서는 혜택 확인 과정의 환경 점검이 끝나면 Step 0에 체크 표시가 붙습니다. 새로운 확인 결과가 없으면 초록색 **Check Device & Offers — Step 1** 버튼이 나타납니다.
+**Live Status**에는 진행 상황과 경과 시간이 표시됩니다. **Show technical details**는 로그를 열고, **Run this step**은 선택한 단계를 실행합니다.
 
 Windows에서 사용할 MuMu 인스턴스만 ADB로 연결한 뒤 **Choose account**를 열고 **Remove account in Android**를 누르세요. Android 설정에서 계정을 선택하고 **계정 삭제**를 확인하면 해당 인스턴스에서 계정과 동기화된 데이터가 삭제됩니다. 구독은 Google Play에서 별도로 관리합니다. 대시보드로 돌아와 **Done managing**을 누른 뒤 사용할 계정으로 Step 1을 실행하세요. PowerShell을 사용하려면 실행 중인 단계가 끝난 뒤 대시보드를 닫고 `adb devices`에서 확인한 일련번호를 지정해 `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>`를 실행하세요.
 
-**Recent history**는 시작, 결과 및 **Verified in Google Play → Next** 동작을 `logs/stage-history/`에 저장합니다. 시작 시 가장 최근 기록을 복원하며, 계정을 선택하면 해당 계정의 기록이 표시됩니다. **↺**는 이전에 실행을 시도한 단계입니다. 기록만으로 구독 성공을 확인하거나 결제를 활성화할 수는 없습니다. 도구를 다시 열거나 계정을 바꾸면 Step 1을 새로 실행해야 합니다. 기록 저장 기능이 추가되기 전의 실행은 복원할 수 없습니다.
+**Recent history**는 시작, 결과와 **Verified in Google Play → Next** 동작을 `logs/stage-history/`에 저장합니다. 시작 시 최근 기록이 표시되며, 계정을 선택하면 해당 기록이 열립니다. **↺**는 시도한 단계입니다. 구독 변경 결과는 Google Play에서 확인하세요.
 
 툴킷을 열 때 Android 연결이 없거나 대기 중에 연결이 끊기면 알림이 표시됩니다. 알림을 닫으면 연결 상태가 바뀔 때까지 다시 표시되지 않습니다.
 
 연결 끊김 창의 **Retry connection**은 처리 중 **Retrying…**와 경과 초를 표시합니다. **Got it**으로 창을 닫습니다. Windows에서는 로컬 에뮬레이터 재연결을 시도하며, 단계 시작 시 연결된 ADB 기기가 없을 때도 동일하게 처리합니다. 조회 중 앱이 시작되지 않으면 한 번 다시 시작합니다. 실패하면 MuMu를 닫았다가 다시 열고 Android 부팅이 끝난 뒤 Step 1을 실행하세요. Windows의 Plan A 대시보드에서는 Step 1–4에서 Google Play Store와 Google One을 다시 연 뒤 혜택을 조회하거나 구독 변경을 시작합니다. **Reload toolkit**은 대기 중인 화면을 로컬 코드로 다시 시작하고 새 세션을 엽니다.
 
-**Subscribe**를 자동으로 누르려면 결제 화면의 이메일이 예상 계정과 정확히 일치하고, 오늘 결제할 합계가 0이며, 체험 기간과 요청한 혜택도 일치해야 합니다. 이메일이 없거나 다르면 자동 누르기를 중단하고 직접 확인하도록 안내합니다. 결제 단계마다 별도 승인이 필요합니다. 제출 후에는 Google Play에서 구독, 갱신일 및 청구 내역을 확인하세요. 세 번의 카드 확인 안내는 결제 승인 화면에 표시됩니다.
+**기존 Pro CLI 사례.** **Subscribe**를 자동으로 누르려면 결제 화면의 이메일이 예상 계정과 정확히 일치하고, 오늘 결제할 합계가 0이며, 체험 기간과 요청한 혜택도 일치해야 합니다. 이메일이 없거나 다르면 자동 누르기를 중단하고 직접 확인하도록 안내합니다. 결제 단계마다 별도 승인이 필요합니다. 제출 후에는 Google Play에서 구독, 갱신일 및 청구 내역을 확인하세요. 세 번의 카드 확인 안내는 결제 승인 화면에 표시됩니다.
 
 ## 4. PowerShell 명령어 (고급)
 

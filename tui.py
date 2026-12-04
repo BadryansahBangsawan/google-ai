@@ -1324,16 +1324,14 @@ class GoogleAITUI(App[None]):
             message = "Check that Google Play lists both items."
         elif step == 3:
             title = "Replace the Gmail add-on with Ultra?"
-            message = "Check that Google Play keeps the 30 GB plan and replaces the Gmail add-on with Ultra."
+            message = ("Check that Google Play keeps the 30 GB plan and replaces the Gmail add-on with Ultra. "
+                       "If Google Play shows an unexpected charge due today, cancel and review the change.")
         elif step == 4:
             title = "Remove the 30 GB plan?"
             message = "Check that Google Play removes the 30 GB plan and keeps Ultra."
         else:
             self._start(step, sequence)
             return
-        if step == 2:
-            message += (" The expected total due today for the full Plan A setup is US$2.89. "
-                        "Check each Google Play screen for any additional charge and future renewal terms.")
         message += (" Confirming in Google Play can charge your payment method. Check the amount "
                     "due today, renewal price and renewal date before confirming.")
         if step >= 2 and account:

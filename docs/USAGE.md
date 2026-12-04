@@ -19,6 +19,8 @@ While idle, the dashboard checks existing ADB connections roughly every five sec
 
 On Windows, Step 1 is optional for Plan A. Use it to view monthly plans for 30 GB, Gmail add-on and Ultra. After confirming a change in Google Play, use **Check subscription** to check the result.
 
+The **US$2.89/month** in the example is for the initial **30 GB + Gmail Add-on** bundle. During **Step 3**, compare the amount due today with the next renewal price and date shown by Google Play. Plan A requests that the Gmail Add-on be replaced with Ultra and billed at renewal. If Google Play shows an unexpected charge due today, cancel and review the change before confirming.
+
 **Important distinction:** Step 1 does not initiate a purchase, but underlying environment preflight can still install or repair ADB/Frida and change emulator/network settings. **Step 0 — Environment** is a setup/diagnostics stage, not a purchase-free guarantee of zero local side effects.
 
 On Windows, running the check locates ADB or attempts to download official Android SDK Platform-Tools when missing. Installation can fail because of connectivity, permissions or security software. On macOS, install Platform-Tools through the platform's setup instructions; the Windows installer is not used.

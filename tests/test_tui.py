@@ -1859,7 +1859,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     app._received("Device emulator-5556")
                     self.assertEqual(card.tooltip, "Android connected (ADB)")
 
-    async def test_plan_a_approvals_show_charge_warning_and_setup_estimate(self):
+    async def test_plan_a_approvals_show_charge_warning_without_promising_a_price(self):
         from textual.widgets import Static
         from tui import Approval, GoogleAITUI
 
@@ -1877,7 +1877,9 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         wording = str(app.screen.query_one("#approval_message", Static).render())
                         self.assertIn("charge your payment method", wording)
                         self.assertIn("renewal date", wording)
-                        self.assertEqual("US$2.89" in wording, step == 2)
+                        self.assertNotIn("US$2.89", wording)
+                        if step == 3:
+                            self.assertIn("an unexpected charge due today, cancel", wording)
                         await pilot.click("#cancel")
                         await pilot.pause()
                     launch.assert_not_called()

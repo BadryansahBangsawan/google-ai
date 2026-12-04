@@ -51,14 +51,14 @@ class OriginalFlowGuardrails(unittest.TestCase):
                 self.assertIn(required, outcome.title)
                 self.assertFalse(outcome.can_review)
 
-    def test_plan_a_changes_use_active_account_purchases_without_local_state(self):
+    def test_plan_a_changes_use_account_purchase_records_without_local_state(self):
         from multiline_ultra import BASE_SKU, GMAIL_SKU, ULTRA_SKU, StateStore, main
 
         cases = (("add-ultra", [BASE_SKU, GMAIL_SKU], BASE_SKU),
                  ("strip-base", [BASE_SKU, ULTRA_SKU], ULTRA_SKU))
         for stage, products, retained in cases:
             with self.subTest(stage=stage), tempfile.TemporaryDirectory() as directory, \
-                    patch("multiline_ultra.FridaBridge") as fake_bridge, \
+                    patch("multiline_ultra.FridaBridge", autospec=True) as fake_bridge, \
                     patch("multiline_ultra.manual_confirm", return_value=True), \
                     patch("multiline_ultra.configure_console"):
                 state = Path(directory) / "state.json"
@@ -67,9 +67,7 @@ class OriginalFlowGuardrails(unittest.TestCase):
                 existing = {"products": products, "purchaseState": 1, "purchaseToken": "fixture-existing"}
                 changed = {"products": [BASE_SKU, ULTRA_SKU] if stage == "add-ultra" else [ULTRA_SKU],
                            "purchaseState": 1, "purchaseToken": "fixture-changed"}
-                stale = dict(existing, purchaseToken="fixture-stale")
-                bridge.verify.side_effect = [[existing, stale], [changed]]
-                bridge.active_purchases.return_value = [existing]
+                bridge.verify.side_effect = [[existing, dict(existing)], [changed]]
                 bridge.query.return_value = [{
                     "product": ULTRA_SKU, "token": "fixture-ultra",
                     "phases": [{"period": "P1M", "micros": 1000}],
@@ -102,18 +100,23 @@ class OriginalFlowGuardrails(unittest.TestCase):
         existing = {"purchaseToken": "fixture", "purchaseState": 1, "products": [BASE_SKU, GMAIL_SKU]}
         second = dict(existing, purchaseToken="fixture-two")
         bridge.expected_account = "selected@example.test"
-        for purchases, active in (
-                ([], [existing]),
-                ([existing], []),
-                ([existing], [dict(existing, purchaseState=2)]),
-                ([dict(existing, products=[BASE_SKU])], [existing]),
-                ([existing, second], [existing, second])):
-            with self.subTest(purchases=purchases, active=active):
+        for purchases in ([], [dict(existing, purchaseState=2)],
+                          [dict(existing, products=[BASE_SKU])], [existing, second]):
+            with self.subTest(purchases=purchases):
                 bridge.verify.return_value = purchases
-                bridge.active_purchases.return_value = active
                 with self.assertRaises(StagePrerequisiteError):
                     StageController(bridge, store, MagicMock()).run("add-ultra")
                 bridge.launch.assert_not_called()
+
+    def test_plan_a_frida_timeout_is_identified_in_the_dashboard(self):
+        from multiline_ultra import FridaBridge, StateError
+        from tui_core import cli_issue_outcome
+
+        with patch("builtins.print") as output, self.assertRaises(StateError):
+            FridaBridge(timeout=0)._wait("offers")
+        outcome = cli_issue_outcome([call.args[0] for call in output.call_args_list], 3)
+        self.assertEqual(outcome.code, "plan_a_frida_timeout")
+        self.assertFalse(outcome.can_review)
 
     def test_plan_a_paid_preflight_blocks_wrong_account_and_disconnected_device(self):
         import ultra0

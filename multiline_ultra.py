@@ -593,9 +593,9 @@ class StageController:
         purchases = self.bridge.verify()
         old_token = ""
         if stage in BUNDLES_TO_CHANGE:
+            # Play ownership records are already scoped to the verified account.
+            # The original Plan A workflow uses these instead of the Frida purchase callback.
             matches = matching_bundle_tokens(purchases, stage)
-            if matches:
-                matches &= matching_bundle_tokens(self.bridge.active_purchases(), stage)
             if not self.bridge.expected_account:
                 matches &= {state["latest_token"]}
             if len(matches) != 1:
@@ -798,6 +798,7 @@ class FridaBridge:
         waiter = self.events.setdefault(event, threading.Event())
         if event not in self.payloads and "error" not in self.payloads:
             if not waiter.wait(self.timeout):
+                print("EPLUS_ISSUE:plan_a_frida_timeout", flush=True)
                 raise StateError("Timed out waiting for the Frida event: %s" % event)
         if "error" in self.payloads:
             error = self.payloads.pop("error")
@@ -826,18 +827,6 @@ class FridaBridge:
         if not self.device:
             raise StateError("The Android device is not connected.")
         return query_library_purchases(self.device, self.expected_account)
-
-    def active_purchases(self):
-        self.events.setdefault("purchases", threading.Event()).clear()
-        self.payloads.pop("purchases", None)
-        self.payloads.pop("error", None)
-        self.script.post({"type": "command", "action": "verify"})
-        result = self._wait("purchases")
-        rows = result.get("rows")
-        if result.get("code") != 0 or not isinstance(rows, list):
-            raise StateError("Google Play could not list active subscriptions.")
-        return rows
-
 
 def print_offers(rows):
     for row in rows:

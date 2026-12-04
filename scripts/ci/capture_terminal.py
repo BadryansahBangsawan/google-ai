@@ -30,11 +30,11 @@ CASES = [
     ("07-linux-startup", "linux_startup", 110, 35, ("GET STARTED", "Diagnose Android connection", "Ready — no check started")),
     ("08-linux-step-picker", "linux_step_picker", 110, 35, ("Choose a step", "Run this step")),
     ("09-step1-sku-offers", "sku_offers", 120, 55,
-     ("SKU / PRODUCT / OFFER", "PLAY ACCOUNT UNVERIFIED", "g1.play.20tb", "19.99 USD", "Check Device & Offers")),
+     ("OBSERVED OFFERS (READ-ONLY)", "g1.30gb", "Currency: USD", "Check Device & Offers")),
     ("10-step1-sku-missing", "sku_missing", 120, 55,
-     ("No subscription offers returned", "Not returned", "Check Device & Offers")),
+     ("No offers found in this scan.", "Check Device & Offers")),
     ("11-step1-discovered-offers", "sku_extra_steps", 120, 55,
-     ("5. Optional", "6months-eft-ss-2026", "PRODUCT / OFFER", "Check Device & Offers")),
+     ("OBSERVED OFFERS (READ-ONLY)", "g1.workspace_addon", "Check Device & Offers")),
     ("12-step0-ready", "environment_ready", 120, 42,
      ("Environment ready (SIMULATED)", "Check Device & Offers")),
     ("13-step0-adb-missing", "adb_missing", 120, 42,
@@ -122,8 +122,7 @@ def main():
                         if scenario.startswith("sku_"):
                             # Unsupported synthetic offers must not appear as purchasable steps.
                             matches = matches and "6. Ultra" not in visible
-                            if scenario != "sku_extra_steps":
-                                matches = matches and "5. Optional" not in visible
+                            matches = matches and "5. Optional" not in visible
                         if not matches:
                             found_at = None
                         elif found_at is None:

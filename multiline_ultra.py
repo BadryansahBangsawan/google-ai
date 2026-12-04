@@ -178,6 +178,7 @@ FRIDA_JS = r'''// Plan A：Billing 9.1.0 Item 级替换，不自动确认购买�
 var dexLoader = null, ctxRef = null, clientRef = null;
 var pdMap = {}, replacementParamsClass = null, billingReady = false, pending = [];
 var KEEP_EXISTING = 6;
+var CATALOG_ONLY = false;
 function L(value) { Java.classFactory.loader = value; }
 function S(value) { send(value); }
 
@@ -225,12 +226,26 @@ function queryProducts(products) {
           for (var i = 0; list && i < list.size(); i++) {
             var pd = Java.cast(list.get(i), PD);
             var productId = String(pd.getProductId());
-            pdMap[productId] = pd;
+          if (CATALOG_ONLY && products.indexOf(productId) === -1) continue;
+          if (!CATALOG_ONLY) pdMap[productId] = pd;
             var offers = pd.getSubscriptionOfferDetails();
             if (!offers) continue;
             for (var j = 0; j < offers.size(); j++) {
               var offer = Java.cast(offers.get(j), Offer);
               var phaseList = offer.getPricingPhases().getPricingPhaseList();
+              if (CATALOG_ONLY) {
+                if (phaseList.size() !== 1) continue;
+                var monthly = Java.cast(phaseList.get(0), Phase);
+                var micros = String(monthly.getPriceAmountMicros());
+                if (String(monthly.getBillingPeriod()) !== "P1M" || !(Number(micros) > 0)) continue;
+                var offerId = offer.getOfferId();
+                rows.push({
+                  product: productId, id: offerId === null ? "" : String(offerId),
+                  base_plan: String(offer.getBasePlanId()), period: "P1M",
+                  micros: micros, currency: String(monthly.getPriceCurrencyCode())
+                });
+                continue;
+              }
               var phases = [];
               for (var k = 0; k < phaseList.size(); k++) {
                 var phase = Java.cast(phaseList.get(k), Phase);
@@ -355,8 +370,8 @@ function queryPurchases() {
 function handle(message) {
   try {
     if (message.action === "query") queryProducts(message.products || []);
-    else if (message.action === "launch") launch(message);
-    else if (message.action === "verify") queryPurchases();
+    else if (!CATALOG_ONLY && message.action === "launch") launch(message);
+    else if (!CATALOG_ONLY && message.action === "verify") queryPurchases();
   } catch (e) { S({ev: "error", where: String(message.action || "command"), message: String(e)}); }
 }
 
@@ -643,15 +658,38 @@ class FridaBridge:
             device.sh("forward", "tcp:%d" % self.frida_port, "tcp:%d" % self.frida_port)
             remote = frida.get_device_manager().add_remote_device("127.0.0.1:%d" % self.frida_port)
             self.session = remote.attach(pid)
-            source = FRIDA_JS.replace(DEFAULT_BILLING_MODULE, self.billing_module)
-            self.script = self.session.create_script(source)
-            self.script.on("message", self._on_message)
-            self.script.load()
-            self._wait("ready")
+            self._load_script()
             return self
         except Exception:
             device.stop_frida_server()
             raise
+
+    def _load_script(self, *, catalog_only=False):
+        source = FRIDA_JS.replace(DEFAULT_BILLING_MODULE, self.billing_module)
+        if catalog_only:
+            source = source.replace("var CATALOG_ONLY = false;", "var CATALOG_ONLY = true;", 1)
+        self.script = self.session.create_script(source)
+        self.script.on("message", self._on_message)
+        self.script.load()
+        self._wait("ready")
+
+    @classmethod
+    def read_catalog(cls, target, pid, billing_module):
+        """Query Plan A on an already validated device without changing its Frida service."""
+        bridge = cls(billing_module=billing_module)
+        bridge.session = target.attach(pid)
+        try:
+            bridge._load_script(catalog_only=True)
+            products = products_for_query(STAGE_INSPECT)
+            fields = ("product", "id", "base_plan", "period", "micros", "currency")
+            return [
+                {field: row.get(field) for field in fields}
+                for row in bridge.query(products)
+                if isinstance(row, dict) and row.get("product") in products
+                and row.get("period") == "P1M" and (_micros(row.get("micros")) or 0) > 0
+            ]
+        finally:
+            bridge.__exit__(None, None, None)
 
     def __exit__(self, exc_type, exc_value, traceback):
         if self.script:
@@ -688,8 +726,8 @@ class FridaBridge:
                 waiter.set()
 
     def _wait(self, event):
+        waiter = self.events.setdefault(event, threading.Event())
         if event not in self.payloads and "error" not in self.payloads:
-            waiter = self.events.setdefault(event, threading.Event())
             if not waiter.wait(self.timeout):
                 raise StateError("等待 Frida 事件超时：%s" % event)
         if "error" in self.payloads:

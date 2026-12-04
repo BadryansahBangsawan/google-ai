@@ -411,10 +411,10 @@ def ensure_vending(*, retry_startup: bool = False) -> bool:
     return False
 
 
-def ensure_module_apk():
+def ensure_module_apk(local_source=None, remote_path=MODULE_REMOTE):
     """Install the module and normalize permissions even on existing copies."""
     try:
-        path = shlex.quote(MODULE_REMOTE)
+        path = shlex.quote(remote_path)
         # Reject links (including dangling ones) and non-regular files before
         # any push or permission change. Do not remove an unexpected path.
         state = sh("shell",
@@ -427,10 +427,13 @@ def ensure_module_apk():
         existing = state == "present"
         if not existing:
             note("Pushing billing module to Android (one-time setup)...")
-            with tempfile.TemporaryDirectory(prefix="eplus-module-") as directory:
-                tmp = Path(directory) / "module_521.apk"
-                tmp.write_bytes(base64.b64decode(MODULE_B64))
-                sh("push", str(tmp), MODULE_REMOTE, timeout=120, check=True)
+            if local_source is None:
+                with tempfile.TemporaryDirectory(prefix="eplus-module-") as directory:
+                    tmp = Path(directory) / "module_521.apk"
+                    tmp.write_bytes(base64.b64decode(MODULE_B64))
+                    sh("push", str(tmp), remote_path, timeout=120, check=True)
+            else:
+                sh("push", str(local_source), remote_path, timeout=120, check=True)
         # The app loading the module must not have write access to it.
         # Repeat the file-type guard in both shell contexts, including after
         # a fresh push and before the privileged fallback.
@@ -866,9 +869,13 @@ def build_js(plan: str = "auto", list_only: bool = False, stack: bool = False, o
         js = js.replace('var PREFER="";', 'var PREFER=""; var OLD_TOKEN="%s";' % old_token, 1)
     if stack_mode is not None:
         js = js.replace('var PREFER="";', 'var PREFER=""; var STACK_MODE=%d;' % stack_mode, 1)
-    if plan == "plana" or plan == "inspect":
+    if plan in ("plana", "inspect"):
+        from multiline_ultra import STAGE_INSPECT, products_for_query
+
         js = js.replace('var PRODUCTS=["g1.play.20tb","g1.play.ai.pro","g1.30tb"];',
-                        'var PRODUCTS=["g1.30gb","g1.workspace_addon","g1.ai.pro"];')
+                        f'var PRODUCTS={json.dumps(products_for_query(STAGE_INSPECT))};')
+        if list_only:
+            js = js.replace("var PLAN_A_CATALOG=false;", "var PLAN_A_CATALOG=true;", 1)
     elif plan == "20x":
         js = js.replace('var PRODUCTS=["g1.play.20tb","g1.play.ai.pro","g1.30tb"];',
                         'var PRODUCTS=["g1.play.ai.pro","g1.ai.pro","g1.30tb"];')
@@ -960,7 +967,10 @@ def get_target_frida_device(pid: int, serial: str):
 
 
 def run_trial(pid: int, wait=90, plan="auto", list_only=False, stack=False, old_token="", stack_mode=None, activity_method="auto", post_launch=None) -> dict:
-    step("Injecting billing module to inspect introductory offers")
+    plan_a_catalog = list_only and plan in ("plana", "inspect")
+    catalog_done = threading.Event() if plan_a_catalog else None
+    step("Checking Plan A monthly plans" if plan_a_catalog
+         else "Injecting billing module to inspect introductory offers")
     dev = get_target_frida_device(pid, SERIAL)
     note(f"Using Frida device: {dev.id} (ADB: {SERIAL})")
     sess = dev.attach(pid)
@@ -978,9 +988,15 @@ def run_trial(pid: int, wait=90, plan="auto", list_only=False, stack=False, old_
         ev = p.get("ev")
         if ev == "offer":
             # Never store private offer tokens or product titles in exported reports.
-            res["offers"].append({key: p.get(key) for key in
-                                  ("product", "id", "micros", "period")})
-            note(f"offer {p.get('id')} → {p.get('micros')} ({p.get('period','')})")
+            fields = ("product", "id", "micros", "period")
+            if plan_a_catalog:
+                fields += ("base_plan", "currency")
+                note(f"Plan A monthly plan: {p.get('product')}")
+            else:
+                note(f"offer {p.get('id')} → {p.get('micros')} ({p.get('period','')})")
+            res["offers"].append({key: p.get(key) for key in fields})
+        elif ev == "plan_a_catalog_done" and catalog_done is not None:
+            catalog_done.set()
         elif ev == "chosen":
             res["chosen_offer"] = {key: p.get(key) for key in ("product", "id", "period")}
             note(f"Selected Google Play offer ID: {p.get('id')}")
@@ -999,7 +1015,11 @@ def run_trial(pid: int, wait=90, plan="auto", list_only=False, stack=False, old_
         sc = sess.create_script(build_js(plan, list_only, stack, old_token, stack_mode, activity_method))
         sc.on("message", on_msg)
         sc.load()
-        time.sleep(wait)
+        if catalog_done is None:
+            time.sleep(wait)
+        elif not catalog_done.wait(wait):
+            res["offers"].clear()
+            warn("Plan A monthly plan query timed out.")
         # Keep Frida attached through the Subscribe tap and bounded UI observation,
         # allowing delayed purchase_cb failures to reach on_msg before cleanup.
         # Never tap for an unverified offer or a failed billing callback.
@@ -1036,6 +1056,35 @@ def query_offers_with_recovery(pid: int, **kwargs) -> dict:
         if not fresh_pid:
             raise RuntimeError("Google One could not be restarted for the read-only retry")
         return run_trial(fresh_pid, list_only=True, **kwargs)
+
+
+def list_plan_a_catalog() -> dict:
+    from multiline_ultra import DEFAULT_BILLING_MODULE_SOURCE, FridaBridge
+
+    report = {"status": "offer_query_failed", "offers": [], "account_binding_verified": False}
+    if not ensure_vending(retry_startup=True):
+        report["status"] = "play_store_not_started"
+        return report
+    pid = launch_app() or launch_app()
+    if not pid:
+        report["status"] = "app_not_started"
+        return report
+
+    module = "/data/local/tmp/eplus-plan-a-catalog-910.apk"
+    try:
+        ensure_module_apk(DEFAULT_BILLING_MODULE_SOURCE, module)
+    except RuntimeError:
+        report["status"] = "billing_module_setup_failed"
+        return report
+    try:
+        target = get_target_frida_device(pid, SERIAL)
+        report["offers"] = FridaBridge.read_catalog(target, pid, module)
+    except Exception:
+        warn("Plan A BillingClient 9.1.0 could not list monthly plans on the selected Android device.")
+        return report
+    if report["offers"]:
+        report["status"] = "listed"
+    return report
 
 
 def diagnose_launch_failure(fr: dict) -> tuple:
@@ -1439,6 +1488,8 @@ def main():
     ap.add_argument("--account", help="Account: email[:password[:totp]]")
     ap.add_argument("--check", action="store_true", help="Check the Android, ADB and Frida environment")
     ap.add_argument("--list", action="store_true", help="List offer metadata without opening checkout")
+    ap.add_argument("--catalog-only", action="store_true", help="List the Plan A catalog through BillingClient 9.1.0")
+    ap.add_argument("--result-file", type=Path, help="Write the Plan A catalog to a new local JSON file")
     ap.add_argument("--force", action="store_true", help="UNSAFE: bypass Play Store account verification")
     ap.add_argument("--mode", type=int, default=None,
                     help="Subscription replacement mode: 1=TIME_PRORATION 2=CHARGE_PRORATED_PRICE 3=WITHOUT_PRORATION 4=DEFERRED 5=CHARGE_FULL_PRICE")
@@ -1452,9 +1503,16 @@ def main():
     ap.add_argument("--no-add", action="store_true", help="Do not add the account to Android")
     ap.add_argument("--no-switch", action="store_true",
                     help="Verify the current Google Play account without switching automatically")
-    ap.add_argument("--plan", default="auto", choices=["auto", "5x", "20x", "pro12", "pro6", "pro6b", "pro6c", "direct-ultra", "plana"],
-                    help="auto=query available products; 5x=Ultra 20TB; 20x=Ultra 30TB")
+    ap.add_argument("--plan", choices=["auto", "5x", "20x", "pro12", "pro6", "pro6b", "pro6c", "direct-ultra", "plana"],
+                    help="Defaults to Plan A in list mode; 5x=Ultra 20TB; 20x=Ultra 30TB")
     a = ap.parse_args()
+    if a.result_file is not None and not a.catalog_only:
+        ap.error("--result-file requires --catalog-only")
+    if a.catalog_only and (a.check or a.account or a.accounts or a.force or a.stack
+                           or a.old_token or a.mode is not None or a.plan is not None):
+        ap.error("--catalog-only cannot be combined with account or checkout options")
+    if a.plan is None:
+        a.plan = "plana" if a.list else "auto"
 
     ADB = find_adb()
     globals()["SKIP_ACCOUNT_CHECK"] = bool(a.force)
@@ -1465,6 +1523,17 @@ def main():
     ensure_root()
     ensure_network()
     ensure_frida_server()
+    if a.catalog_only:
+        catalog = list_plan_a_catalog()
+        result_file = a.result_file
+        if result_file is None:
+            REPORT_DIR.mkdir(exist_ok=True)
+            (REPORT_DIR / "current.json").write_text(json.dumps(catalog), encoding="utf-8")
+        else:
+            with result_file.open("x", encoding="utf-8") as output:
+                json.dump(catalog, output)
+        print(f"Plan A monthly plans returned: {len(catalog['offers'])}", flush=True)
+        return 0
     ensure_module_apk()
     play_started = ensure_vending(retry_startup=a.list)
 

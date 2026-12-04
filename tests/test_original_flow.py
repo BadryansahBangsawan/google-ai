@@ -1,6 +1,8 @@
 """No-device Frida target selection and subscription state regression tests."""
 import importlib.util
+import json
 import sys
+import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -21,6 +23,62 @@ def mock_dev(device_id, name="com.google.android.apps.subscriptions.red"):
 
 
 class OriginalFlowGuardrails(unittest.TestCase):
+    def test_catalog_main_reports_plans_without_account_lookup_or_checkout(self):
+        from multiline_ultra import DEFAULT_BILLING_MODULE_SOURCE, FridaBridge
+
+        row = {"product": "g1.30gb", "base_plan": "monthly", "id": "",
+               "micros": "1000000", "period": "P1M", "currency": "USD"}
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(mod, "find_adb", return_value="fixture-adb"), \
+             patch.object(mod, "pick_device"), patch.object(mod, "ensure_root"), \
+             patch.object(mod, "ensure_network"), patch.object(mod, "ensure_frida_server"), \
+             patch.object(mod, "ensure_module_apk") as module, \
+             patch.object(mod, "ensure_vending", return_value=True), \
+             patch.object(mod, "launch_app", return_value=123), \
+             patch.object(mod, "get_target_frida_device") as target, \
+             patch.object(mod, "current_play_account", side_effect=mod.UICaptureError), \
+             patch.object(mod, "process") as process, \
+             patch.object(FridaBridge, "read_catalog", return_value=[row]) as catalog:
+            result_file = Path(directory) / "result.json"
+            argv = ["ultra0.py", "--catalog-only", "--result-file", str(result_file)]
+            with patch.object(sys, "argv", argv):
+                self.assertEqual(mod.main(), 0)
+            result = json.loads(result_file.read_text(encoding="utf-8"))
+
+        module.assert_called_once_with(DEFAULT_BILLING_MODULE_SOURCE, "/data/local/tmp/eplus-plan-a-catalog-910.apk")
+        catalog.assert_called_once_with(target.return_value, 123, "/data/local/tmp/eplus-plan-a-catalog-910.apk")
+        process.assert_not_called()
+        self.assertEqual(result, {"status": "listed", "offers": [row], "account_binding_verified": False})
+
+    def test_billing_910_catalog_queries_only_plan_a_and_drops_private_fields(self):
+        from multiline_ultra import FridaBridge
+
+        target = MagicMock()
+        session = target.attach.return_value
+        script = session.create_script.return_value
+        rows = [
+            {"product": "g1.30gb", "id": "", "period": "P1M", "micros": "1000000", "token": "private"},
+            {"product": "g1.play.20tb", "period": "P1M", "micros": "1000000"},
+            {"product": "g1.ai.pro", "period": "P1Y", "micros": "0"},
+        ]
+
+        def emit(payload):
+            script.on.call_args.args[1]({"type": "send", "payload": payload}, None)
+
+        script.load.side_effect = lambda: emit({"ev": "ready"})
+        script.post.side_effect = lambda _: emit({"ev": "offers", "rows": rows})
+        result = FridaBridge.read_catalog(target, 123, "/data/local/tmp/catalog.apk")
+
+        script.post.assert_called_once_with({
+            "type": "command", "action": "query",
+            "products": ["g1.30gb", "g1.workspace_addon", "g1.ai.pro"],
+        })
+        self.assertIn("var CATALOG_ONLY = true;", session.create_script.call_args.args[0])
+        self.assertEqual([row["product"] for row in result], ["g1.30gb"])
+        self.assertNotIn("token", result[0])
+        script.unload.assert_called_once()
+        session.detach.assert_called_once()
+
     def test_offer_check_restarts_google_one_once_when_startup_fails(self):
         for pid, status in ((456, "listed"), (0, "app_not_started")):
             with self.subTest(pid=pid), \

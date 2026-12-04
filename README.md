@@ -145,7 +145,7 @@ The `main` branch is the stable entrypoint for Linux after this integration merg
 3. Check the account and offer information on the Android screen. A listed offer is **not** a guarantee of eligibility or a successful subscription.
 4. Expand **Choose another step** only when you deliberately need to select a different stage.
 
-After a verified dashboard Step 1, the same action automatically runs a bounded, read-only SKU metadata scan using the existing device mapping. The scan instruments the authorized Android process, displays observed pricing phases and missing/no-offer statuses, and never starts checkout or authorizes a new paid step. Scroll the offer list to inspect metadata. Controls stay locked until the scan completes; **Stop SKU scan** or Exit requests cancellation. Guided checkout ends at Step 4; optional Step 5 requires the exact supported offer in the primary Step 1 report and separate approval. See [SKU inspection](docs/SKU-EXPLORER.md).
+In the Plan A dashboard, **Check Device & Offers** runs one read-only query for `g1.30gb`, `g1.workspace_addon` and `g1.ai.pro`. The results show single-phase paid monthly plans returned by Google Play. Scroll the offer list to review them. Use **Stop check** or Exit to request cancellation. A listed plan does not verify eligibility or authorize payment. See [SKU inspection](docs/SKU-EXPLORER.md).
 
 While the dashboard is idle, it checks existing ADB connections about every five seconds. If ADB or Android is unavailable, a popup explains what to check. It checks again automatically and updates the device status; reconnecting alone does not unlock paid steps. Monitoring pauses during a running step and other dialogs. It does not install or connect devices in the background, though `adb devices` may start the local ADB server.
 
@@ -209,7 +209,7 @@ If Google Play already shows an active subscription, do **not** repeat Step 2. T
 
 While a stage is running, **Check Device & Offers**, Run, Run mode and Step selection are locked so another stage cannot be started. Help and technical details remain accessible.
 
-- **Stop check (Steps 0–1), including Stop SKU scan:** requests cancellation of the local process tree. Cancellation can fail if a child process is stuck; inspect technical details.
+- **Stop check (Steps 0–1):** requests cancellation of the local process tree. Cancellation can fail if a child process is stuck; inspect technical details.
 - **Stop after this step (Steps 2–5):** prevents further stages, but **does not force-kill a checkout in progress**. The remote payment outcome could otherwise become unknown.
 - **Exit toolkit / Q:** exits immediately while idle; during Steps 0–1 it requests cancellation and exits afterward, and during Steps 2–5 it queues exit after the current stage.
 - **D** toggles technical details; **R** uses the selected advanced run mode. A **Next** button is available only for a reviewable checkout outcome in a guided sequence.

@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: afc22139893546e8a4b9449722ededacfedd7f2c -->
+<!-- Source README.md git-blob: 63575c2a5923b58a88fc27ac6afa9bb6c7d6d9ae -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -136,7 +136,7 @@ sh run-linux.sh
 
 点击 **Check Device & Offers** 执行 **Step 1 — Available offers**：查询优惠，**不会发起订阅结账**。可通过 **Live Status** 和 **Show technical details** 查看进度。如果 30 秒内没有新日志，程序会给出提醒，但这**不一定表示程序卡住了**。
 
-在控制台的 Step 1 验证成功后，同一操作会使用现有设备映射自动执行一次范围受限的只读 SKU 元数据查询。查询会对已获授权的 Android 进程进行动态检测，显示各计价阶段、未返回 SKU 或无优惠的状态，不会启动结账，也不会授权新的付款步骤。滚动优惠列表即可查看。查询结束前操作控件保持锁定；**Stop SKU scan** 或 Exit 可请求取消。引导流程在 Step 4 结束；可选 Step 5 仅在主 Step 1 报告包含完全匹配的受支持优惠时提供，且仍须单独确认。参阅 [SKU 查询](docs/SKU-EXPLORER.md)。
+在 Plan A 控制台中，**Check Device & Offers** 只读查询一次 `g1.30gb`、`g1.workspace_addon` 和 `g1.ai.pro`。结果显示 Google Play 返回的单一计费阶段付费月订阅，可滚动列表查看。使用 **Stop check** 或 Exit 可请求取消。列出订阅方案并不代表已验证资格或已授权付款。参阅 [SKU 查询](docs/SKU-EXPLORER.md)。
 
 界面空闲时，工具约每 5 秒检查一次现有 ADB 连接。找不到 ADB 或 Android 设备时，会弹窗说明处理方法；工具会继续检查并更新设备状态。重新连接本身不会解锁付款步骤。执行步骤或显示其他对话框时，监测会暂停。工具不会在后台安装或连接设备，但 `adb devices` 可能启动电脑上的本地 ADB 服务。
 

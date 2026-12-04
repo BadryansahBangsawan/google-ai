@@ -50,7 +50,7 @@ def stage_command(step: int, serial: str, account: str = "",
     if step == 0:
         return base + ["--check", "--serial", serial]
     if step == 1:
-        return base + ["--list", "--no-add", "--no-switch", "--plan", "pro12",
+        return base + ["--list", "--no-add", "--no-switch", "--plan", "plana",
                        "--account", "current@device", "--serial", serial]
     if not EMAIL.fullmatch(account):
         raise ValueError("A verified Google Play email is required before checkout")
@@ -196,9 +196,9 @@ def fresh_report(filename: str, since_ns: int, directory: Path | None = None) ->
     return obj
 
 
-def list_offers(serial: str, env: dict[str, str], plan: str = "pro12") -> dict:
+def list_offers(serial: str, env: dict[str, str], plan: str = "plana") -> dict:
     command = stage_command(1, serial)
-    if plan != "pro12":
+    if plan != "plana":
         command[command.index("--plan") + 1] = plan
     directory = engine_report_dir(env)
     linux = LINUX_WORKDIR in env
@@ -259,7 +259,8 @@ def publish_result(path: Path, report: dict, *, device_binding: str = "") -> Non
         if device_binding:
             result["device_binding"] = device_binding
         result["offers"] = [
-            {field: offer.get(field) for field in ("product", "id", "period", "micros")}
+            {field: offer.get(field) for field in ("product", "id", "period", "micros", "base_plan", "currency")
+             if field in offer}
             for offer in report["offers"] if isinstance(offer, dict)
         ]
     sheet = report.get("sheet")

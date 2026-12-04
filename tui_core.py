@@ -336,10 +336,15 @@ def command_for_step(step: int, repo: Path, shell: str | None = None,
     validate_step(step)
     # Plan A flow stages (ZIP)
     stage_map = {2: "initial", 3: "add-ultra", 4: "strip-base"}
-    if step == 1:
+    if step == 1 and sys.platform != "linux":
         script = repo / "ultra0.py"
         if not script.is_file():
             raise FileNotFoundError("ultra0.py is missing")
+        if sys.platform == "win32":
+            cmd = [sys.executable, str(script), "--catalog-only"]
+            if device:
+                cmd.extend(["--serial", device])
+            return cmd
         cmd = [sys.executable, str(script), "--plan", "plana", "--list"]
         if account:
             cmd.extend(["--account", account, "--no-add", "--no-switch"])

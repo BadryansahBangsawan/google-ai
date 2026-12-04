@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: afc22139893546e8a4b9449722ededacfedd7f2c -->
+<!-- Source README.md git-blob: 63575c2a5923b58a88fc27ac6afa9bb6c7d6d9ae -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -136,7 +136,7 @@ sh run-linux.sh
 
 **Check Device & Offers**는 **Step 1 — Available offers**를 실행하여 프로모션을 조회합니다. **구독 결제를 시작하지 않습니다**. **Live Status**와 **Show technical details**에서 진행 상황을 확인하세요. 30초 동안 로그가 없다는 경고는 반드시 프로그램이 멈췄다는 뜻이 아닙니다.
 
-대시보드의 Step 1에서 확인이 완료되면 같은 동작으로 기존 기기 매핑을 이용한 제한된 읽기 전용 SKU 메타데이터 조회를 자동 실행합니다. 허가된 Android 프로세스를 계측하여 가격 단계, SKU 미반환 및 혜택 없음 상태를 표시하며, 결제를 시작하거나 새로운 유료 단계를 허용하지 않습니다. 혜택 목록을 스크롤하여 확인할 수 있습니다. 조회가 끝날 때까지 조작이 잠기며 **Stop SKU scan** 또는 Exit로 취소를 요청할 수 있습니다. 안내 순서는 Step 4에서 종료되고, 선택 사항인 Step 5는 기본 Step 1 보고서에 정확히 일치하는 지원 혜택이 있을 때만 제공되며 별도 확인이 필요합니다. [SKU 조회](docs/SKU-EXPLORER.md)를 참고하세요.
+Plan A 대시보드의 **Check Device & Offers**는 `g1.30gb`, `g1.workspace_addon`, `g1.ai.pro`를 읽기 전용으로 한 번 조회합니다. Google Play에서 반환된 단일 가격 단계의 유료 월간 요금제가 표시됩니다. 목록을 스크롤하여 확인하세요. 취소하려면 **Stop check** 또는 Exit를 사용하세요. 목록에 표시된 요금제가 자격을 입증하거나 결제를 승인하지는 않습니다. [SKU 조회](docs/SKU-EXPLORER.md)를 참고하세요.
 
 화면이 대기 중일 때 도구는 기존 ADB 연결을 약 5초마다 확인합니다. ADB나 Android 기기를 찾지 못하면 팝업으로 조치 방법을 알려 줍니다. 이후에도 자동으로 확인하고 기기 상태를 갱신하지만, 다시 연결된 것만으로 결제 단계가 열리지는 않습니다. 단계가 실행 중이거나 다른 대화상자가 열려 있으면 모니터링을 잠시 멈춥니다. 백그라운드에서 기기를 설치하거나 연결하지 않으며, `adb devices` 실행 시 PC의 로컬 ADB 서버가 시작될 수 있습니다.
 

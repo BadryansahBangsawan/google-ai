@@ -396,26 +396,35 @@ try {
         Note ("Installed: {0}" -f $package)
     }
 
-    Stage "Original Step 0: Environment check"
-    Note "The original ultra0.py may repair Frida and change emulator proxy/network settings."
-    Run-Command $Python @("ultra0.py", "--check", "--serial", $Serial)
-    if ($env:EPLUS_TUI -eq "1") { Write-Host "EPLUS_STAGE_DONE:0" }
+    $catalogOnly = -not ($SetupOnly -or ($Step -eq 0 -and -not $AllStages)) -and
+                   ($ListOnly -or ($Step -eq 1 -and -not $AllStages))
+    if (-not $catalogOnly) {
+        Stage "Original Step 0: Environment check"
+        Note "The original ultra0.py may repair Frida and change emulator proxy/network settings."
+        Run-Command $Python @("ultra0.py", "--check", "--serial", $Serial)
+        if ($env:EPLUS_TUI -eq "1") { Write-Host "EPLUS_STAGE_DONE:0" }
+    }
 
     if ($SetupOnly -or ($Step -eq 0 -and -not $AllStages)) {
         Note "Original Step 0 complete. No checkout or purchase requested."
         return
     }
 
-    Stage "Preflight: Read active Google Play account"
-    $playAccount = (Get-RuntimeValue -LookupArgs @("play-account", "--serial", $Serial)).Trim().ToLowerInvariant()
-    if ($playAccount) { Show-Status "Account" $playAccount }
-    else { Note "Play account lookup incomplete; retrying through the offer listing." }
+    $playAccount = ""
+    if ($catalogOnly) {
+        Stage "Step 1: List Plan A monthly plans"
+        Run-Command $Python @("ultra0.py", "--catalog-only", "--serial", $Serial)
+    } else {
+        Stage "Preflight: Read active Google Play account"
+        $playAccount = (Get-RuntimeValue -LookupArgs @("play-account", "--serial", $Serial)).Trim().ToLowerInvariant()
+        if ($playAccount) { Show-Status "Account" $playAccount }
+        else { Note "Play account lookup incomplete; retrying through the offer listing." }
 
-    Stage "Original Step 1: List Google AI Pro offers"
-    # The script's --list mode only queries product details; it does not call launchBillingFlow.
-    Run-Command $Python @("ultra0.py", "--account", "current@device", "--no-add",
-                            "--list", "--plan", "pro12", "--serial", $Serial,
-                            "--activity-method", $ActivityMethod)
+        Stage "Original Step 1: List Google AI Pro offers"
+        Run-Command $Python @("ultra0.py", "--account", "current@device", "--no-add",
+                                "--list", "--plan", "pro12", "--serial", $Serial,
+                                "--activity-method", $ActivityMethod)
+    }
     $offerReport = Read-PythonReport "current"
     if ($offerReport.status -ne "listed") {
         Stop-Workflow ("Offer query did not complete: {0}" -f $offerReport.status)
@@ -441,7 +450,8 @@ try {
     if ($ShowDebug -or ($Step -eq 1 -and -not $AllStages)) {
         foreach ($offer in @($offerReport.offers)) {
             $firstPhase = if ([string]$offer.micros -eq "0") { "0 (first phase)" } else { "Paid (first phase)" }
-            Write-Host ("    {0,-25} {1,-6} {2}" -f [string]$offer.id, [string]$offer.period, $firstPhase) -ForegroundColor Gray
+            $label = if ($catalogOnly) { [string]$offer.product } else { [string]$offer.id }
+            Write-Host ("    {0,-25} {1,-6} {2}" -f $label, [string]$offer.period, $firstPhase) -ForegroundColor Gray
         }
     }
 

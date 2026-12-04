@@ -52,11 +52,15 @@ def parse_step1(report: dict | None, *, include_fixed: bool = False) -> list[Ext
         if not isinstance(raw, dict):
             continue
         product, offer_id = _safe(raw.get("product")), _safe(raw.get("id"))
-        if not product or not offer_id or (not include_fixed and product == _PRO and offer_id in _FIXED_IDS):
+        base_plan = _safe(raw.get("base_plan"))
+        if not product or (not offer_id and (not base_plan or raw.get("id") not in (None, ""))):
+            continue
+        if not include_fixed and product == _PRO and offer_id in _FIXED_IDS:
             continue
         entries.append(ExtraOffer(
-            product=product, offer_id=offer_id, period=_safe(raw.get("period")),
-            price_micros=_micros(raw.get("micros")), source="step1"))
+            product=product, offer_id=offer_id, base_plan=base_plan,
+            period=_safe(raw.get("period")), price_micros=_micros(raw.get("micros")),
+            currency=_safe(raw.get("currency")), source="step1"))
     return entries
 
 

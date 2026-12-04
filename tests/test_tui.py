@@ -199,6 +199,10 @@ class CoreTests(unittest.TestCase):
                             self.assertEqual(command[-4:], ["-File", str(root / "run-all.ps1"), "-Step", "0"])
                         elif step == 0:
                             self.assertEqual(command[1:], [str(root / "macos_runner.py"), "--step", "0"])
+                        elif step == 1 and platform == "linux":
+                            self.assertEqual(command[1:], [str(root / "macos_runner.py"), "--step", "1"])
+                        elif step == 1 and platform == "win32":
+                            self.assertEqual(command[1:], [str(root / "ultra0.py"), "--catalog-only"])
                         elif step == 1:
                             self.assertEqual(command[1:], [str(root / "ultra0.py"), "--plan", "plana", "--list"])
                         else:
@@ -375,7 +379,7 @@ class AccountCommandTests(unittest.TestCase):
                 self.assertEqual(app._execute(command), 0)
                 self.assertEqual(launch.call_args.kwargs["env"]["ADB_PATH"], adb)
                 self.assertEqual(os.environ["ADB_PATH"], "")
-                self.assertIn("--list", launch.call_args.args[0])
+                self.assertIn("--catalog-only", launch.call_args.args[0])
 
     def test_windows_paid_step_pins_selected_account(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -400,6 +404,45 @@ class AccountCommandTests(unittest.TestCase):
 
 
 class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
+    async def test_catalog_button_reads_only_the_childs_result(self):
+        from textual.widgets import Static
+        from tui import GoogleAITUI
+
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            (repo / "ultra0.py").touch()
+            reports = repo / "ultra0-report"
+            reports.mkdir()
+            (reports / "current.json").write_text('{"status":"ui_capture_failed"}', encoding="utf-8")
+            app = GoogleAITUI(repo=repo)
+            app.linux_mode = app.macos_mode = app.native_mode = False
+            result_paths = []
+            report = {
+                "status": "listed", "account_binding_verified": False,
+                "offers": [{"product": "g1.30gb", "id": "", "base_plan": "monthly",
+                            "micros": "1000000", "period": "P1M"}],
+            }
+
+            def invoke(command):
+                self.assertIn("--catalog-only", command)
+                result = Path(command[command.index("--result-file") + 1])
+                result_paths.append(result)
+                result.write_text(json.dumps(report), encoding="utf-8")
+                return 0
+
+            with patch.object(app, "_poll_connection"), \
+                 patch.object(app, "_execute", side_effect=invoke), \
+                 patch("tui.needs_setup", return_value=False), \
+                 patch("tui_core.sys.platform", "win32"):
+                async with app.run_test(size=(110, 35)) as pilot:
+                    await pilot.click("#quickstart")
+                    await app.workers.wait_for_complete()
+                    self.assertEqual(app._last_outcome.code, "listed")
+                    self.assertIn("1 offers returned", str(app.query_one("#step_result", Static).render()))
+                    self.assertFalse(app._offer_check_ready)
+            self.assertEqual(len(result_paths), 1)
+            self.assertFalse(result_paths[0].exists())
+
     def setUp(self):
         # These regression tests exercise the Windows frontend even when CI
         # itself runs on Linux. The Linux route has dedicated test_linux.py.
@@ -1324,13 +1367,13 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 app._show_detected_accounts("fixture-device", app._connection_generation, [])
                 self.assertIn("No Android account detected", str(app.query_one("#account", Static).render()))
 
-    async def test_late_manual_account_lookup_does_not_interrupt_sku_scan(self):
+    async def test_late_manual_account_lookup_does_not_interrupt_offer_check(self):
         from tui import GoogleAITUI
         from textual.widgets import Button, Static
         with tempfile.TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory))
             async with app.run_test(size=(110, 35)):
-                app._sku_pending = True
+                app.busy = True
                 app._accounts_loading = True
                 original = app.screen
                 status = str(app.query_one("#state", Static).render())

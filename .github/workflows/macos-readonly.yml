@@ -51,7 +51,7 @@ jobs:
           zip="$RUNNER_TEMP/$name.zip"
           git archive --format=zip --output="$zip" HEAD \
             run-macos.sh ePlus-AI-Toolkit.command macos_runner.py \
-            tui.py tui_core.py stage_history.py ultra0.py device_selector.py device_diagnostics.py \
+            tui.py tui_core.py stage_history.py ultra0.py multiline_ultra.py device_selector.py device_diagnostics.py \
             requirements.txt requirements-tui.txt \
             scripts/runtime-lookup.py \
             assets/frida/billing.js assets/modules/module_521.b64 \

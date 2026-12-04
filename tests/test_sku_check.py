@@ -153,7 +153,7 @@ class SKUMetadataTests(unittest.TestCase):
     def test_step_one_uses_one_button_and_sku_runner_never_starts_checkout(self):
         ui = (ROOT / "tui.py").read_text(encoding="utf-8")
         runner = (ROOT / "sku_check_runner.py").read_text(encoding="utf-8")
-        self.assertIn("sku_check_runner.py", ui)
+        self.assertNotIn("sku_check_runner.py", ui)
         self.assertIn("OBSERVED OFFERS (READ-ONLY)", ui)
         self.assertNotIn('id="sku_explorer"', ui)
         self.assertNotIn("SKUExplorer(", ui)
@@ -192,17 +192,10 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                 self.assertGreater(app.query_one("#quickstart", Button).region.width, 25)
                 self.assertEqual(len(app.query("#workflow .workflow-step")), 5)
                 self.assertEqual(len(app.query("#stage_5")), 0)
-                app._offer_report = {"offers": [
-                    {"id": "12months-eft", "product": "g1.2tb.ai.subs_variant",
-                     "micros": "0", "period": "P1Y"}
-                ]}
-                app._sku_report = core.sanitize_offers([{
-                    "sku": "g1.play.20tb", "offer_id": "promo-2026",
-                    "base_plan_id": "monthly", "phases": [{
-                        "price_amount_micros": "19990000",
-                        "currency": "USD", "billing_period": "P1M"
-                    }]
-                }], ["g1.play.20tb", "g1.30tb"])
+                app._offer_report = {"offers": [{
+                    "product": "g1.30gb", "id": "", "base_plan": "monthly",
+                    "micros": "1000000", "period": "P1M", "currency": "USD",
+                }]}
                 app._render_offer_catalog()
                 await pilot.pause()
                 self.assertTrue(app.query_one("#offer_view", RichLog).display)
@@ -210,41 +203,60 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                 rendered = "\n".join(segment.text for strip in
                                      app.query_one("#offer_view", RichLog).lines
                                      for segment in strip)
-                self.assertIn("g1.play.20tb", rendered)
-                self.assertIn("promo-2026", rendered)
-                self.assertIn("g1.30tb", rendered)
-                self.assertIn("UNVERIFIED", rendered)
-                self.assertIn("12months-eft", rendered)
+                self.assertIn("g1.30gb", rendered)
+                self.assertIn("(base plan)", rendered)
+                self.assertIn("Eligibility: NOT VERIFIED", rendered)
+                self.assertNotIn("g1.play.20tb", rendered)
 
-    async def test_real_step_one_launches_automatic_sku_scan(self):
+    async def test_step_one_completes_without_launching_a_secondary_scan(self):
         from tempfile import TemporaryDirectory
-        from tui import GoogleAITUI
+        from device_diagnostics import ConnectionStatus
+        from tui import GoogleAITUI, SetupNotice
         from tui_core import Outcome
 
         with TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory))
             async with app.run_test(size=(110, 35)) as pilot:
-                from device_diagnostics import ConnectionStatus
-                app._checked_device = "emulator-5554"
-                app._selected_account = "verified@example.test"
                 app._verified_account = "verified@example.test"
-                app._connection_state = ConnectionStatus(
-                    "connected", ("emulator-5554",))
-                app._real_step1_run = True
-                with patch.object(app, "scan_known_skus") as scan:
-                    app._finished(1, Outcome("listed", "Offers listed",
-                                             "Review the available offers."), {
-                        "status": "listed",
-                        "detected_play_account": "verified@example.test",
-                        "offers": [{"id": "12months-eft", "micros": "0",
-                                    "product": "g1.2tb.ai.subs_variant"}],
-                    })
-                    self.assertTrue(app._offer_check_ready)
-                    scan.assert_called_once_with("emulator-5554",
-                                                 "verified@example.test",
-                                                 app._extra_scan_generation)
+                app._checked_device = "fixture-device"
+                app._connection_state = ConnectionStatus("connected", ("fixture-device",))
+                report = {
+                    "status": "listed",
+                    "detected_play_account": "verified@example.test",
+                    "offers": [{"product": "g1.30gb", "id": "", "base_plan": "monthly",
+                                "micros": "1000000", "period": "P1M"}],
+                }
+                with patch("tui.subprocess.Popen") as launch:
+                    app._finished(1, Outcome("listed", "Offers listed", "Review"), report)
+                    await pilot.pause()
+                    launch.assert_not_called()
+                self.assertIsInstance(app.screen, SetupNotice)
+                self.assertTrue(app._offer_check_ready)
+
+    async def test_unverified_catalog_shows_results_without_unlocking_paid_steps(self):
+        from tempfile import TemporaryDirectory
+        from device_diagnostics import ConnectionStatus
+        from tui import GoogleAITUI, SetupNotice
+        from tui_core import Outcome
+
+        with TemporaryDirectory() as directory:
+            app = GoogleAITUI(repo=Path(directory))
+            async with app.run_test(size=(90, 20)) as pilot:
+                app._verified_account = "previous@example.test"
+                app._selected_account = "previous@example.test"
+                app._checked_device = "fixture-device"
+                app._connection_state = ConnectionStatus("connected", ("fixture-device",))
+                report = {
+                    "status": "listed", "account_binding_verified": False,
+                    "offers": [{"product": "g1.30gb", "id": "", "base_plan": "monthly",
+                                "micros": "1000000", "period": "P1M"}],
+                }
+                app._finished(1, Outcome("listed", "Offers loaded", "Review"), report)
                 await pilot.pause()
-                self.assertEqual(len(app.query("#sku_explorer")), 0)
+                self.assertIsInstance(app.screen, SetupNotice)
+                self.assertIn("catalog has loaded", app.screen.instruction)
+                self.assertFalse(app._offer_check_ready)
+                self.assertIsNone(app._offer_ready_account)
 
     async def test_primary_offers_never_add_a_checkout_stage(self):
         from tempfile import TemporaryDirectory
@@ -268,113 +280,6 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                     app._confirm_stage(5, False)
                     start.assert_not_called()
 
-    async def test_secondary_sku_metadata_never_unlocks_optional_step(self):
-        from tempfile import TemporaryDirectory
-        from textual.widgets import RichLog
-        from tui import GoogleAITUI
-
-        # The same exact offer identifier in a secondary scan must not
-        # authorize anything, even when its metadata appears complete.
-        with TemporaryDirectory() as directory:
-            app = GoogleAITUI(repo=Path(directory))
-            async with app.run_test(size=(120, 55)) as pilot:
-                app._offer_check_ready = True
-                app._offer_ready_device = "fixture-device"
-                app._offer_ready_account = "fixture@example.invalid"
-                app._offer_report = {"offers": []}
-                metadata = core.sanitize_offers([{
-                    "sku": "g1.2tb.ai.subs_variant",
-                    "offer_id": "6months-eft-ss-2026",
-                    "base_plan_id": "fixture-plan",
-                    "phases": [{"price_amount_micros": "0", "currency": "USD",
-                                "billing_period": "P6M"}],
-                }], ["g1.2tb.ai.subs_variant"])
-                app._known_skus_finished(metadata, "fixture-device",
-                                         "fixture@example.invalid", app._extra_scan_generation)
-                await pilot.pause()
-                self.assertEqual(len(app.query("#stage_5")), 0)
-                rendered = "\\n".join(segment.text for strip in
-                                      app.query_one("#offer_view", RichLog).lines
-                                      for segment in strip)
-                self.assertIn("PLAY ACCOUNT UNVERIFIED", rendered)
-                self.assertIn("6months-eft-ss-2026", rendered)
-                self.assertFalse(metadata["account_binding_verified"])
-
-    async def test_sku_scan_requires_same_verified_step_one_identity(self):
-        from tempfile import TemporaryDirectory
-        from textual.widgets import RichLog
-        from tui import GoogleAITUI
-
-        with TemporaryDirectory() as directory:
-            app = GoogleAITUI(repo=Path(directory))
-            async with app.run_test(size=(110, 35)):
-                app._offer_report = {"offers": [
-                    {"id": "12months-eft", "product": "g1.2tb.ai.subs_variant",
-                     "micros": "0", "period": "P1Y"}
-                ]}
-                app._offer_check_ready = True
-                app._offer_ready_device = "emulator-5554"
-                app._offer_ready_account = "verified@example.test"
-                result = core.sanitize_offers([{
-                    "sku": "g1.play.20tb", "offer_id": "extra",
-                    "base_plan_id": "monthly", "phases": [{
-                        "price_amount_micros": "0", "currency": "USD",
-                        "billing_period": "P1M",
-                    }]
-                }], ["g1.play.20tb"])
-                app._known_skus_finished(result, "other-device",
-                                         "verified@example.test", app._extra_scan_generation)
-                self.assertIsNone(app._sku_report)
-                app._known_skus_finished(result, "emulator-5554",
-                                         "verified@example.test", app._extra_scan_generation)
-                self.assertEqual(app._sku_report["status"], "observed")
-                self.assertTrue(app.query_one("#offer_view", RichLog).display)
-                previous = app._sku_report
-                app._extra_scan_generation += 1
-                app._known_skus_finished({"status": "timeout"},
-                                         "emulator-5554", "verified@example.test",
-                                         app._extra_scan_generation - 1)
-                self.assertIs(app._sku_report, previous)
-
-    async def test_late_scan_cannot_mutate_running_stage(self):
-        from tempfile import TemporaryDirectory
-        from textual.widgets import Button, Select
-        from tui import GoogleAITUI
-
-        with TemporaryDirectory() as directory:
-            app = GoogleAITUI(repo=Path(directory))
-            async with app.run_test(size=(110, 35)):
-                app._offer_check_ready = True
-                app._offer_ready_device = "emulator-5554"
-                app._offer_ready_account = "preview@example.invalid"
-                app.busy = True
-                app._update_run_mode()
-                self.assertTrue(app.query_one("#step", Select).disabled)
-                self.assertTrue(app.query_one("#run", Button).disabled)
-                app._known_skus_finished({"status": "observed"}, "emulator-5554",
-                                         "preview@example.invalid", app._extra_scan_generation)
-                self.assertIsNone(app._sku_report)
-                app.busy = False
-                app._sku_pending = True
-                app.stop_pressed()
-                self.assertTrue(app._sku_cancel.is_set())
-                app._start(2, False)
-                self.assertFalse(app.busy)
-
-    def test_scan_process_requests_graceful_cleanup_before_force(self):
-        from unittest.mock import Mock
-        from tui import GoogleAITUI
-
-        child = Mock()
-        child.poll.return_value = None
-        child.pid = 98765
-        with patch("tui.os.name", "posix"), patch("tui.os.killpg", create=True) as kill:
-            GoogleAITUI._stop_sku_process(child)
-        import signal
-        kill.assert_called_once_with(98765, signal.SIGTERM)
-        child.communicate.assert_called_once_with(timeout=5)
-        child.kill.assert_not_called()
-
     async def test_linux_transport_binding_rejects_device_replacement(self):
         import hashlib
         from tempfile import TemporaryDirectory
@@ -388,22 +293,6 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                 self.assertIsNone(app._checked_device)
                 app._remember_linux_transport(ConnectionStatus("connected", ("fixture-a",)), binding)
                 self.assertEqual(app._checked_device, "fixture-a")
-
-    async def test_cancelled_scan_discards_valid_late_result(self):
-        from tempfile import TemporaryDirectory
-        from tui import GoogleAITUI
-        with TemporaryDirectory() as directory:
-            app = GoogleAITUI(repo=Path(directory))
-            async with app.run_test(size=(110, 35)):
-                app._offer_check_ready = True
-                app._offer_ready_device = "fixture-device"
-                app._offer_ready_account = "preview@example.invalid"
-                app._sku_pending = True
-                app._sku_cancel.set()
-                app._known_skus_finished({"status": "observed", "items": []},
-                                         "fixture-device", "preview@example.invalid", app._extra_scan_generation)
-                self.assertEqual(app._sku_report, {"status": "cancelled"})
-                self.assertFalse(app._sku_pending)
 
     async def test_last_plan_a_stage_requires_fresh_approval_on_retry(self):
         from tempfile import TemporaryDirectory
@@ -452,49 +341,6 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                     app.screen.dismiss(False)
                     await pilot.pause()
                     run.assert_not_called()
-
-    async def test_sku_query_failure_does_not_revoke_primary_step_one(self):
-        from tempfile import TemporaryDirectory
-        from device_diagnostics import ConnectionStatus
-        from textual.widgets import Button, Select
-        from tui import GoogleAITUI
-        from tui_core import Outcome
-
-        with TemporaryDirectory() as directory:
-            app = GoogleAITUI(repo=Path(directory))
-            async with app.run_test(size=(110, 35)) as pilot:
-                app._checked_device = "fixture-device"
-                app._selected_account = "preview@example.invalid"
-                app._verified_account = "preview@example.invalid"
-                app._connection_state = ConnectionStatus("connected", ("fixture-device",))
-                app._real_step1_run = True
-                report = {"status": "listed", "detected_play_account": "preview@example.invalid",
-                          "offers": [
-                              {"product": "g1.2tb.ai.subs_variant", "id": "12months-eft", "micros": "0"},
-                              {"product": "g1.2tb.ai.subs_variant", "id": "6months-eft-ss-2026", "micros": "0"},
-                          ]}
-                with patch.object(app, "scan_known_skus") as scan:
-                    app._finished(1, Outcome("listed", "Offers loaded", "Review"), report)
-                    scan.assert_called_once_with("fixture-device", "preview@example.invalid",
-                                                 app._extra_scan_generation)
-                self.assertTrue(app._sku_pending)
-                self.assertTrue(app.query_one("#run", Button).disabled)
-                app._known_skus_finished({"status": "timeout"}, "fixture-device",
-                                         "preview@example.invalid", app._extra_scan_generation)
-                await pilot.pause()
-                app.screen.dismiss(False)
-                await pilot.pause()
-                self.assertIs(app._offer_report, report)
-                self.assertEqual(app._sku_report["status"], "timeout")
-                self.assertTrue(app._offer_check_ready)
-                for step in (2, 3, 4):
-                    app.query_one("#step", Select).value = step
-                    app._update_run_mode()
-                    self.assertFalse(app.query_one("#run", Button).disabled)
-                app._connection_polled(ConnectionStatus("disconnected"), startup=True)
-                self.assertFalse(app._offer_check_ready)
-                self.assertIsNone(app._offer_report)
-                self.assertIsNone(app._sku_report)
 
     async def test_no_unobserved_step_five_execution(self):
         from tempfile import TemporaryDirectory

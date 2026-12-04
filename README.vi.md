@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: afc22139893546e8a4b9449722ededacfedd7f2c -->
+<!-- Source README.md git-blob: 63575c2a5923b58a88fc27ac6afa9bb6c7d6d9ae -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -135,7 +135,7 @@ Dùng phiên bản có tệp `run-linux.sh`. Tập lệnh mở giao diện và c
 
 Nhấn **Check Device & Offers** để chạy **Step 1 — Available offers** và kiểm tra ưu đãi mà **không bắt đầu thanh toán**. Bạn có thể theo dõi tiến trình tại **Live Status**, chọn **Show technical details** để xem thông tin kỹ thuật và kiểm tra đúng tài khoản trong Google Play. Nếu 30 giây không có thông báo mới, công cụ sẽ cảnh báo; điều đó **chưa có nghĩa là chương trình đã bị treo**.
 
-Sau khi Step 1 trên giao diện xác minh thành công, cùng thao tác đó tự động chạy một lượt truy vấn siêu dữ liệu SKU giới hạn, chỉ đọc, dùng cơ chế xác định thiết bị hiện có. Lượt quét can thiệp vào tiến trình Android được phép truy cập, hiển thị các kỳ giá và trạng thái không trả về SKU hoặc không có ưu đãi; không mở thanh toán hay cấp quyền chạy thêm bước thanh toán. Cuộn danh sách để xem dữ liệu. Các điều khiển vẫn khóa đến khi quét xong; **Stop SKU scan** hoặc Exit yêu cầu hủy quét. Chuỗi hướng dẫn kết thúc ở Step 4; Step 5 tùy chọn chỉ xuất hiện nếu báo cáo Step 1 chính có đúng ưu đãi được hỗ trợ và vẫn cần xác nhận riêng. Xem [kiểm tra SKU](docs/SKU-EXPLORER.md).
+Trong giao diện Plan A, **Check Device & Offers** chạy một lượt truy vấn chỉ đọc cho `g1.30gb`, `g1.workspace_addon` và `g1.ai.pro`. Kết quả hiển thị các gói trả phí theo tháng có một kỳ giá do Google Play trả về. Cuộn danh sách để xem chi tiết. Dùng **Stop check** hoặc Exit để yêu cầu dừng. Việc gói xuất hiện trong danh sách không xác nhận tài khoản đủ điều kiện hay cho phép thanh toán. Xem [kiểm tra SKU](docs/SKU-EXPLORER.md).
 
 Step 1 không mua hàng, nhưng quá trình chuẩn bị vẫn có thể tải hoặc sửa ADB/Frida và thay đổi cấu hình máy ảo hoặc mạng. **Step 0 — Environment cũng có thể thay đổi môi trường trên máy**, nên không được xem là thao tác hoàn toàn chỉ đọc. Thanh bên hiển thị sáu bước; thông tin trong Android Device và Google Account được lấy từ kết quả thực tế, đồng thời che bớt dữ liệu nhận dạng tài khoản. Những terminal có hỗ trợ liên kết sẽ cho phép mở trang của tác giả gốc và người duy trì.
 

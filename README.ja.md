@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
+<!-- Source README.md git-blob: 29674bcb1f1aac75c8bac202e07783543276b5b7 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -10,7 +10,7 @@
 
 ![ePlus AI Toolkit の画面](images/terminal-ui-overview.png)
 
-*CI で生成した最新の画面です。[すべてのターミナル画面を見る](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121)。アカウント、オファー、決済結果はすべて模擬データで、実際の支払いは行っていません。*
+*Settings、Ultra、Pro を備えた現在の起動画面です。[このリリースの CI ターミナルプレビューを見る](https://github.com/hoangsvit/google-ai/pull/125#issuecomment-7419337766)。CI プレビューではアカウント、オファー、決済結果を模擬しており、CI では実際の支払いを行っていません。*
 
 > [!CAUTION]
 > **非公式のツールです。実際に請求される場合があります。** ダッシュボードの Step 2〜4 では Google Play の決済画面が開き、ユーザーが手動で確認します。旧 Pro CLI の Step 2–5 は所定の確認後に **Subscribe** を自動で押す場合があります。Google Play でアカウント、本日の請求額、更新料金、更新日を確認してください。オファー一覧や決済メッセージだけでは契約の成立を確認できません。

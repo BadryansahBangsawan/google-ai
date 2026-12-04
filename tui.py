@@ -597,7 +597,7 @@ class GoogleAITUI(App[None]):
                             else "Check MuMu connection and Google AI offers without opening checkout.",
                             id="quick_hint")
                         with Horizontal(id="start_actions", classes="windows" if self.windows_mode else ""):
-                            yield Button("Review Step 2", id="review_step2", variant="primary")
+                            yield Button("Run Step 2", id="review_step2", variant="primary")
                             yield Button("Check Device & Offers", id="quickstart",
                                          variant="default" if self.windows_mode else "success")
                         yield Button("Stop after current step", id="stop", disabled=True)
@@ -631,7 +631,7 @@ class GoogleAITUI(App[None]):
                         yield Static("History appears after selecting or verifying an account.", id="history", markup=False)
                         yield Static("Ready — no check started", id="state")
                         yield Static(
-                            "Select Review Step 2 to start Plan A." if self.windows_mode
+                            "Select Run Step 2 to start Plan A." if self.windows_mode
                             else "Check the device and offers to begin.", id="message")
                         yield Static("", id="step_result")
                         yield Static("SUPPORTED OFFERS · FIRST PHASE ONLY", id="offers_title")
@@ -667,7 +667,7 @@ class GoogleAITUI(App[None]):
 
     @on(Button.Pressed, "#nav_help")
     def help_pressed(self) -> None:
-        start = ("Select Review Step 2 to start Plan A." if self.windows_mode
+        start = ("Select Run Step 2 to start Plan A." if self.windows_mode
                  else "Start with a read-only offer check.")
         self._set_message(f"{start} Steps 2-4 can request "
                           "real payments; verify the account, terms and renewal date.")

@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = Path(os.environ.get("PREVIEW_OUTPUT", "terminal-previews"))
 XTERM = Path(os.environ["XTERM_DIST"])
 CASES = [
-    ("01-startup", "startup", 110, 35, ("Review Step 2", "Check Device & Offers", "Auto-detect", "Not checked", "LIVE STATUS")),
+    ("01-startup", "startup", 110, 35, ("Run Step 2", "Check Device & Offers", "Auto-detect", "Not checked", "LIVE STATUS")),
     ("02-disconnected", "disconnected", 110, 35, ("Android is not connected", "Got it")),
     ("03-offer-found", "offer_found", 110, 35, ("Review the offer check", "Got it")),
     ("04-step-picker-compact", "step_picker", 90, 20, ("Run this step", "Only this step will run")),

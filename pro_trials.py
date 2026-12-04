@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Read-only inspection of the toolkit's existing Google AI Pro product.
+"""Read-only inspection of Google AI Pro trial metadata.
 
-No checkout, purchase tokens, account switching or hidden SKU enumeration.
+Uses a fixed list of product IDs for metadata queries only.
 """
 from __future__ import annotations
 
@@ -12,12 +12,50 @@ import subprocess
 from device_diagnostics import locate_adb
 from device_selector import online_serials
 
-from sku_check_core import render_result, sanitize_offers
+from sku_check_core import MAX_OFFERS, MAX_SKUS, render_result, sanitize_offers
 from sku_check_runner import check_skus
 
 PRO_PRODUCT = "g1.2tb.ai.subs_variant"
+# Product IDs from the Pro trial archive. The scanner uses its own read-only runner.
+PRO_PRODUCTS = (
+    "g1.2tb.ai.18months_eft",
+    "g1.2tb.ai.15months_eft",
+    "g1.2tb.ai.12months_eft",
+    "g1.2tb.ai.9months_eft",
+    "g1.2tb.ai.6months_eft",
+    "g1.2tb.ai.4months_eft",
+    "g1.2tb.ai.3months_eft",
+    "g1.2tb.ai.2months_eft",
+    "g1.2tb.ai.1month_eft",
+    PRO_PRODUCT,
+    "g1.5tb.ai.12months_eft",
+    "g1.5tb.ai.6months_eft",
+    "g1.30tb.ai.12months_eft",
+    "g1.play.2tb.ai",
+    "g1.play.2tb.ai.student",
+    "g1.play.ai",
+    "g1.ai.2tb.12months_eft",
+    "g1.ai.5tb.12months_eft",
+    "g1.gemini.2tb.12months_eft",
+)
 OBSERVATION_STATUSES = {"observed", "no_offers", "not_returned", "unusable_metadata"}
 ERROR_STATUSES = {"device_not_ready", "billing_unavailable", "timeout", "query_error", "cancelled"}
+PERIOD_PARTS = re.compile(r"(\d+)([YMWD])")
+NOMINAL_DAYS = {"Y": 365, "M": 30, "W": 7, "D": 1}
+
+
+def product_batches():
+    for start in range(0, len(PRO_PRODUCTS), MAX_SKUS):
+        yield list(PRO_PRODUCTS[start:start + MAX_SKUS])
+
+
+def introductory_period_order(offer: dict) -> int | float:
+    """Sort mixed calendar periods while preserving the reported units in the display."""
+    period = offer["phases"][0]["billing_period"]
+    try:
+        return sum(int(amount) * NOMINAL_DAYS[unit] for amount, unit in PERIOD_PARTS.findall(period))
+    except ValueError:
+        return float("inf")
 
 
 def render_pro_trials(result: dict | None) -> str:
@@ -28,20 +66,24 @@ def render_pro_trials(result: dict | None) -> str:
         status = "query_error"
     items = result.get("items")
     rows = items if status == "observed" and isinstance(items, list) else []
-    clean = sanitize_offers(rows, [PRO_PRODUCT],
-                            truncated=result.get("truncated") is True)
-    trials = [row for row in clean["items"]
-              if row["phases"][0]["price_amount_micros"] == "0"]
-    clean["items"] = trials
-    # Preserve the original status without claiming a missing result means
-    # ineligibility. Do not display invented missing-product classifications.
-    clean["status"] = status
-    for key in ("missing_skus", "no_offer_skus", "unusable_skus"):
-        clean[key] = []
+    trials = []
+    truncated = result.get("truncated") is True
+    for products in product_batches():
+        batch_rows = [row for row in rows if isinstance(row, dict) and row.get("sku") in products]
+        cleaned = sanitize_offers(batch_rows, products)
+        trials.extend(row for row in cleaned["items"]
+                      if row["phases"][0]["price_amount_micros"] == "0")
+        truncated |= cleaned["truncated"]
+    trials.sort(key=introductory_period_order)
+    clean = {"status": status, "items": trials, "truncated": truncated or len(trials) > MAX_OFFERS}
     lines = ["GOOGLE AI PRO - READ-ONLY TRIAL METADATA",
              f"Observed zero-price first phases: {len(trials)}"]
+    if result.get("products_checked") == len(PRO_PRODUCTS):
+        lines.append(f"Pro product IDs checked: {len(PRO_PRODUCTS)}")
     if status == "observed" and not trials:
         lines.append("No validated zero-price introductory phases in this observation.")
+    if trials:
+        lines.append("Order: shortest introductory billing period first.")
     lines.extend([render_result(clean),
                   "Periods are individual billing phases, not additive subscription months.",
                   "Check the actual offer and future charges in Google One or Google Play."])
@@ -82,11 +124,32 @@ def open_official_page(serial: str, action: str) -> str:
     return "launch_failed"
 
 
+def scan_pro_trials(serial: str) -> dict:
+    """Read bounded batches and discard results if any query fails."""
+    items = []
+    statuses = set()
+    truncated = False
+    for products in product_batches():
+        result = check_skus(serial, products)
+        status = result["status"]
+        if status not in OBSERVATION_STATUSES:
+            return result
+        statuses.add(status)
+        items.extend(result.get("items", []))
+        truncated |= result.get("truncated") is True
+
+    status = next(status for status in (
+        "observed", "unusable_metadata", "no_offers", "not_returned",
+    ) if status in statuses)
+    return {"status": status, "items": items, "truncated": truncated,
+            "products_checked": len(PRO_PRODUCTS)}
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="Inspect Google AI Pro trial metadata; no checkout")
     parser.add_argument("--serial", required=True, help="Explicit connected Android device")
     args = parser.parse_args(argv)
-    result = check_skus(args.serial, [PRO_PRODUCT])
+    result = scan_pro_trials(args.serial)
     print(render_pro_trials(result))
     return 0 if result.get("status") in OBSERVATION_STATUSES else 1
 

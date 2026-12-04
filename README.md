@@ -148,20 +148,20 @@ The maintained dashboard supports Google AI Ultra subscription changes. The form
 
 ### Start with Check Device & Offers
 
-1. Click **Check Device & Offers** on the welcome screen. It invokes **Step 1 — Available offers**, intended to *list* offers rather than initiate checkout.
-2. Watch **Live Status** for the stage, elapsed time, current activity and result. **Show technical details** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
+1. In **Settings**, select **Check Device & Offers**. It invokes **Step 1 — Available offers**, intended to *list* offers rather than initiate checkout.
+2. Watch **Live Status** for the stage, elapsed time, current activity and result. **Technical details** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
 3. Check the account and offer information on the Android screen. A listed offer is **not** a guarantee of eligibility or a successful subscription.
-4. Expand **Choose another step** only when you deliberately need to select a different stage.
+4. Open **Ultra** for its three steps or **Pro** to check Pro offers. Both tabs use **Run this step**.
 
 In the dashboard, **Check Device & Offers** runs one read-only query for `g1.30gb`, `g1.workspace_addon` and `g1.ai.pro`. The results show single-phase paid monthly plans returned by Google Play. Scroll the offer list to review them. Use **Stop check** or Exit to request cancellation. A listed plan does not verify eligibility or authorize payment. See [SKU inspection](docs/SKU-EXPLORER.md).
 
 While the dashboard is idle, it checks existing ADB connections about every five seconds. If ADB or Android is unavailable, a popup explains what to check. It checks again automatically and updates the device status; reconnecting alone does not unlock paid steps. Monitoring pauses during a running step and other dialogs. It does not install or connect devices in the background, though `adb devices` may start the local ADB server.
 
-On Windows, **Check Device & Offers** looks for ADB and, if necessary, attempts to download official Android SDK Platform-Tools. Downloads or installation can fail; check **Show technical details** if they do. On macOS, install Platform-Tools following the Mac instructions. Install and start MuMu separately, enable root and ADB debugging, and sign in to Google Play and Google One.
+On Windows, **Check Device & Offers** looks for ADB and, if necessary, attempts to download official Android SDK Platform-Tools. Downloads or installation can fail; check **Technical details** if they do. On macOS, install Platform-Tools following the Mac instructions. Install and start MuMu separately, enable root and ADB debugging, and sign in to Google Play and Google One.
 
 ### Run or verify a subscription change
 
-On Windows, choose Steps 2–4 independently. Step 1 is optional. Open **Run Step 2** from the welcome screen, or use **Choose another step** and **Run this step** for Steps 3 and 4. The toolkit checks the device and active Play account. Use **Choose account** to specify an account.
+In the dashboard, Ultra Steps **1–3** correspond to CLI and history Steps **2–4**. The device and offer check in **Settings** is optional. Open **Ultra**, select the step, and choose **Run this step**. The toolkit checks the device and active Play account. Use **Choose account** to specify an account.
 
 - **Step 2 — Initial** opens checkout for **30 GB + Gmail Add-on**. Use it when that bundle is neither active nor pending.
 - **Step 3 — Add Ultra** keeps **30 GB** and replaces **Gmail Add-on** with **Ultra**. The selected Play account needs a matching **30 GB + Gmail Add-on** purchase.
@@ -173,29 +173,23 @@ Each paid step opens a separate approval. Confirm manually in Google Play, check
 
 **Important distinction:** Step 1 does not initiate a purchase, but underlying environment preflight can still install or repair ADB/Frida and change emulator/network settings. **Step 0 — Environment** is a setup/diagnostics stage, not a purchase-free guarantee of zero local side effects.
 
-The sidebar lists Steps 0–4. The device and account cards update from observed output and mask account identifiers. Original-author and maintainer credits link to their GitHub profiles in supported terminals.
+The **Ultra** progress row highlights the running step. A **Verified** marker appears after you confirm the step in Google Play. The device and account cards update from observed output and mask account identifiers. The original-author and maintainer links are available with **Help**. The local clock appears in the header and **Support** is at the bottom right.
 
 The Device card shows the Android release, SDK, CPU ABI and ADB transport when available. Hover for details. **Choose account**, beside the Account card, lists signed-in Android account candidates. Select the intended profile in Play Store and Google One before retrying the selected step. The toolkit verifies the active Play account separately.
 
 On Windows, with only the intended MuMu instance connected over ADB, open **Choose account** and select **Remove account in Android**. Select the account in Android settings and confirm **Remove account**. This removes the account and its synced data from that instance. Google Play subscriptions are managed separately. Return to the dashboard, select **Done managing**, and run Step 1 for the account you intend to use. For PowerShell, close the dashboard after the current stage finishes and run `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>` with the serial from `adb devices`.
 
-The action panel fits its controls and **Live Status** shows the latest activity first. **Show technical details** opens a log that follows new output. The main action and **Run this step** show the running step and elapsed seconds.
+The action panel fits its controls and **Live Status** shows the latest activity first. **Technical details** opens a log that follows new output. **Live Status** shows the running step and elapsed time.
 
-**Recent history** saves stage starts, results and the user's **Verified in Google Play → Next** action locally under `logs/stage-history/`. Startup restores the latest saved history. Selecting an account loads its own history. **↺** marks a previously attempted step. The toolkit checks the current device and account for each paid step. Confirm subscription changes directly in Google Play.
+**Activity history** shows stage starts, results and the user's **Verified in Google Play → Next** action saved under `logs/stage-history/`. Startup restores the latest saved history. Selecting an account loads its own history. **↺** marks a previously attempted step. The toolkit checks the current device and account for each paid step. Confirm subscription changes directly in Google Play.
 
 The dashboard shows a connection notice if Android is unavailable at startup or disconnects while the dashboard is idle. Once dismissed, the notice only reappears after the connection state changes.
 
-**Retry connection** in the disconnected-device popup shows **Retrying…** and elapsed seconds. On Windows it tries the existing local emulator connection routine; Windows stages also attempt reconnection when no ADB device is online. **Got it** dismisses the popup. During read-only checks, a failed app startup gets one restart attempt. If recovery fails, close and reopen MuMu, wait for Android to boot and repeat Step 1. In the Windows dashboard, Steps 1–4 reopen Google Play Store and Google One before reading offers or starting a subscription change. **Reload toolkit** restarts the idle dashboard with local code and begins a new session.
+**Retry connection** in the disconnected-device popup shows **Retrying…** and elapsed seconds. On Windows it tries the existing local emulator connection routine; Windows stages also attempt reconnection when no ADB device is online. **Got it** dismisses the popup. During read-only checks, a failed app startup gets one restart attempt. If recovery fails, close and reopen MuMu, wait for Android to boot and repeat Step 1. In the Windows dashboard, Steps 1–4 reopen Google Play Store and Google One before reading offers or starting a subscription change. **Reload** under **Help** restarts the idle dashboard with local code and begins a new session.
 
 ### Additional run options
 
-By default, only the selected step runs. In **Choose another step**, select **More run options…** at the bottom of the step dropdown to show guided-sequence modes.
-
-| Mode | Behavior |
-| --- | --- |
-| **Stop after this step** | Runs only the selected Step **0–4**. |
-| **Offer the next step** | Begins a guided checkout sequence at the chosen Step **2–4**, without replaying earlier checkout steps; ends at Step 4. |
-| **Start at Step 2** | Begins the guided sequence at Step 2 and ends at Step 4. |
+**Run this step** runs only the selected step. If the launcher opens the dashboard in guided mode, **Start sequence** starts at the selected Ultra step.
 
 All checkout stages on the dashboard require **explicit approval per stage**. After a stage reports that it attempted to submit checkout, check the real Google Play subscription and renewal date. The tool cannot independently confirm a successful activation or extension. Only press **Verified in Google Play → Next** if the change has actually been verified. The next stage still requires separate approval. Failed or ambiguous results do not authorize advancing.
 

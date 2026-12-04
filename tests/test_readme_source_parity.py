@@ -105,16 +105,17 @@ class ReadmeSourceParityTests(unittest.TestCase):
         for name in ("README.md", *(f"README.{locale}.md" for locale in LOCALES)):
             with self.subTest(name=name):
                 content = (ROOT / name).read_text(encoding="utf-8")
-                for label in ("adb devices", "Run Step 2",
-                              "Verified in Google Play → Next", "More run options"):
+                for label in ("adb devices", "**Ultra**", "Run this step",
+                              "Verified in Google Play → Next", "Start sequence"):
                     self.assertIn(label, content)
 
     def test_current_dashboard_controls_and_history_documented_in_all_locales(self):
         for name in ("README.md", *(f"README.{locale}.md" for locale in LOCALES)):
             with self.subTest(name=name):
                 content = (ROOT / name).read_text(encoding="utf-8")
-                for detail in ("Choose account", "Recent history", "logs/stage-history/",
-                               "Retry connection", "Retrying…", "Reload toolkit",
+                for detail in ("**Settings**", "**Pro**", "**Support**", "Choose account",
+                               "Activity history", "logs/stage-history/",
+                               "Retry connection", "Retrying…", "**Reload**",
                                "Run this step", "Check subscription", "Due today",
                                "Upcoming charges", "Add Ultra", "Strip base", "↺"):
                     self.assertIn(detail, content)

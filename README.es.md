@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: c2c65842c705710b131bb60a0664370d3fcc4903 -->
+<!-- Source README.md git-blob: 09d1b7f00c5ba1d14f16a25a0d45d581ba5db837 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
@@ -137,29 +137,25 @@ Usa una versión que incluya `run-linux.sh`. El script abre el panel e instala l
 
 Mientras se ejecuta un paso, se desactivan **Check Device & Offers**, **Run** y los controles para cambiar de modo o de paso, de modo que no se inicien varias acciones a la vez. El paso 0 puede cambiar ajustes del equipo y el paso 1, aunque no realiza compras, puede preparar ADB/Frida. Antes de continuar con **Next**, comprueba el resultado en Google Play. **Detener o cerrar la aplicación no anula un pago ya enviado.**
 
-**Check Device & Offers** ejecuta **Step 1 — Available offers**: consulta ofertas y **no inicia el pago**. Supervisa **Live Status** y **Show technical details**; 30 segundos sin nuevos mensajes no implican necesariamente un bloqueo.
+**Check Device & Offers** ejecuta **Step 1 — Available offers**: consulta ofertas y **no inicia el pago**. Supervisa **Live Status** y **Technical details**; 30 segundos sin nuevos mensajes no implican necesariamente un bloqueo.
 
 En el panel, **Check Device & Offers** realiza una sola consulta de lectura de `g1.30gb`, `g1.workspace_addon` y `g1.ai.pro`. La lista muestra los planes mensuales de pago con una única fase de precio que devuelve Google Play. Desplázate por la lista para revisarlos. Usa **Stop check** o Exit para solicitar la cancelación. Que un plan aparezca en la lista no confirma la elegibilidad ni autoriza el pago. Consulta [inspección de SKU](docs/SKU-EXPLORER.md).
 
 Mientras la interfaz está inactiva, la herramienta comprueba las conexiones ADB existentes aproximadamente cada cinco segundos. Si no encuentra ADB o el dispositivo Android, muestra una ventana con indicaciones. Sigue comprobando y actualiza el estado del dispositivo; reconectarlo no desbloquea por sí solo los pasos de pago. La supervisión se pausa durante un paso o mientras hay otros diálogos abiertos. No instala ni conecta dispositivos en segundo plano, aunque `adb devices` puede iniciar el servidor ADB local.
 
-En Windows, al ejecutar **Check Device & Offers**, la herramienta busca ADB y, si hace falta, intenta descargar Android SDK Platform-Tools oficial. La descarga o instalación puede fallar; consulta **Show technical details** si ocurre. En macOS, instala Platform-Tools siguiendo las instrucciones para Mac. Instala e inicia MuMu por separado, activa root y la depuración ADB e inicia sesión en Google Play y Google One.
+En Windows, al ejecutar **Check Device & Offers**, la herramienta busca ADB y, si hace falta, intenta descargar Android SDK Platform-Tools oficial. La descarga o instalación puede fallar; consulta **Technical details** si ocurre. En macOS, instala Platform-Tools siguiendo las instrucciones para Mac. Instala e inicia MuMu por separado, activa root y la depuración ADB e inicia sesión en Google Play y Google One.
 
-En Windows, selecciona **Run Step 2** en la pantalla inicial para abrir la confirmación del plan de 30 GB y el complemento de Gmail. **Check Device & Offers** es opcional. Para los pasos 3 y 4, abre **Choose another step**. La ventana de confirmación muestra el perfil activo de Play. Usa **Choose account** si quieres indicar otro perfil. La herramienta comprueba el dispositivo, la cuenta activa de Play y la oferta antes de abrir la pantalla de pago.
+Consulta el dispositivo y las ofertas en **Settings**, y las ofertas de Pro en **Pro**. La fila de progreso de **Ultra** destaca el paso en curso y muestra **Verified** cuando confirmas el resultado en Google Play. El reloj local está arriba y el enlace **Support**, abajo a la derecha. En **Help** puedes consultar los créditos o recargar la herramienta.
+
+En Windows, abre **Ultra**, elige el paso 1, 2 o 3 (pasos 2–4 en la línea de comandos y el historial) y selecciona **Run this step**. **Check Device & Offers** es opcional. La ventana de confirmación muestra el perfil activo de Play. Usa **Choose account** para indicar otro perfil. La herramienta comprueba el dispositivo, la cuenta activa de Play y la oferta antes de abrir la pantalla de pago.
 
 Puedes ejecutar los pasos 2, 3 y 4 por separado. El paso 3 requiere una compra de **30 GB + complemento de Gmail** en la cuenta de Play elegida. El paso 4 requiere **30 GB + Ultra** y Play puede programar la retirada de los 30 GB para la renovación. El panel puede reconocer compras hechas fuera de la aplicación si coinciden con los registros de esa cuenta.
 
 Revisa por separado **Due today**, **Upcoming charges** y la fecha de efecto. Tras confirmar en Google Play, pulsa **Check subscription**. Si el pago está pendiente, consulta el estado del pedido antes de repetirlo.
 
-En **Choose another step**:
+En **Ultra**:
 
-De forma predeterminada solo se ejecuta el paso elegido. En **Choose another step**, selecciona **More run options…** al final del menú de pasos para mostrar los modos guiados.
-
-| Modo | Acción |
-| --- | --- |
-| **Stop after this step** | Ejecuta solo el paso seleccionado, del 0 al 4. |
-| **Offer the next step** | Inicia una secuencia guiada desde el paso que elijas (entre el 2 y el 5) |
-| **Start at Step 2** | Inicia la secuencia guiada en el paso 2 y termina en el 4. |
+**Run this step** ejecuta solo el paso seleccionado. Si el iniciador abre el panel en modo guiado, **Start sequence** inicia la secuencia en el paso de Ultra seleccionado.
 
 | Paso | Función | Riesgo |
 | --- | --- | --- |
@@ -177,15 +173,15 @@ El TUI exige **aprobación explícita por cada paso de pago**. Aunque aparezca u
 
 La tarjeta Device muestra la versión de Android, SDK, ABI y conexión ADB cuando están disponibles; sitúa el puntero encima para ver los datos completos. **Choose account**, junto a Account, enumera las cuentas iniciadas en Android. Selecciona el perfil correcto en Play Store y Google One y vuelve a intentar el paso elegido. El programa utiliza el correo del perfil activo cuando Play Store lo identifica explícitamente.
 
-**Live Status** muestra el estado y el tiempo transcurrido. **Show technical details** abre el registro. **Run this step** ejecuta el paso seleccionado.
+**Live Status** muestra el estado y el tiempo transcurrido. **Technical details** abre el registro. **Run this step** ejecuta el paso seleccionado.
 
 En Windows, conecta por ADB solo la instancia de MuMu que quieras usar y abre **Choose account** y selecciona **Remove account in Android**. En los ajustes de Android, selecciona la cuenta y confirma **Quitar cuenta**. Se quitarán la cuenta y sus datos sincronizados de esa instancia. Las suscripciones se gestionan por separado en Google Play. Vuelve al panel, selecciona **Done managing** y ejecuta Step 1 con la cuenta que quieras usar. Si prefieres PowerShell, espera a que termine el paso en curso, cierra el panel y ejecuta `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>` con el número de serie que muestra `adb devices`.
 
-**Recent history** guarda inicios, resultados y la acción **Verified in Google Play → Next** en `logs/stage-history/`. Al abrir la aplicación se restaura el último historial y, al elegir una cuenta, se muestra el suyo. **↺** marca un intento anterior. Confirma los cambios en Google Play.
+**Activity history** guarda inicios, resultados y la acción **Verified in Google Play → Next** en `logs/stage-history/`. Al abrir la aplicación se restaura el último historial y, al elegir una cuenta, se muestra el suyo. **↺** marca un intento anterior. Confirma los cambios en Google Play.
 
 El aviso aparece si Android no está conectado al abrir la herramienta o si se pierde la conexión mientras el panel está inactivo. Una vez cerrado, vuelve a aparecer cuando cambia el estado de la conexión.
 
-El aviso de desconexión incluye **Retry connection**, que muestra **Retrying…** y los segundos; **Got it** cierra el aviso. En Windows se intenta reconectar el emulador local, también al iniciar un paso sin dispositivos ADB conectados. Durante las consultas se intenta reiniciar una vez una aplicación que no arranca. Si falla, cierra MuMu, vuelve a abrirlo, espera a que Android termine de arrancar y repite Step 1. En el panel de Windows, los pasos 1–4 vuelven a abrir Google Play Store y Google One antes de consultar ofertas o iniciar un cambio de suscripción. **Reload toolkit** reinicia la interfaz inactiva con el código local y crea una sesión nueva.
+El aviso de desconexión incluye **Retry connection**, que muestra **Retrying…** y los segundos; **Got it** cierra el aviso. En Windows se intenta reconectar el emulador local, también al iniciar un paso sin dispositivos ADB conectados. Durante las consultas se intenta reiniciar una vez una aplicación que no arranca. Si falla, cierra MuMu, vuelve a abrirlo, espera a que Android termine de arrancar y repite Step 1. En el panel de Windows, los pasos 1–4 vuelven a abrir Google Play Store y Google One antes de consultar ofertas o iniciar un cambio de suscripción. **Reload** reinicia la interfaz inactiva con el código local y crea una sesión nueva.
 
 ## 4. Línea de comandos anterior
 

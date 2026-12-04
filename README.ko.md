@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: c2c65842c705710b131bb60a0664370d3fcc4903 -->
+<!-- Source README.md git-blob: 09d1b7f00c5ba1d14f16a25a0d45d581ba5db837 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -135,29 +135,25 @@ sh run-linux.sh
 
 단계가 실행되는 동안에는 **Check Device & Offers**, **Run**, 실행 모드와 단계 선택을 잠가 다른 작업이 동시에 시작되지 않도록 합니다. Step 0은 컴퓨터의 설정을 변경할 수 있습니다. Step 1은 결제를 시작하지 않지만 사전 준비 과정에서 ADB/Frida 설정이 바뀔 수 있습니다. 다음 단계로 진행하기 전에 반드시 Google Play에서 결과를 확인하세요. **Stop이나 Exit를 눌러도 이미 제출한 결제는 취소되지 않습니다.**
 
-**Check Device & Offers**는 **Step 1 — Available offers**를 실행하여 프로모션을 조회합니다. **구독 결제를 시작하지 않습니다**. **Live Status**와 **Show technical details**에서 진행 상황을 확인하세요. 30초 동안 로그가 없다는 경고는 반드시 프로그램이 멈췄다는 뜻이 아닙니다.
+**Check Device & Offers**는 **Step 1 — Available offers**를 실행하여 프로모션을 조회합니다. **구독 결제를 시작하지 않습니다**. **Live Status**와 **Technical details**에서 진행 상황을 확인하세요. 30초 동안 로그가 없다는 경고는 반드시 프로그램이 멈췄다는 뜻이 아닙니다.
 
 대시보드의 **Check Device & Offers**는 `g1.30gb`, `g1.workspace_addon`, `g1.ai.pro`를 읽기 전용으로 한 번 조회합니다. Google Play에서 반환된 단일 가격 단계의 유료 월간 요금제가 표시됩니다. 목록을 스크롤하여 확인하세요. 취소하려면 **Stop check** 또는 Exit를 사용하세요. 목록에 표시된 요금제가 자격을 입증하거나 결제를 승인하지는 않습니다. [SKU 조회](docs/SKU-EXPLORER.md)를 참고하세요.
 
 화면이 대기 중일 때 도구는 기존 ADB 연결을 약 5초마다 확인합니다. ADB나 Android 기기를 찾지 못하면 팝업으로 조치 방법을 알려 줍니다. 이후에도 자동으로 확인하고 기기 상태를 갱신하지만, 다시 연결된 것만으로 결제 단계가 열리지는 않습니다. 단계가 실행 중이거나 다른 대화상자가 열려 있으면 모니터링을 잠시 멈춥니다. 백그라운드에서 기기를 설치하거나 연결하지 않으며, `adb devices` 실행 시 PC의 로컬 ADB 서버가 시작될 수 있습니다.
 
-Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한 경우 공식 Android SDK Platform-Tools 다운로드를 시도합니다. 다운로드나 설치가 실패할 수 있으므로 오류가 나면 **Show technical details**를 확인하세요. macOS에서는 Mac 안내에 따라 Platform-Tools를 설치합니다. MuMu는 별도로 설치하고 실행한 뒤 root와 ADB 디버깅을 켜고 Google Play와 Google One에 로그인해야 합니다.
+Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한 경우 공식 Android SDK Platform-Tools 다운로드를 시도합니다. 다운로드나 설치가 실패할 수 있으므로 오류가 나면 **Technical details**를 확인하세요. macOS에서는 Mac 안내에 따라 Platform-Tools를 설치합니다. MuMu는 별도로 설치하고 실행한 뒤 root와 ADB 디버깅을 켜고 Google Play와 Google One에 로그인해야 합니다.
 
-Windows에서는 홈 화면의 **Run Step 2**를 눌러 30 GB 요금제와 Gmail 부가 기능의 확인 창을 엽니다. **Check Device & Offers**는 선택 사항입니다. Step 3 또는 Step 4는 **Choose another step**에서 선택하세요. 승인 창에는 활성 Play 계정이 표시됩니다. 다른 계정을 지정하려면 **Choose account**를 사용하세요. 도구는 결제 화면을 열기 전에 기기와 활성 Play 계정, 혜택을 확인합니다.
+**Settings**에서는 기기와 혜택을, **Pro**에서는 Pro 혜택을 확인할 수 있습니다. **Ultra** 진행 줄은 현재 실행 중인 단계를 강조하며, 사용자가 Google Play에서 결과를 확인한 뒤 **Verified**를 표시합니다. 상단에는 현지 시간이, 오른쪽 아래에는 **Support** 링크가 표시됩니다. 작성자 정보와 다시 불러오기 기능은 **Help**에서 찾을 수 있습니다.
+
+Windows에서는 **Ultra** 탭에서 Step 1, 2, 3 중 하나(명령줄과 기록에서는 Step 2–4)를 선택한 뒤 **Run this step**을 누르세요. **Check Device & Offers**는 선택 사항입니다. 확인 창에는 활성 Play 계정이 표시됩니다. 다른 계정을 지정하려면 **Choose account**를 사용하세요. 도구는 결제 화면을 열기 전에 기기, 활성 Play 계정, 혜택을 확인합니다.
 
 Step 2, 3, 4는 개별적으로 실행할 수 있습니다. Step 3을 실행하려면 선택한 Play 계정에 **30 GB + Gmail 부가 기능** 구매 내역이 있어야 합니다. Step 4에는 **30 GB + Ultra** 구매가 필요하며, 30 GB 제거는 갱신일에 적용될 수 있습니다. 도구 밖에서 구입한 상품도 선택한 계정의 Google Play 구매 기록과 일치하면 사용할 수 있습니다.
 
 **Due today**, **Upcoming charges**, 적용 날짜를 각각 확인하세요. Google Play에서 직접 확인한 뒤 **Check subscription**을 눌러 결과를 확인합니다. 결제가 보류 중이라면 다시 시도하기 전에 주문 상태를 확인하세요.
 
-**Choose another step** 모드:
+**Ultra** 모드:
 
-기본적으로 선택한 단계만 실행합니다. 연속 실행 모드는 **Choose another step**의 단계 선택 메뉴 맨 아래에서 **More run options…**를 선택해 표시할 수 있습니다.
-
-| 모드 | 기능 |
-| --- | --- |
-| **Stop after this step** | 선택한 Step 0–4 중 하나만 실행합니다. |
-| **Offer the next step** | 선택한 Step(2–4)부터 안내에 따라 여러 단계를 진행 |
-| **Start at Step 2** | Step 2에서 시작해 Step 4에서 끝나는 안내 모드입니다. |
+**Run this step**은 선택한 단계만 실행합니다. 실행 명령에서 안내 모드로 대시보드를 열면 **Start sequence**가 선택한 Ultra 단계에서 연속 실행을 시작합니다.
 
 | Step | 기능 | 위험 |
 | --- | --- | --- |
@@ -175,15 +171,15 @@ TUI에서 **각 결제 단계는 별도 승인이 필요합니다**. 도구가 �
 
 Device 카드에는 확인된 Android 버전, SDK, ABI 및 ADB 연결 정보가 표시됩니다. 마우스를 올리면 전체 정보를 볼 수 있습니다. Account 옆의 **Choose account**는 Android에 로그인된 계정을 나열합니다. Play Store와 Google One에서 원하는 계정을 선택한 뒤 선택한 단계를 다시 시도하세요. Play Store가 현재 사용 중인 프로필의 이메일을 명시하면 그 정보로 계정을 구분합니다.
 
-**Live Status**에는 진행 상황과 경과 시간이 표시됩니다. **Show technical details**는 로그를 열고, **Run this step**은 선택한 단계를 실행합니다.
+**Live Status**에는 진행 상황과 경과 시간이 표시됩니다. **Technical details**는 로그를 열고, **Run this step**은 선택한 단계를 실행합니다.
 
 Windows에서 사용할 MuMu 인스턴스만 ADB로 연결한 뒤 **Choose account**를 열고 **Remove account in Android**를 누르세요. Android 설정에서 계정을 선택하고 **계정 삭제**를 확인하면 해당 인스턴스에서 계정과 동기화된 데이터가 삭제됩니다. 구독은 Google Play에서 별도로 관리합니다. 대시보드로 돌아와 **Done managing**을 누른 뒤 사용할 계정으로 Step 1을 실행하세요. PowerShell을 사용하려면 실행 중인 단계가 끝난 뒤 대시보드를 닫고 `adb devices`에서 확인한 일련번호를 지정해 `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>`를 실행하세요.
 
-**Recent history**는 시작, 결과와 **Verified in Google Play → Next** 동작을 `logs/stage-history/`에 저장합니다. 시작 시 최근 기록이 표시되며, 계정을 선택하면 해당 기록이 열립니다. **↺**는 시도한 단계입니다. 구독 변경 결과는 Google Play에서 확인하세요.
+**Activity history**는 시작, 결과와 **Verified in Google Play → Next** 동작을 `logs/stage-history/`에 저장합니다. 시작 시 최근 기록이 표시되며, 계정을 선택하면 해당 기록이 열립니다. **↺**는 시도한 단계입니다. 구독 변경 결과는 Google Play에서 확인하세요.
 
 툴킷을 열 때 Android 연결이 없거나 대기 중에 연결이 끊기면 알림이 표시됩니다. 알림을 닫으면 연결 상태가 바뀔 때까지 다시 표시되지 않습니다.
 
-연결 끊김 창의 **Retry connection**은 처리 중 **Retrying…**와 경과 초를 표시합니다. **Got it**으로 창을 닫습니다. Windows에서는 로컬 에뮬레이터 재연결을 시도하며, 단계 시작 시 연결된 ADB 기기가 없을 때도 동일하게 처리합니다. 조회 중 앱이 시작되지 않으면 한 번 다시 시작합니다. 실패하면 MuMu를 닫았다가 다시 열고 Android 부팅이 끝난 뒤 Step 1을 실행하세요. Windows의 대시보드에서는 Step 1–4에서 Google Play Store와 Google One을 다시 연 뒤 혜택을 조회하거나 구독 변경을 시작합니다. **Reload toolkit**은 대기 중인 화면을 로컬 코드로 다시 시작하고 새 세션을 엽니다.
+연결 끊김 창의 **Retry connection**은 처리 중 **Retrying…**와 경과 초를 표시합니다. **Got it**으로 창을 닫습니다. Windows에서는 로컬 에뮬레이터 재연결을 시도하며, 단계 시작 시 연결된 ADB 기기가 없을 때도 동일하게 처리합니다. 조회 중 앱이 시작되지 않으면 한 번 다시 시작합니다. 실패하면 MuMu를 닫았다가 다시 열고 Android 부팅이 끝난 뒤 Step 1을 실행하세요. Windows의 대시보드에서는 Step 1–4에서 Google Play Store와 Google One을 다시 연 뒤 혜택을 조회하거나 구독 변경을 시작합니다. **Reload**은 대기 중인 화면을 로컬 코드로 다시 시작하고 새 세션을 엽니다.
 
 ## 4. 이전 명령줄
 

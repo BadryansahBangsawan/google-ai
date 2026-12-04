@@ -11,6 +11,9 @@ A terminal toolkit for **Windows, macOS and Linux** to inspect Google One offers
 > [!CAUTION]
 > **Unofficial project. Potential billing charges.** Plan A dashboard Steps **2–4** can open a real Google Play checkout for manual confirmation. Older CLI scripts may automatically initiate purchases; use the maintained dashboard. Verify the exact account, today's charge, future pricing and renewal date directly in Google Play. Offer listings and checkout messages alone cannot establish eligibility or confirm a subscription.
 
+> [!NOTE]
+> **Plan A — payment balance.** Prepare at least **US$2.98** in available funds as a reference starting balance. This is not a guaranteed minimum sufficient for every account, a fixed Ultra price, or a free offer. Taxes, authorization holds, actual charges and renewal prices may vary. Always verify the amount due in Google Play before confirming.
+
 ## Disclaimer
 
 **ePlus AI Toolkit is an independent, unofficial project** and is not affiliated with, endorsed by or supported by Google, Google Play, Google One, NetEase or MuMuPlayer.

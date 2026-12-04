@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: ac18b1524f0ae7f8f19c497f08cb9592a486bb0a -->
+<!-- Source README.md git-blob: f82f7e174082a6eacc57266baa95ccdced3b7422 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
@@ -16,6 +16,9 @@
 
 > [!CAUTION]
 > **Projet non officiel. Des frais peuvent s’appliquer.** Les étapes 2 à 4 de Plan A ouvrent la page de paiement Google Play pour une confirmation manuelle. L’ancienne interface Pro en ligne de commande (étapes 2–5) peut appuyer automatiquement sur **Subscribe** après ses vérifications. Contrôlez le compte, le montant dû aujourd’hui, le prix et la date de renouvellement dans Google Play. Une offre affichée ou un message de paiement ne suffit pas à confirmer un abonnement.
+
+> [!NOTE]
+> **Plan A — solde de paiement.** Prévoyez au moins **US$2.98** de solde disponible à titre indicatif pour commencer. Ce montant ne garantit pas un solde suffisant pour tous les comptes et ne constitue ni un tarif fixe d’Ultra ni une offre gratuite. Les taxes, préautorisations, frais réels et tarifs de renouvellement peuvent varier. Vérifiez le montant dû dans Google Play avant de confirmer.
 
 ## Avertissement et responsabilité
 

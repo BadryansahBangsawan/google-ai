@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: ac18b1524f0ae7f8f19c497f08cb9592a486bb0a -->
+<!-- Source README.md git-blob: f82f7e174082a6eacc57266baa95ccdced3b7422 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
@@ -16,6 +16,9 @@
 
 > [!CAUTION]
 > **Proyecto no oficial. Pueden producirse cargos.** Los pasos 2–4 del panel Plan A abren el pago en Google Play para que lo confirmes. La antigua CLI de Pro (pasos 2–5) puede pulsar **Subscribe** automáticamente tras las comprobaciones. Verifica la cuenta, el importe de hoy, el precio de renovación y su fecha en Google Play. La lista de ofertas y los mensajes de pago por sí solos no confirman una suscripción.
+
+> [!NOTE]
+> **Plan A — saldo para el pago.** Prepara al menos **US$2.98** de saldo disponible como referencia inicial. No se garantiza que sea suficiente para todas las cuentas; tampoco es un precio fijo de Ultra ni una oferta gratuita. Los impuestos, las retenciones, los cargos reales y las renovaciones pueden variar. Verifica el importe en Google Play antes de confirmar.
 
 ## Descargo de responsabilidad
 

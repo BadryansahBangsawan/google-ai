@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: ac18b1524f0ae7f8f19c497f08cb9592a486bb0a -->
+<!-- Source README.md git-blob: f82f7e174082a6eacc57266baa95ccdced3b7422 -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -14,6 +14,9 @@
 
 > [!CAUTION]
 > **Công cụ không chính thức. Có thể phát sinh phí.** Step 2–4 trong giao diện Plan A mở màn hình thanh toán để bạn tự xác nhận. CLI Pro cũ ở Step 2–5 có thể tự nhấn **Subscribe** sau các bước kiểm tra. Hãy đối chiếu tài khoản, khoản phải trả hôm nay, giá kỳ sau và ngày gia hạn trên Google Play. Danh sách ưu đãi và thông báo gửi giao dịch chưa xác nhận gói đã kích hoạt.
+
+> [!NOTE]
+> **Plan A — số dư thanh toán.** Nên chuẩn bị tối thiểu **US$2.98** trong số dư khả dụng để tham khảo khi bắt đầu. Đây không phải mức tiền bảo đảm đủ cho mọi tài khoản, giá Ultra cố định hay ưu đãi miễn phí. Thuế, khoản tạm giữ, phí thực tế và giá gia hạn có thể khác nhau. Luôn kiểm tra số tiền phải trả trên Google Play trước khi xác nhận.
 
 ## Tuyên bố miễn trừ trách nhiệm
 

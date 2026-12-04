@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: f82f7e174082a6eacc57266baa95ccdced3b7422 -->
+<!-- Source README.md git-blob: dda035de273c02895271e3140cda692c233eb0c8 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -16,7 +16,7 @@
 > **비공식 도구이며 실제 요금이 청구될 수 있습니다.** Plan A의 Step 2–4에서는 Google Play 결제 화면이 열리며 사용자가 직접 확인합니다. 기존 Pro CLI의 Step 2–5는 확인 절차를 거친 뒤 **Subscribe**를 자동으로 누를 수 있습니다. Google Play에서 계정, 오늘 결제할 금액, 갱신 요금과 날짜를 확인하세요. 혜택 목록이나 결제 메시지만으로 구독을 확인할 수 없습니다.
 
 > [!NOTE]
-> **Plan A — 결제 잔액.** 시작 시 참고 금액으로 사용 가능 잔액을 최소 **US$2.98** 준비하세요. 모든 계정에 충분한 금액을 보장하지 않으며 Ultra의 고정 가격이나 무료 혜택도 아닙니다. 세금, 승인 보류, 실제 청구액 및 갱신 요금은 달라질 수 있습니다. 결제 확정 전 Google Play에서 금액을 확인하세요.
+> **Plan A — 실제 결제 US$2.98.** 보고된 Plan A의 Google AI Ultra 최초 구매 결제액은 **US$2.98**입니다. 이는 유료 구독 결제이며 카드 확인용 승인 보류, 참고 잔액 또는 무료 혜택이 아닙니다. 할인 가격은 계정 자격이나 갱신 요금을 보장하지 않습니다. 결제 전에 Google Play에서 실제 금액과 갱신 조건을 확인하세요. 지속적인 이용과 환불은 보장되지 않습니다.
 
 ## 면책 고지
 

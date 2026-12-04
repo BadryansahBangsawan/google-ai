@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: f82f7e174082a6eacc57266baa95ccdced3b7422 -->
+<!-- Source README.md git-blob: dda035de273c02895271e3140cda692c233eb0c8 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
@@ -18,7 +18,7 @@
 > **Proyecto no oficial. Pueden producirse cargos.** Los pasos 2–4 del panel Plan A abren el pago en Google Play para que lo confirmes. La antigua CLI de Pro (pasos 2–5) puede pulsar **Subscribe** automáticamente tras las comprobaciones. Verifica la cuenta, el importe de hoy, el precio de renovación y su fecha en Google Play. La lista de ofertas y los mensajes de pago por sí solos no confirman una suscripción.
 
 > [!NOTE]
-> **Plan A — saldo para el pago.** Prepara al menos **US$2.98** de saldo disponible como referencia inicial. No se garantiza que sea suficiente para todas las cuentas; tampoco es un precio fijo de Ultra ni una oferta gratuita. Los impuestos, las retenciones, los cargos reales y las renovaciones pueden variar. Verifica el importe en Google Play antes de confirmar.
+> **Plan A — pago real de US$2.98.** El pago inicial comunicado para comprar Google AI Ultra mediante Plan A es de **US$2.98**. Es una suscripción de pago, no una retención para verificar la tarjeta, un saldo orientativo ni una oferta gratuita. El descuento no garantiza la elegibilidad ni el precio de renovación. Confirma el cargo real y las condiciones de renovación en Google Play antes de pagar. No se garantizan el acceso continuado ni los reembolsos.
 
 ## Descargo de responsabilidad
 

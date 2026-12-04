@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: f82f7e174082a6eacc57266baa95ccdced3b7422 -->
+<!-- Source README.md git-blob: dda035de273c02895271e3140cda692c233eb0c8 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -16,7 +16,7 @@
 > **非公式のツールです。実際に請求される場合があります。** Plan A の Step 2〜4 では Google Play の決済画面が開き、ユーザーが手動で確認します。旧 Pro CLI の Step 2–5 は所定の確認後に **Subscribe** を自動で押す場合があります。Google Play でアカウント、本日の請求額、更新料金、更新日を確認してください。オファー一覧や決済メッセージだけでは契約の成立を確認できません。
 
 > [!NOTE]
-> **Plan A — 支払い残高。** 開始時の目安として、利用可能残高を少なくとも **US$2.98** 用意してください。すべてのアカウントで十分な金額を保証するものではなく、Ultra の固定料金や無料特典でもありません。税金、仮承認、実際の請求額、更新料金は異なる場合があります。確定前に Google Play で支払額を確認してください。
+> **Plan A — 実際の支払い US$2.98。** Plan A で Google AI Ultra を購入した際の初回支払額は、報告によると **US$2.98** です。これは有料契約であり、カード確認の仮承認、参考残高、無料特典ではありません。割引価格は利用資格や更新料金を保証するものではありません。支払い前に Google Play で実際の請求額と更新条件を確認してください。継続利用や返金は保証されません。
 
 ## 免責事項
 

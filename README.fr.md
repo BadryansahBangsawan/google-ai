@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: f82f7e174082a6eacc57266baa95ccdced3b7422 -->
+<!-- Source README.md git-blob: dda035de273c02895271e3140cda692c233eb0c8 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
@@ -18,7 +18,7 @@
 > **Projet non officiel. Des frais peuvent s’appliquer.** Les étapes 2 à 4 de Plan A ouvrent la page de paiement Google Play pour une confirmation manuelle. L’ancienne interface Pro en ligne de commande (étapes 2–5) peut appuyer automatiquement sur **Subscribe** après ses vérifications. Contrôlez le compte, le montant dû aujourd’hui, le prix et la date de renouvellement dans Google Play. Une offre affichée ou un message de paiement ne suffit pas à confirmer un abonnement.
 
 > [!NOTE]
-> **Plan A — solde de paiement.** Prévoyez au moins **US$2.98** de solde disponible à titre indicatif pour commencer. Ce montant ne garantit pas un solde suffisant pour tous les comptes et ne constitue ni un tarif fixe d’Ultra ni une offre gratuite. Les taxes, préautorisations, frais réels et tarifs de renouvellement peuvent varier. Vérifiez le montant dû dans Google Play avant de confirmer.
+> **Plan A — paiement réel de US$2.98.** Le paiement initial signalé pour acheter Google AI Ultra via Plan A est de **US$2.98**. Il s’agit d’un abonnement payant, et non d’une préautorisation de vérification de carte, d’un solde indicatif ou d’une offre gratuite. Le tarif réduit ne garantit ni l’éligibilité ni le tarif de renouvellement. Vérifiez le montant réel et les conditions de renouvellement dans Google Play avant de payer. L’accès continu et les remboursements ne sont pas garantis.
 
 ## Avertissement et responsabilité
 

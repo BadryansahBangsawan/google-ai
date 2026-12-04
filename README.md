@@ -12,7 +12,7 @@ A terminal toolkit for **Windows, macOS and Linux** to inspect Google One offers
 > **Unofficial project. Potential billing charges.** Plan A dashboard Steps **2–4** can open a real Google Play checkout for manual confirmation. Older CLI scripts may automatically initiate purchases; use the maintained dashboard. Verify the exact account, today's charge, future pricing and renewal date directly in Google Play. Offer listings and checkout messages alone cannot establish eligibility or confirm a subscription.
 
 > [!NOTE]
-> **Plan A — payment balance.** Prepare at least **US$2.98** in available funds as a reference starting balance. This is not a guaranteed minimum sufficient for every account, a fixed Ultra price, or a free offer. Taxes, authorization holds, actual charges and renewal prices may vary. Always verify the amount due in Google Play before confirming.
+> **Plan A — actual payment of US$2.98.** The reported initial payment for Google AI Ultra through Plan A is **US$2.98**. This is a paid subscription, not a card verification hold, an estimated starting balance, or a free offer. The discounted price is not a guarantee of eligibility or future renewal pricing. Confirm the actual charge and renewal terms in Google Play before paying. Access and refunds are not guaranteed.
 
 ## Disclaimer
 

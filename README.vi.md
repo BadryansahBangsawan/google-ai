@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: f82f7e174082a6eacc57266baa95ccdced3b7422 -->
+<!-- Source README.md git-blob: dda035de273c02895271e3140cda692c233eb0c8 -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -16,7 +16,7 @@
 > **Công cụ không chính thức. Có thể phát sinh phí.** Step 2–4 trong giao diện Plan A mở màn hình thanh toán để bạn tự xác nhận. CLI Pro cũ ở Step 2–5 có thể tự nhấn **Subscribe** sau các bước kiểm tra. Hãy đối chiếu tài khoản, khoản phải trả hôm nay, giá kỳ sau và ngày gia hạn trên Google Play. Danh sách ưu đãi và thông báo gửi giao dịch chưa xác nhận gói đã kích hoạt.
 
 > [!NOTE]
-> **Plan A — số dư thanh toán.** Nên chuẩn bị tối thiểu **US$2.98** trong số dư khả dụng để tham khảo khi bắt đầu. Đây không phải mức tiền bảo đảm đủ cho mọi tài khoản, giá Ultra cố định hay ưu đãi miễn phí. Thuế, khoản tạm giữ, phí thực tế và giá gia hạn có thể khác nhau. Luôn kiểm tra số tiền phải trả trên Google Play trước khi xác nhận.
+> **Plan A — thanh toán thực tế US$2.98.** Khoản thanh toán ban đầu để mua Google AI Ultra qua Plan A được báo cáo là **US$2.98**. Đây là tiền mua gói thực tế, không phải khoản tạm giữ xác minh thẻ, số dư tham khảo hay ưu đãi miễn phí. Mức giá giảm không bảo đảm mọi tài khoản đủ điều kiện hoặc được gia hạn với cùng mức giá. Kiểm tra khoản phí và điều kiện gia hạn trên Google Play trước khi thanh toán. Không bảo đảm quyền truy cập hoặc hoàn tiền.
 
 ## Tuyên bố miễn trừ trách nhiệm
 

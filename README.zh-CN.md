@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: f82f7e174082a6eacc57266baa95ccdced3b7422 -->
+<!-- Source README.md git-blob: dda035de273c02895271e3140cda692c233eb0c8 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -16,7 +16,7 @@
 > **非官方工具，可能产生实际费用。** Plan A 的 Step 2–4 会打开 Google Play 结账页面，由用户手动确认。旧版 Pro CLI 的 Step 2–5 在完成收银台校验后可能自动点击 **Subscribe**。请在 Google Play 核对账号、今日应付金额、续费价格和日期。优惠列表或结账消息本身无法确认订阅已生效。
 
 > [!NOTE]
-> **Plan A — 支付余额。** 建议准备至少 **US$2.98** 的可用余额作为起始参考。此金额不保证适用于所有账户，并非 Ultra 固定价格或免费优惠。税费、预授权、实际扣款和续费价格可能不同。确认前务必在 Google Play 核对应付金额。
+> **Plan A — 实际支付 US$2.98。** 据报告，通过 Plan A 购买 Google AI Ultra 的首次实际付款为 **US$2.98**。这是付费订阅，并非银行卡验证预授权、参考余额或免费优惠。折扣价格不保证所有账户均符合资格，也不保证续费价格。付款前请在 Google Play 确认实际费用及续订条款。不保证持续访问或退款。
 
 ## 免责声明
 

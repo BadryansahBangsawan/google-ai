@@ -356,16 +356,14 @@ def command_for_step(step: int, repo: Path, shell: str | None = None,
     if step in stage_map:
         stage = stage_map[step]
         cmd = [sys.executable, str(repo / "multiline_ultra.py"), "--stage", stage]
-        if sys.platform == "win32" and account and device:
+        # The same account/device binding is required on every dashboard host.
+        # An unbound command is only suitable for offline route inspection.
+        if account and device:
             digest = hashlib.sha256(account.strip().lower().encode("utf-8")).hexdigest()
             state = repo / "multiline-ultra-report" / f"account-{digest}.json"
             return [*cmd, "--expected-account", account, "--expected-device", device, "--state", str(state)]
-        if account:
-            safe = account.replace("@", "_").replace(".", "_")
-            state = repo / "multiline-ultra-report" / f"{safe}.json"
-            state.parent.mkdir(parents=True, exist_ok=True)
-            cmd.extend(["--state", str(state)])
-        # Pass serial if the script supports it later; for now state is per-account
+        if account or device:
+            raise ValueError("Both a verified account and device are required for a paid step")
         return cmd
     if sys.platform in ("darwin", "linux") and shell is None:
         bridge = repo / "macos_runner.py"

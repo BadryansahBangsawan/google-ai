@@ -1,21 +1,17 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: 86d1f4754c18b764241760fb2f19e1364ad17bc9 -->
+<!-- Source README.md git-blob: 16e019b82f0643299ebb8392675033bf365dd953 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
-
 
 > **원본 문서:** [영어 README](README.md). 한국어로 쉽게 읽을 수 있도록 설명을 다듬었으며, 명령어와 기술적 조건, 안전 경고는 원본에 맞추었습니다. 설명과 실제 동작이 다를 경우 소스 코드와 영어 문서를 확인하세요.
 
 **ePlus AI Toolkit**은 Android 기기의 Google One과 Google Play에 표시되는 Google AI Pro 혜택을 확인하는 도구입니다. **Windows**에서는 PowerShell로, **macOS**와 **Linux**에서는 Terminal(zsh/bash)로 실행합니다. Textual 화면과 명령줄 방식은 모두 Python·ADB·Frida 기반의 동일한 실행 엔진을 사용합니다.
 
-![ePlus AI Toolkit 화면](images/terminal-ui-overview.png)
+![ePlus AI Toolkit 화면](https://raw.githubusercontent.com/hoangsvit/google-ai/55e388067688d98a1a964d739ad8a1704550da05/images/01-startup.png)
 
 > [!CAUTION]
 > **비공식 도구이며 실제 요금이 청구될 수 있습니다.** Plan A의 Step 2–4에서는 Google Play 결제 화면이 열리며 사용자가 직접 확인합니다. 기존 Pro CLI의 Step 2–5는 확인 절차를 거친 뒤 **Subscribe**를 자동으로 누를 수 있습니다. Google Play에서 계정, 오늘 결제할 금액, 갱신 요금과 날짜를 확인하세요. 혜택 목록이나 결제 메시지만으로 구독을 확인할 수 없습니다.
-
-> [!NOTE]
-> **기존 Pro CLI 사례.** **미화 3달러가 한 번에 결제되는 것이 아니라, 1달러씩 세 번의 별도 거래가 진행되므로 최소 3달러의 사용 가능 잔액을 준비하세요.** 보고된 **24개월** 이용 사례는 Step 2(최초 12개월), Step 3(+6개월), Step 4(추가 +6개월)에서 **각각 1달러의 카드 확인 또는 결제 거래**가 발생한 흐름입니다. 합계는 **3 × US$1 = US$3**입니다. 다만 1달러는 실제 확정 청구가 아닌 임시 승인 보류일 수도 있으며, 은행·계정·Google Play에 따라 금액이 달라질 수 있습니다. **3달러는 이 사례의 최소 준비 잔액일 뿐 고정 수수료나 24개월 이용 보장이 아닙니다.** 임시 승인 금액은 사용 가능 잔액을 줄일 수 있으며 은행에 따라 보통 **영업일 기준 1~14일** 내 해제됩니다. 각 단계가 끝나면 Google Play에서 거래 상태와 갱신일을 직접 확인하세요. 선택 사항인 Step 5는 **이 세 거래에 포함되지 않습니다**. [Google Play 공식 안내](https://support.google.com/googleplay/answer/6224192?hl=en).
 
 ## 면책 고지
 
@@ -66,7 +62,9 @@ cd google-ai
 이미 저장소를 다운로드했다면:
 
 ```powershell
-git pull --ff-only
+git fetch origin
+git switch main
+git pull --ff-only origin main
 .\run-all.ps1
 ```
 
@@ -128,11 +126,9 @@ sh run-linux.sh
 
 **Steps 2–4에서는 Google Play에 실제 요금이 발생할 수 있습니다.** 각 단계에서 개별 승인과 활성 Play 계정 확인, 일치하는 혜택이 필요합니다. 다음 단계로 넘어가기 전에 Google Play에서 구독과 갱신일을 확인하세요. Linux 결제는 모의 테스트로 검증하며, 실기기 전체 검증은 아직 완료되지 않았습니다. [Linux 설치, USB 문제 해결 및 검증](docs/LINUX.md).
 
-
 ## 3. 대시보드 사용법
 
 단계가 실행되는 동안에는 **Check Device & Offers**, **Run**, 실행 모드와 단계 선택을 잠가 다른 작업이 동시에 시작되지 않도록 합니다. Step 0은 컴퓨터의 설정을 변경할 수 있습니다. Step 1은 결제를 시작하지 않지만 사전 준비 과정에서 ADB/Frida 설정이 바뀔 수 있습니다. 다음 단계로 진행하기 전에 반드시 Google Play에서 결과를 확인하세요. **Stop이나 Exit를 눌러도 이미 제출한 결제는 취소되지 않습니다.**
-
 
 **Check Device & Offers**는 **Step 1 — Available offers**를 실행하여 프로모션을 조회합니다. **구독 결제를 시작하지 않습니다**. **Live Status**와 **Show technical details**에서 진행 상황을 확인하세요. 30초 동안 로그가 없다는 경고는 반드시 프로그램이 멈췄다는 뜻이 아닙니다.
 
@@ -147,8 +143,6 @@ Windows에서는 홈 화면의 **Run Step 2**를 눌러 30 GB 요금제와 Gmail
 Step 2, 3, 4는 개별적으로 실행할 수 있습니다. Step 3을 실행하려면 선택한 Play 계정에 **30 GB + Gmail 부가 기능** 구매 내역이 있어야 합니다. Step 4에는 **30 GB + Ultra** 구매가 필요하며, 30 GB 제거는 갱신일에 적용될 수 있습니다. 도구 밖에서 구입한 상품도 선택한 계정의 Google Play 구매 기록과 일치하면 사용할 수 있습니다.
 
 월 **US$2.89**는 **30 GB + Gmail 부가 기능**의 예시입니다. **Due today**, **Upcoming charges**, 적용 날짜를 각각 확인하세요. Google Play에서 직접 확인한 뒤 **Check subscription**을 눌러 결과를 확인합니다. 결제가 보류 중이라면 다시 시도하기 전에 주문 상태를 확인하세요.
-
-기존 Pro 대시보드 화면에서는 `12months-eft` 혜택을 확인한 뒤 **Continue to Step 2**가 나타납니다. Plan A에서는 위에 설명된 조작을 사용합니다.
 
 **Choose another step** 모드:
 
@@ -168,20 +162,6 @@ Step 2, 3, 4는 개별적으로 실행할 수 있습니다. Step 3을 실행하�
 | **3 — Add Ultra** | 30 GB를 유지하며 Gmail 부가 기능을 Ultra로 바꿉니다. | **실제 결제 가능** |
 | **4 — Strip base** | 30 GB를 제거하고 Ultra를 유지합니다. | **실제 결제 가능** |
 
-
-**기존 Pro CLI 사례.** **보고된 24개월 사례(Google Play에서 확인 필요):**
-
-| Step | 정상 적용 시 누적 기간 | 별도 카드 거래 |
-| --- | --- | --- |
-| **2 — Pro 12 months** | 최초 **12개월** | **1달러**(첫 번째) |
-| **3 — Pro +6 months** | 총 **18개월** | **1달러**(두 번째) |
-| **4 — Pro +6 months (second)** | 총 **24개월** | **1달러**(세 번째) |
-| **Step 4까지 합계** | 확인된 경우 **24개월** | **3 × US$1 = US$3**, 3달러 단일 결제가 아님 |
-
-**선택 사항인 Step 5는 이 세 거래에 포함되지 않습니다.** 표시된 기간이나 카드 승인만으로 구독 연장 성공을 확인할 수 없으므로, 각 단계 후 Google Play에서 구독 상태와 갱신일을 확인하세요.
-
-표시된 개월 수는 **이전 워크플로의 단계 이름**이며 실제 구독 기간 연장을 보장하지 않습니다. 이미 활성 구독이 있다면 **Step 2를 다시 실행하지 마세요**.
-
 TUI에서 **각 결제 단계는 별도 승인이 필요합니다**. 도구가 결제 제출을 시도했다고 표시해도 [Google Play 구독 관리](https://play.google.com/store/account/subscriptions)에서 실제 구독, 요금과 갱신일을 확인하세요. 직접 변경 사항을 확인한 경우에만 **Verified in Google Play → Next**를 선택하세요. 도구는 구독 성공을 독립적으로 증명할 수 없습니다.
 
 **중지/종료:** Step 0–1에서는 Stop이 로컬 검사를 종료하도록 요청합니다. Step 2–4의 **Stop after this step**은 이후 단계를 막을 뿐 **진행 중인 결제를 강제 종료하지 않습니다**. 결제 중 **Q / Exit**는 현재 단계 종료 후 종료합니다. **D**는 기술 로그, **R**은 선택한 모드 실행입니다.
@@ -200,49 +180,9 @@ Windows에서 사용할 MuMu 인스턴스만 ADB로 연결한 뒤 **Choose accou
 
 연결 끊김 창의 **Retry connection**은 처리 중 **Retrying…**와 경과 초를 표시합니다. **Got it**으로 창을 닫습니다. Windows에서는 로컬 에뮬레이터 재연결을 시도하며, 단계 시작 시 연결된 ADB 기기가 없을 때도 동일하게 처리합니다. 조회 중 앱이 시작되지 않으면 한 번 다시 시작합니다. 실패하면 MuMu를 닫았다가 다시 열고 Android 부팅이 끝난 뒤 Step 1을 실행하세요. Windows의 Plan A 대시보드에서는 Step 1–4에서 Google Play Store와 Google One을 다시 연 뒤 혜택을 조회하거나 구독 변경을 시작합니다. **Reload toolkit**은 대기 중인 화면을 로컬 코드로 다시 시작하고 새 세션을 엽니다.
 
-**기존 Pro CLI 사례.** **Subscribe**를 자동으로 누르려면 결제 화면의 이메일이 예상 계정과 정확히 일치하고, 오늘 결제할 합계가 0이며, 체험 기간과 요청한 혜택도 일치해야 합니다. 이메일이 없거나 다르면 자동 누르기를 중단하고 직접 확인하도록 안내합니다. 결제 단계마다 별도 승인이 필요합니다. 제출 후에는 Google Play에서 구독, 갱신일 및 청구 내역을 확인하세요. 세 번의 카드 확인 안내는 결제 승인 화면에 표시됩니다.
+## 4. 이전 명령줄
 
-## 4. PowerShell 명령어 (고급)
-
-**Windows 전용 명령어입니다.** Mac에서는 PowerShell 대신 `run-macos.sh`와 [macOS 안내](docs/MACOS-PREVIEW.md)를 사용하세요. 실행할 때 매개변수를 지정하면 Textual 화면 대신 CLI 모드가 열립니다.
-
-**조회/진단(구독 결제 없음):**
-
-```powershell
-.\run-all.ps1 -Step 1
-.\run-all.ps1 -Step 1 -Debug
-.\run-all.ps1 -Step 0
-.\run-all.ps1 -Cli
-```
-
-**다음 명령은 실제 결제를 시작할 수 있습니다:**
-
-```powershell
-.\run-all.ps1 -Step 2
-.\run-all.ps1 -Step 3
-.\run-all.ps1 -Step 4
-.\run-all.ps1 -Step 5
-```
-
-TUI와 달리 단독 `-Step 2..5` 명령은 **PowerShell에서 별도의 승인 질문을 표시하지 않습니다**. 실제 결제를 의도하고 조건을 확인한 경우에만 실행하세요.
-
-단계마다 확인을 받는 CLI 실행 방법:
-
-```powershell
-.\run-all.ps1 -AllStages
-.\run-all.ps1 -AllStages -StartStep 3
-```
-
-CLI 선택: **1 = Continue(계속), 2 = End run(종료), 0 = Stop(중지)**. 각 단계마다 Google Play에서 직접 결과를 검증하세요. `-StartStep 3`은 이전 단계가 성공했다는 증거가 아닙니다.
-
-장치/계정 선택:
-
-```powershell
-.\run-all.ps1 -Step 1 -Serial emulator-5554
-.\run-all.ps1 -AllStages -Email "account@gmail.com"
-```
-
-ADB에서 실제로 표시되는 시리얼만 사용하세요. `-Force`는 계정 일치 확인을 건너뛰므로 **권장하지 않습니다**. 프로모션 자격이나 Google 결제 제한을 우회하지는 못합니다.
+현재 Plan A 대시보드를 사용하세요. 이전 CLI는 실제 거래를 자동으로 시작할 수 있습니다.
 
 ## 5. 결과와 문제 해결
 
@@ -272,7 +212,7 @@ ePlus AI Toolkit 설치나 사용에 문제가 있다면 [ePlus Telegram 지원�
 | 파일 또는 폴더 | 역할 |
 | --- | --- |
 | `run-all.ps1` | Windows에서 Textual 대시보드 또는 CLI 실행 |
-| `run-macos.sh`, `ePlus-AI-Toolkit.command`, `macos_runner.py` | Mac에서 Steps 0–5 실행 및 제어. 실기기 결제는 미검증 |
+| `run-macos.sh`, `ePlus-AI-Toolkit.command`, `macos_runner.py` | Mac에서 Steps 0–4 실행 및 제어. 실기기 결제는 미검증 |
 | `tui.py`, `tui_core.py`, `ultra0.py`, `setup_env.py`, `device_selector.py`, `query_sku.py` | 현재 사용하는 Python 모듈과 보조 도구 |
 | [`tools/windows/`](tools/windows/README.md) | 필요한 경우 사용하는 Windows 수동 설정 |
 | [`legacy/windows/`](legacy/windows/README.md) | 이전 .bat 파일. 일부는 `--force`로 계정 확인을 건너뛰므로 **실제 요금이 발생할 수 있음** |

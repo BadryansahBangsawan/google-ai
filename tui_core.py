@@ -312,7 +312,7 @@ def safe_launch_diagnostic(error: Exception) -> str:
     """Classify local launch exceptions without exposing file paths or secrets."""
     message = str(error).lower()
     if isinstance(error, FileNotFoundError):
-        for filename in ("setup_env.py", "run-all.ps1", "macos_runner.py"):
+        for filename in ("setup_env.py", "run-all.ps1", "macos_runner.py", "ultra0.py"):
             if filename in message:
                 return f"Required toolkit file missing: {filename}. Restore the repository files."
         return "A required local file is missing. Check the toolkit installation."
@@ -337,7 +337,10 @@ def command_for_step(step: int, repo: Path, shell: str | None = None,
     # Plan A flow stages (ZIP)
     stage_map = {2: "initial", 3: "add-ultra", 4: "strip-base"}
     if step == 1:
-        cmd = [sys.executable, str(repo / "ultra0.py"), "--plan", "plana", "--list"]
+        script = repo / "ultra0.py"
+        if not script.is_file():
+            raise FileNotFoundError("ultra0.py is missing")
+        cmd = [sys.executable, str(script), "--plan", "plana", "--list"]
         if account:
             cmd.extend(["--account", account, "--no-add", "--no-switch"])
         if device:

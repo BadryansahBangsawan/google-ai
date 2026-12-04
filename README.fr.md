@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: b1028c98f8a9f78a85c94c7350be3a0f76f3cd0e -->
+<!-- Source README.md git-blob: 778002e97ada5a0dcb8030078e87f596bc30b2d8 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
@@ -143,7 +143,7 @@ Lorsque l’interface est inactive, l’outil vérifie les connexions ADB exista
 
 Sous Windows, **Check Device & Offers** recherche ADB et tente, si nécessaire, de télécharger les Android SDK Platform-Tools officiels. Le téléchargement ou l’installation peut échouer : consultez **Show technical details** en cas d’erreur. Sous macOS, installez Platform-Tools selon les instructions pour Mac. Installez et démarrez MuMu séparément, activez root et le débogage ADB, puis connectez-vous à Google Play et à Google One.
 
-Sous Windows, vous pouvez sélectionner directement les étapes 2–4 de Plan A. La fenêtre de confirmation affiche le profil Play actif. Utilisez **Choose account** si vous souhaitez indiquer un autre profil. L’outil vérifie l’appareil, le compte Play actif et l’offre avant d’ouvrir l’écran de paiement.
+Sous Windows, cliquez sur **Review Step 2** sur l’écran d’accueil pour ouvrir la confirmation du forfait de 30 Go et de l’option Gmail. **Check Device & Offers** est facultatif. Pour les étapes 3 et 4, cliquez sur **Choose another step**. La fenêtre de confirmation affiche le profil Play actif. Utilisez **Choose account** si vous souhaitez indiquer un autre profil. L’outil vérifie l’appareil, le compte Play actif et l’offre avant d’ouvrir l’écran de paiement.
 
 Dans l’ancien parcours du tableau de bord Pro, les étapes 2–5 ne sont déverrouillées qu’après une nouvelle vérification de l’étape 1 ayant retourné des offres et confirmé le compte Play. Si l’offre de 12 mois `12months-eft` comporte une première période à 0, la fenêtre de résultat et l’écran principal affichent **Continue to Step 2** ; sinon, consultez la liste des offres. Ce bouton ouvre une confirmation distincte et ne garantit ni l’éligibilité ni le coût final. Après la demande de paiement, vérifiez l’abonnement, la date de renouvellement et les frais réels dans Google Play avant de choisir **Verified in Google Play → Next**. Chaque étape suivante exige une confirmation distincte. Une nouvelle vérification, l’échec d’une étape de paiement ou un changement d’appareil peut verrouiller à nouveau les étapes de paiement.
 

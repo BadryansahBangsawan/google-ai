@@ -1,22 +1,19 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: 86d1f4754c18b764241760fb2f19e1364ad17bc9 -->
+<!-- Source README.md git-blob: 16e019b82f0643299ebb8392675033bf365dd953 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
-**Aperçu macOS :** la [version Mac](docs/MACOS-PREVIEW.md) implémente les étapes 0–5. Les étapes 2–5 peuvent entraîner de vrais frais et exigent une confirmation distincte ; la compatibilité des paiements avec un véritable Mac/MuMu reste non vérifiée.
+**Aperçu macOS :** la [version Mac](docs/MACOS-PREVIEW.md) implémente les étapes 0–4. Les étapes 2–5 peuvent entraîner de vrais frais et exigent une confirmation distincte ; la compatibilité des paiements avec un véritable Mac/MuMu reste non vérifiée.
 
 > **Document de référence :** [README original en anglais](README.md). Cette version est rédigée en français pour faciliter la lecture, tout en conservant les commandes, les limites et les avertissements du projet. En cas de doute, reportez-vous au code et à la documentation d'origine.
 
 **ePlus AI Toolkit** permet de consulter les offres Google AI Pro accessibles via Google One et Google Play sur un appareil Android. L'outil fonctionne sous **Windows, macOS et Linux** : vous le lancez depuis PowerShell sur Windows, ou Terminal (zsh/bash) sur Mac. L'interface Textual et les commandes utilisent le même moteur Python, ADB et Frida.
 
-![Interface ePlus AI Toolkit](images/terminal-ui-overview.png)
+![Interface ePlus AI Toolkit](https://raw.githubusercontent.com/hoangsvit/google-ai/55e388067688d98a1a964d739ad8a1704550da05/images/01-startup.png)
 
 > [!CAUTION]
 > **Projet non officiel. Des frais peuvent s’appliquer.** Les étapes 2 à 4 de Plan A ouvrent la page de paiement Google Play pour une confirmation manuelle. L’ancienne interface Pro en ligne de commande (étapes 2–5) peut appuyer automatiquement sur **Subscribe** après ses vérifications. Contrôlez le compte, le montant dû aujourd’hui, le prix et la date de renouvellement dans Google Play. Une offre affichée ou un message de paiement ne suffit pas à confirmer un abonnement.
-
-> [!NOTE]
-> **Exemple historique de l’interface Pro en ligne de commande.** **Prévoyez au moins 3 USD de solde disponible pour trois opérations distinctes de 1 USD, et non un seul débit de 3 USD.** Dans le parcours de **24 mois** signalé, l'étape 2 (12 mois initiaux), l'étape 3 (+6 mois) et l'étape 4 (+6 mois) correspondent à **trois opérations de vérification de carte ou de paiement de 1 USD chacune** : **3 × US$1 = US$3**. Une opération peut n'être qu'une préautorisation temporaire, et non un débit définitif ; le montant peut varier selon la banque, le compte et Google Play. **Les 3 USD représentent le solde minimal de cet exemple, pas des frais fixes ni une garantie d'obtenir 24 mois.** Une préautorisation peut réduire le solde disponible et est généralement levée sous **1 à 14 jours ouvrés**, selon la banque. Vérifiez après chaque étape l'opération et la date de renouvellement dans Google Play. L'étape 5 est facultative et **ne fait pas partie de ces trois opérations**. [Documentation officielle de Google Play](https://support.google.com/googleplay/answer/6224192?hl=en).
 
 ## Avertissement et responsabilité
 
@@ -67,7 +64,9 @@ cd google-ai
 Pour une copie déjà téléchargée :
 
 ```powershell
-git pull --ff-only
+git fetch origin
+git switch main
+git pull --ff-only origin main
 .\run-all.ps1
 ```
 
@@ -129,11 +128,9 @@ Utilisez une version qui contient `run-linux.sh`. Le script ouvre l’interface 
 
 **Les étapes 2–4 peuvent entraîner de vrais prélèvements sur Google Play.** Pour chacune, il faut une confirmation distincte, vérifier le compte Play actif et trouver l’offre correspondante. Avant de poursuivre, vérifiez l’abonnement et la date de renouvellement dans Google Play. Les paiements sous Linux sont testés par simulation. La validation complète sur un appareil réel reste à faire. [Installation sous Linux, dépannage USB et vérification](docs/LINUX.md).
 
-
 ## 3. Interface Textual
 
 Lorsqu'une étape est en cours, les commandes **Check Device & Offers**, **Run** et les sélecteurs de mode ou d'étape sont désactivés pour éviter les exécutions simultanées. L'étape 0 peut modifier la configuration locale ; l'étape 1 ne déclenche pas de paiement, mais peut préparer ADB et Frida. Vérifiez le résultat dans Google Play avant de poursuivre avec **Next**. **Arrêter ou fermer l'outil n'annule pas une transaction déjà transmise.**
-
 
 **Check Device & Offers** exécute **Step 1 — Available offers**, pour consulter les offres **sans déclencher de paiement**. Surveillez **Live Status** et **Show technical details** ; l'absence de nouveaux journaux pendant 30 secondes ne signifie pas forcément que l'outil est bloqué.
 
@@ -148,8 +145,6 @@ Sous Windows, cliquez sur **Run Step 2** sur l’écran d’accueil pour ouvrir 
 Vous pouvez lancer les étapes 2, 3 et 4 séparément. L’étape 3 requiert un achat **30 Go + option Gmail** sur le compte Play choisi. L’étape 4 requiert **30 Go + Ultra** et la suppression des 30 Go peut prendre effet au renouvellement. Le tableau de bord peut reconnaître un achat effectué hors de l’outil dans l’historique Google Play du compte sélectionné.
 
 L’exemple à **US$2.89 par mois** concerne **30 Go + option Gmail**. Consultez séparément **Due today**, **Upcoming charges** et la date de prise d’effet. Après avoir confirmé sur Google Play, cliquez sur **Check subscription**. Si le paiement est en attente, consultez l’état de la commande avant de réessayer.
-
-Les anciennes captures du tableau de bord Pro affichent **Continue to Step 2** après la vérification de l’offre `12months-eft`. Plan A utilise les commandes décrites ci-dessus.
 
 Dans **Choose another step** :
 
@@ -169,20 +164,6 @@ Par défaut, seule l’étape sélectionnée est exécutée. Dans **Choose anoth
 | **3 — Add Ultra** | Conserve 30 Go et remplace l’option Gmail par Ultra. | **Paiement réel possible** |
 | **4 — Strip base** | Retire 30 Go et conserve Ultra. | **Paiement réel possible** |
 
-
-**Exemple historique de l’interface Pro en ligne de commande.** **Exemple signalé sur 24 mois (à vérifier dans Google Play) :**
-
-| Étape | Durée si l'opération aboutit | Opération distincte |
-| --- | --- | --- |
-| **2 — Pro 12 months** | **12 mois** initiaux | **1 USD** (1re opération) |
-| **3 — Pro +6 months** | **18 mois** au total | **1 USD** (2e opération) |
-| **4 — Pro +6 months (second)** | **24 mois** au total | **1 USD** (3e opération) |
-| **Total jusqu'à l'étape 4** | **24 mois après vérification** | **3 × US$1 = US$3**, et non un paiement unique de 3 USD |
-
-**L'étape 5 est facultative et exclue de ces trois opérations.** Ni la durée affichée ni une préautorisation ne prouvent que l'abonnement a bien été prolongé ; contrôlez l'abonnement et sa date de renouvellement après chaque étape.
-
-Les durées sont les **anciens noms des étapes** et ne garantissent aucune prolongation. Si vous avez déjà un abonnement actif, **ne relancez pas l'étape 2**.
-
 Dans le TUI, **chaque étape de paiement exige une approbation distincte**. Même si un envoi de paiement est signalé, vérifiez le forfait actif, les frais et le renouvellement dans les [abonnements Google Play](https://play.google.com/store/account/subscriptions). Ne sélectionnez **Verified in Google Play → Next** que si vous avez confirmé personnellement la modification. L'outil **ne prouve pas à lui seul** l'activation.
 
 **Arrêt/sortie :** Stop pour les étapes 0–1 demande l'arrêt du processus local. Pour les étapes 2–4, **Stop after this step** bloque les étapes suivantes, mais **n'interrompt pas de force un paiement en cours**. Pendant un paiement, **Q / Exit** attend la fin de l'étape actuelle. **D** affiche/masque le journal technique ; **R** lance le mode choisi.
@@ -201,49 +182,9 @@ L’avis s’affiche si aucun appareil Android n’est connecté à l’ouvertur
 
 La fenêtre de déconnexion propose **Retry connection**, qui affiche **Retrying…** et les secondes; **Got it** ferme la fenêtre. Sous Windows, l’outil tente de reconnecter l’émulateur local, également au lancement d’une étape sans appareil ADB connecté. Lors des consultations, une application qui ne démarre pas fait l’objet d’une seule tentative de redémarrage. Si elle échoue, fermez puis rouvrez MuMu, attendez le démarrage complet d’Android et relancez Step 1. Dans le tableau de bord Plan A sous Windows, les étapes 1 à 4 rouvrent Google Play Store et Google One avant de consulter les offres ou de modifier un abonnement. **Reload toolkit** relance l’interface au repos avec le code local et crée une nouvelle session.
 
-**Exemple historique de l’interface Pro en ligne de commande.** Avant d’appuyer automatiquement sur **Subscribe**, l’écran de paiement doit afficher exactement l’adresse attendue, un total nul pour aujourd’hui et la durée d’essai prévue; l’offre demandée doit aussi correspondre. Si l’adresse manque ou diffère, l’action automatique s’arrête pour permettre une vérification manuelle. Chaque étape de paiement exige son accord propre. Après l’envoi, vérifiez l’abonnement, la date de renouvellement et les frais dans Google Play. Le rappel des trois vérifications de carte figure dans les confirmations de paiement.
+## 4. Ancienne ligne de commande
 
-## 4. Commandes PowerShell (utilisateurs avancés)
-
-**Sous Windows uniquement.** Ces commandes utilisent PowerShell. Sur Mac, utilisez `run-macos.sh` et le [guide macOS](docs/MACOS-PREVIEW.md). Les paramètres explicites lancent le mode CLI à la place de l'interface Textual.
-
-**Consultation/diagnostic, sans paiement :**
-
-```powershell
-.\run-all.ps1 -Step 1
-.\run-all.ps1 -Step 1 -Debug
-.\run-all.ps1 -Step 0
-.\run-all.ps1 -Cli
-```
-
-**Les commandes suivantes peuvent provoquer de vrais paiements :**
-
-```powershell
-.\run-all.ps1 -Step 2
-.\run-all.ps1 -Step 3
-.\run-all.ps1 -Step 4
-.\run-all.ps1 -Step 5
-```
-
-Contrairement à l'interface Textual, l'exécution isolée de `-Step 2..5` **n'affiche pas de deuxième demande de validation dans PowerShell**. Exécutez ces commandes uniquement si vous souhaitez réellement tenter un paiement et avez vérifié les conditions.
-
-Séquence guidée via CLI :
-
-```powershell
-.\run-all.ps1 -AllStages
-.\run-all.ps1 -AllStages -StartStep 3
-```
-
-Choix CLI : **1 = Continue (continuer), 2 = End run (terminer), 0 = Stop (arrêter)**. Vérifiez Google Play après chaque étape. `-StartStep 3` ne prouve pas la réussite des étapes antérieures.
-
-Paramètres facultatifs :
-
-```powershell
-.\run-all.ps1 -Step 1 -Serial emulator-5554
-.\run-all.ps1 -AllStages -Email "account@gmail.com"
-```
-
-Utilisez uniquement un identifiant de périphérique réellement affiché par ADB. Évitez `-Force` : il désactive la vérification de correspondance du compte, mais **ne contourne pas** les conditions d'éligibilité ni les protections de paiement de Google.
+Utilisez le tableau de bord Plan A actuel. Les anciens scripts CLI peuvent déclencher automatiquement des transactions réelles.
 
 ## 5. Résultats et résolution des problèmes
 
@@ -273,7 +214,7 @@ Les scripts de démarrage et les modules Python principaux restent à la racine 
 | Fichier ou dossier | Utilité |
 | --- | --- |
 | `run-all.ps1` | Démarre l'interface Textual ou le mode CLI de Windows |
-| `run-macos.sh`, `ePlus-AI-Toolkit.command`, `macos_runner.py` | Lance et pilote les étapes 0–5 sur Mac ; paiements réels non vérifiés |
+| `run-macos.sh`, `ePlus-AI-Toolkit.command`, `macos_runner.py` | Lance et pilote les étapes 0–4 sur Mac ; paiements réels non vérifiés |
 | `tui.py`, `tui_core.py`, `ultra0.py`, `setup_env.py`, `device_selector.py`, `query_sku.py` | Modules Python actuellement utilisés |
 | [`tools/windows/`](tools/windows/README.md) | Configuration manuelle facultative sous Windows |
 | [`legacy/windows/`](legacy/windows/README.md) | Anciens scripts .bat ; certains utilisent `--force` pour ignorer la vérification du compte et peuvent provoquer de **vrais frais** |

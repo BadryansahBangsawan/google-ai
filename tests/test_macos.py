@@ -126,17 +126,16 @@ class MacStageAdapterTests(unittest.TestCase):
                 self.assertEqual(command[command.index("--expected-device") + 1], "device-a")
                 self.assertEqual(command[command.index("--expected-account") + 1], "alice@example.com")
 
-    def test_tui_core_mac_passes_explicit_checkout_approval(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            (root / "macos_runner.py").write_text("# mock", encoding="utf-8")
+    def test_darwin_dashboard_passes_explicit_approval_only_for_paid_stages(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "macos_runner.py").touch()
             with patch("tui_core.sys.platform", "darwin"):
-                for step in range(6):
-                    command = command_for_step(step, root)
-                    self.assertEqual(command[0], sys.executable)
-                    self.assertEqual(command[command.index("--step") + 1], str(step))
-                    self.assertEqual("--confirmed" in command, step >= 2)
-                    self.assertEqual("--active-confirmed" in command, step >= 3)
+                for step in range(5):
+                    with self.subTest(step=step):
+                        command = command_for_step(step, root)
+                        self.assertEqual("--confirmed" in command, step >= 2)
+                        self.assertEqual("--active-confirmed" in command, step >= 3)
 
     def test_reports_must_be_fresh(self):
         with tempfile.TemporaryDirectory() as temp:

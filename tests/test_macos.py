@@ -130,6 +130,7 @@ class MacStageAdapterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "macos_runner.py").touch()
+            (root / "ultra0.py").touch()
             with patch("tui_core.sys.platform", "darwin"):
                 for step in range(5):
                     with self.subTest(step=step):

@@ -1,4 +1,5 @@
 """Offline tests for the Textual frontend and its safe execution boundary."""
+import asyncio
 import json
 import os
 from pathlib import Path
@@ -1433,8 +1434,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
                 app = GoogleAITUI(repo=Path(directory))
                 app.windows_mode = True
+                lookup_started = asyncio.Event()
                 with patch.object(app, "_poll_connection"), \
-                        patch.object(app, "_read_checkout_profile") as lookup, \
+                        patch.object(app, "_read_checkout_profile",
+                                     side_effect=lambda *_: lookup_started.set()) as lookup, \
                         patch.object(app, "_start") as start:
                     async with app.run_test(size=size) as pilot:
                         await pilot.pause()
@@ -1443,9 +1446,23 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertFalse(app.advanced_visible)
                         start.assert_not_called()
                         lookup.assert_not_called()
-                        await pilot.click("#tab_ultra")
+                        self.assertTrue(await pilot.click("#tab_ultra"))
                         run = app.query_one("#run", Button)
-                        self.assertTrue(await pilot.click(run))
+                        # Tab selection schedules a refresh. Wait until Run is
+                        # actually the hit target, then send exactly one click.
+                        for _ in range(50):
+                            await pilot.pause(0.1)
+                            region = run.region
+                            if not region.area or not app.screen.region.contains_region(region):
+                                continue
+                            offset = (region.width // 2, region.height // 2)
+                            target, _ = app.get_widget_at(region.x + offset[0], region.y + offset[1])
+                            if target is run and not run.disabled:
+                                break
+                        else:
+                            self.fail("Run this step is not clickable after opening the Ultra tab")
+                        self.assertTrue(await pilot.click(run, offset=offset))
+                        await asyncio.wait_for(lookup_started.wait(), timeout=5)
                         lookup.assert_called_once_with(2, False, False)
                         self.assertTrue(run.disabled)
                         start.assert_not_called()

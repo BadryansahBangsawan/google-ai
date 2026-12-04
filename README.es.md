@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: 09d1b7f00c5ba1d14f16a25a0d45d581ba5db837 -->
+<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
@@ -145,7 +145,24 @@ Mientras la interfaz está inactiva, la herramienta comprueba las conexiones ADB
 
 En Windows, al ejecutar **Check Device & Offers**, la herramienta busca ADB y, si hace falta, intenta descargar Android SDK Platform-Tools oficial. La descarga o instalación puede fallar; consulta **Technical details** si ocurre. En macOS, instala Platform-Tools siguiendo las instrucciones para Mac. Instala e inicia MuMu por separado, activa root y la depuración ADB e inicia sesión en Google Play y Google One.
 
-Consulta el dispositivo y las ofertas en **Settings**, y las ofertas de Pro en **Pro**. La fila de progreso de **Ultra** destaca el paso en curso y muestra **Verified** cuando confirmas el resultado en Google Play. El reloj local está arriba y el enlace **Support**, abajo a la derecha. En **Help** puedes consultar los créditos o recargar la herramienta.
+### Elegir plan: Ultra o Pro
+
+El panel tiene dos pestañas de plan. **Ultra** cambia una suscripción existente en tres pasos protegidos. **Pro** tiene un único paso que abre un pago de Google Play con las ofertas de Google AI Pro cuya primera fase de precio es de cero. Comprueba por separado en Google Play la disponibilidad, el precio y la activación de la suscripción.
+
+| | **Ultra** | **Pro** |
+|---|---|---|
+| Pestaña del panel | **Ultra**: tres pasos (pasos 2–4 en la CLI y el historial) | **Pro**: un paso, **Stack free trials → checkout** |
+| Qué hace | Parte de **30 GB + Gmail Add-on**, sustituye Gmail Add-on por **Ultra** y después quita **30 GB** | Busca ofertas Pro con una primera fase de precio cero y abre **un** pago con todas seleccionadas |
+| Dinero necesario | Un cargo de suscripción real. El paquete inicial documentado es de US$3.08, como se indica al principio de este README | Al menos unos **US$1** disponibles en la tarjeta para que Google la verifique (según el responsable del proyecto; Google decide el importe y qué ocurre con él) |
+| Antes del pago | Aprobación independiente para cada paso | Cierra Google One y Google Pay si están abiertos, lee la cuenta de Play activa, analiza y pide una aprobación aparte con la lista de ofertas |
+| Confirmación final | Confirmas en Google Play | Tú mismo pulsas **Subscribe** en Google Play; la herramienta nunca lo pulsa |
+| Cuenta | Requiere una compra coincidente para el segundo y el tercer paso | Sin suscripción activa de Google One (según las notas del autor del flujo; la herramienta no lo comprueba) |
+| Renovación | Según Google Play | Cada oferta se renueva por separado; cancela las que no quieras en Google Play antes de que terminen |
+| Resultado | Comprueba en Google Play | Comprueba en Google Play; los periodos de prueba no se suman y la elegibilidad no está garantizada |
+
+Ninguna pestaña garantiza elegibilidad, una suscripción gratuita ni un reembolso. El flujo Pro no se ha verificado en dispositivos reales con Windows, macOS o Linux ni en Google Play real.
+
+Consulta el dispositivo y las ofertas en **Settings**, y en **Pro**, reunir las pruebas gratuitas en un solo pago. La fila de progreso de **Ultra** destaca el paso en curso y muestra **Verified** cuando confirmas el resultado en Google Play. El reloj local está arriba y el enlace **Support**, abajo a la derecha. En **Help** puedes consultar los créditos o recargar la herramienta.
 
 En Windows, abre **Ultra**, elige el paso 1, 2 o 3 (pasos 2–4 en la línea de comandos y el historial) y selecciona **Run this step**. **Check Device & Offers** es opcional. La ventana de confirmación muestra el perfil activo de Play. Usa **Choose account** para indicar otro perfil. La herramienta comprueba el dispositivo, la cuenta activa de Play y la oferta antes de abrir la pantalla de pago.
 

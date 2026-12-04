@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: 09d1b7f00c5ba1d14f16a25a0d45d581ba5db837 -->
+<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -143,7 +143,24 @@ sh run-linux.sh
 
 Windows で **Check Device & Offers** を実行すると ADB を探し、必要に応じて公式の Android SDK Platform-Tools のダウンロードを試みます。ダウンロードやインストールに失敗した場合は **Technical details** を確認してください。macOS では Mac 向けの手順で Platform-Tools をインストールします。MuMu は別途インストールして起動し、root と ADB デバッグを有効にして、Google Play と Google One にログインしてください。
 
-**Settings** では端末とオファーを、**Pro** では Pro のオファーを確認できます。**Ultra** の進捗欄では実行中のステップが強調されます。Google Play で結果を確認した後に **Verified** が表示されます。上部には現地時刻、右下には **Support** リンクがあります。作者情報の確認やツールの再読み込みは **Help** から行えます。
+### プランの選び方：Ultra と Pro
+
+ダッシュボードにはプラン用のタブが 2 つあります。**Ultra** は 3 つの保護されたステップで既存のサブスクリプションを変更します。**Pro** は 1 ステップのみで、最初の料金フェーズが 0 円の Google AI Pro オファーをまとめた Google Play のチェックアウトを 1 つ開きます。提供状況、料金、サブスクリプションの有効化は、必ず Google Play で別途確認してください。
+
+| | **Ultra** | **Pro** |
+|---|---|---|
+| ダッシュボードのタブ | **Ultra**：3 ステップ（CLI と履歴では Step 2–4） | **Pro**：1 ステップ、**Stack free trials → checkout** |
+| できること | **30 GB + Gmail Add-on** から始め、Gmail Add-on を **Ultra** に置き換え、その後 **30 GB** を削除します | 最初のフェーズが 0 円の Pro オファーを検索し、すべてを選択した状態のチェックアウトを **1 つ** 開きます |
+| 必要な金額 | 実際のサブスクリプション料金が発生します。文書上の初回バンドルは US$3.08 です（この README の冒頭を参照） | Google が確認できるよう、カードに少なくとも約 **US$1** の残高が必要です（プロジェクト管理者の報告。金額と扱いは Google が決定します） |
+| チェックアウトの前 | ステップごとに個別の承認が必要です | Google One と Google Pay が開いていれば閉じ、有効な Play アカウントを読み取り、検索したうえで、オファー一覧付きの個別承認を求めます |
+| 最終確認 | Google Play で確認します | Google Play で **Subscribe** を自分で押します。ツールが代わりに押すことはありません |
+| アカウント | 2 番目と 3 番目のステップには一致する購入が必要です | 有効な Google One サブスクリプションがないこと（手順作者のメモによる。ツールは確認しません） |
+| 更新 | Google Play の規定に従います | オファーごとに別々に更新されます。不要なものは終了前に Google Play で解約してください |
+| 結果 | Google Play で確認してください | Google Play で確認してください。トライアル期間は加算されず、対象になることも保証されません |
+
+どちらのタブも、利用資格、無料での登録、返金を保証するものではありません。Pro の手順は、実際の Windows・macOS・Linux 端末や本番の Google Play ではまだ検証されていません。
+
+**Settings** では端末とオファーを、**Pro** では無料トライアルのオファーをまとめて 1 回のチェックアウトにできます。**Ultra** の進捗欄では実行中のステップが強調されます。Google Play で結果を確認した後に **Verified** が表示されます。上部には現地時刻、右下には **Support** リンクがあります。作者情報の確認やツールの再読み込みは **Help** から行えます。
 
 Windows では、**Ultra** を開き、Step 1、2、3 のいずれか（コマンドラインと履歴では Step 2–4）を選んで **Run this step** を押します。**Check Device & Offers** は任意です。確認画面には現在の Play アカウントが表示されます。別のアカウントを指定する場合は **Choose account** を使います。ツールは決済画面を開く前に、端末、現在の Play アカウント、対象プランを確認します。
 

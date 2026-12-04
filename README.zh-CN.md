@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: 09d1b7f00c5ba1d14f16a25a0d45d581ba5db837 -->
+<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -143,7 +143,24 @@ sh run-linux.sh
 
 在 Windows 上，运行 **Check Device & Offers** 时，工具会查找 ADB，必要时尝试下载官方 Android SDK Platform-Tools。下载或安装可能失败，请通过 **Technical details** 查看详情。macOS 请按 Mac 指南安装 Platform-Tools。MuMu 需要自行安装和启动，并启用 root、ADB 调试，登录 Google Play 与 Google One。
 
-在 **Settings** 中检查设备和优惠，在 **Pro** 中检查 Pro 优惠。**Ultra** 的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。顶部显示本地时间，右下角是 **Support** 链接。通过 **Help** 查看作者信息或重新加载工具。
+### 选择方案：Ultra 还是 Pro
+
+界面有两个方案标签页。**Ultra** 通过三个受控步骤更改现有订阅；**Pro** 只有一个步骤，会打开一次 Google Play 结账，其中包含首个计费阶段价格为 0 的 Google AI Pro 优惠。请自行在 Google Play 核实可用性、价格和订阅是否生效。
+
+| | **Ultra** | **Pro** |
+|---|---|---|
+| 界面标签页 | **Ultra**：三个步骤（CLI 和历史记录中为 Step 2–4） | **Pro**：一个步骤，**Stack free trials → checkout** |
+| 功能 | 从 **30 GB + Gmail Add-on** 开始，把 Gmail Add-on 换成 **Ultra**，再移除 **30 GB** | 扫描首个计费阶段价格为 0 的 Pro 优惠，并打开**一次**已全部选中的结账 |
+| 所需资金 | 真实的订阅费用。文档记载的初始组合为 US$3.08，详见本 README 开头 | 银行卡上至少需要约 **US$1** 供 Google 验证（据项目维护者报告；金额及处理方式由 Google 决定） |
+| 结账之前 | 每一步都要单独批准 | 如已打开则先关闭 Google One 和 Google Pay，读取当前 Play 账号并扫描，然后列出优惠并单独请你批准 |
+| 最终确认 | 由你在 Google Play 中确认 | 由你自己在 Google Play 中点击 **Subscribe**；工具不会代为点击 |
+| 账号 | 第二、第三步需要有匹配的购买记录 | 没有处于有效状态的 Google One 订阅（来自流程作者的说明；工具不会检查） |
+| 续费 | 以 Google Play 为准 | 每个优惠单独续费；请在到期前于 Google Play 取消不需要的优惠 |
+| 结果 | 请在 Google Play 中核实 | 请在 Google Play 中核实；试用期不可叠加，也不保证符合资格 |
+
+两个标签页都不保证符合资格、免费订阅或退款。Pro 流程尚未在真实的 Windows、macOS、Linux 设备或线上 Google Play 上验证。
+
+在 **Settings** 中检查设备和优惠，在 **Pro** 中把试用优惠合并到一次结账。**Ultra** 的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。顶部显示本地时间，右下角是 **Support** 链接。通过 **Help** 查看作者信息或重新加载工具。
 
 在 Windows 上，打开 **Ultra**，选择第 1、2 或 3 步（对应命令行和历史记录中的步骤 2–4），然后点击 **Run this step**。**Check Device & Offers** 为可选操作。确认窗口会显示当前 Play 账号。如需指定其他账号，请使用 **Choose account**。工具会在打开付款页面前核对设备、当前 Play 账号和优惠。
 

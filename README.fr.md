@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: 09d1b7f00c5ba1d14f16a25a0d45d581ba5db837 -->
+<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
@@ -145,7 +145,24 @@ Lorsque l’interface est inactive, l’outil vérifie les connexions ADB exista
 
 Sous Windows, **Check Device & Offers** recherche ADB et tente, si nécessaire, de télécharger les Android SDK Platform-Tools officiels. Le téléchargement ou l’installation peut échouer : consultez **Technical details** en cas d’erreur. Sous macOS, installez Platform-Tools selon les instructions pour Mac. Installez et démarrez MuMu séparément, activez root et le débogage ADB, puis connectez-vous à Google Play et à Google One.
 
-Utilisez **Settings** pour vérifier l’appareil et les offres, et **Pro** pour consulter les offres Pro. Dans **Ultra**, la ligne de progression met en évidence l’étape en cours. La mention **Verified** s’affiche après votre confirmation dans Google Play. L’heure locale figure en haut et le lien **Support** en bas à droite. Les crédits et le rechargement de l’outil sont accessibles dans **Help**.
+### Choisir un forfait : Ultra ou Pro
+
+Le tableau de bord comporte deux onglets de forfait. **Ultra** modifie un abonnement existant en trois étapes protégées. **Pro** n’a qu’une seule étape, qui ouvre un paiement Google Play contenant les offres Google AI Pro dont la première phase tarifaire est à zéro. Vérifiez séparément dans Google Play la disponibilité, le prix et l’activation de l’abonnement.
+
+| | **Ultra** | **Pro** |
+|---|---|---|
+| Onglet du tableau de bord | **Ultra** : trois étapes (étapes 2–4 dans la ligne de commande et l’historique) | **Pro** : une étape, **Stack free trials → checkout** |
+| Fonction | Part de **30 GB + Gmail Add-on**, remplace Gmail Add-on par **Ultra**, puis retire **30 GB** | Recherche les offres Pro dont la première phase est à zéro et ouvre **un** paiement avec toutes les offres sélectionnées |
+| Somme nécessaire | Un vrai paiement d’abonnement. Le lot initial documenté est de US$3.08, comme indiqué en haut de ce README | Au moins environ **US$1** disponible sur la carte pour que Google la vérifie (selon le responsable du projet ; Google décide du montant et de son traitement) |
+| Avant le paiement | Approbation distincte pour chaque étape | Ferme Google One et Google Pay s’ils sont ouverts, lit le compte Play actif, analyse, puis demande une approbation distincte avec la liste des offres |
+| Confirmation finale | Vous confirmez dans Google Play | Vous appuyez vous-même sur **Subscribe** dans Google Play ; l’outil ne le fait jamais |
+| Compte | Nécessite un achat correspondant pour les deuxième et troisième étapes | Aucun abonnement Google One actif (d’après les notes de l’auteur du procédé ; l’outil ne le vérifie pas) |
+| Renouvellement | Selon Google Play | Chaque offre se renouvelle séparément ; annulez celles dont vous ne voulez pas dans Google Play avant leur fin |
+| Résultat | À vérifier dans Google Play | À vérifier dans Google Play ; les périodes d’essai ne s’additionnent pas et l’éligibilité n’est pas garantie |
+
+Aucun des deux onglets ne garantit l’éligibilité, un abonnement gratuit ou un remboursement. Le procédé Pro n’a pas été vérifié sur de vrais appareils Windows, macOS ou Linux ni sur Google Play en production.
+
+Utilisez **Settings** pour vérifier l’appareil et les offres, et **Pro** pour regrouper les essais gratuits dans un seul paiement. Dans **Ultra**, la ligne de progression met en évidence l’étape en cours. La mention **Verified** s’affiche après votre confirmation dans Google Play. L’heure locale figure en haut et le lien **Support** en bas à droite. Les crédits et le rechargement de l’outil sont accessibles dans **Help**.
 
 Sous Windows, ouvrez **Ultra**, choisissez l’étape 1, 2 ou 3 (étapes 2–4 dans la ligne de commande et l’historique) et cliquez sur **Run this step**. **Check Device & Offers** est facultatif. La fenêtre de confirmation affiche le profil Play actif. Utilisez **Choose account** pour indiquer un autre profil. L’outil vérifie l’appareil, le compte Play actif et l’offre avant d’ouvrir l’écran de paiement.
 

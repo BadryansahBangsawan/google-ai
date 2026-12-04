@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: 09d1b7f00c5ba1d14f16a25a0d45d581ba5db837 -->
+<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -143,7 +143,24 @@ sh run-linux.sh
 
 Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한 경우 공식 Android SDK Platform-Tools 다운로드를 시도합니다. 다운로드나 설치가 실패할 수 있으므로 오류가 나면 **Technical details**를 확인하세요. macOS에서는 Mac 안내에 따라 Platform-Tools를 설치합니다. MuMu는 별도로 설치하고 실행한 뒤 root와 ADB 디버깅을 켜고 Google Play와 Google One에 로그인해야 합니다.
 
-**Settings**에서는 기기와 혜택을, **Pro**에서는 Pro 혜택을 확인할 수 있습니다. **Ultra** 진행 줄은 현재 실행 중인 단계를 강조하며, 사용자가 Google Play에서 결과를 확인한 뒤 **Verified**를 표시합니다. 상단에는 현지 시간이, 오른쪽 아래에는 **Support** 링크가 표시됩니다. 작성자 정보와 다시 불러오기 기능은 **Help**에서 찾을 수 있습니다.
+### 플랜 선택: Ultra와 Pro
+
+대시보드에는 플랜 탭이 두 개 있습니다. **Ultra**는 보호된 세 단계로 기존 구독을 변경합니다. **Pro**는 단 한 단계로, 첫 요금 단계가 0원인 Google AI Pro 혜택을 모두 담은 Google Play 결제 화면을 하나 엽니다. 제공 여부, 가격, 구독 활성화는 반드시 Google Play에서 별도로 확인하세요.
+
+| | **Ultra** | **Pro** |
+|---|---|---|
+| 대시보드 탭 | **Ultra**: 세 단계(CLI와 기록에서는 Step 2–4) | **Pro**: 한 단계, **Stack free trials → checkout** |
+| 기능 | **30 GB + Gmail Add-on**에서 시작해 Gmail Add-on을 **Ultra**로 바꾼 뒤 **30 GB**를 제거합니다 | 첫 단계가 0원인 Pro 혜택을 검색해 모두 선택된 결제 화면을 **하나** 엽니다 |
+| 필요한 금액 | 실제 구독 요금이 청구됩니다. 문서에 기록된 초기 묶음은 US$3.08입니다(이 README 상단 참조) | Google이 확인할 수 있도록 카드에 최소 약 **US$1**가 있어야 합니다(프로젝트 관리자 보고. 금액과 처리 방식은 Google이 정합니다) |
+| 결제 전 | 단계마다 별도의 승인이 필요합니다 | Google One과 Google Pay가 열려 있으면 닫고, 활성 Play 계정을 읽고, 검색한 뒤, 혜택 목록과 함께 별도 승인을 요청합니다 |
+| 최종 확인 | Google Play에서 직접 확인합니다 | Google Play에서 **Subscribe**를 직접 누릅니다. 도구가 대신 누르지 않습니다 |
+| 계정 | 두 번째와 세 번째 단계에는 일치하는 구매 내역이 필요합니다 | 활성 Google One 구독이 없어야 합니다(절차 작성자의 메모 기준이며 도구는 확인하지 않습니다) |
+| 갱신 | Google Play 정책에 따릅니다 | 혜택마다 따로 갱신됩니다. 원하지 않는 혜택은 종료 전에 Google Play에서 취소하세요 |
+| 결과 | Google Play에서 확인하세요 | Google Play에서 확인하세요. 체험 기간은 합산되지 않으며 자격이 보장되지도 않습니다 |
+
+어느 탭도 자격, 무료 구독, 환불을 보장하지 않습니다. Pro 절차는 실제 Windows·macOS·Linux 기기나 실제 Google Play에서 아직 검증되지 않았습니다.
+
+**Settings**에서는 기기와 혜택을, **Pro**에서는 무료 체험 혜택을 한 번의 결제 화면으로 묶을 수 있습니다. **Ultra** 진행 줄은 현재 실행 중인 단계를 강조하며, 사용자가 Google Play에서 결과를 확인한 뒤 **Verified**를 표시합니다. 상단에는 현지 시간이, 오른쪽 아래에는 **Support** 링크가 표시됩니다. 작성자 정보와 다시 불러오기 기능은 **Help**에서 찾을 수 있습니다.
 
 Windows에서는 **Ultra** 탭에서 Step 1, 2, 3 중 하나(명령줄과 기록에서는 Step 2–4)를 선택한 뒤 **Run this step**을 누르세요. **Check Device & Offers**는 선택 사항입니다. 확인 창에는 활성 Play 계정이 표시됩니다. 다른 계정을 지정하려면 **Choose account**를 사용하세요. 도구는 결제 화면을 열기 전에 기기, 활성 Play 계정, 혜택을 확인합니다.
 

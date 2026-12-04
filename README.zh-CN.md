@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: dda035de273c02895271e3140cda692c233eb0c8 -->
+<!-- Source README.md git-blob: da2ca4f9b591df7cdd74ca560a964758027a924b -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -13,10 +13,10 @@
 *由 CI 生成的最新界面。[查看全部终端截图](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121)。账户、优惠和结账结果均为模拟数据，未进行真实支付。*
 
 > [!CAUTION]
-> **非官方工具，可能产生实际费用。** Plan A 的 Step 2–4 会打开 Google Play 结账页面，由用户手动确认。旧版 Pro CLI 的 Step 2–5 在完成收银台校验后可能自动点击 **Subscribe**。请在 Google Play 核对账号、今日应付金额、续费价格和日期。优惠列表或结账消息本身无法确认订阅已生效。
+> **非官方工具，可能产生实际费用。** 界面的 Step 2–4 会打开 Google Play 结账页面，由用户手动确认。旧版 Pro CLI 的 Step 2–5 在完成收银台校验后可能自动点击 **Subscribe**。请在 Google Play 核对账号、今日应付金额、续费价格和日期。优惠列表或结账消息本身无法确认订阅已生效。
 
 > [!NOTE]
-> **Plan A — 实际支付 US$2.98。** 据报告，通过 Plan A 购买 Google AI Ultra 的首次实际付款为 **US$2.98**。这是付费订阅，并非银行卡验证预授权、参考余额或免费优惠。折扣价格不保证所有账户均符合资格，也不保证续费价格。付款前请在 Google Play 确认实际费用及续订条款。不保证持续访问或退款。
+> **Google AI Ultra — 实际支付 US$2.98。** 据报告，购买 Google AI Ultra 的首次实际付款为 **US$2.98**。这是付费订阅，并非银行卡验证预授权、参考余额或免费优惠。折扣价格不保证所有账户均符合资格，也不保证续费价格。付款前请在 Google Play 确认实际费用及续订条款。不保证持续访问或退款。
 
 ## 免责声明
 
@@ -137,7 +137,7 @@ sh run-linux.sh
 
 点击 **Check Device & Offers** 执行 **Step 1 — Available offers**：查询优惠，**不会发起订阅结账**。可通过 **Live Status** 和 **Show technical details** 查看进度。如果 30 秒内没有新日志，程序会给出提醒，但这**不一定表示程序卡住了**。
 
-在 Plan A 控制台中，**Check Device & Offers** 只读查询一次 `g1.30gb`、`g1.workspace_addon` 和 `g1.ai.pro`。结果显示 Google Play 返回的单一计费阶段付费月订阅，可滚动列表查看。使用 **Stop check** 或 Exit 可请求取消。列出订阅方案并不代表已验证资格或已授权付款。参阅 [SKU 查询](docs/SKU-EXPLORER.md)。
+在 控制台中，**Check Device & Offers** 只读查询一次 `g1.30gb`、`g1.workspace_addon` 和 `g1.ai.pro`。结果显示 Google Play 返回的单一计费阶段付费月订阅，可滚动列表查看。使用 **Stop check** 或 Exit 可请求取消。列出订阅方案并不代表已验证资格或已授权付款。参阅 [SKU 查询](docs/SKU-EXPLORER.md)。
 
 界面空闲时，工具约每 5 秒检查一次现有 ADB 连接。找不到 ADB 或 Android 设备时，会弹窗说明处理方法；工具会继续检查并更新设备状态。重新连接本身不会解锁付款步骤。执行步骤或显示其他对话框时，监测会暂停。工具不会在后台安装或连接设备，但 `adb devices` 可能启动电脑上的本地 ADB 服务。
 
@@ -183,11 +183,11 @@ Device 卡片显示读取到的 Android 版本、SDK、ABI 和 ADB 连接信息�
 
 启动工具时若没有连接 Android 设备，或空闲期间连接断开，工具会显示提示。关闭提示后，连接状态发生变化时才会再次提示。
 
-断开连接的弹窗提供 **Retry connection**，处理时显示 **Retrying…** 和已用秒数；**Got it** 关闭弹窗。Windows 会尝试重新连接本地模拟器，启动步骤时找不到在线 ADB 设备也会尝试连接。只读查询期间，应用启动失败会重启一次。若仍失败，请关闭并重新打开 MuMu，等待 Android 启动完成后重跑 Step 1。在 Windows 的 Plan A 界面中，Step 1–4 会重新打开 Google Play Store 和 Google One，然后再查询优惠或开始更改订阅。空闲时点击 **Reload toolkit** 可使用本地代码重新打开界面并开始新会话。
+断开连接的弹窗提供 **Retry connection**，处理时显示 **Retrying…** 和已用秒数；**Got it** 关闭弹窗。Windows 会尝试重新连接本地模拟器，启动步骤时找不到在线 ADB 设备也会尝试连接。只读查询期间，应用启动失败会重启一次。若仍失败，请关闭并重新打开 MuMu，等待 Android 启动完成后重跑 Step 1。在 Windows 的 界面中，Step 1–4 会重新打开 Google Play Store 和 Google One，然后再查询优惠或开始更改订阅。空闲时点击 **Reload toolkit** 可使用本地代码重新打开界面并开始新会话。
 
 ## 4. 旧版命令行
 
-请使用当前 Plan A 界面。旧命令行脚本可能自动发起实际交易，不适合作为当前 Plan A 指南。
+请使用当前 界面。旧命令行脚本可能自动发起实际交易，不适合作为当前 订阅指南。
 
 ## 5. 查看结果与排查问题
 

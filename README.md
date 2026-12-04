@@ -9,10 +9,10 @@ A terminal toolkit for **Windows, macOS and Linux** to inspect Google One offers
 *Latest CI-generated dashboard. [View all terminal previews](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). All accounts, offers and checkout results are simulated; no live payment was performed.*
 
 > [!CAUTION]
-> **Unofficial project. Potential billing charges.** Plan A dashboard Steps **2–4** can open a real Google Play checkout for manual confirmation. Older CLI scripts may automatically initiate purchases; use the maintained dashboard. Verify the exact account, today's charge, future pricing and renewal date directly in Google Play. Offer listings and checkout messages alone cannot establish eligibility or confirm a subscription.
+> **Unofficial project. Potential billing charges.** dashboard Steps **2–4** can open a real Google Play checkout for manual confirmation. Older CLI scripts may automatically initiate purchases; use the maintained dashboard. Verify the exact account, today's charge, future pricing and renewal date directly in Google Play. Offer listings and checkout messages alone cannot establish eligibility or confirm a subscription.
 
 > [!NOTE]
-> **Plan A — actual payment of US$2.98.** The reported initial payment for Google AI Ultra through Plan A is **US$2.98**. This is a paid subscription, not a card verification hold, an estimated starting balance, or a free offer. The discounted price is not a guarantee of eligibility or future renewal pricing. Confirm the actual charge and renewal terms in Google Play before paying. Access and refunds are not guaranteed.
+> **Google AI Ultra — actual payment of US$2.98.** The reported initial payment for Google AI Ultra is **US$2.98**. This is a paid subscription, not a card verification hold, an estimated starting balance, or a free offer. The discounted price is not a guarantee of eligibility or future renewal pricing. Confirm the actual charge and renewal terms in Google Play before paying. Access and refunds are not guaranteed.
 
 ## Disclaimer
 
@@ -140,11 +140,9 @@ The `main` branch is the stable entrypoint for Linux. The launcher opens the das
 **Dashboard Steps 2–4 can incur real Google Play charges.** Each requires separate approval, a verified current Play account and a matching offer. Verify the subscription and renewal date in Google Play before continuing in guided mode. Linux checkout coverage uses mocks. An end-to-end device check is pending. [Linux setup, USB troubleshooting and verification](docs/LINUX.md).
 
 
-## Current workflow — Plan A
+## Current workflow — Google AI Ultra
 
-The maintained dashboard focuses on Plan A for Google AI Ultra. The former Pro trial-extension workflow is not part of the current dashboard. Offer discovery is optional; availability, pricing and subscription activation must be verified independently in Google Play.
-
-[Plan A guide](https://eplus.dev/eplus-ai-toolkit-plan-a-from-30-gb-gmail-add-on-to-google-ai-ultra)
+The maintained dashboard supports Google AI Ultra subscription changes. The former Pro trial-extension workflow is not part of the current dashboard. Offer discovery is optional; availability, pricing and subscription activation must be verified independently in Google Play.
 
 ## Use the dashboard (recommended)
 
@@ -155,13 +153,13 @@ The maintained dashboard focuses on Plan A for Google AI Ultra. The former Pro t
 3. Check the account and offer information on the Android screen. A listed offer is **not** a guarantee of eligibility or a successful subscription.
 4. Expand **Choose another step** only when you deliberately need to select a different stage.
 
-In the Plan A dashboard, **Check Device & Offers** runs one read-only query for `g1.30gb`, `g1.workspace_addon` and `g1.ai.pro`. The results show single-phase paid monthly plans returned by Google Play. Scroll the offer list to review them. Use **Stop check** or Exit to request cancellation. A listed plan does not verify eligibility or authorize payment. See [SKU inspection](docs/SKU-EXPLORER.md).
+In the dashboard, **Check Device & Offers** runs one read-only query for `g1.30gb`, `g1.workspace_addon` and `g1.ai.pro`. The results show single-phase paid monthly plans returned by Google Play. Scroll the offer list to review them. Use **Stop check** or Exit to request cancellation. A listed plan does not verify eligibility or authorize payment. See [SKU inspection](docs/SKU-EXPLORER.md).
 
 While the dashboard is idle, it checks existing ADB connections about every five seconds. If ADB or Android is unavailable, a popup explains what to check. It checks again automatically and updates the device status; reconnecting alone does not unlock paid steps. Monitoring pauses during a running step and other dialogs. It does not install or connect devices in the background, though `adb devices` may start the local ADB server.
 
 On Windows, **Check Device & Offers** looks for ADB and, if necessary, attempts to download official Android SDK Platform-Tools. Downloads or installation can fail; check **Show technical details** if they do. On macOS, install Platform-Tools following the Mac instructions. Install and start MuMu separately, enable root and ADB debugging, and sign in to Google Play and Google One.
 
-### Run or verify a Plan A subscription change
+### Run or verify a subscription change
 
 On Windows, choose Steps 2–4 independently. Step 1 is optional. Open **Run Step 2** from the welcome screen, or use **Choose another step** and **Run this step** for Steps 3 and 4. The toolkit checks the device and active Play account. Use **Choose account** to specify an account.
 
@@ -175,7 +173,7 @@ Each paid step opens a separate approval. Confirm manually in Google Play, check
 
 **Important distinction:** Step 1 does not initiate a purchase, but underlying environment preflight can still install or repair ADB/Frida and change emulator/network settings. **Step 0 — Environment** is a setup/diagnostics stage, not a purchase-free guarantee of zero local side effects.
 
-The sidebar lists Plan A Steps 0–4. The device and account cards update from observed output and mask account identifiers. Original-author and maintainer credits link to their GitHub profiles in supported terminals.
+The sidebar lists Steps 0–4. The device and account cards update from observed output and mask account identifiers. Original-author and maintainer credits link to their GitHub profiles in supported terminals.
 
 The Device card shows the Android release, SDK, CPU ABI and ADB transport when available. Hover for details. **Choose account**, beside the Account card, lists signed-in Android account candidates. Select the intended profile in Play Store and Google One before retrying the selected step. The toolkit verifies the active Play account separately.
 
@@ -187,7 +185,7 @@ The action panel fits its controls and **Live Status** shows the latest activity
 
 The dashboard shows a connection notice if Android is unavailable at startup or disconnects while the dashboard is idle. Once dismissed, the notice only reappears after the connection state changes.
 
-**Retry connection** in the disconnected-device popup shows **Retrying…** and elapsed seconds. On Windows it tries the existing local emulator connection routine; Windows stages also attempt reconnection when no ADB device is online. **Got it** dismisses the popup. During read-only checks, a failed app startup gets one restart attempt. If recovery fails, close and reopen MuMu, wait for Android to boot and repeat Step 1. In the Windows Plan A dashboard, Steps 1–4 reopen Google Play Store and Google One before reading offers or starting a subscription change. **Reload toolkit** restarts the idle dashboard with local code and begins a new session.
+**Retry connection** in the disconnected-device popup shows **Retrying…** and elapsed seconds. On Windows it tries the existing local emulator connection routine; Windows stages also attempt reconnection when no ADB device is online. **Got it** dismisses the popup. During read-only checks, a failed app startup gets one restart attempt. If recovery fails, close and reopen MuMu, wait for Android to boot and repeat Step 1. In the Windows dashboard, Steps 1–4 reopen Google Play Store and Google One before reading offers or starting a subscription change. **Reload toolkit** restarts the idle dashboard with local code and begins a new session.
 
 ### Additional run options
 
@@ -224,7 +222,7 @@ Neither Stop nor closing the terminal reverses an existing Google Play transacti
 
 ## Command-line diagnostics (Windows)
 
-Use the maintained dashboard for subscription changes. Older CLI and batch scripts are historical compatibility paths and may initiate real charges automatically. Do not use them as the current Plan A guide. Local logs may contain sensitive account and purchase information; redact them before sharing.
+Use the maintained dashboard for subscription changes. Older CLI and batch scripts are historical compatibility paths and may initiate real charges automatically. Do not use them as the current subscription guide. Local logs may contain sensitive account and purchase information; redact them before sharing.
 
 ## Troubleshooting and results
 

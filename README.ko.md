@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: dda035de273c02895271e3140cda692c233eb0c8 -->
+<!-- Source README.md git-blob: da2ca4f9b591df7cdd74ca560a964758027a924b -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -13,10 +13,10 @@
 *CI에서 생성한 최신 화면입니다. [전체 터미널 미리보기](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). 계정, 혜택, 결제 결과는 모두 모의 데이터이며 실제 결제는 수행하지 않았습니다.*
 
 > [!CAUTION]
-> **비공식 도구이며 실제 요금이 청구될 수 있습니다.** Plan A의 Step 2–4에서는 Google Play 결제 화면이 열리며 사용자가 직접 확인합니다. 기존 Pro CLI의 Step 2–5는 확인 절차를 거친 뒤 **Subscribe**를 자동으로 누를 수 있습니다. Google Play에서 계정, 오늘 결제할 금액, 갱신 요금과 날짜를 확인하세요. 혜택 목록이나 결제 메시지만으로 구독을 확인할 수 없습니다.
+> **비공식 도구이며 실제 요금이 청구될 수 있습니다.** 대시보드의 Step 2–4에서는 Google Play 결제 화면이 열리며 사용자가 직접 확인합니다. 기존 Pro CLI의 Step 2–5는 확인 절차를 거친 뒤 **Subscribe**를 자동으로 누를 수 있습니다. Google Play에서 계정, 오늘 결제할 금액, 갱신 요금과 날짜를 확인하세요. 혜택 목록이나 결제 메시지만으로 구독을 확인할 수 없습니다.
 
 > [!NOTE]
-> **Plan A — 실제 결제 US$2.98.** 보고된 Plan A의 Google AI Ultra 최초 구매 결제액은 **US$2.98**입니다. 이는 유료 구독 결제이며 카드 확인용 승인 보류, 참고 잔액 또는 무료 혜택이 아닙니다. 할인 가격은 계정 자격이나 갱신 요금을 보장하지 않습니다. 결제 전에 Google Play에서 실제 금액과 갱신 조건을 확인하세요. 지속적인 이용과 환불은 보장되지 않습니다.
+> **Google AI Ultra — 실제 결제 US$2.98.** 보고된 Google AI Ultra 최초 구매 결제액은 **US$2.98**입니다. 이는 유료 구독 결제이며 카드 확인용 승인 보류, 참고 잔액 또는 무료 혜택이 아닙니다. 할인 가격은 계정 자격이나 갱신 요금을 보장하지 않습니다. 결제 전에 Google Play에서 실제 금액과 갱신 조건을 확인하세요. 지속적인 이용과 환불은 보장되지 않습니다.
 
 ## 면책 고지
 
@@ -137,7 +137,7 @@ sh run-linux.sh
 
 **Check Device & Offers**는 **Step 1 — Available offers**를 실행하여 프로모션을 조회합니다. **구독 결제를 시작하지 않습니다**. **Live Status**와 **Show technical details**에서 진행 상황을 확인하세요. 30초 동안 로그가 없다는 경고는 반드시 프로그램이 멈췄다는 뜻이 아닙니다.
 
-Plan A 대시보드의 **Check Device & Offers**는 `g1.30gb`, `g1.workspace_addon`, `g1.ai.pro`를 읽기 전용으로 한 번 조회합니다. Google Play에서 반환된 단일 가격 단계의 유료 월간 요금제가 표시됩니다. 목록을 스크롤하여 확인하세요. 취소하려면 **Stop check** 또는 Exit를 사용하세요. 목록에 표시된 요금제가 자격을 입증하거나 결제를 승인하지는 않습니다. [SKU 조회](docs/SKU-EXPLORER.md)를 참고하세요.
+대시보드의 **Check Device & Offers**는 `g1.30gb`, `g1.workspace_addon`, `g1.ai.pro`를 읽기 전용으로 한 번 조회합니다. Google Play에서 반환된 단일 가격 단계의 유료 월간 요금제가 표시됩니다. 목록을 스크롤하여 확인하세요. 취소하려면 **Stop check** 또는 Exit를 사용하세요. 목록에 표시된 요금제가 자격을 입증하거나 결제를 승인하지는 않습니다. [SKU 조회](docs/SKU-EXPLORER.md)를 참고하세요.
 
 화면이 대기 중일 때 도구는 기존 ADB 연결을 약 5초마다 확인합니다. ADB나 Android 기기를 찾지 못하면 팝업으로 조치 방법을 알려 줍니다. 이후에도 자동으로 확인하고 기기 상태를 갱신하지만, 다시 연결된 것만으로 결제 단계가 열리지는 않습니다. 단계가 실행 중이거나 다른 대화상자가 열려 있으면 모니터링을 잠시 멈춥니다. 백그라운드에서 기기를 설치하거나 연결하지 않으며, `adb devices` 실행 시 PC의 로컬 ADB 서버가 시작될 수 있습니다.
 
@@ -183,11 +183,11 @@ Windows에서 사용할 MuMu 인스턴스만 ADB로 연결한 뒤 **Choose accou
 
 툴킷을 열 때 Android 연결이 없거나 대기 중에 연결이 끊기면 알림이 표시됩니다. 알림을 닫으면 연결 상태가 바뀔 때까지 다시 표시되지 않습니다.
 
-연결 끊김 창의 **Retry connection**은 처리 중 **Retrying…**와 경과 초를 표시합니다. **Got it**으로 창을 닫습니다. Windows에서는 로컬 에뮬레이터 재연결을 시도하며, 단계 시작 시 연결된 ADB 기기가 없을 때도 동일하게 처리합니다. 조회 중 앱이 시작되지 않으면 한 번 다시 시작합니다. 실패하면 MuMu를 닫았다가 다시 열고 Android 부팅이 끝난 뒤 Step 1을 실행하세요. Windows의 Plan A 대시보드에서는 Step 1–4에서 Google Play Store와 Google One을 다시 연 뒤 혜택을 조회하거나 구독 변경을 시작합니다. **Reload toolkit**은 대기 중인 화면을 로컬 코드로 다시 시작하고 새 세션을 엽니다.
+연결 끊김 창의 **Retry connection**은 처리 중 **Retrying…**와 경과 초를 표시합니다. **Got it**으로 창을 닫습니다. Windows에서는 로컬 에뮬레이터 재연결을 시도하며, 단계 시작 시 연결된 ADB 기기가 없을 때도 동일하게 처리합니다. 조회 중 앱이 시작되지 않으면 한 번 다시 시작합니다. 실패하면 MuMu를 닫았다가 다시 열고 Android 부팅이 끝난 뒤 Step 1을 실행하세요. Windows의 대시보드에서는 Step 1–4에서 Google Play Store와 Google One을 다시 연 뒤 혜택을 조회하거나 구독 변경을 시작합니다. **Reload toolkit**은 대기 중인 화면을 로컬 코드로 다시 시작하고 새 세션을 엽니다.
 
 ## 4. 이전 명령줄
 
-현재 Plan A 대시보드를 사용하세요. 이전 CLI는 실제 거래를 자동으로 시작할 수 있습니다.
+현재 대시보드를 사용하세요. 이전 CLI는 실제 거래를 자동으로 시작할 수 있습니다.
 
 ## 5. 결과와 문제 해결
 

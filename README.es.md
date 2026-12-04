@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: dda035de273c02895271e3140cda692c233eb0c8 -->
+<!-- Source README.md git-blob: da2ca4f9b591df7cdd74ca560a964758027a924b -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
@@ -15,10 +15,10 @@
 *Última interfaz generada por CI. [Ver todas las capturas de terminal](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). Las cuentas, ofertas y resultados de pago son simulados; no se realizó ningún pago real.*
 
 > [!CAUTION]
-> **Proyecto no oficial. Pueden producirse cargos.** Los pasos 2–4 del panel Plan A abren el pago en Google Play para que lo confirmes. La antigua CLI de Pro (pasos 2–5) puede pulsar **Subscribe** automáticamente tras las comprobaciones. Verifica la cuenta, el importe de hoy, el precio de renovación y su fecha en Google Play. La lista de ofertas y los mensajes de pago por sí solos no confirman una suscripción.
+> **Proyecto no oficial. Pueden producirse cargos.** Los pasos 2–4 del panel abren el pago en Google Play para que lo confirmes. La antigua CLI de Pro (pasos 2–5) puede pulsar **Subscribe** automáticamente tras las comprobaciones. Verifica la cuenta, el importe de hoy, el precio de renovación y su fecha en Google Play. La lista de ofertas y los mensajes de pago por sí solos no confirman una suscripción.
 
 > [!NOTE]
-> **Plan A — pago real de US$2.98.** El pago inicial comunicado para comprar Google AI Ultra mediante Plan A es de **US$2.98**. Es una suscripción de pago, no una retención para verificar la tarjeta, un saldo orientativo ni una oferta gratuita. El descuento no garantiza la elegibilidad ni el precio de renovación. Confirma el cargo real y las condiciones de renovación en Google Play antes de pagar. No se garantizan el acceso continuado ni los reembolsos.
+> **Google AI Ultra — pago real de US$2.98.** El pago inicial comunicado para comprar Google AI Ultra es de **US$2.98**. Es una suscripción de pago, no una retención para verificar la tarjeta, un saldo orientativo ni una oferta gratuita. El descuento no garantiza la elegibilidad ni el precio de renovación. Confirma el cargo real y las condiciones de renovación en Google Play antes de pagar. No se garantizan el acceso continuado ni los reembolsos.
 
 ## Descargo de responsabilidad
 
@@ -139,7 +139,7 @@ Mientras se ejecuta un paso, se desactivan **Check Device & Offers**, **Run** y 
 
 **Check Device & Offers** ejecuta **Step 1 — Available offers**: consulta ofertas y **no inicia el pago**. Supervisa **Live Status** y **Show technical details**; 30 segundos sin nuevos mensajes no implican necesariamente un bloqueo.
 
-En el panel de Plan A, **Check Device & Offers** realiza una sola consulta de lectura de `g1.30gb`, `g1.workspace_addon` y `g1.ai.pro`. La lista muestra los planes mensuales de pago con una única fase de precio que devuelve Google Play. Desplázate por la lista para revisarlos. Usa **Stop check** o Exit para solicitar la cancelación. Que un plan aparezca en la lista no confirma la elegibilidad ni autoriza el pago. Consulta [inspección de SKU](docs/SKU-EXPLORER.md).
+En el panel, **Check Device & Offers** realiza una sola consulta de lectura de `g1.30gb`, `g1.workspace_addon` y `g1.ai.pro`. La lista muestra los planes mensuales de pago con una única fase de precio que devuelve Google Play. Desplázate por la lista para revisarlos. Usa **Stop check** o Exit para solicitar la cancelación. Que un plan aparezca en la lista no confirma la elegibilidad ni autoriza el pago. Consulta [inspección de SKU](docs/SKU-EXPLORER.md).
 
 Mientras la interfaz está inactiva, la herramienta comprueba las conexiones ADB existentes aproximadamente cada cinco segundos. Si no encuentra ADB o el dispositivo Android, muestra una ventana con indicaciones. Sigue comprobando y actualiza el estado del dispositivo; reconectarlo no desbloquea por sí solo los pasos de pago. La supervisión se pausa durante un paso o mientras hay otros diálogos abiertos. No instala ni conecta dispositivos en segundo plano, aunque `adb devices` puede iniciar el servidor ADB local.
 
@@ -185,11 +185,11 @@ En Windows, conecta por ADB solo la instancia de MuMu que quieras usar y abre **
 
 El aviso aparece si Android no está conectado al abrir la herramienta o si se pierde la conexión mientras el panel está inactivo. Una vez cerrado, vuelve a aparecer cuando cambia el estado de la conexión.
 
-El aviso de desconexión incluye **Retry connection**, que muestra **Retrying…** y los segundos; **Got it** cierra el aviso. En Windows se intenta reconectar el emulador local, también al iniciar un paso sin dispositivos ADB conectados. Durante las consultas se intenta reiniciar una vez una aplicación que no arranca. Si falla, cierra MuMu, vuelve a abrirlo, espera a que Android termine de arrancar y repite Step 1. En el panel Plan A de Windows, los pasos 1–4 vuelven a abrir Google Play Store y Google One antes de consultar ofertas o iniciar un cambio de suscripción. **Reload toolkit** reinicia la interfaz inactiva con el código local y crea una sesión nueva.
+El aviso de desconexión incluye **Retry connection**, que muestra **Retrying…** y los segundos; **Got it** cierra el aviso. En Windows se intenta reconectar el emulador local, también al iniciar un paso sin dispositivos ADB conectados. Durante las consultas se intenta reiniciar una vez una aplicación que no arranca. Si falla, cierra MuMu, vuelve a abrirlo, espera a que Android termine de arrancar y repite Step 1. En el panel de Windows, los pasos 1–4 vuelven a abrir Google Play Store y Google One antes de consultar ofertas o iniciar un cambio de suscripción. **Reload toolkit** reinicia la interfaz inactiva con el código local y crea una sesión nueva.
 
 ## 4. Línea de comandos anterior
 
-Utiliza el panel Plan A actual. Los scripts CLI antiguos pueden iniciar transacciones reales automáticamente.
+Utiliza el panel actual. Los scripts CLI antiguos pueden iniciar transacciones reales automáticamente.
 
 ## 5. Resultados y solución de problemas
 

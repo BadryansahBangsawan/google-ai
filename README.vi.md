@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: dda035de273c02895271e3140cda692c233eb0c8 -->
+<!-- Source README.md git-blob: da2ca4f9b591df7cdd74ca560a964758027a924b -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -13,10 +13,10 @@
 *Giao diện mới nhất do CI tạo. [Xem toàn bộ ảnh giao diện](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). Tài khoản, ưu đãi và kết quả thanh toán đều là dữ liệu mô phỏng; không phát sinh thanh toán thật.*
 
 > [!CAUTION]
-> **Công cụ không chính thức. Có thể phát sinh phí.** Step 2–4 trong giao diện Plan A mở màn hình thanh toán để bạn tự xác nhận. CLI Pro cũ ở Step 2–5 có thể tự nhấn **Subscribe** sau các bước kiểm tra. Hãy đối chiếu tài khoản, khoản phải trả hôm nay, giá kỳ sau và ngày gia hạn trên Google Play. Danh sách ưu đãi và thông báo gửi giao dịch chưa xác nhận gói đã kích hoạt.
+> **Công cụ không chính thức. Có thể phát sinh phí.** Step 2–4 trong giao diện mở màn hình thanh toán để bạn tự xác nhận. CLI Pro cũ ở Step 2–5 có thể tự nhấn **Subscribe** sau các bước kiểm tra. Hãy đối chiếu tài khoản, khoản phải trả hôm nay, giá kỳ sau và ngày gia hạn trên Google Play. Danh sách ưu đãi và thông báo gửi giao dịch chưa xác nhận gói đã kích hoạt.
 
 > [!NOTE]
-> **Plan A — thanh toán thực tế US$2.98.** Khoản thanh toán ban đầu để mua Google AI Ultra qua Plan A được báo cáo là **US$2.98**. Đây là tiền mua gói thực tế, không phải khoản tạm giữ xác minh thẻ, số dư tham khảo hay ưu đãi miễn phí. Mức giá giảm không bảo đảm mọi tài khoản đủ điều kiện hoặc được gia hạn với cùng mức giá. Kiểm tra khoản phí và điều kiện gia hạn trên Google Play trước khi thanh toán. Không bảo đảm quyền truy cập hoặc hoàn tiền.
+> **Google AI Ultra — thanh toán thực tế US$2.98.** Khoản thanh toán ban đầu để mua Google AI Ultra được báo cáo là **US$2.98**. Đây là tiền mua gói thực tế, không phải khoản tạm giữ xác minh thẻ, số dư tham khảo hay ưu đãi miễn phí. Mức giá giảm không bảo đảm mọi tài khoản đủ điều kiện hoặc được gia hạn với cùng mức giá. Kiểm tra khoản phí và điều kiện gia hạn trên Google Play trước khi thanh toán. Không bảo đảm quyền truy cập hoặc hoàn tiền.
 
 ## Tuyên bố miễn trừ trách nhiệm
 
@@ -137,7 +137,7 @@ Dùng phiên bản có tệp `run-linux.sh`. Tập lệnh mở giao diện và c
 
 Nhấn **Check Device & Offers** để chạy **Step 1 — Available offers** và kiểm tra ưu đãi mà **không bắt đầu thanh toán**. Bạn có thể theo dõi tiến trình tại **Live Status**, chọn **Show technical details** để xem thông tin kỹ thuật và kiểm tra đúng tài khoản trong Google Play. Nếu 30 giây không có thông báo mới, công cụ sẽ cảnh báo; điều đó **chưa có nghĩa là chương trình đã bị treo**.
 
-Trong giao diện Plan A, **Check Device & Offers** chạy một lượt truy vấn chỉ đọc cho `g1.30gb`, `g1.workspace_addon` và `g1.ai.pro`. Kết quả hiển thị các gói trả phí theo tháng có một kỳ giá do Google Play trả về. Cuộn danh sách để xem chi tiết. Dùng **Stop check** hoặc Exit để yêu cầu dừng. Việc gói xuất hiện trong danh sách không xác nhận tài khoản đủ điều kiện hay cho phép thanh toán. Xem [kiểm tra SKU](docs/SKU-EXPLORER.md).
+Trong giao diện, **Check Device & Offers** chạy một lượt truy vấn chỉ đọc cho `g1.30gb`, `g1.workspace_addon` và `g1.ai.pro`. Kết quả hiển thị các gói trả phí theo tháng có một kỳ giá do Google Play trả về. Cuộn danh sách để xem chi tiết. Dùng **Stop check** hoặc Exit để yêu cầu dừng. Việc gói xuất hiện trong danh sách không xác nhận tài khoản đủ điều kiện hay cho phép thanh toán. Xem [kiểm tra SKU](docs/SKU-EXPLORER.md).
 
 Step 1 không mua hàng, nhưng quá trình chuẩn bị vẫn có thể tải hoặc sửa ADB/Frida và thay đổi cấu hình máy ảo hoặc mạng. **Step 0 — Environment cũng có thể thay đổi môi trường trên máy**, nên không được xem là thao tác hoàn toàn chỉ đọc. Thanh bên hiển thị Step 0–4; thông tin trong Android Device và Google Account được lấy từ kết quả thực tế, đồng thời che bớt dữ liệu nhận dạng tài khoản. Những terminal có hỗ trợ liên kết sẽ cho phép mở trang của tác giả gốc và người duy trì.
 
@@ -187,11 +187,11 @@ Trên Windows, chỉ kết nối phiên MuMu cần dùng qua ADB rồi mở **Ch
 
 Khi mở toolkit mà chưa có thiết bị Android, hoặc khi kết nối bị mất lúc đang chờ, thông báo sẽ tự hiện. Sau khi bạn đóng, thông báo chỉ hiện lại khi trạng thái kết nối thay đổi.
 
-Popup mất kết nối có **Retry connection**, hiển thị **Retrying…** cùng số giây; **Got it** đóng popup. Trên Windows, nút thử nối lại máy ảo cục bộ; khi bắt đầu bước mà ADB chưa có thiết bị, công cụ cũng thử nối lại. Trong lượt tra cứu, nếu ứng dụng chưa khởi động, công cụ thử mở lại một lần. Nếu vẫn lỗi, đóng MuMu, mở lại, đợi Android khởi động xong rồi chạy Step 1. Trên giao diện Plan A của Windows, Step 1–4 mở lại cả Google Play Store và Google One trước khi tra cứu ưu đãi hoặc bắt đầu thay đổi gói. **Reload toolkit** nạp lại giao diện bằng code cục bộ khi rảnh và tạo phiên mới.
+Popup mất kết nối có **Retry connection**, hiển thị **Retrying…** cùng số giây; **Got it** đóng popup. Trên Windows, nút thử nối lại máy ảo cục bộ; khi bắt đầu bước mà ADB chưa có thiết bị, công cụ cũng thử nối lại. Trong lượt tra cứu, nếu ứng dụng chưa khởi động, công cụ thử mở lại một lần. Nếu vẫn lỗi, đóng MuMu, mở lại, đợi Android khởi động xong rồi chạy Step 1. Trên giao diện của Windows, Step 1–4 mở lại cả Google Play Store và Google One trước khi tra cứu ưu đãi hoặc bắt đầu thay đổi gói. **Reload toolkit** nạp lại giao diện bằng code cục bộ khi rảnh và tạo phiên mới.
 
 ## 4. Dòng lệnh cũ
 
-Sử dụng giao diện Plan A hiện tại. Các lệnh CLI cũ có thể tự khởi tạo giao dịch thật; không dùng chúng làm hướng dẫn Plan A.
+Sử dụng giao diện hiện tại. Các lệnh CLI cũ có thể tự khởi tạo giao dịch thật; không dùng chúng làm hướng dẫn đăng ký hiện tại.
 
 ## 5. Kết quả và xử lý lỗi
 

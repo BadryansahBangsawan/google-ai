@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: dda035de273c02895271e3140cda692c233eb0c8 -->
+<!-- Source README.md git-blob: da2ca4f9b591df7cdd74ca560a964758027a924b -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
@@ -15,10 +15,10 @@
 *Dernière interface générée par la CI. [Voir toutes les captures du terminal](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). Les comptes, offres et résultats de paiement sont simulés ; aucun paiement réel n’a été effectué.*
 
 > [!CAUTION]
-> **Projet non officiel. Des frais peuvent s’appliquer.** Les étapes 2 à 4 de Plan A ouvrent la page de paiement Google Play pour une confirmation manuelle. L’ancienne interface Pro en ligne de commande (étapes 2–5) peut appuyer automatiquement sur **Subscribe** après ses vérifications. Contrôlez le compte, le montant dû aujourd’hui, le prix et la date de renouvellement dans Google Play. Une offre affichée ou un message de paiement ne suffit pas à confirmer un abonnement.
+> **Projet non officiel. Des frais peuvent s’appliquer.** Les étapes 2 à 4 du tableau de bord ouvrent la page de paiement Google Play pour une confirmation manuelle. L’ancienne interface Pro en ligne de commande (étapes 2–5) peut appuyer automatiquement sur **Subscribe** après ses vérifications. Contrôlez le compte, le montant dû aujourd’hui, le prix et la date de renouvellement dans Google Play. Une offre affichée ou un message de paiement ne suffit pas à confirmer un abonnement.
 
 > [!NOTE]
-> **Plan A — paiement réel de US$2.98.** Le paiement initial signalé pour acheter Google AI Ultra via Plan A est de **US$2.98**. Il s’agit d’un abonnement payant, et non d’une préautorisation de vérification de carte, d’un solde indicatif ou d’une offre gratuite. Le tarif réduit ne garantit ni l’éligibilité ni le tarif de renouvellement. Vérifiez le montant réel et les conditions de renouvellement dans Google Play avant de payer. L’accès continu et les remboursements ne sont pas garantis.
+> **Google AI Ultra — paiement réel de US$2.98.** Le paiement initial signalé pour acheter Google AI Ultra est de **US$2.98**. Il s’agit d’un abonnement payant, et non d’une préautorisation de vérification de carte, d’un solde indicatif ou d’une offre gratuite. Le tarif réduit ne garantit ni l’éligibilité ni le tarif de renouvellement. Vérifiez le montant réel et les conditions de renouvellement dans Google Play avant de payer. L’accès continu et les remboursements ne sont pas garantis.
 
 ## Avertissement et responsabilité
 
@@ -139,7 +139,7 @@ Lorsqu'une étape est en cours, les commandes **Check Device & Offers**, **Run**
 
 **Check Device & Offers** exécute **Step 1 — Available offers**, pour consulter les offres **sans déclencher de paiement**. Surveillez **Live Status** et **Show technical details** ; l'absence de nouveaux journaux pendant 30 secondes ne signifie pas forcément que l'outil est bloqué.
 
-Dans le tableau de bord Plan A, **Check Device & Offers** effectue une seule consultation en lecture seule de `g1.30gb`, `g1.workspace_addon` et `g1.ai.pro`. La liste présente les abonnements mensuels payants à une seule phase tarifaire renvoyés par Google Play. Faites-la défiler pour les examiner. Utilisez **Stop check** ou Exit pour demander l’annulation. La présence d’un abonnement dans la liste ne confirme pas l’éligibilité et n’autorise aucun paiement. Voir [consultation des SKU](docs/SKU-EXPLORER.md).
+Dans le tableau de bord, **Check Device & Offers** effectue une seule consultation en lecture seule de `g1.30gb`, `g1.workspace_addon` et `g1.ai.pro`. La liste présente les abonnements mensuels payants à une seule phase tarifaire renvoyés par Google Play. Faites-la défiler pour les examiner. Utilisez **Stop check** ou Exit pour demander l’annulation. La présence d’un abonnement dans la liste ne confirme pas l’éligibilité et n’autorise aucun paiement. Voir [consultation des SKU](docs/SKU-EXPLORER.md).
 
 Lorsque l’interface est inactive, l’outil vérifie les connexions ADB existantes environ toutes les cinq secondes. Si ADB ou l’appareil Android est introuvable, une fenêtre indique les vérifications à effectuer. La recherche continue automatiquement et l’état de l’appareil est mis à jour ; une reconnexion ne déverrouille pas à elle seule les étapes de paiement. La surveillance est suspendue pendant une étape ou l’affichage d’une autre boîte de dialogue. Elle n’installe ni ne connecte d’appareil en arrière-plan, même si `adb devices` peut démarrer le serveur ADB local.
 
@@ -185,11 +185,11 @@ Sous Windows, connectez uniquement l’instance MuMu voulue via ADB, puis ouvrez
 
 L’avis s’affiche si aucun appareil Android n’est connecté à l’ouverture de l’outil ou si la connexion est perdue pendant que le tableau de bord est au repos. Une fois fermé, il ne réapparaît que si l’état de la connexion change.
 
-La fenêtre de déconnexion propose **Retry connection**, qui affiche **Retrying…** et les secondes; **Got it** ferme la fenêtre. Sous Windows, l’outil tente de reconnecter l’émulateur local, également au lancement d’une étape sans appareil ADB connecté. Lors des consultations, une application qui ne démarre pas fait l’objet d’une seule tentative de redémarrage. Si elle échoue, fermez puis rouvrez MuMu, attendez le démarrage complet d’Android et relancez Step 1. Dans le tableau de bord Plan A sous Windows, les étapes 1 à 4 rouvrent Google Play Store et Google One avant de consulter les offres ou de modifier un abonnement. **Reload toolkit** relance l’interface au repos avec le code local et crée une nouvelle session.
+La fenêtre de déconnexion propose **Retry connection**, qui affiche **Retrying…** et les secondes; **Got it** ferme la fenêtre. Sous Windows, l’outil tente de reconnecter l’émulateur local, également au lancement d’une étape sans appareil ADB connecté. Lors des consultations, une application qui ne démarre pas fait l’objet d’une seule tentative de redémarrage. Si elle échoue, fermez puis rouvrez MuMu, attendez le démarrage complet d’Android et relancez Step 1. Dans le tableau de bord sous Windows, les étapes 1 à 4 rouvrent Google Play Store et Google One avant de consulter les offres ou de modifier un abonnement. **Reload toolkit** relance l’interface au repos avec le code local et crée une nouvelle session.
 
 ## 4. Ancienne ligne de commande
 
-Utilisez le tableau de bord Plan A actuel. Les anciens scripts CLI peuvent déclencher automatiquement des transactions réelles.
+Utilisez le tableau de bord actuel. Les anciens scripts CLI peuvent déclencher automatiquement des transactions réelles.
 
 ## 5. Résultats et résolution des problèmes
 

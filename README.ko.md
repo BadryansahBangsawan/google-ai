@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
+<!-- Source README.md git-blob: 29674bcb1f1aac75c8bac202e07783543276b5b7 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -10,7 +10,7 @@
 
 ![ePlus AI Toolkit 화면](images/terminal-ui-overview.png)
 
-*CI에서 생성한 최신 화면입니다. [전체 터미널 미리보기](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). 계정, 혜택, 결제 결과는 모두 모의 데이터이며 실제 결제는 수행하지 않았습니다.*
+*Settings, Ultra, Pro가 포함된 현재 시작 대시보드입니다. [이번 릴리스의 CI 터미널 미리보기](https://github.com/hoangsvit/google-ai/pull/125#issuecomment-7419337766). CI 미리보기에는 모의 계정, 혜택 및 결제 결과를 사용하며 CI에서는 실제 결제를 수행하지 않았습니다.*
 
 > [!CAUTION]
 > **비공식 도구이며 실제 요금이 청구될 수 있습니다.** 대시보드의 Step 2–4에서는 Google Play 결제 화면이 열리며 사용자가 직접 확인합니다. 기존 Pro CLI의 Step 2–5는 확인 절차를 거친 뒤 **Subscribe**를 자동으로 누를 수 있습니다. Google Play에서 계정, 오늘 결제할 금액, 갱신 요금과 날짜를 확인하세요. 혜택 목록이나 결제 메시지만으로 구독을 확인할 수 없습니다.

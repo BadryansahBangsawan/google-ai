@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: 5d6a2e39c6c2ceebd418633ac68ec2ccfa4b7059 -->
+<!-- Source README.md git-blob: b1028c98f8a9f78a85c94c7350be3a0f76f3cd0e -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -142,7 +142,7 @@ sh run-linux.sh
 
 在 Windows 上，运行 **Check Device & Offers** 时，工具会查找 ADB，必要时尝试下载官方 Android SDK Platform-Tools。下载或安装可能失败，请通过 **Show technical details** 查看详情。macOS 请按 Mac 指南安装 Platform-Tools。MuMu 需要自行安装和启动，并启用 root、ADB 调试，登录 Google Play 与 Google One。
 
-在 Windows 上，可直接选择 Plan A 的 Step 2–4。使用 **Choose account** 选择准备使用的 Play 账号。工具会在打开结账前核对设备、当前 Play 账号和优惠。
+在 Windows 上，可直接选择 Plan A 的 Step 2–4。确认窗口会显示当前 Play 账号。如需指定其他账号，可使用 **Choose account**。工具会在打开结账前核对设备、当前 Play 账号和优惠。
 
 在旧版 Pro 控制台流程中，只有新的 Step 1 检查返回优惠并确认 Play 账号后，Step 2–5 才会解锁。如果 12 个月优惠 `12months-eft` 的首期价格为 0，完成弹窗和主界面会显示 **Continue to Step 2**；否则请查看优惠列表。该按钮只会打开单独的确认窗口，并不保证账号符合条件或最终费用为零。提交付款请求后，请先在 Google Play 核对订阅、续费日期和实际费用，再选择 **Verified in Google Play → Next**。后续每一步都需要单独确认。重新检查、付款步骤失败或设备变化可能使付款步骤重新锁定。
 

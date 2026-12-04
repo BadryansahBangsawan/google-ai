@@ -15,7 +15,7 @@ While idle, the dashboard checks existing ADB connections roughly every five sec
 1. Click **Check Device & Offers** on the welcome screen. It invokes **Step 1 — Available offers**, intended to *list* offers rather than initiate checkout.
 2. Watch the top line of **Live Status** for the latest activity. The stage, elapsed time and result appear below it. **Show technical details** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
 3. Check the account and offer information on the Android screen. A listed offer is **not** a guarantee of eligibility or a successful subscription.
-4. In the Windows **Plan A** dashboard, use **Choose another step** to select Steps 2–4 directly. Use **Choose account** to select the intended Play profile. Each paid stage asks for approval and checks the active Play account, device and offer before opening checkout.
+4. In the Windows **Plan A** dashboard, use **Choose another step** to select Steps 2–4 directly. The toolkit reads the active Play profile for approval. **Choose account** is available if you want to specify a profile. Each paid stage checks the active Play account, device and offer before opening checkout.
 5. Expand **Choose another step** only when you deliberately need to select a different stage.
 
 On Windows, Step 1 is optional for Plan A. Use it to view monthly plans for 30 GB, Gmail add-on and Ultra. After confirming a change in Google Play, use **Check subscription** to check the result.

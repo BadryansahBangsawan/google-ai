@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: 5d6a2e39c6c2ceebd418633ac68ec2ccfa4b7059 -->
+<!-- Source README.md git-blob: b1028c98f8a9f78a85c94c7350be3a0f76f3cd0e -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -143,7 +143,7 @@ Khi giao diện đang rảnh, công cụ kiểm tra các kết nối ADB hiện 
 
 Trên Windows, khi chạy **Check Device & Offers**, công cụ tìm ADB và thử tải Android SDK Platform-Tools chính thức nếu cần. Quá trình tải hoặc cài có thể thất bại; hãy xem **Show technical details** khi gặp lỗi. Trên macOS, cài Platform-Tools theo hướng dẫn dành cho Mac. Người dùng cần tự cài và mở MuMu, bật root và ADB debugging, rồi đăng nhập Google Play và Google One.
 
-Trên Windows, bạn có thể chọn trực tiếp Steps 2–4 của Plan A. Dùng **Choose account** để chọn hồ sơ Play sẽ sử dụng. Toolkit kiểm tra thiết bị, tài khoản Play đang hoạt động và ưu đãi trước khi mở thanh toán.
+Trên Windows, bạn có thể chọn trực tiếp Steps 2–4 của Plan A. Hộp phê duyệt hiển thị hồ sơ Play đang hoạt động. Dùng **Choose account** nếu muốn chỉ định hồ sơ khác. Toolkit kiểm tra thiết bị, tài khoản Play đang hoạt động và ưu đãi trước khi mở thanh toán.
 
 Trong luồng Pro của giao diện cũ, Step 2–5 chỉ được mở khóa khi lần kiểm tra Step 1 mới nhất trả về ưu đãi và xác nhận được tài khoản Play. Nếu có ưu đãi 12 tháng `12months-eft` với kỳ đầu giá 0, popup hoàn tất và màn hình chính sẽ hiển thị **Continue to Step 2**; nếu không, hãy xem danh sách ưu đãi. Nút này mở hộp xác nhận riêng, chưa chứng minh tài khoản đủ điều kiện hay chi phí cuối cùng. Sau khi gửi yêu cầu thanh toán, hãy kiểm tra gói, ngày gia hạn và khoản phí thực tế trong Google Play trước khi chọn **Verified in Google Play → Next**. Mỗi bước tiếp theo đều cần xác nhận riêng. Kiểm tra lại, bước thanh toán thất bại hoặc thay đổi thiết bị có thể khóa lại các bước thanh toán.
 

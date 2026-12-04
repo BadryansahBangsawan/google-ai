@@ -202,7 +202,8 @@ class MacTuiTests(unittest.IsolatedAsyncioTestCase):
                     app._offer_check_ready = True
                     app._offer_ready_account = "verified@example.test"
                     app._offer_ready_device = "fixture-device"
-                    app._confirm_stage(3, False)
+                    with patch("tui.plan_a_step_three_warning", return_value=None):
+                        app._confirm_stage(3, False)
                     await pilot.pause()
                     self.assertIsInstance(app.screen, Approval)
                     self.assertFalse(app.busy)

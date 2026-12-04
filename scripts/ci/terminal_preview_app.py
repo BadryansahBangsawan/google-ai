@@ -3,6 +3,7 @@
 import os
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from tui import GoogleAITUI  # noqa: E402
@@ -99,7 +100,8 @@ class PreviewApp(GoogleAITUI):
         if scenario.startswith("approval_"):
             step = int(scenario.rsplit("_", 1)[1])
             self._preview_ready()
-            self._confirm_stage(step, False)
+            with patch("tui.plan_a_step_three_warning", return_value=None):
+                self._confirm_stage(step, False)
             return
         if scenario.startswith("review_"):
             step = int(scenario.rsplit("_", 1)[1])
@@ -113,7 +115,8 @@ class PreviewApp(GoogleAITUI):
             self._preview_ready()
             self.current_step = 3
             self._last_outcome = Outcome("tool_error", "Synthetic previous failure", "Review Google Play.")
-            self._confirm_stage(3, False)
+            with patch("tui.plan_a_step_three_warning", return_value=None):
+                self._confirm_stage(3, False)
             return
         if scenario == "direct_step_picker":
             # Direct step selection without a prior catalogue scan.

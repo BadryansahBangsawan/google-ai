@@ -31,7 +31,7 @@ from textual.widgets import Button, Footer, Header, Link, RichLog, Select, Stati
 from offer_discovery import parse_step1, offer_details
 from tui_core import STAGES, Outcome, command_for_step, mask_email, account_picker_options, redact_diagnostic, \
     needs_setup, outcome_for_stage, read_fresh_report, cli_issue_outcome, \
-    readable_issue_line, report_summary, safe_launch_diagnostic, validate_step
+    readable_issue_line, report_summary, safe_launch_diagnostic, validate_step, plan_a_step_three_warning
 from device_diagnostics import (
     ConnectionDiagnosis, ConnectionStatus, inspect_connection, locate_adb, open_google_one_listing, poll_connection,
 )
@@ -1161,6 +1161,8 @@ class GoogleAITUI(App[None]):
         if paid_selected:
             hint = ("Offer browsing is optional. Each paid run checks the device, "
                     "Play account and offer before checkout.")
+        if step == 3 and mode != "all":
+            hint = "Step 3 requires a verified Step 2 on the same Google Play account."
         self.query_one("#mode_hint", Static).update(hint)
 
     def action_toggle_advanced(self) -> None:
@@ -1317,6 +1319,13 @@ class GoogleAITUI(App[None]):
             self._set_status("Android device changed")
             self._set_message("Reconnect the intended device and retry the selected step. No checkout started.")
             return
+        if step == 3 and account:
+            warning = plan_a_step_three_warning(self.repo, account)
+            if warning:
+                self._set_status(warning.title)
+                self._set_message(warning.instruction)
+                self.push_screen(SetupNotice(warning.title, warning.instruction))
+                return
         if step == 2:
             title = "Review the 30 GB plan and Gmail add-on?"
             message = "Check that Google Play lists both items."

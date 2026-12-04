@@ -738,7 +738,8 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     "status": "purchase_unavailable",
                 })
                 self.assertTrue(app._offer_check_ready)
-                app._confirm_stage(3, False)
+                with patch("tui.plan_a_step_three_warning", return_value=None):
+                    app._confirm_stage(3, False)
                 await pilot.pause()
                 self.assertIsInstance(app.screen, Approval)
                 self.assertIn("RETRY SAFETY", app.screen.message_text)
@@ -1866,7 +1867,8 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
         for step in (2, 3, 4):
             with self.subTest(step=step), tempfile.TemporaryDirectory() as directory:
                 app = GoogleAITUI(repo=Path(directory))
-                with patch("tui.subprocess.Popen") as launch:
+                with patch("tui.subprocess.Popen") as launch, \
+                        patch("tui.plan_a_step_three_warning", return_value=None):
                     async with app.run_test(size=(110, 35)) as pilot:
                         app._offer_check_ready = True
                         app._offer_ready_account = "selected@example.test"
@@ -1883,7 +1885,9 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     launch.assert_not_called()
 
     async def test_step_click_requires_approval_before_subprocess(self):
-        from tui import GoogleAITUI, Approval
+        from multiline_ultra import BASE_SKU, GMAIL_SKU, StateStore
+        from tui import GoogleAITUI, Approval, SetupNotice
+        from tui_core import plan_a_state_path
 
         with tempfile.TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory), selected_step=3)
@@ -1895,6 +1899,17 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     app._update_run_mode()
                     await pilot.click("#advanced_toggle")
                     await pilot.pause()
+                    await pilot.click("#run")
+                    await pilot.pause()
+                    self.assertIsInstance(app.screen, SetupNotice)
+                    self.assertEqual(app.screen.notice_title, "Step 3 requires a verified Step 2")
+                    popen.assert_not_called()
+                    await pilot.click("#notice_close")
+                    path = plan_a_state_path(Path(directory), "selected@example.test")
+                    path.parent.mkdir()
+                    state = StateStore.empty()
+                    state.update(last_stage="initial", products=[BASE_SKU, GMAIL_SKU], latest_token="fixture")
+                    path.write_text(json.dumps(state), encoding="utf-8")
                     await pilot.click("#run")
                     await pilot.pause()
                     self.assertIsInstance(app.screen, Approval)
@@ -2079,7 +2094,8 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
         from tui_core import Outcome
         with tempfile.TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory))
-            with patch.object(GoogleAITUI, "run_stage") as run:
+            with patch.object(GoogleAITUI, "run_stage") as run, \
+                    patch("tui.plan_a_step_three_warning", return_value=None):
                 async with app.run_test(size=(110, 35)) as pilot:
                     app._offer_check_ready = True
                     app._offer_ready_account = "selected@example.test"

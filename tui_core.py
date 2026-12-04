@@ -345,6 +345,24 @@ def validate_step(step: int) -> int:
     return step
 
 
+def plan_a_state_path(repo: Path, account: str) -> Path:
+    digest = hashlib.sha256(account.strip().lower().encode("utf-8")).hexdigest()
+    return repo / "multiline-ultra-report" / f"account-{digest}.json"
+
+
+def plan_a_step_three_warning(repo: Path, account: str) -> Outcome | None:
+    from multiline_ultra import STAGE_ADD_ULTRA, StagePrerequisiteError, StateError, StateStore, validate_stage_state
+
+    try:
+        validate_stage_state(STAGE_ADD_ULTRA, StateStore(plan_a_state_path(repo, account)).load())
+    except StagePrerequisiteError as error:
+        return cli_issue_outcome([f"EPLUS_ISSUE:{error.issue}"], 3)
+    except StateError:
+        return Outcome("plan_a_state_unreadable", "Could not read the Step 2 result",
+                       "Check Google Play subscriptions and payment history on this account before retrying.")
+    return None
+
+
 def command_for_step(step: int, repo: Path, shell: str | None = None,
                      account: str | None = None, device: str | None = None) -> list[str]:
     validate_step(step)
@@ -371,8 +389,7 @@ def command_for_step(step: int, repo: Path, shell: str | None = None,
         # The same account/device binding is required on every dashboard host.
         # An unbound command is only suitable for offline route inspection.
         if account and device:
-            digest = hashlib.sha256(account.strip().lower().encode("utf-8")).hexdigest()
-            state = repo / "multiline-ultra-report" / f"account-{digest}.json"
+            state = plan_a_state_path(repo, account)
             return [*cmd, "--expected-account", account, "--expected-device", device, "--state", str(state)]
         if account or device:
             raise ValueError("Both a verified account and device are required for a paid step")

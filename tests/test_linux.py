@@ -400,7 +400,8 @@ class LinuxDashboardTests(unittest.IsolatedAsyncioTestCase):
                     app._offer_ready_device = "mock-device"
                     app._connection_state = diagnostics.ConnectionStatus(
                         "connected", ("mock-device",))
-                    app._confirm_stage(3, True)
+                    with patch("tui.plan_a_step_three_warning", return_value=None):
+                        app._confirm_stage(3, True)
                     await pilot.pause()
                     app.screen.dismiss(True)
                     await pilot.pause()

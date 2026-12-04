@@ -529,6 +529,8 @@ class GoogleAITUI(App[None]):
         self._offer_check_ready = False
         self._checked_device: str | None = None
         self._offer_ready_device: str | None = None
+        self._catalog_device: str | None = None
+        self._manual_reply: str | None = None
         self._connection_state: ConnectionStatus | None = None
         self._connection_polling = False
         self._connection_generation = 0
@@ -660,7 +662,7 @@ class GoogleAITUI(App[None]):
         self._set_status("Reading Android accounts...")
         self._set_message("Looking for accounts on the connected device. "
                           "This does not open checkout or change the active Play Store account.")
-        self.discover_account_candidates()
+        self.discover_account_candidates(self._catalog_device or "")
 
     def _account_runtime_value(self, command: str, serial: str = "", *, timeout: int = 60) -> str:
         lookup = self.repo / "scripts" / "runtime-lookup.py"
@@ -684,8 +686,9 @@ class GoogleAITUI(App[None]):
                 serial = self._checked_device or self._account_runtime_value("device")
             if not serial or not re.fullmatch(r"[A-Za-z0-9._:/-]{1,90}", serial):
                 raise RuntimeError("No unambiguous Android device was found")
+            existing = generation is not None or serial == self._catalog_device
             raw = json.loads(self._account_runtime_value(
-                "play-accounts-existing" if generation is not None else "play-accounts", serial))
+                "play-accounts-existing" if existing else "play-accounts", serial))
             if not isinstance(raw, list):
                 raise ValueError("Android account list was invalid")
             accounts = sorted({x.lower() for x in raw if isinstance(x, str) and
@@ -781,9 +784,12 @@ class GoogleAITUI(App[None]):
         self.query_one("#account", Static).update("Account  •  " + escape(mask_email(account)) + " (selected)")
         self._update_run_mode()
         self._set_status("Account selected — not yet verified")
-        self._set_message("In Google Play, switch to the selected account. "
-                          "Run Check Device & Offers. Selecting a candidate alone "
-                          "never authorizes a checkout.")
+        if self._catalog_device:
+            self._set_message("Select the same profile in Google Play, then choose a Plan A step.")
+        else:
+            self._set_message("In Google Play, switch to the selected account. "
+                              "Run Check Device & Offers. Selecting a candidate alone "
+                              "never authorizes a checkout.")
 
     def _reset_account_verification(self) -> None:
         self._offer_report = None
@@ -808,6 +814,7 @@ class GoogleAITUI(App[None]):
         self._invalidate_connection_polls()
         self._diagnosing = True
         self._selected_account = None
+        self._catalog_device = None
         self._detected_account_device = None
         self._detected_account_hint = None
         self._reset_account_verification()
@@ -994,8 +1001,11 @@ class GoogleAITUI(App[None]):
         checked_device_missing = self._offer_check_ready and (
             not self._offer_ready_device or self._offer_ready_device not in result.devices
         )
-        if (result.state != "connected" or checked_device_missing or
+        catalog_device_missing = self._catalog_device is not None and self._catalog_device not in result.devices
+        if (result.state != "connected" or checked_device_missing or catalog_device_missing or
                 (not self._offer_check_ready and previous and previous.state == "connected" and changed)):
+            if result.state != "connected" or catalog_device_missing:
+                self._catalog_device = None
             self._offer_check_ready = False
             self._offer_ready_device = None
             self._offer_report = None
@@ -1114,9 +1124,10 @@ class GoogleAITUI(App[None]):
             self.query_one("#run", Button).label = "Run this step"
             hint = "Only this step will run. Steps 2–4 can request payment."
         paid_selected = mode == "all" or (mode in ("single", "from") and step in (2, 3, 4))
-        self.query_one("#refresh_offers", Button).display = paid_selected and not self._offer_check_ready
-        self.query_one("#run", Button).disabled = paid_selected and not self._offer_check_ready
-        if paid_selected and not self._offer_check_ready:
+        needs_check = paid_selected and not (self._offer_check_ready or self._catalog_device)
+        self.query_one("#refresh_offers", Button).display = needs_check
+        self.query_one("#run", Button).disabled = needs_check
+        if needs_check:
             hint = "A fresh Step 1 check is required for this session, device and account. Use the green Step 1 button above."
             self.query_one("#run", Button).label = "Step 1 check required"
         elif paid_selected and mode in ("single", "from"):
@@ -1178,9 +1189,12 @@ class GoogleAITUI(App[None]):
             return
         if step not in range(len(STAGES)):
             return
-        if step >= 2 and not self._offer_check_ready:
+        if step >= 2 and not (self._offer_check_ready or self._catalog_device):
             self._set_status("Check Device & Offers first")
             self._set_message("Connect Android and complete the offer check before starting a paid step.")
+            return
+        if step >= 2 and self._catalog_device and not self._selected_account:
+            self.choose_account_pressed()
             return
         # Block a known device change immediately. The final _start gate also
         # rejects an unknown/undiscovered connection before any paid command.
@@ -1221,8 +1235,18 @@ class GoogleAITUI(App[None]):
                        "pending or the plan already changed. This retries only the "
                        "selected step, with a fresh environment, account and offer check.\n\n"
                        + message)
-        self.push_screen(Approval(title, message),
-                         lambda approved: self._start(step, sequence) if approved else None)
+        device = self._offer_ready_device or self._catalog_device
+
+        def approved(result: bool) -> None:
+            if not result:
+                return
+            if (account != (self._selected_account or self._offer_ready_account)
+                    or device != (self._offer_ready_device or self._catalog_device)):
+                self._set_message("The selected account or device changed. Choose the step again.")
+                return
+            self._start(step, sequence)
+
+        self.push_screen(Approval(title, message), approved)
 
     def _render_offer_catalog(self) -> None:
         """Separate supported checkout rows from read-only SKU observations."""
@@ -1342,6 +1366,8 @@ class GoogleAITUI(App[None]):
         button.disabled = True
         self.query_one("#activity", Static).update(f"{action} queued. Review the current checkout in Google Play.")
         self._set_message("Finish or review the current checkout on Android. No later step will run.")
+        if self._manual_reply == "y\n":
+            self._reply_to_child("n\n")
 
     def _cancel_readonly(self) -> None:
         if not self.busy or self.current_step not in (0, 1) or self._cancel_requested:
@@ -1376,11 +1402,16 @@ class GoogleAITUI(App[None]):
 
     @on(Button.Pressed, "#manual")
     def manual_pressed(self) -> None:
+        if self.busy and self._manual_reply is not None:
+            self._reply_to_child(self._manual_reply)
+
+    def _reply_to_child(self, reply: str) -> None:
         child = self._child
         if child and child.stdin:
             try:
-                child.stdin.write("\n")
+                child.stdin.write(reply)
                 child.stdin.flush()
+                self._manual_reply = None
                 self.query_one("#manual", Button).disabled = True
                 self.query_one("#manual", Button).display = False
             except (OSError, ValueError):
@@ -1431,15 +1462,20 @@ class GoogleAITUI(App[None]):
     def _start(self, step: int, sequence: bool) -> None:
         if step not in range(len(STAGES)) or self.busy or self._diagnosing:
             return
-        if step >= 2 and not self._offer_check_ready:
+        if step >= 2 and not (self._offer_check_ready or self._catalog_device):
             self._set_status("Check Device & Offers first")
             self._set_message("Connect Android and complete the offer check before starting a paid step.")
             return
+        if step >= 2 and self._catalog_device and not self._selected_account:
+            self._set_status("Choose the Play account")
+            self._set_message("Select the account that you intend to use for this step.")
+            return
+        target_device = self._offer_ready_device or self._catalog_device
         if step >= 2 and (
-                not self._offer_ready_device
+                not target_device
                 or not self._connection_state
                 or self._connection_state.state != "connected"
-                or self._offer_ready_device not in self._connection_state.devices):
+                or target_device not in self._connection_state.devices):
             self._offer_check_ready = False
             self._set_status("Android device changed")
             self._set_message("Reconnect the device checked in Step 1 and run Check Device & Offers again. No checkout started.")
@@ -1449,6 +1485,7 @@ class GoogleAITUI(App[None]):
         self._save_history(self._history_account, step, "started")
         self._checked_device = None
         if step <= 1:
+            self._catalog_device = None
             self._offer_report = None
             self._environment_checked = False
             self._set_workflow(0, "pending")
@@ -1465,6 +1502,7 @@ class GoogleAITUI(App[None]):
         self._cancel_requested = False
         self._exit_after_step = False
         self._last_outcome = None
+        self._manual_reply = None
         self._verified_account = None
         self._last_output.clear()
         self._run_output.clear()
@@ -1533,8 +1571,7 @@ class GoogleAITUI(App[None]):
         child_env["EPLUS_TUI"] = "1"
         if self._cancel_requested:
             return -1
-        if os.name == "nt" and self.current_step == 1:
-            # Step 1 runs Python directly, so the PowerShell preflight never sets ADB_PATH.
+        if os.name == "nt" and (self.current_step == 1 or "--expected-device" in command):
             adb = locate_adb()
             if adb:
                 child_env["ADB_PATH"] = adb
@@ -1592,8 +1629,15 @@ class GoogleAITUI(App[None]):
             started = time.time()
             command = command_for_step(
                 step, self.repo, account=self._selected_account or self._offer_ready_account,
-                device=self._offer_ready_device if step >= 2 else None)
-            if self.linux_mode or "--catalog-only" in command:
+                device=(self._offer_ready_device or self._catalog_device) if step >= 2 else None)
+            windows_paid = step >= 2 and sys.platform == "win32"
+            if windows_paid and "--expected-device" not in command:
+                self.call_from_thread(
+                    self._finished, step,
+                    Outcome("account_unverified", "Choose a Play account and device",
+                            "Select the intended account and check the Android device before checkout."), None)
+                return
+            if self.linux_mode or "--catalog-only" in command or windows_paid:
                 # The bridge and Windows catalog publish an invocation-local result.
                 with TemporaryDirectory(prefix="eplus-dashboard-") as directory:
                     result_file = Path(directory) / "result.json"
@@ -1602,7 +1646,8 @@ class GoogleAITUI(App[None]):
                     if return_code == 0 and step > 0 and not self._cancel_requested:
                         try:
                             data = json.loads(result_file.read_text(encoding="utf-8"))
-                            if isinstance(data, dict) and isinstance(data.get("status"), str):
+                            if (isinstance(data, dict) and isinstance(data.get("status"), str)
+                                    and (not windows_paid or data.get("stage") == STAGES[step].offer)):
                                 report = data
                         except (OSError, ValueError):
                             pass
@@ -1659,6 +1704,20 @@ class GoogleAITUI(App[None]):
     def _received(self, line: str) -> None:
         if not line:
             return
+        if line.strip() == "EPLUS_PLAN_A_REVIEW":
+            if self.busy and self.current_step in (2, 3, 4):
+                self._manual_reply = "y\n"
+                if self._stop_after_step:
+                    self._reply_to_child("n\n")
+                else:
+                    button = self.query_one("#manual", Button)
+                    button.label = "Check subscription"
+                    button.display = True
+                    button.disabled = False
+                    self._set_status("Review the Google Play checkout")
+                    self._set_message("Review the account, charges and renewal in Google Play. "
+                                      "After completing the change, click Check subscription.")
+            return
         if line.strip() == "EPLUS_STAGE_DONE:0":
             if self.busy:
                 self._environment_checked = True
@@ -1700,7 +1759,9 @@ class GoogleAITUI(App[None]):
         if self.debug_visible:
             self.query_one("#debug_log", RichLog).write(visible_line, scroll_end=True)
         if re.search(r"Action required:|Press Enter to continue", line, re.I):
+            self._manual_reply = "\n"
             btn = self.query_one("#manual", Button)
+            btn.label = "Completed"
             btn.display = True
             btn.disabled = False
             self._set_message("Complete the requested action on Android, then click Completed.")
@@ -1755,6 +1816,7 @@ class GoogleAITUI(App[None]):
     def _finished(self, step: int, outcome: Outcome, report: dict | None) -> None:
         catalog_only = step == 1 and (report or {}).get("account_binding_verified") is False
         self.busy = False
+        self._manual_reply = None
         self.query_one("#reload", Button).disabled = False
         self.query_one("#run", Button).remove_class("checking")
         self.query_one("#refresh_offers", Button).disabled = False
@@ -1773,6 +1835,11 @@ class GoogleAITUI(App[None]):
             detected = str((report or {}).get("detected_play_account") or "").strip().lower()
             verified = (self._verified_account or "").strip().lower()
             offers = (report or {}).get("offers")
+            if (sys.platform == "win32" and catalog_only and outcome.code == "listed"
+                    and isinstance(offers, list) and offers and self._checked_device):
+                self._catalog_device = self._checked_device
+                if not self._connection_state or self._catalog_device not in self._connection_state.devices:
+                    self._connection_state = ConnectionStatus("connected", (self._catalog_device,))
             if self.linux_mode:
                 # Linux publishes no raw email or device serial in its result.
                 # The private report binding is checked against the later poll.
@@ -1854,7 +1921,7 @@ class GoogleAITUI(App[None]):
         self._set_status(outcome.title)
         instruction = outcome.instruction
         if catalog_only and outcome.code == "listed":
-            instruction += " The Plan A catalog has loaded. Paid steps require a verified Play account."
+            instruction += " You can choose a Plan A step. The Play account is checked before checkout."
         elif step == 1 and outcome.code == "listed" and not self._offer_check_ready:
             instruction += (" Verify the active Play account and run the check again "
                             "before starting a paid step. A selected Android account "
@@ -1901,7 +1968,7 @@ class GoogleAITUI(App[None]):
             else:
                 self.push_screen(SetupNotice(outcome.title, outcome.instruction))
             return
-        if outcome.code == "checkout_requested":
+        if outcome.code in ("checkout_requested", "plan_a_review"):
             self.notify("Review the actual subscription in Google Play.", severity="warning")
         elif outcome.code not in ("listed", "environment_ok", "cancelled"):
             self.notify("Step stopped; check Google Play charges and subscription status "

@@ -7,10 +7,14 @@ Step 2 (add-ultra) has been removed and replaced by ePlus direct-ultra.
 
 import argparse
 import json
+import os
+import re
 import sys
+import tempfile
 import threading
 import time
 from pathlib import Path
+from uuid import uuid4
 
 STAGE_INITIAL = "initial"
 STAGE_ADD_ULTRA = "add-ultra"
@@ -27,6 +31,8 @@ DEFAULT_BILLING_MODULE = "/data/local/tmp/module_910.apk"
 DEFAULT_BILLING_MODULE_SOURCE = str(
     Path(__file__).resolve().parent / "modules" / "module_910.apk"
 )
+PLAY_ACCOUNT = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+ADB_SERIAL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,89}")
 
 
 class OfferSelectionError(ValueError):
@@ -518,26 +524,34 @@ def library_row_to_purchase(raw):
     }
 
 
-def query_library_purchases(device):
-    """直接读取 Play library.db，避开 Frida Purchase 回调的类加载/超时问题。"""
-    remote = "/data/local/tmp/plan_a_library_live.db"
-    local = Path("multiline-ultra-report/library-live.db")
-    local.parent.mkdir(parents=True, exist_ok=True)
-    device.sh(
-        "shell",
-        "cp /data/data/com.android.vending/databases/library.db %s 2>/dev/null; chmod 666 %s" % (
-            remote, remote,
-        ),
-    )
-    device.sh("pull", remote, str(local), check=True)
+def query_library_purchases(device, expected_account=""):
+    """Read Play ownership records without retaining the database copy."""
     import sqlite3
-    con = sqlite3.connect(str(local))
+
+    remote = f"/data/local/tmp/eplus-plan-a-{uuid4().hex}.db"
     try:
-        raw_rows = con.execute(
-            "select inapp_purchase_data from ownership where doc_id like '%g1.%'"
-        ).fetchall()
+        device.sh("shell", f"umask 077; cp /data/data/com.android.vending/databases/library.db {remote}",
+                  check=True)
+        with tempfile.TemporaryDirectory(prefix="eplus-plan-a-play-") as directory:
+            local = Path(directory) / "library.db"
+            device.sh("pull", remote, str(local), check=True)
+            con = sqlite3.connect(str(local))
+            try:
+                query = "select inapp_purchase_data from ownership where doc_id like ?"
+                params = ("%g1.%",)
+                if expected_account:
+                    query += " and lower(account) = ?"
+                    params += (expected_account.lower(),)
+                raw_rows = con.execute(query, params).fetchall()
+            finally:
+                con.close()
+    except (OSError, RuntimeError, sqlite3.Error):
+        raise StateError("Could not read Plan A subscription records from Google Play.") from None
     finally:
-        con.close()
+        try:
+            device.sh("shell", "rm", "-f", remote, timeout=10)
+        except (OSError, RuntimeError):
+            pass
     rows = [library_row_to_purchase(raw) for (raw,) in raw_rows]
     return [row for row in rows if row]
 
@@ -584,6 +598,9 @@ class StageController:
         previous_tokens = {
             row.get("purchaseToken") for row in self.bridge.verify() if row.get("purchaseToken")
         }
+        if (getattr(self.bridge, "expected_account", "") and message["oldToken"]
+                and message["oldToken"] not in previous_tokens):
+            raise StateError("The previous Plan A subscription was not found for the selected Play account.")
         previous_tokens.add(message["oldToken"])
         launched = self.bridge.launch(message)
         if launched.get("code") != 0:
@@ -627,7 +644,8 @@ def ensure_billing_module(device_module, remote_path, local_source):
 
 class FridaBridge:
     def __init__(self, timeout=90, frida_port=27042, billing_module=DEFAULT_BILLING_MODULE,
-                 billing_module_source=DEFAULT_BILLING_MODULE_SOURCE):
+                 billing_module_source=DEFAULT_BILLING_MODULE_SOURCE,
+                 expected_account="", expected_device=""):
         self.timeout = timeout
         self.frida_port = frida_port
         self.billing_module = billing_module
@@ -637,12 +655,16 @@ class FridaBridge:
         self.session = None
         self.script = None
         self.device = None
+        self.expected_account = expected_account
+        self.expected_device = expected_device
 
     def __enter__(self):
         import frida
         import plan_a_device as device
 
         self.device = device
+        if self.expected_account or self.expected_device:
+            return self._open_verified_device()
         device.ADB = device.find_adb()
         device.pick_device()
         device.ensure_root()
@@ -663,6 +685,50 @@ class FridaBridge:
         except Exception:
             device.stop_frida_server()
             raise
+
+    def _open_verified_device(self):
+        import ultra0
+        from device_diagnostics import locate_adb
+        from device_selector import online_serials
+
+        if not PLAY_ACCOUNT.fullmatch(self.expected_account) or not ADB_SERIAL.fullmatch(self.expected_device):
+            raise StateError("A selected Google Play account and Android device are required.")
+        adb = locate_adb()
+        if not adb:
+            print("EPLUS_ISSUE:adb_missing", flush=True)
+            raise StateError("ADB is unavailable.")
+        if self.expected_device not in online_serials(adb):
+            print("EPLUS_ISSUE:device_mismatch", flush=True)
+            raise StateError("The selected Android device is no longer connected.")
+        ultra0.ADB = self.device.ADB = adb
+        ultra0.SERIAL = self.device.SERIAL = self.expected_device
+        ultra0.ensure_root()
+        print("Checking the active Google Play account.", flush=True)
+        try:
+            active = ultra0.current_play_account()
+        except ultra0.UICaptureError:
+            print("EPLUS_ISSUE:ui_capture_failed", flush=True)
+            raise StateError("Could not read the active Google Play account.") from None
+        if not active:
+            print("EPLUS_ISSUE:account_unverified", flush=True)
+            raise StateError("Could not verify the active Google Play account.")
+        if active.casefold() != self.expected_account.casefold():
+            print("EPLUS_ISSUE:account_mismatch", flush=True)
+            raise StateError("Play Store is using a different account than the one selected.")
+        ultra0.ensure_frida_server()
+        ultra0.ensure_module_apk(self.billing_module_source, self.billing_module)
+        pid = ultra0.launch_app()
+        if not pid:
+            print("EPLUS_ISSUE:app_not_started", flush=True)
+            raise StateError("Google One did not start.")
+        target = ultra0.get_target_frida_device(pid, self.expected_device)
+        self.session = target.attach(pid)
+        try:
+            self._load_script()
+        except Exception:
+            self.__exit__(None, None, None)
+            raise
+        return self
 
     def _load_script(self, *, catalog_only=False):
         source = FRIDA_JS.replace(DEFAULT_BILLING_MODULE, self.billing_module)
@@ -702,7 +768,7 @@ class FridaBridge:
                 self.session.detach()
             except Exception:
                 pass
-        if self.device:
+        if self.device and not self.expected_device:
             try:
                 self.device.stop_frida_server()
             except Exception:
@@ -756,7 +822,7 @@ class FridaBridge:
     def verify(self):
         if not self.device:
             raise StateError("设备连接尚未建立")
-        return query_library_purchases(self.device)
+        return query_library_purchases(self.device, self.expected_account)
 
 
 def print_offers(rows):
@@ -791,6 +857,8 @@ def manual_confirm(message):
     else:
         raise StateError("未知确认阶段：%s" % message["stage"])
     print("脚本不会点击订阅。完成购买且结果正确后，输入 y 回查；其他输入均停止。")
+    if os.environ.get("EPLUS_TUI") == "1":
+        print("EPLUS_PLAN_A_REVIEW", flush=True)
     try:
         return input("确认回查？[y/N] ").strip().lower() in ("y", "yes")
     except EOFError:
@@ -804,13 +872,21 @@ def parse_args(argv=None):
     parser.add_argument("--stage", default=STAGE_INSPECT,
                         choices=[STAGE_INSPECT, STAGE_INITIAL, STAGE_ADD_ULTRA, STAGE_STRIP_BASE, STAGE_AUTO])
     parser.add_argument("--state", default=DEFAULT_STATE_PATH, help="本地订单状态 JSON")
+    parser.add_argument("--expected-account", default="", help="Require this active Google Play account")
+    parser.add_argument("--expected-device", default="", help="Require this exact ADB transport")
+    parser.add_argument("--result-file", type=Path, help="Write the result of this dashboard invocation")
     parser.add_argument("--timeout", type=int, default=90, help="每个 Frida 事件的等待秒数")
     parser.add_argument("--frida-port", type=int, default=27042, help="本机转发后的 Frida 端口")
     parser.add_argument("--billing-module", default=DEFAULT_BILLING_MODULE,
                         help="设备上的 Billing 9.1.0 模块路径")
     parser.add_argument("--billing-module-source", default=DEFAULT_BILLING_MODULE_SOURCE,
                         help="本地 Billing 9.1.0 APK")
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    guarded = (args.result_file is not None or args.expected_account or args.expected_device
+               or (os.environ.get("EPLUS_TUI") == "1" and sys.platform == "win32" and args.stage != STAGE_INSPECT))
+    if guarded and (not PLAY_ACCOUNT.fullmatch(args.expected_account) or not ADB_SERIAL.fullmatch(args.expected_device)):
+        parser.error("Select a Play Store account and Android device before a paid dashboard step.")
+    return args
 
 
 def configure_console():
@@ -822,8 +898,13 @@ def configure_console():
 
 
 
-def write_tui_report(state_path: Path, stage: str, status: str, message: str = "", email: str = "") -> None:
+def write_tui_report(state_path: Path, stage: str, status: str, message: str = "", email: str = "",
+                     result_file=None) -> None:
     """Write a minimal report that the ePlus TUI can read after the step finishes."""
+    if result_file is not None:
+        with result_file.open("x", encoding="utf-8") as output:
+            json.dump({"status": status, "stage": stage}, output)
+        return
     report_dir = state_path.parent
     report_dir.mkdir(parents=True, exist_ok=True)
     data = {
@@ -847,23 +928,19 @@ def main(argv=None):
     args = parse_args(argv)
     store = StateStore(args.state)
     # Derive a display email from the state filename when possible
-    email = ""
-    try:
-        stem = Path(args.state).stem
-        if stem and stem != "plan-a-state":
-            email = stem.replace("_", "@", 1).replace("_", ".")
-    except Exception:
-        pass
+    stem = Path(args.state).stem
+    email = args.expected_account or (stem.replace("_", "@", 1).replace("_", ".") if stem != "plan-a-state" else "")
     try:
         with FridaBridge(timeout=args.timeout, frida_port=args.frida_port,
                          billing_module=args.billing_module,
-                         billing_module_source=args.billing_module_source) as bridge:
+                         billing_module_source=args.billing_module_source,
+                         expected_account=args.expected_account, expected_device=args.expected_device) as bridge:
             if args.stage == STAGE_INSPECT:
                 print("=== ProductDetails / Offers ===")
                 print_offers(bridge.query(products_for_query(STAGE_INSPECT)))
                 print("\n=== Purchases ===")
                 print_purchases(bridge.verify())
-                write_tui_report(Path(args.state), args.stage, "listed", "Offers listed", email)
+                write_tui_report(Path(args.state), args.stage, "listed", "Offers listed", email, args.result_file)
                 return 0
             controller = StageController(
                 bridge, store, manual_confirm, verify_retries=6, retry_delay=5,
@@ -872,21 +949,22 @@ def main(argv=None):
                 controller.run_auto()
             else:
                 controller.run(args.stage)
-            print("本阶段已回查并保存。状态文件：%s" % store.path.resolve())
-            write_tui_report(Path(args.state), args.stage, "checkout_requested",
-                             "Stage finished and verified by library.db", email)
+            print("Plan A state saved.")
+            status = "plan_a_review" if args.result_file else "checkout_requested"
+            write_tui_report(Path(args.state), args.stage, status,
+                             "Review the result in Google Play", email, args.result_file)
             return 0
     except UserAborted as exc:
         print("已停止：%s" % exc)
-        write_tui_report(Path(args.state), args.stage, "user_aborted", str(exc), email)
+        write_tui_report(Path(args.state), args.stage, "user_aborted", str(exc), email, args.result_file)
         return 2
     except (OfferSelectionError, StateError, RuntimeError) as exc:
         print("错误：%s" % exc)
-        write_tui_report(Path(args.state), args.stage, "error", str(exc), email)
+        write_tui_report(Path(args.state), args.stage, "error", str(exc), email, args.result_file)
         return 1
     except KeyboardInterrupt:
         print("用户中断。")
-        write_tui_report(Path(args.state), args.stage, "interrupted", "User interrupted", email)
+        write_tui_report(Path(args.state), args.stage, "interrupted", "User interrupted", email, args.result_file)
         return 130
 
 

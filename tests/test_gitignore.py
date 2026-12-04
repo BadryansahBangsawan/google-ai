@@ -20,7 +20,7 @@ class GitignoreTests(unittest.TestCase):
         paths = (
             "accounts.txt", "accounts-work.csv", "accounts-backup.json",
             ".env", ".env.local", "secret.pem", "temp.token",
-            "ultra0-report/current.json", "platform-tools/adb.exe",
+            "ultra0-report/current.json", "multiline-ultra-report/account-fixture.json", "platform-tools/adb.exe",
             "reports/summary.json", "logs/adb.log", ".venv/Scripts/python.exe",
             "__pycache__/ultra0.pyc", "screenshots/playstore.png",
             "debug.trace", "module.apk",

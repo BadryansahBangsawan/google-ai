@@ -38,6 +38,12 @@ class CoreTests(unittest.TestCase):
         self.assertIn("payment history", result.instruction)
         self.assertIsNone(cli_issue_outcome(["EPLUS_ISSUE:checkout_requested"], 2))
 
+    def test_plan_a_only_offers_next_for_a_successful_matching_stage(self):
+        report = {"status": "plan_a_review", "stage": "initial"}
+        self.assertTrue(outcome_for_stage(2, 0, report).can_review)
+        self.assertFalse(outcome_for_stage(3, 0, report).can_review)
+        self.assertFalse(outcome_for_stage(2, 1, report).can_review)
+
     def test_cli_error_rejects_untrusted_text(self):
         self.assertIsNone(cli_issue_outcome(["EPLUS_ISSUE:app_missing private@example.com"], 1))
         self.assertEqual(cli_issue_outcome(["EPLUS_ISSUE:unknown"], 1).title,
@@ -215,10 +221,11 @@ class CoreTests(unittest.TestCase):
     def test_windows_paid_command_pins_verified_serial(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
-            (root / "run-all.ps1").write_text("# test", encoding="utf-8")
-            command = command_for_step(3, root, shell="pwsh",
-                                       account="alice@example.com", device="device-a")
-            self.assertEqual(command[-4:], ["-Email", "alice@example.com", "-Serial", "device-a"])
+            with patch("tui_core.sys.platform", "win32"):
+                command = command_for_step(3, root, account="alice@example.com", device="device-a")
+            self.assertEqual(command[1:8], [str(root / "multiline_ultra.py"), "--stage", "add-ultra",
+                                           "--expected-account", "alice@example.com", "--expected-device", "device-a"])
+            self.assertNotIn("alice", Path(command[-1]).name)
             self.assertNotIn("-Force", command)
 
     def test_missing_offer_script_fails_closed(self):
@@ -388,8 +395,8 @@ class AccountCommandTests(unittest.TestCase):
             (root / "ultra0.py").touch()
             with patch("tui_core.sys.platform", "win32"):
                 cmd = command_for_step(3, root, shell="powershell.exe",
-                                       account="selected@example.com")
-                self.assertEqual(cmd[-2:], ["-Email", "selected@example.com"])
+                                       account="selected@example.com", device="fixture-device")
+                self.assertEqual(cmd[cmd.index("--expected-account") + 1], "selected@example.com")
                 check = command_for_step(1, root, shell="powershell.exe",
                                           account="selected@example.com")
                 self.assertNotIn("-Email", check)

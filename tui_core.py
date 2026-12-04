@@ -9,6 +9,7 @@ from pathlib import Path
 import importlib.metadata
 import json
 import re
+import hashlib
 import shutil
 import sys
 import time
@@ -354,6 +355,10 @@ def command_for_step(step: int, repo: Path, shell: str | None = None,
     if step in stage_map:
         stage = stage_map[step]
         cmd = [sys.executable, str(repo / "multiline_ultra.py"), "--stage", stage]
+        if sys.platform == "win32" and account and device:
+            digest = hashlib.sha256(account.strip().lower().encode("utf-8")).hexdigest()
+            state = repo / "multiline-ultra-report" / f"account-{digest}.json"
+            return [*cmd, "--expected-account", account, "--expected-device", device, "--state", str(state)]
         if account:
             safe = account.replace("@", "_").replace(".", "_")
             state = repo / "multiline-ultra-report" / f"{safe}.json"
@@ -454,6 +459,10 @@ def outcome_for_stage(step: int, exit_code: int, report: dict | None) -> Outcome
         return Outcome("missing_report", "Could not verify the result",
                        "A fresh result report was not found. Do not proceed to another paid step.")
     status = str(report.get("status", "unknown"))
+    if step >= 2 and status == "plan_a_review" and report.get("stage") == STAGES[step].offer:
+        return Outcome("plan_a_review", "Review the change in Google Play",
+                       "Verify the actual subscription, charges and renewal date before continuing.",
+                       can_review=True)
     sheet = report.get("sheet")
     reason = str(sheet.get("reason", "")) if isinstance(sheet, dict) else ""
     # A report may have a contradictory checkout_requested status but an

@@ -233,17 +233,16 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                 self.assertIsInstance(app.screen, SetupNotice)
                 self.assertTrue(app._offer_check_ready)
 
-    async def test_unverified_catalog_shows_results_without_unlocking_paid_steps(self):
+    async def test_unverified_catalog_allows_selection_but_requires_account_and_approval(self):
         from tempfile import TemporaryDirectory
         from device_diagnostics import ConnectionStatus
-        from tui import GoogleAITUI, SetupNotice
+        from textual.widgets import Button, Select
+        from tui import Approval, GoogleAITUI, SetupNotice
         from tui_core import Outcome
 
         with TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory))
             async with app.run_test(size=(90, 20)) as pilot:
-                app._verified_account = "previous@example.test"
-                app._selected_account = "previous@example.test"
                 app._checked_device = "fixture-device"
                 app._connection_state = ConnectionStatus("connected", ("fixture-device",))
                 report = {
@@ -251,12 +250,33 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                     "offers": [{"product": "g1.30gb", "id": "", "base_plan": "monthly",
                                 "micros": "1000000", "period": "P1M"}],
                 }
-                app._finished(1, Outcome("listed", "Offers loaded", "Review"), report)
+                with patch("tui.sys.platform", "win32"):
+                    app._finished(1, Outcome("listed", "Offers loaded", "Review"), report)
                 await pilot.pause()
                 self.assertIsInstance(app.screen, SetupNotice)
-                self.assertIn("catalog has loaded", app.screen.instruction)
+                self.assertIn("You can choose a Plan A step", app.screen.instruction)
                 self.assertFalse(app._offer_check_ready)
                 self.assertIsNone(app._offer_ready_account)
+                app.screen.dismiss(None)
+                await pilot.pause()
+
+                with patch.object(app, "choose_account_pressed") as choose, \
+                     patch.object(app, "run_stage") as run:
+                    for step in (2, 3, 4):
+                        app.query_one("#step", Select).value = step
+                        app._update_run_mode()
+                        self.assertFalse(app.query_one("#run", Button).disabled)
+                    app._confirm_stage(2, False)
+                    choose.assert_called_once()
+                    run.assert_not_called()
+                    app._account_chosen("selected@example.test")
+                    app._confirm_stage(2, False)
+                    await pilot.pause()
+                    self.assertIsInstance(app.screen, Approval)
+                    run.assert_not_called()
+                    app.screen.dismiss(True)
+                    await pilot.pause()
+                    run.assert_called_once_with(2)
 
     async def test_primary_offers_never_add_a_checkout_stage(self):
         from tempfile import TemporaryDirectory

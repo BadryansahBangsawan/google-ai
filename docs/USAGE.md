@@ -15,10 +15,10 @@ While idle, the dashboard checks existing ADB connections roughly every five sec
 1. Click **Check Device & Offers** on the welcome screen. It invokes **Step 1 — Available offers**, intended to *list* offers rather than initiate checkout.
 2. Watch the top line of **Live Status** for the latest activity. The stage, elapsed time and result appear below it. **Show technical details** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
 3. Check the account and offer information on the Android screen. A listed offer is **not** a guarantee of eligibility or a successful subscription.
-4. In the **Plan A** dashboard, review monthly plans for 30 GB, Gmail add-on and Ultra. Step 1 runs one read-only query. A paid stage requires separate approval after the Play account has been verified.
+4. In the Windows **Plan A** dashboard, review monthly plans for 30 GB, Gmail add-on and Ultra. After loading the catalog, select Steps 2–4 as needed. Use **Choose account** to select the intended Play profile. Each paid stage asks for approval and checks the active Play account and device before opening checkout.
 5. Expand **Choose another step** only when you deliberately need to select a different stage.
 
-Steps 2–5 stay locked until a fresh offer check returns offers and verifies the Play account. A new check or failed paid stage locks them again. The engine rechecks the device, account and chosen offer before a paid action; the earlier check does not guarantee eligibility or connectivity.
+For Windows Plan A, the catalog lets you choose a paid step, and the account check happens when you run it. After you confirm a change in Google Play, use **Check subscription** to check the result. The earlier catalog does not establish eligibility or confirm any charge.
 
 **Important distinction:** Step 1 does not initiate a purchase, but underlying environment preflight can still install or repair ADB/Frida and change emulator/network settings. **Step 0 — Environment** is a setup/diagnostics stage, not a purchase-free guarantee of zero local side effects.
 

@@ -23,6 +23,51 @@ def mock_dev(device_id, name="com.google.android.apps.subscriptions.red"):
 
 
 class OriginalFlowGuardrails(unittest.TestCase):
+    def test_plan_a_paid_preflight_blocks_wrong_account_and_disconnected_device(self):
+        import ultra0
+        from multiline_ultra import FridaBridge, StateError
+
+        cases = (
+            ([], "", "no longer connected"),
+            (["fixture-device"], "another@example.com", "different account"),
+            (["fixture-device"], "", "Could not verify"),
+        )
+        for devices, active, error in cases:
+            with self.subTest(error=error), \
+                 patch("device_diagnostics.locate_adb", return_value="fixture-adb"), \
+                 patch("device_selector.online_serials", return_value=devices), \
+                 patch.object(ultra0, "ADB"), patch.object(ultra0, "SERIAL"), \
+                 patch.object(ultra0, "ensure_root"), \
+                 patch.object(ultra0, "current_play_account", return_value=active), \
+                 patch.object(ultra0, "launch_app") as launch, \
+                 patch.object(ultra0, "ensure_frida_server") as frida:
+                bridge = FridaBridge(expected_account="selected@example.com", expected_device="fixture-device")
+                bridge.device = MagicMock()
+                with self.assertRaisesRegex(StateError, error):
+                    bridge._open_verified_device()
+                launch.assert_not_called()
+                frida.assert_not_called()
+
+    def test_plan_a_paid_preflight_attaches_to_the_verified_transport(self):
+        import ultra0
+        from multiline_ultra import FridaBridge
+
+        with patch("device_diagnostics.locate_adb", return_value="fixture-adb"), \
+             patch("device_selector.online_serials", return_value=["other-device", "fixture-device"]), \
+             patch.object(ultra0, "ADB"), patch.object(ultra0, "SERIAL"), \
+             patch.object(ultra0, "ensure_root"), \
+             patch.object(ultra0, "current_play_account", return_value="selected@example.com"), \
+             patch.object(ultra0, "ensure_module_apk"), \
+             patch.object(ultra0, "ensure_frida_server"), \
+             patch.object(ultra0, "launch_app", return_value=123), \
+             patch.object(ultra0, "get_target_frida_device") as target:
+            bridge = FridaBridge(expected_account="selected@example.com", expected_device="fixture-device")
+            bridge.device = MagicMock()
+            with patch.object(bridge, "_load_script"):
+                self.assertIs(bridge._open_verified_device(), bridge)
+            target.assert_called_once_with(123, "fixture-device")
+            target.return_value.attach.assert_called_once_with(123)
+
     def test_catalog_main_reports_plans_without_account_lookup_or_checkout(self):
         from multiline_ultra import DEFAULT_BILLING_MODULE_SOURCE, FridaBridge
 

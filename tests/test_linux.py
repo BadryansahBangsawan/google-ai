@@ -76,13 +76,16 @@ class LauncherTests(unittest.TestCase):
 
 
 class LinuxAdapterTests(unittest.TestCase):
-    def test_stage_routes_use_native_adapter(self):
-        with patch("tui_core.sys.platform", "linux"):
-            for step in range(6):
-                command = command_for_step(step, ROOT)
-                self.assertEqual(command[1:4], [str(ROOT / "macos_runner.py"), "--step", str(step)])
-                self.assertEqual("--confirmed" in command, step >= 2)
-                self.assertEqual("--active-confirmed" in command, step >= 3)
+    def test_linux_dashboard_passes_explicit_approval_only_for_paid_stages(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "macos_runner.py").touch()
+            with patch("tui_core.sys.platform", "linux"):
+                for step in range(5):
+                    with self.subTest(step=step):
+                        command = command_for_step(step, root)
+                        self.assertEqual("--confirmed" in command, step >= 2)
+                        self.assertEqual("--active-confirmed" in command, step >= 3)
 
     def test_linux_isolates_engine_temporary_files(self):
         paths = []

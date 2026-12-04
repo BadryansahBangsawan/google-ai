@@ -15,6 +15,8 @@
 
 ![Interfaz de ePlus AI Toolkit](../../images/terminal-ui-overview.png)
 
+*Interfaz actual; el contenido histórico de abajo puede estar desactualizado. Consulta el README vigente enlazado arriba.*
+
 > [!CAUTION]
 > **Proyecto no oficial; pueden producirse cargos reales.** Los **pasos 2–5** pueden abrir un proceso de pago real de Google Play y pulsar **Subscribe** automáticamente. Encontrar una oferta, ver un precio inicial de cero o recibir un mensaje de envío del pago **no demuestra** que la cuenta cumpla los requisitos, que la suscripción sea gratuita, que esté activa ni que se haya ampliado. Antes de cada pago, comprueba en Google Play la cuenta, el importe de hoy, el precio de renovación y la siguiente fecha de cobro. Detener el programa no deshace una transacción enviada.
 

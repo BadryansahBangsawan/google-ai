@@ -1162,7 +1162,8 @@ class GoogleAITUI(App[None]):
             hint = ("Offer browsing is optional. Each paid run checks the device, "
                     "Play account and offer before checkout.")
         if step == 3 and mode != "all":
-            hint += " Step 3 also checks the existing 30 GB + Gmail Add-on bundle."
+            hint = ("Step 3 checks the existing 30 GB + Gmail Add-on bundle.\n"
+                    "Offer browsing is optional. Device, Play account and offer checked before checkout.")
         self.query_one("#mode_hint", Static).update(hint)
 
     def action_toggle_advanced(self) -> None:

@@ -4,7 +4,8 @@ import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
 
-from pro_trials import PRO_PRODUCT, main, render_pro_trials
+from pro_trials import PRO_PRODUCT, main, render_pro_trials, open_official_page
+from types import SimpleNamespace
 
 
 def phase(price, period="P1Y"):
@@ -51,6 +52,38 @@ class ProTrialTests(unittest.TestCase):
                 self.assertEqual(main(["--serial", "emulator-5554"]), 0)
             scan.assert_called_once_with("emulator-5554", [PRO_PRODUCT])
             self.assertIn("No checkout", output.getvalue())
+
+
+class ProOfficialNavigationTests(unittest.TestCase):
+    @patch("pro_trials.subprocess.run")
+    @patch("pro_trials.online_serials", return_value=["emulator-5554", "emulator-5556"])
+    @patch("pro_trials.locate_adb", return_value="adb")
+    def test_fixed_destination_and_exact_device(self, locate, devices, run):
+        run.return_value = SimpleNamespace(returncode=0, stdout="Status: ok\n")
+        for action, url in (
+            ("enroll", "https://one.google.com/"),
+            ("subscriptions", "https://play.google.com/store/account/subscriptions"),
+        ):
+            self.assertEqual(open_official_page("emulator-5554", action), "opened")
+            self.assertEqual(run.call_args.args[0], [
+                "adb", "-s", "emulator-5554", "shell", "am", "start", "-W",
+                "-a", "android.intent.action.VIEW", "-d", url])
+        self.assertEqual(run.call_count, 2)
+
+    @patch("pro_trials.subprocess.run")
+    @patch("pro_trials.online_serials", return_value=["emulator-5556"])
+    @patch("pro_trials.locate_adb", return_value="adb")
+    def test_wrong_device_and_arbitrary_destination_rejected(self, locate, devices, run):
+        self.assertEqual(open_official_page("emulator-5554", "enroll"), "device_offline")
+        self.assertEqual(open_official_page("emulator-5556", "https://example.com"), "invalid_request")
+        self.assertEqual(open_official_page("bad serial", "enroll"), "invalid_request")
+        run.assert_not_called()
+
+    @patch("pro_trials.subprocess.run", return_value=SimpleNamespace(returncode=0, stdout="Error: unable to resolve Intent"))
+    @patch("pro_trials.online_serials", return_value=["emulator-5554"])
+    @patch("pro_trials.locate_adb", return_value="adb")
+    def test_failed_intent_is_not_reported_open(self, locate, devices, run):
+        self.assertEqual(open_official_page("emulator-5554", "enroll"), "launch_failed")
 
 
 if __name__ == "__main__":

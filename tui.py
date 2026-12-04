@@ -130,13 +130,13 @@ class SetupNotice(ModalScreen[None]):
 
 
 class ProTrialScreen(ModalScreen[None]):
-    """Independent read-only Pro view; never enters the Ultra stage dispatcher."""
+    """Pro discovery and official enrollment; independent of Ultra stages."""
     CSS = """
     ProTrialScreen { align: center middle; }
     #pro_card { width: 76; max-width: 94%; height: auto; max-height: 90%;
                 padding: 1 2; background: #15243a; border: round #6cdbf8; }
     #pro_scroll { height: auto; max-height: 1fr; }
-    #pro_scan, #pro_close { width: 100%; }
+    #pro_scan, #pro_enroll, #pro_verify, #pro_close { width: 100%; }
     """
 
     def __init__(self, repo: Path, serial: str) -> None:
@@ -145,7 +145,7 @@ class ProTrialScreen(ModalScreen[None]):
 
     def compose(self) -> ComposeResult:
         with Vertical(id="pro_card"):
-            yield Static("GOOGLE AI PRO - READ-ONLY", classes="section")
+            yield Static("GOOGLE AI PRO - TRIALS & SUBSCRIPTIONS", classes="section")
             with VerticalScroll(id="pro_scroll"):
                 yield Static(
                     "Inspect trial pricing metadata for the existing Pro product. "
@@ -155,15 +155,16 @@ class ProTrialScreen(ModalScreen[None]):
             yield Link("View official Google One offers", url="https://one.google.com/")
             yield Link("Manage Google Play subscriptions",
                        url="https://play.google.com/store/account/subscriptions")
-            yield Button("Scan Pro trial metadata", id="pro_scan", variant="primary")
+            yield Button("Scan Pro trial metadata", id="pro_scan")
+            yield Button("Review & subscribe on Android", id="pro_enroll", variant="primary")
+            yield Button("Verify subscription on Android", id="pro_verify")
             yield Button("Close", id="pro_close")
 
     @on(Button.Pressed, "#pro_scan")
     def scan_pressed(self) -> None:
         if self.query_one("#pro_scan", Button).disabled:
             return
-        self.query_one("#pro_scan", Button).disabled = True
-        self.query_one("#pro_close", Button).disabled = True
+        self.set_pro_busy(True)
         self.query_one("#pro_result", Static).update("Reading Pro pricing metadata...")
         self.scan_worker()
 
@@ -188,9 +189,61 @@ class ProTrialScreen(ModalScreen[None]):
         if not self.is_mounted:
             return
         self.query_one("#pro_result", Static).update(output)
-        self.query_one("#pro_scan", Button).disabled = False
-        self.query_one("#pro_close", Button).disabled = False
+        self.set_pro_busy(False)
         self.query_one("#pro_scroll").scroll_home(animate=False)
+
+    def set_pro_busy(self, busy: bool) -> None:
+        for control in ("#pro_scan", "#pro_enroll", "#pro_verify", "#pro_close"):
+            self.query_one(control, Button).disabled = busy
+
+    @on(Button.Pressed, "#pro_enroll")
+    def enroll_pressed(self) -> None:
+        if self.query_one("#pro_enroll", Button).disabled:
+            return
+        self.set_pro_busy(True)
+
+        def approved(value: bool | None) -> None:
+            if not self.is_mounted:
+                return
+            if value is True:
+                self.open_page_worker("enroll")
+            else:
+                self.set_pro_busy(False)
+
+        self.app.push_screen(Approval(
+            "Open official Google AI Pro offers",
+            "Google One will show the actual eligible offers. Confirm the active "
+            "Google account, initial amount, renewal price and date on Android. "
+            "Only you can submit the subscription in the official UI. "
+            "A zero-price scan result does not guarantee a free trial."
+        ), approved)
+
+    @on(Button.Pressed, "#pro_verify")
+    def verify_pressed(self) -> None:
+        if self.query_one("#pro_verify", Button).disabled:
+            return
+        self.set_pro_busy(True)
+        self.open_page_worker("subscriptions")
+
+    @work(thread=True, exclusive=True, group="pro-official-navigation")
+    def open_page_worker(self, action: str) -> None:
+        from pro_trials import open_official_page
+        status = open_official_page(self.serial, action)
+        messages = {
+            "missing_adb": "ADB is unavailable. Check the toolkit environment.",
+            "device_offline": "The selected Android device is no longer connected.",
+            "invalid_request": "The requested Android action is not available.",
+            "launch_failed": "Could not open the official page on Android. Open Google One or Google Play manually.",
+        }
+        if status == "opened":
+            output = ("Official Google One page opened on Android. Select an eligible offer "
+                      "and review the terms before subscribing. No purchase is confirmed."
+                      if action == "enroll" else
+                      "Official subscriptions page opened on Android. Check the account, "
+                      "active plan, renewal date and future charge. Activation remains unverified by the toolkit.")
+        else:
+            output = messages.get(status, messages["launch_failed"])
+        self.app.call_from_thread(self.scan_finished, output)
 
     @on(Button.Pressed, "#pro_close")
     def close_pro(self) -> None:

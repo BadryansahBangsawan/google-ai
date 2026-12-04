@@ -6,6 +6,11 @@ No checkout, purchase tokens, account switching or hidden SKU enumeration.
 from __future__ import annotations
 
 import argparse
+import re
+import subprocess
+
+from device_diagnostics import locate_adb
+from device_selector import online_serials
 
 from sku_check_core import render_result, sanitize_offers
 from sku_check_runner import check_skus
@@ -41,6 +46,40 @@ def render_pro_trials(result: dict | None) -> str:
                   "Periods are individual billing phases, not additive subscription months.",
                   "Check the actual offer and future charges in Google One or Google Play."])
     return "\n".join(lines)
+
+
+OFFICIAL_PAGES = {
+    "enroll": "https://one.google.com/",
+    "subscriptions": "https://play.google.com/store/account/subscriptions",
+}
+SERIAL_RE = re.compile(r"[A-Za-z0-9._:/-]{1,90}")
+
+
+def open_official_page(serial: str, action: str) -> str:
+    """Open a fixed official destination on the explicitly selected device.
+
+    This is an Android navigation action, not a billing request. The official
+    UI owns offer eligibility, account selection, purchase and cancellation.
+    """
+    if action not in OFFICIAL_PAGES or not isinstance(serial, str) or not SERIAL_RE.fullmatch(serial):
+        return "invalid_request"
+    try:
+        adb = locate_adb()
+        if not adb:
+            return "missing_adb"
+        if serial not in online_serials(adb):
+            return "device_offline"
+        result = subprocess.run(
+            [adb, "-s", serial, "shell", "am", "start", "-W", "-a",
+             "android.intent.action.VIEW", "-d", OFFICIAL_PAGES[action]],
+            capture_output=True, encoding="utf-8", errors="replace",
+            timeout=20, check=False,
+        )
+        if result.returncode == 0 and "Status: ok" in result.stdout.splitlines():
+            return "opened"
+    except (OSError, RuntimeError, subprocess.SubprocessError):
+        pass
+    return "launch_failed"
 
 
 def main(argv=None) -> int:

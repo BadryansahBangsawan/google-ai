@@ -406,8 +406,12 @@ class AccountCommandTests(unittest.TestCase):
             root = Path(directory)
             (root / "macos_runner.py").touch()
             with patch("tui_core.sys.platform", "darwin"):
-                cmd = command_for_step(3, root, account="selected@example.com")
-                self.assertEqual(cmd[-2:], ["--expected-account", "selected@example.com"])
+                cmd = command_for_step(3, root, account="selected@example.com", device="fixture-device")
+                self.assertEqual(cmd[cmd.index("--expected-account") + 1], "selected@example.com")
+                self.assertEqual(cmd[cmd.index("--expected-device") + 1], "fixture-device")
+                self.assertNotIn("selected", Path(cmd[-1]).name)
+                with self.assertRaises(ValueError):
+                    command_for_step(3, root, account="selected@example.com")
 
 
 class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
@@ -614,7 +618,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(app._offer_check_ready)
                 self.assertIsNone(app._offer_ready_account)
 
-    async def test_unlocking_step_two_also_unlocks_steps_three_through_four(self):
+    async def test_offer_browsing_does_not_gate_step_selection(self):
         from textual.widgets import Button, Select, Static
         from tui import GoogleAITUI
 
@@ -629,12 +633,14 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 app._update_run_mode()
                 await pilot.pause()
                 self.assertEqual(app.query_one("#step", Select).value, 3)
-                self.assertTrue(app.query_one("#run", Button).disabled)
+                self.assertFalse(app.query_one("#run", Button).disabled)
 
-                # The single successful read-only Step 1 check unlocks every
-                # fixed paid choices 2-4; Step 5+ require observed extra offers.
+                # Read-only results remain useful but are not a UI gate.
                 app._checked_device = "emulator-5554"
                 app._verified_account = "first@example.com"
+                app._selected_account = "first@example.com"
+                from device_diagnostics import ConnectionStatus
+                app._connection_state = ConnectionStatus("connected", ("emulator-5554",))
                 app._finished(1, Outcome("listed", "Offers listed", "Review first phase."), {
                     "status": "listed",
                     "detected_play_account": "first@example.com",
@@ -653,8 +659,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         app.query_one("#step", Select).value = step
                         await pilot.pause()
                         self.assertFalse(app.query_one("#run", Button).disabled)
-                        hint = "before checkout" if app.windows_mode else "unlocked"
-                        self.assertIn(hint, str(app.query_one("#mode_hint", Static).render()))
+                        self.assertIn("before checkout", str(app.query_one("#mode_hint", Static).render()))
 
                 # A paid stage may fail before its runner emits fresh account
                 # details. That uncertainty is not evidence of a changed
@@ -672,7 +677,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         await pilot.pause()
                         self.assertFalse(app.query_one("#run", Button).disabled)
 
-    async def test_native_identity_failure_relocks_every_paid_step(self):
+    async def test_native_identity_failure_clears_binding_without_hiding_steps(self):
         from textual.widgets import Button, Select
         from tui import GoogleAITUI
 
@@ -690,11 +695,11 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIsNone(app._offer_ready_account)
                 for step in (2, 3, 4):
                     app.query_one("#step", Select).value = step
-                    for _ in range(20):
-                        if app.query_one("#run", Button).disabled:
-                            break
-                        await pilot.pause(0.05)
-                    self.assertTrue(app.query_one("#run", Button).disabled)
+                    app._update_run_mode()
+                    self.assertFalse(app.query_one("#run", Button).disabled)
+                with patch.object(app, "run_stage") as run:
+                    app._start(3, False)
+                    run.assert_not_called()
 
     async def test_paid_retry_rejects_verified_device_replacement(self):
         from textual.widgets import Static
@@ -1102,9 +1107,8 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         await pilot.pause(0.05)
                     self.assertTrue(app.query_one("#step", Select).disabled)
                     run_button = app.query_one("#run", Button)
-                    self.assertEqual(str(run_button.label),
-                                     "Start Step 2" if app.windows_mode else "Step 1 check required")
-                    self.assertEqual(run_button.disabled, not app.windows_mode)
+                    self.assertEqual(str(run_button.label), "Start Step 2")
+                    self.assertFalse(run_button.disabled)
                 popen.assert_not_called()
 
     async def test_run_controls_use_wide_content_not_sidebar(self):
@@ -1521,7 +1525,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 await pilot.pause()
                 self.assertNotIsInstance(app.screen, ConnectionNotice)
 
-    async def test_native_paid_selection_without_fresh_check_offers_step_one_action(self):
+    async def test_native_paid_selection_does_not_require_offer_browsing(self):
         from tui import GoogleAITUI
         from textual.widgets import Button, Select
 
@@ -1530,12 +1534,9 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
             app.windows_mode = False
             async with app.run_test(size=(90, 20)) as pilot:
                 app.query_one("#step", Select).value = 2
-                for _ in range(20):
-                    if app.query_one("#refresh_offers", Button).display:
-                        break
-                    await pilot.pause(0.05)
-                self.assertTrue(app.query_one("#refresh_offers", Button).display)
-                self.assertTrue(app.query_one("#run", Button).disabled)
+                app._update_run_mode()
+                self.assertFalse(app.query_one("#refresh_offers", Button).display)
+                self.assertFalse(app.query_one("#run", Button).disabled)
                 with patch.object(app, "_confirm_stage") as confirm:
                     app.refresh_offers_pressed()
                 confirm.assert_called_once_with(1, False)
@@ -1821,44 +1822,42 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     await pilot.pause()
                     popen.assert_not_called()
 
-    async def test_native_paid_steps_blocked_until_fresh_verified_offer_check(self):
-        from textual.widgets import Button, Select
-        from tui import GoogleAITUI, Approval
-        from tui_core import Outcome
+    async def test_native_paid_steps_require_verified_identity_and_approval_not_catalogue(self):
+        from textual.widgets import Button
+        from tui import GoogleAITUI, Approval, SetupNotice
 
         with tempfile.TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory), selected_step=2)
             app.windows_mode = False
-            with patch.object(GoogleAITUI, "run_stage") as run:
+            with patch.object(app, "_poll_connection"), \
+                 patch.object(app, "_account_runtime_value", return_value=json.dumps({
+                     "status": "account_unverified",
+                 })) as lookup, patch.object(app, "run_stage") as run:
                 async with app.run_test(size=(110, 35)) as pilot:
                     app._update_run_mode()
-                    self.assertTrue(app.query_one("#run", Button).disabled)
-                    app.action_run_selected()
-                    app.query_one("#mode", Select).value = "all"
-                    app.selected_pressed()
-                    app.query_one("#mode", Select).value = "from"
-                    app.selected_pressed()
-                    app.sequence_pressed()
+                    self.assertFalse(app.query_one("#run", Button).disabled)
                     app._start(2, False)
                     self.assertFalse(app.busy)
-                    self.assertNotIsInstance(app.screen, Approval)
                     run.assert_not_called()
-                    app.query_one("#mode", Select).value = "single"
-
-                    app._received("Device emulator-5554")
-                    app._verified_account = "test@example.com"
-                    report = {"status": "listed", "offers": [{"id": "test"}],
-                              "detected_play_account": "test@example.com"}
-                    app._finished(1, Outcome("listed", "Offers loaded", "Review offers"), report)
-                    self.assertFalse(app.query_one("#run", Button).disabled)
-                    app._confirm_stage(2, False)
+                    app.action_run_selected()
+                    await app.workers.wait_for_complete()
+                    await pilot.pause()
+                    self.assertIsInstance(app.screen, SetupNotice)
+                    self.assertFalse(app._offer_check_ready)
+                    run.assert_not_called()
+                    lookup.return_value = json.dumps({
+                        "status": "ready", "account": "verified@example.test", "serial": "fixture-device",
+                    })
+                    app.screen.dismiss(False)
+                    await pilot.pause()
+                    app.action_run_selected()
+                    await app.workers.wait_for_complete()
                     await pilot.pause()
                     self.assertIsInstance(app.screen, Approval)
-                    await pilot.click("#cancel")
+                    run.assert_not_called()
+                    app.screen.dismiss(False)
                     await pilot.pause()
-                    app._finished(1, Outcome("tool_error", "Failed", "Retry"), None)
-                    self.assertTrue(app.query_one("#run", Button).disabled)
-                    self.assertFalse(app._offer_check_ready)
+                    run.assert_not_called()
 
     async def test_offer_check_without_verified_matching_account_stays_locked(self):
         from tui import GoogleAITUI

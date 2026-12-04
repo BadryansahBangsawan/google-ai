@@ -44,12 +44,12 @@ class StateError(RuntimeError):
 
 
 class StagePrerequisiteError(StateError):
-    def __init__(self, previous_stage):
-        self.issue = {
-            STAGE_INITIAL: "plan_a_initial_required",
-            STAGE_ADD_ULTRA: "plan_a_add_ultra_required",
-        }[previous_stage]
-        super().__init__(f"Plan A requires a verified result from {previous_stage}.")
+    def __init__(self, stage):
+        self.issue, bundle = {
+            STAGE_ADD_ULTRA: ("plan_a_initial_required", "30 GB + Gmail Add-on"),
+            STAGE_STRIP_BASE: ("plan_a_add_ultra_required", "30 GB + Ultra"),
+        }[stage]
+        super().__init__(f"Could not verify the existing {bundle} purchase for this change.")
 
 
 class UserAborted(RuntimeError):
@@ -577,16 +577,16 @@ def products_for_query(stage):
 
 def validate_stage_state(stage, state):
     prerequisites = {
-        STAGE_ADD_ULTRA: (STAGE_INITIAL, {BASE_SKU, GMAIL_SKU}),
-        STAGE_STRIP_BASE: (STAGE_ADD_ULTRA, {BASE_SKU, ULTRA_SKU}),
+        STAGE_ADD_ULTRA: ({BASE_SKU, GMAIL_SKU}, BASE_SKU),
+        STAGE_STRIP_BASE: ({BASE_SKU, ULTRA_SKU}, ULTRA_SKU),
     }
     if stage not in prerequisites:
         return
-    previous_stage, expected_products = prerequisites[stage]
-    if (state.get("last_stage") != previous_stage
-            or set(state.get("products") or []) != expected_products
-            or not state.get("latest_token")):
-        raise StagePrerequisiteError(previous_stage)
+    expected_products, retained_product = prerequisites[stage]
+    if (set(state.get("products") or []) != expected_products
+            or not state.get("latest_token")
+            or not (state.get("offer_tokens") or {}).get(retained_product)):
+        raise StagePrerequisiteError(stage)
 
 
 class StageController:
@@ -602,12 +602,15 @@ class StageController:
         validate_stage_state(stage, state)
         offers = self.bridge.query(products_for_query(stage))
         message = build_launch_message(stage, offers, state)
-        previous_tokens = {
-            row.get("purchaseToken") for row in self.bridge.verify() if row.get("purchaseToken")
-        }
-        if (getattr(self.bridge, "expected_account", "") and message["oldToken"]
-                and message["oldToken"] not in previous_tokens):
-            raise StateError("The previous Plan A subscription was not found for the selected Play account.")
+        purchases = self.bridge.verify()
+        previous_tokens = {row.get("purchaseToken") for row in purchases if row.get("purchaseToken")}
+        if message["oldToken"] and not any(
+            row.get("purchaseToken") == message["oldToken"]
+            and row.get("purchaseState") == 1
+            and set(row.get("products") or []) == set(state["products"])
+            for row in purchases
+        ):
+            raise StagePrerequisiteError(stage)
         previous_tokens.add(message["oldToken"])
         launched = self.bridge.launch(message)
         if launched.get("code") != 0:

@@ -52,16 +52,14 @@ class Outcome:
 
 MESSAGES = {
     "plan_a_initial_required": (
-        "Step 3 requires a verified Step 2",
-        "Check the same Play account for the 30 GB plan and Gmail Add-on. "
-        "If a purchase is active or pending, stop here. If neither is present, run Step 2 "
-        "and use Check subscription after completing it in Google Play.",
+        "Could not match the existing 30 GB + Gmail Add-on purchase",
+        "Check Google Play on the selected account for the bundle you want to change. "
+        "If it is already active or pending, do not buy it again.",
     ),
     "plan_a_add_ultra_required": (
-        "Step 4 requires a verified Step 3",
-        "Check the same Play account for the 30 GB plan and Ultra. "
-        "If a change is already active or pending, stop here. Otherwise, complete Step 3 "
-        "and use Check subscription before running Step 4.",
+        "Could not match the existing 30 GB + Ultra purchase",
+        "Check Google Play on the selected account for the bundle you want to change. "
+        "If a change is already active or pending, review it before retrying.",
     ),
     "checkout_account_mismatch": (
         "Checkout is using a different account",
@@ -358,7 +356,7 @@ def plan_a_step_three_warning(repo: Path, account: str) -> Outcome | None:
     except StagePrerequisiteError as error:
         return cli_issue_outcome([f"EPLUS_ISSUE:{error.issue}"], 3)
     except StateError:
-        return Outcome("plan_a_state_unreadable", "Could not read the Step 2 result",
+        return Outcome("plan_a_state_unreadable", "Could not read the saved purchase details",
                        "Check Google Play subscriptions and payment history on this account before retrying.")
     return None
 

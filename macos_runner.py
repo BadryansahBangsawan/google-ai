@@ -337,7 +337,9 @@ def run_stage(step: int, serial: str, env: dict[str, str],
     if code == 23:
         raise RuntimeError("Android UI capture failed")
     if linux and code == 0:
-        report = read_fresh_report(directory, step, 0, expected_account=account)
+        # The legacy adapter's paid-step numbering is separate from the dashboard.
+        # The report reader only distinguishes catalogue from paid reports here.
+        report = read_fresh_report(directory, 2, 0, expected_account=account)
         if report is None:
             raise RuntimeError("No fresh result for the verified account. Review Google Play before retrying.")
         if result_file is not None:

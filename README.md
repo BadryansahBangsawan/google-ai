@@ -6,7 +6,7 @@ A terminal toolkit for **Windows, macOS and Linux** to inspect Google One offers
 
 ![ePlus AI Toolkit — latest startup dashboard](images/terminal-ui-overview.png)
 
-*Latest CI-generated dashboard. [View all terminal previews](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). All accounts, offers and checkout results are simulated; no live payment was performed.*
+*Current startup dashboard with Settings, Ultra and Pro. [View the release's CI terminal previews](https://github.com/hoangsvit/google-ai/pull/125#issuecomment-7419337766). The CI previews use simulated accounts, offers and checkout results; no live payment was performed in CI.*
 
 > [!CAUTION]
 > **Unofficial project. Potential billing charges.** dashboard Steps **2–4** can open a real Google Play checkout for manual confirmation. Older CLI scripts may automatically initiate purchases; use the maintained dashboard. Verify the exact account, today's charge, future pricing and renewal date directly in Google Play. Offer listings and checkout messages alone cannot establish eligibility or confirm a subscription.

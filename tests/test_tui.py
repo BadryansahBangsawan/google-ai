@@ -1426,6 +1426,25 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(app._cancel_requested)
                     stop.assert_called_once()
 
+    async def _click_ultra_run(self, pilot):
+        from textual.widgets import Button
+
+        app = pilot.app
+        self.assertTrue(await pilot.click("#tab_ultra"))
+        run = app.query_one("#run", Button)
+        # Wait for the layout refresh before clicking the button once.
+        for _ in range(50):
+            await pilot.pause(0.1)
+            region = run.region
+            if not region.area or not app.screen.region.contains_region(region):
+                continue
+            offset = (region.width // 2, region.height // 2)
+            target, _ = app.get_widget_at(region.x + offset[0], region.y + offset[1])
+            if target is run and not run.disabled:
+                self.assertTrue(await pilot.click(run, offset=offset))
+                return run
+        self.fail("Run this step is not clickable after opening the Ultra tab")
+
     async def test_windows_home_opens_step_two_review_without_offer_browsing(self):
         from textual.widgets import Button, Static
         from tui import Approval, GoogleAITUI
@@ -1446,22 +1465,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertFalse(app.advanced_visible)
                         start.assert_not_called()
                         lookup.assert_not_called()
-                        self.assertTrue(await pilot.click("#tab_ultra"))
-                        run = app.query_one("#run", Button)
-                        # Tab selection schedules a refresh. Wait until Run is
-                        # actually the hit target, then send exactly one click.
-                        for _ in range(50):
-                            await pilot.pause(0.1)
-                            region = run.region
-                            if not region.area or not app.screen.region.contains_region(region):
-                                continue
-                            offset = (region.width // 2, region.height // 2)
-                            target, _ = app.get_widget_at(region.x + offset[0], region.y + offset[1])
-                            if target is run and not run.disabled:
-                                break
-                        else:
-                            self.fail("Run this step is not clickable after opening the Ultra tab")
-                        self.assertTrue(await pilot.click(run, offset=offset))
+                        run = await self._click_ultra_run(pilot)
                         await asyncio.wait_for(lookup_started.wait(), timeout=5)
                         lookup.assert_called_once_with(2, False, False)
                         self.assertTrue(run.disabled)
@@ -1485,26 +1489,29 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertNotIsInstance(app.screen, Approval)
 
     async def test_step_two_reports_unresponsive_android_instead_of_account_failure(self):
-        from textual.widgets import Button
         from tui import GoogleAITUI, SetupNotice
 
         with tempfile.TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory))
             app.windows_mode = True
+            lookup_started = asyncio.Event()
             with patch.object(app, "_poll_connection"), \
-                    patch.object(app, "_read_checkout_profile"), \
+                    patch.object(app, "_read_checkout_profile",
+                                 side_effect=lambda *_: lookup_started.set()) as lookup, \
                     patch.object(app, "_start") as start:
                 async with app.run_test(size=(90, 20)) as pilot:
                     await pilot.pause()
-                    await pilot.click("#tab_ultra")
-                    self.assertTrue(await pilot.click("#run"))
+                    run = await self._click_ultra_run(pilot)
+                    await asyncio.wait_for(lookup_started.wait(), timeout=5)
+                    lookup.assert_called_once_with(2, False, False)
+                    self.assertTrue(run.disabled)
                     app._checkout_profile_ready(2, False, False, {"status": "adb_shell_unresponsive"})
                     await pilot.pause()
                     self.assertIsInstance(app.screen, SetupNotice)
                     self.assertIn("Restart the Android instance", app.screen.instruction)
                     start.assert_not_called()
-                    await pilot.click("#notice_close")
-                    self.assertFalse(app.query_one("#run", Button).disabled)
+                    self.assertTrue(await pilot.click("#notice_close"))
+                    self.assertFalse(run.disabled)
 
     async def test_step_three_explains_missing_step_two_result_in_a_dialog(self):
         from tui import GoogleAITUI, SetupNotice

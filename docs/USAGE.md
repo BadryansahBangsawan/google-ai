@@ -19,7 +19,7 @@ While idle, the dashboard checks existing ADB connections roughly every five sec
 3. Check the account and offer information on the Android screen. A listed offer is **not** a guarantee of eligibility or a successful subscription.
 4. In **Ultra**, choose Step 1, 2, or 3 and select **Run this step**. **Check Device & Offers** is optional. Each paid stage checks the device, active Play account and offer before checkout. Use **Choose account** to specify a different profile.
 
-In **Pro**, select **Check Pro offers** and **Run this step** to read pricing metadata in the same **Live Status** panel. See the [Pro guide](PRO-TRIALS.md).
+In **Pro**, select **Check Pro offers** and **Run this step** to read pricing metadata in the same **Live Status** panel. **Step 2 · Stack free trials** (optional) can open one Google Play checkout and requires its own approval; see the [Pro guide](PRO-TRIALS.md).
 
 On Windows, Step 1 is optional for Plan A. Use it to view monthly plans for 30 GB, Gmail add-on and Ultra. After confirming a change in Google Play, use **Check subscription** to check the result.
 

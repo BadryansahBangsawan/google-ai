@@ -1,184 +1,212 @@
 #!/usr/bin/env python3
-"""Integrated Google AI Pro free-trial stacking for the ePlus toolkit.
+"""Google AI Pro free-trial stacking for the Pro tab of the ePlus AI Toolkit.
 
-Uses the dashboard-selected device. Does not run standalone; called from TUI.
-Reuses root multiline_ultra Frida bridge. User must still confirm in Google UI.
+Two explicit modes, both called by the dashboard with the selected device and
+Google Play account:
+
+* ``--scan``   Query the fixed Pro product IDs and list the offers whose FIRST
+               pricing phase is zero-priced. Opens no checkout.
+* ``--launch`` Query again and, only if the zero-priced set is identical to the
+               set the user approved (``--approved``), open ONE Google Play
+               checkout that contains all of them. The user still has to tap
+               Subscribe in Google Play. Nothing is purchased by this script.
+
+The shared Frida billing bridge is reused with account and device verification;
+this module does not reimplement any Android, Frida or billing logic. Offer
+tokens are never printed.
 """
 from __future__ import annotations
 
 import argparse
-import os
+import json
 import re
 import sys
 from pathlib import Path
 
-# Ensure repo root is on path so we can import multiline_ultra
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-CANDIDATE_SKUS = [
-    "g1.2tb.ai.18months_eft",
-    "g1.2tb.ai.15months_eft",
-    "g1.2tb.ai.12months_eft",
-    "g1.2tb.ai.9months_eft",
-    "g1.2tb.ai.6months_eft",
-    "g1.2tb.ai.4months_eft",
-    "g1.2tb.ai.3months_eft",
-    "g1.2tb.ai.2months_eft",
-    "g1.2tb.ai.1month_eft",
-    "g1.2tb.ai.subs_variant",
-    "g1.5tb.ai.12months_eft",
-    "g1.5tb.ai.6months_eft",
-    "g1.30tb.ai.12months_eft",
-    "g1.play.2tb.ai",
-    "g1.play.2tb.ai.student",
-    "g1.play.ai",
-    "g1.ai.2tb.12months_eft",
-    "g1.ai.5tb.12months_eft",
-    "g1.gemini.2tb.12months_eft",
-]
+from pro_trials import PRO_PRODUCTS  # noqa: E402
+
+SCAN_MARKER = "EPLUS_PRO_STACK:"
+LAUNCHED_MARKER = "EPLUS_PRO_STACK_LAUNCHED"
+CHANGED_MARKER = "EPLUS_PRO_STACK_CHANGED"
+MAX_TRIALS = len(PRO_PRODUCTS)
 
 _PERIOD_RE = re.compile(r"P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?")
+_PRODUCT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._]{0,79}")
+_ACCOUNT_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
+_SERIAL_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,89}")
 
 
-def period_to_months(period: str | None) -> float:
+def period_to_months(period: object) -> float:
     if not period:
         return 0.0
-    m = _PERIOD_RE.fullmatch(str(period).strip())
-    if not m:
+    match = _PERIOD_RE.fullmatch(str(period).strip())
+    if not match or not any(match.groups()):
         return 0.0
-    years = int(m.group(1) or 0)
-    months = int(m.group(2) or 0)
-    weeks = int(m.group(3) or 0)
-    days = int(m.group(4) or 0)
+    years, months, weeks, days = (int(part or 0) for part in match.groups())
     return years * 12 + months + weeks * 7 / 30.0 + days / 30.0
 
 
 def months_label(months: float) -> str:
     if months <= 0:
-        return "?"
+        return "unknown"
     if abs(months - round(months)) < 0.01:
-        n = int(round(months))
-        if n % 12 == 0 and n >= 12:
-            return f"{n} months ({n // 12} years)"
-        return f"{n} months"
+        count = int(round(months))
+        if count % 12 == 0 and count >= 12:
+            return f"{count} months ({count // 12} years)"
+        return f"{count} month" + ("" if count == 1 else "s")
     return f"{months:.1f} months"
 
 
-def scan_and_maybe_launch(serial: str, *, launch: bool = False) -> str:
-    """Scan candidate free-trial SKUs. Optionally launch multi-item checkout.
+def select_free_trials(rows: object) -> list[dict]:
+    """Return offers whose first phase is zero-priced, shortest first.
 
-    Returns human-readable output. Does not claim eligibility or success.
+    A trial offer has two phases: the free introductory phase followed by the
+    paid recurring phase, so only ``phases[0]`` is inspected. One offer is kept
+    per product. Offer tokens stay in the returned dictionaries for launching
+    and must not be printed.
     """
-    lines: list[str] = []
-    try:
-        import multiline_ultra as M
-        # Force the selected serial; bypass any internal picker
-        if hasattr(M, "plan_a_device"):
-            device = M.plan_a_device
-            device.SERIAL = serial
-            device.pick_device = lambda: None
-    except Exception as exc:
-        return f"[X] Cannot import billing bridge: {exc}\nKeep Google One open and ensure Frida/billing module is ready."
-
-    lines.append(f"Device: {serial}")
-    lines.append(f"Querying {len(CANDIDATE_SKUS)} candidate Pro trial SKUs...")
-
-    try:
-        with M.FridaBridge() as bridge:
-            offers = bridge.query(CANDIDATE_SKUS)
-    except Exception as exc:
-        return "\n".join(lines + [f"[X] Query failed: {exc}", "Common: network, Play not ready, Frida dropped."])
-
-    lines.append(f"Returned {len(offers)} offers.")
-
-    trials = []
-    seen = set()
-    for row in offers:
-        prod = row.get("product")
-        token = row.get("token")
-        if not prod or not token or prod in seen:
+    trials: list[dict] = []
+    seen: set[str] = set()
+    if not isinstance(rows, list):
+        return trials
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        product, token = row.get("product"), row.get("token")
+        if (product not in PRO_PRODUCTS or not token or product in seen):
             continue
         phases = row.get("phases")
-        if not isinstance(phases, list) or not phases:
+        if not isinstance(phases, list) or not phases or not isinstance(phases[0], dict):
             continue
-        head = phases[0]
         try:
-            micros = int(head.get("micros") or -1)
+            micros = int(phases[0].get("micros"))
         except (TypeError, ValueError):
             continue
         if micros != 0:
             continue
-        period = head.get("period")
+        period = phases[0].get("period")
         months = period_to_months(period)
         if months <= 0:
             continue
-        seen.add(prod)
+        seen.add(product)
         trials.append({
-            "product": prod,
-            "offerId": row.get("id") or "(base)",
-            "token": token,
-            "period": period,
+            "product": product,
+            "offer": str(row.get("id") or "(base)"),
+            "token": str(token),
+            "period": str(period),
             "months": months,
         })
+    trials.sort(key=lambda item: (item["months"], item["product"]))
+    return trials
 
-    trials.sort(key=lambda x: x["months"])
 
-    if not trials:
-        lines.append("No usable zero-price first-phase trials observed.")
-        return "\n".join(lines)
+def public_trials(trials: list[dict]) -> list[dict]:
+    """Strip private offer tokens before anything is printed."""
+    return [{"product": item["product"], "offer": item["offer"],
+             "months": round(item["months"], 2), "label": months_label(item["months"])}
+            for item in trials]
 
-    lines.append("")
-    lines.append("Available free-trial phases (sorted short → long):")
-    lines.append(f"{'#':<3} {'SKU':<32} {'Offer':<16} Duration")
-    lines.append("-" * 70)
-    for i, t in enumerate(trials, 1):
-        lines.append(f"{i:<3} {t['product']:<32} {t['offerId']:<16} {months_label(t['months'])}")
-    lines.append("-" * 70)
-    span = trials[-1]["months"]
-    lines.append(f"Total {len(trials)} items. Longest {months_label(span)}, shortest {months_label(trials[0]['months'])}.")
-    lines.append("Periods are individual; not additive. Check official terms.")
 
-    if not launch:
-        lines.append("\n(--scan only; no checkout opened)")
-        return "\n".join(lines)
-
-    # Launch multi-item
-    items = [{"product": t["product"], "offerToken": t["token"], "keep": False} for t in trials]
-    msg = {
+def build_launch_message(trials: list[dict]) -> dict:
+    return {
         "action": "launch",
         "stage": "stack-trials",
         "oldToken": "",
-        "items": items,
-        "expectedProducts": [t["product"] for t in trials],
+        "items": [{"product": item["product"], "offerToken": item["token"], "keep": False}
+                  for item in trials],
+        "expectedProducts": [item["product"] for item in trials],
     }
-    lines.append(f"\nLaunching checkout with {len(items)} trial items...")
+
+
+def _parse_approved(value: str) -> set[str]:
+    approved = {part.strip() for part in value.split(",") if part.strip()}
+    if not approved or len(approved) > MAX_TRIALS:
+        raise ValueError("approved offer list is invalid")
+    for product in approved:
+        if not _PRODUCT_RE.fullmatch(product) or product not in PRO_PRODUCTS:
+            raise ValueError("approved offer list contains an unknown product")
+    return approved
+
+
+def _open_bridge(serial: str, account: str):
+    import multiline_ultra as engine
+
+    return engine.FridaBridge(expected_account=account, expected_device=serial)
+
+
+def _close_blocking_apps(serial: str) -> None:
+    """Close Google One and Google Pay if they are open; never raises."""
     try:
-        with M.FridaBridge() as bridge:
-            bridge.launch(msg)
-        lines.append("Checkout launched on device.")
-        lines.append("In the emulator:")
-        lines.append("  • Confirm title shows Google AI Pro + additional items")
-        lines.append("  • Due today must be US$0.00")
-        lines.append("  • Tap Subscribe, then confirm again on the final page")
-        lines.append("  • Do not disconnect network during the ~15s processing")
-        lines.append("No purchase is confirmed by the toolkit. Verify in Google Play.")
-    except Exception as exc:
-        lines.append(f"[X] Launch failed: {exc}")
-    return "\n".join(lines)
+        from device_diagnostics import locate_adb
+        from device_selector import close_blocking_apps
+
+        adb = locate_adb()
+        closed = close_blocking_apps(adb, serial) if adb else []
+    except Exception:
+        return
+    if closed:
+        print("Closed before starting: " + ", ".join(closed) + ".")
 
 
-def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="Pro trial stacking (toolkit-integrated)")
+def run(serial: str, account: str, *, launch: bool = False,
+        approved: set[str] | None = None, bridge_factory=_open_bridge, prepare=None) -> int:
+    if not _SERIAL_RE.fullmatch(serial) or not _ACCOUNT_RE.fullmatch(account):
+        print("[X] A valid Android device and Google Play account are required.")
+        return 1
+    if launch and not approved:
+        print("[X] Launch requires the list of offers approved in the dashboard.")
+        return 1
+
+    if prepare is not None:
+        prepare(serial)
+    print(f"Querying {len(PRO_PRODUCTS)} Google AI Pro product IDs for zero-price first phases...")
+    try:
+        with bridge_factory(serial, account) as bridge:
+            trials = select_free_trials(bridge.query(list(PRO_PRODUCTS)))
+            print(f"Zero-price first phases observed: {len(trials)}")
+            if not launch:
+                print(SCAN_MARKER + json.dumps(public_trials(trials)))
+                return 0
+            current = {item["product"] for item in trials}
+            if not trials or current != approved:
+                print(CHANGED_MARKER)
+                print("[!] The observed offers changed since you reviewed them. "
+                      "No checkout was opened. Scan again and review the new list.")
+                return 2
+            result = bridge.launch(build_launch_message(trials)) or {}
+            if result.get("code") not in (0, "0"):
+                print("[X] Google Play did not open the checkout. No checkout was opened.")
+                return 1
+            print(LAUNCHED_MARKER)
+            print(f"Checkout opened on Android with {len(trials)} stacked offers.")
+            return 0
+    except Exception as exc:  # The engine raises StateError with user-safe text.
+        name = type(exc).__name__
+        detail = str(exc) if name in {"StateError", "UserAborted"} else "unexpected engine error"
+        print(f"[X] Pro trial stacking stopped: {detail}")
+        return 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Pro trial stacking (dashboard-integrated)")
     parser.add_argument("--serial", required=True, help="ADB serial selected in the dashboard")
-    parser.add_argument("--scan", action="store_true", help="Scan only; do not launch")
-    parser.add_argument("--launch", action="store_true", help="Scan then launch multi-item checkout")
+    parser.add_argument("--account", required=True, help="Google Play account selected in the dashboard")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--scan", action="store_true", help="List zero-price first phases; open no checkout")
+    mode.add_argument("--launch", action="store_true", help="Open one checkout with the approved offers")
+    parser.add_argument("--approved", default="", help="Comma-separated product IDs approved in the dashboard")
     args = parser.parse_args(argv)
-    launch = args.launch and not args.scan
-    output = scan_and_maybe_launch(args.serial, launch=launch)
-    print(output)
-    return 0
+    try:
+        approved = _parse_approved(args.approved) if args.launch else None
+    except ValueError as exc:
+        print(f"[X] {exc}")
+        return 1
+    return run(args.serial, args.account, launch=args.launch, approved=approved,
+               prepare=_close_blocking_apps)
 
 
 if __name__ == "__main__":

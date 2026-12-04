@@ -1,0 +1,474 @@
+"""Offline regressions for Pro trial stacking (scan, approval gate, one checkout).
+
+Nothing here connects to a device, Frida or Google Play.
+"""
+import io
+import json
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
+from textual.widgets import Button, Static
+
+import pro_trial_stack as stack
+from tui import Approval, GoogleAITUI
+from tui_core import parse_pro_stack_scan, pro_stack_approval_message
+
+SERIAL = "emulator-5554"
+ACCOUNT = "tester@example.com"
+
+
+def row(product, micros="0", period="P6M", token="SECRET_TOKEN", offer="trial"):
+    return {"product": product, "id": offer, "token": token, "title": "Google AI Pro",
+            "phases": [{"micros": micros, "period": period},
+                       {"micros": "19990000", "period": "P1M"}]}
+
+
+class FakeBridge:
+    def __init__(self, rows, launch_result=None):
+        self.rows = rows
+        self.launch_result = {"code": 0} if launch_result is None else launch_result
+        self.launched = []
+        self.queried = []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        return False
+
+    def query(self, products):
+        self.queried.append(list(products))
+        return self.rows
+
+    def launch(self, message):
+        self.launched.append(message)
+        return self.launch_result
+
+
+def run_stack(bridge, **kwargs):
+    seen = {}
+
+    def factory(serial, account):
+        seen["args"] = (serial, account)
+        return bridge
+
+    with redirect_stdout(io.StringIO()) as output:
+        code = stack.run(SERIAL, ACCOUNT, bridge_factory=factory, **kwargs)
+    return code, output.getvalue(), seen
+
+
+class SelectionTests(unittest.TestCase):
+    def test_only_zero_price_first_phase_sorted_short_to_long(self):
+        rows = [
+            row("g1.2tb.ai.12months_eft", period="P1Y"),
+            row("g1.2tb.ai.2months_eft", period="P2M"),
+            row("g1.2tb.ai.6months_eft", micros="1000000"),       # paid first phase
+            row("g1.unknown.product"),                             # not a Pro product ID
+            row("g1.2tb.ai.4months_eft", token=""),                # no offer token
+            row("g1.2tb.ai.3months_eft", micros="free"),           # malformed price
+            row("g1.2tb.ai.1month_eft", period="bad"),             # malformed period
+            row("g1.2tb.ai.2months_eft", period="P9M"),            # duplicate product
+            {"product": "g1.play.ai", "token": "T", "phases": []},
+            "not-a-row",
+        ]
+        picked = stack.select_free_trials(rows)
+        self.assertEqual(["g1.2tb.ai.2months_eft", "g1.2tb.ai.12months_eft"],
+                         [item["product"] for item in picked])
+        self.assertEqual([2.0, 12.0], [item["months"] for item in picked])
+
+    def test_public_rows_never_include_offer_tokens(self):
+        public = stack.public_trials(stack.select_free_trials([row("g1.play.2tb.ai", period="P3M")]))
+        self.assertEqual([{"product": "g1.play.2tb.ai", "offer": "trial", "months": 3.0,
+                           "label": "3 months"}], public)
+        self.assertNotIn("SECRET_TOKEN", json.dumps(public))
+
+    def test_malformed_input_is_empty(self):
+        for value in (None, {}, "x", [None, 1]):
+            self.assertEqual([], stack.select_free_trials(value))
+
+
+class RunTests(unittest.TestCase):
+    ROWS = [row("g1.2tb.ai.6months_eft"), row("g1.play.2tb.ai", period="P3M")]
+
+    def test_scan_uses_verified_account_and_device_and_never_launches(self):
+        bridge = FakeBridge(self.ROWS)
+        code, text, seen = run_stack(bridge)
+        self.assertEqual(0, code)
+        self.assertEqual((SERIAL, ACCOUNT), seen["args"])
+        self.assertEqual([], bridge.launched)
+        self.assertNotIn("SECRET_TOKEN", text)
+        trials = parse_pro_stack_scan(text)
+        self.assertEqual(["g1.play.2tb.ai", "g1.2tb.ai.6months_eft"], [t["product"] for t in trials])
+
+    def test_launch_opens_one_checkout_with_exactly_the_approved_offers(self):
+        bridge = FakeBridge(self.ROWS)
+        code, text, _ = run_stack(bridge, launch=True,
+                                  approved={"g1.2tb.ai.6months_eft", "g1.play.2tb.ai"})
+        self.assertEqual(0, code)
+        self.assertEqual(1, len(bridge.launched))
+        message = bridge.launched[0]
+        self.assertEqual("", message["oldToken"])
+        self.assertEqual(["g1.play.2tb.ai", "g1.2tb.ai.6months_eft"], message["expectedProducts"])
+        self.assertTrue(all(item["keep"] is False and item["offerToken"] == "SECRET_TOKEN"
+                            for item in message["items"]))
+        self.assertIn(stack.LAUNCHED_MARKER, text)
+        self.assertNotIn("SECRET_TOKEN", text)
+
+    def test_launch_refuses_when_offers_changed_after_review(self):
+        bridge = FakeBridge(self.ROWS)
+        code, text, _ = run_stack(bridge, launch=True, approved={"g1.2tb.ai.6months_eft"})
+        self.assertEqual(2, code)
+        self.assertEqual([], bridge.launched)
+        self.assertIn(stack.CHANGED_MARKER, text)
+        self.assertNotIn(stack.LAUNCHED_MARKER, text)
+
+    def test_launch_without_approval_or_trials_never_opens_checkout(self):
+        bridge = FakeBridge(self.ROWS)
+        self.assertEqual(1, run_stack(bridge, launch=True)[0])
+        empty = FakeBridge([row("g1.2tb.ai.6months_eft", micros="990000")])
+        self.assertEqual(2, run_stack(empty, launch=True, approved={"g1.2tb.ai.6months_eft"})[0])
+        self.assertEqual([], bridge.launched + empty.launched)
+
+    def test_launch_failure_response_is_not_reported_as_launched(self):
+        bridge = FakeBridge(self.ROWS, launch_result={"code": 6})
+        code, text, _ = run_stack(bridge, launch=True,
+                                  approved={"g1.2tb.ai.6months_eft", "g1.play.2tb.ai"})
+        self.assertEqual(1, code)
+        self.assertNotIn(stack.LAUNCHED_MARKER, text)
+
+    def test_engine_errors_are_reported_without_raw_exception_text(self):
+        class Boom(FakeBridge):
+            def query(self, products):
+                raise RuntimeError("C:\\private\\path token=SECRET")
+
+        code, text, _ = run_stack(Boom([]))
+        self.assertEqual(1, code)
+        self.assertNotIn("SECRET", text)
+        self.assertNotIn("private", text)
+
+    def test_invalid_identity_is_rejected_before_any_bridge_use(self):
+        factory = MagicMock()
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(1, stack.run("bad serial;", ACCOUNT, bridge_factory=factory))
+            self.assertEqual(1, stack.run(SERIAL, "not-an-email", bridge_factory=factory))
+        factory.assert_not_called()
+
+    def test_cli_requires_explicit_mode_and_validates_approved_list(self):
+        with self.assertRaises(SystemExit):
+            stack.main(["--serial", SERIAL, "--account", ACCOUNT])
+        with redirect_stdout(io.StringIO()):
+            self.assertEqual(1, stack.main(["--serial", SERIAL, "--account", ACCOUNT,
+                                            "--launch", "--approved", "g1.evil.sku"]))
+            self.assertEqual(1, stack.main(["--serial", SERIAL, "--account", ACCOUNT,
+                                            "--launch"]))
+
+    def test_default_bridge_is_account_and_device_verified(self):
+        with patch("multiline_ultra.FridaBridge") as bridge:
+            stack._open_bridge(SERIAL, ACCOUNT)
+        bridge.assert_called_once_with(expected_account=ACCOUNT, expected_device=SERIAL)
+
+
+class CloseBlockingAppsTests(unittest.TestCase):
+    @staticmethod
+    def fake_adb(running):
+        calls = []
+
+        def adb_command(adb, *args, timeout=8):
+            calls.append(args)
+            tail = args[3:]
+            if tail[0] == "pidof":
+                alive = tail[1] in running
+                return SimpleNamespace(returncode=0 if alive else 1, stdout="1234\n" if alive else "")
+            return SimpleNamespace(returncode=0, stdout="")
+
+        return adb_command, calls
+
+    def test_closes_only_running_google_one_and_google_pay(self):
+        import device_selector as selector
+
+        fake, calls = self.fake_adb({selector.GOOGLE_ONE, "com.google.android.apps.walletnfcrel"})
+        with patch.object(selector, "adb_command", fake):
+            closed = selector.close_blocking_apps("adb", SERIAL)
+        self.assertEqual(["Google One", "Google Pay"], closed)
+        stopped = [call[-1] for call in calls if "force-stop" in call]
+        self.assertEqual([selector.GOOGLE_ONE, "com.google.android.apps.walletnfcrel"], stopped)
+        self.assertTrue(all(call[:2] == ("-s", SERIAL) for call in calls))
+
+    def test_nothing_running_stops_nothing(self):
+        import device_selector as selector
+
+        fake, calls = self.fake_adb(set())
+        with patch.object(selector, "adb_command", fake):
+            self.assertEqual([], selector.close_blocking_apps("adb", SERIAL))
+        self.assertFalse(any("force-stop" in call for call in calls))
+
+    def test_adb_failure_never_raises(self):
+        import device_selector as selector
+
+        with patch.object(selector, "adb_command", return_value=None):
+            self.assertEqual([], selector.close_blocking_apps("adb", SERIAL))
+
+    def test_stack_run_closes_apps_before_the_engine_opens(self):
+        order = []
+        bridge = FakeBridge([row("g1.2tb.ai.6months_eft")])
+
+        def factory(serial, account):
+            order.append("bridge")
+            return bridge
+
+        with redirect_stdout(io.StringIO()):
+            stack.run(SERIAL, ACCOUNT, bridge_factory=factory,
+                      prepare=lambda serial: order.append(("close", serial)))
+        self.assertEqual([("close", SERIAL), "bridge"], order)
+
+    def test_stack_run_does_not_close_apps_for_invalid_identity(self):
+        prepare = MagicMock()
+        with redirect_stdout(io.StringIO()):
+            stack.run("bad serial;", ACCOUNT, prepare=prepare, bridge_factory=MagicMock())
+        prepare.assert_not_called()
+
+    def test_runtime_lookup_closes_apps_only_when_requested(self):
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "runtime_lookup", Path(__file__).resolve().parents[1] / "scripts" / "runtime-lookup.py")
+        lookup = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(lookup)
+        fake_ultra = SimpleNamespace(current_play_account=lambda restart=False: ACCOUNT,
+                                     UICaptureError=RuntimeError)
+        for flag in (False, True):
+            close = MagicMock()
+            with (
+                patch.dict("sys.modules", {"ultra0": fake_ultra}),
+                patch("device_diagnostics.locate_adb", return_value="adb"),
+                patch("device_selector.online_serials", return_value=[SERIAL]),
+                patch("device_selector.same_boot_transports", return_value=True),
+                patch("device_selector.adb_command",
+                      return_value=SimpleNamespace(returncode=0, stdout="eplus-adb-check\n")),
+                patch("device_selector.close_blocking_apps", close),
+            ):
+                result = lookup.read_active_play_profile(close_apps=flag)
+            self.assertEqual("ready", result["status"])
+            self.assertEqual(flag, close.called)
+
+
+class ParsingTests(unittest.TestCase):
+    def test_parse_rejects_malformed_and_missing_results(self):
+        for text in ("", "no marker", "EPLUS_PRO_STACK:{bad", 'EPLUS_PRO_STACK:{"a":1}',
+                     'EPLUS_PRO_STACK:[{"product":"x y","offer":"o","label":"l"}]',
+                     'EPLUS_PRO_STACK:[1]'):
+            self.assertIsNone(parse_pro_stack_scan(text))
+        self.assertEqual([], parse_pro_stack_scan("EPLUS_PRO_STACK:[]"))
+
+    def test_approval_text_keeps_billing_warnings(self):
+        text = pro_stack_approval_message(
+            [{"product": "g1.play.2tb.ai", "offer": "o", "label": "3 months"}], ACCOUNT)
+        for fragment in ("g1.play.2tb.ai", "never taps Subscribe", "amount due today",
+                         "not additive", "does not guarantee", "te***@example.com"):
+            self.assertIn(fragment, text)
+        self.assertNotIn(ACCOUNT, text)
+
+
+SCAN_OK = SimpleNamespace(returncode=0, stdout="EPLUS_PRO_STACK:" + json.dumps([
+    {"product": "g1.play.2tb.ai", "offer": "o", "months": 3.0, "label": "3 months"},
+    {"product": "g1.2tb.ai.6months_eft", "offer": "o", "months": 6.0, "label": "6 months"}]))
+LAUNCH_OK = SimpleNamespace(returncode=0, stdout="EPLUS_PRO_STACK_LAUNCHED\nCheckout opened")
+
+
+class DefaultTabTests(unittest.IsolatedAsyncioTestCase):
+    async def test_main_opens_on_pro_unless_a_step_is_requested(self):
+        import tui
+
+        for argv, expected in (([], "pro"), (["--step", "1"], "settings"), (["--sequence"], "settings")):
+            with patch.object(tui, "GoogleAITUI") as app:
+                tui.main(argv)
+            self.assertEqual(expected, app.call_args.kwargs["initial_tab"], argv)
+
+    async def test_pro_tab_is_visible_on_start_and_other_tabs_still_work(self):
+        with tempfile.TemporaryDirectory() as directory:
+            app = GoogleAITUI(repo=Path(directory), initial_tab="pro")
+            with patch.object(app, "_poll_connection"):
+                async with app.run_test(size=(90, 20)) as pilot:
+                    self.assertTrue(app.query_one("#pro_group").display)
+                    self.assertFalse(app.query_one("#settings_group").display)
+                    self.assertTrue(app.query_one("#tab_pro").has_class("active-tab"))
+                    await pilot.click("#tab_settings")
+                    self.assertTrue(app.query_one("#settings_group").display)
+                    self.assertTrue(app.query_one("#quickstart").visible)
+
+    def test_windows_launcher_passes_step_only_when_requested(self):
+        script = (Path(__file__).resolve().parents[1] / "run-all.ps1").read_text(encoding="utf-8")
+        start = script.index('$tuiArgs = @((Join-Path $PSScriptRoot "tui.py"))')
+        block = script[start:script.index("& $pythonPath @tuiArgs")]
+        self.assertNotIn('"tui.py"), "--step"', block)
+        self.assertIn('if ($AllStages -or $PSBoundParameters.ContainsKey("Step"))', block)
+
+    async def test_default_constructor_still_opens_settings(self):
+        with tempfile.TemporaryDirectory() as directory:
+            app = GoogleAITUI(repo=Path(directory))
+            with patch.object(app, "_poll_connection"):
+                async with app.run_test(size=(90, 20)):
+                    self.assertTrue(app.query_one("#settings_group").display)
+
+
+async def settle(app, pilot, condition, attempts=100):
+    """Wait for background workers and the UI to reach a state (load-tolerant)."""
+    for _ in range(attempts):
+        await app.workers.wait_for_complete()
+        await pilot.pause()
+        if condition():
+            return
+        await pilot.pause(0.05)
+    raise AssertionError("dashboard did not reach the expected state")
+
+
+def approval_open(app):
+    return isinstance(app.screen, Approval)
+
+
+def idle(app):
+    return not app.busy and not app._diagnosing
+
+
+class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
+    def make_app(self, directory, account=ACCOUNT):
+        app = GoogleAITUI(repo=Path(directory))
+        app._selected_account = account
+        return app
+
+    async def test_scan_then_explicit_approval_then_one_launch(self):
+        with tempfile.TemporaryDirectory() as directory:
+            app = self.make_app(directory)
+            with (
+                patch.object(app, "_checkout_device", return_value=SERIAL),
+                patch.object(app, "_poll_connection"),
+                patch("tui.subprocess.run", side_effect=[SCAN_OK, LAUNCH_OK]) as run,
+            ):
+                async with app.run_test(size=(110, 35)) as pilot:
+                    await pilot.click("#tab_pro")
+                    await pilot.click("#stack_pro_step")
+                    await settle(app, pilot, lambda: approval_open(app))
+                    # The scan alone must not open a checkout; approval is pending and locked.
+                    self.assertEqual(1, run.call_count)
+                    self.assertIn("--scan", run.call_args.args[0])
+                    self.assertIsInstance(app.screen, Approval)
+                    self.assertTrue(app.busy)
+                    self.assertTrue(app.query_one("#stack_pro_step", Button).disabled)
+                    self.assertTrue(app.query_one("#quickstart", Button).disabled)
+                    await pilot.click("#approve")
+                    await settle(app, pilot, lambda: idle(app) and not approval_open(app))
+                    self.assertEqual(2, run.call_count)
+                    command = run.call_args.args[0]
+                    self.assertIn("--launch", command)
+                    self.assertEqual("g1.play.2tb.ai,g1.2tb.ai.6months_eft",
+                                     command[command.index("--approved") + 1])
+                    self.assertEqual(ACCOUNT, command[command.index("--account") + 1])
+                    self.assertNotIn("--force", command)
+                    self.assertFalse(app.busy)
+                    self.assertFalse(app.query_one("#stack_pro_step", Button).disabled)
+                    message = str(app.query_one("#message", Static).render())
+                    self.assertIn("Nothing is confirmed yet", message)
+
+    async def test_cancel_never_launches(self):
+        with tempfile.TemporaryDirectory() as directory:
+            app = self.make_app(directory)
+            with (
+                patch.object(app, "_checkout_device", return_value=SERIAL),
+                patch.object(app, "_poll_connection"),
+                patch("tui.subprocess.run", side_effect=[SCAN_OK, LAUNCH_OK]) as run,
+            ):
+                async with app.run_test(size=(110, 35)) as pilot:
+                    await pilot.click("#tab_pro")
+                    await pilot.click("#stack_pro_step")
+                    await settle(app, pilot, lambda: approval_open(app))
+                    await pilot.click("#cancel")
+                    await settle(app, pilot, lambda: idle(app) and not approval_open(app))
+                    self.assertEqual(1, run.call_count)
+                    self.assertFalse(app.busy)
+                    self.assertIn("No checkout was opened",
+                                  str(app.query_one("#message", Static).render()))
+
+    async def test_reads_active_play_account_without_prior_offer_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            app = self.make_app(directory, None)
+            profile = json.dumps({"status": "ready", "account": ACCOUNT.upper(), "serial": SERIAL})
+            with (
+                patch.object(app, "_checkout_device", return_value=None),
+                patch.object(app, "_poll_connection"),
+                patch.object(app, "_account_runtime_value", return_value=profile) as lookup,
+                patch("tui.subprocess.run", side_effect=[SCAN_OK, LAUNCH_OK]) as run,
+            ):
+                async with app.run_test(size=(110, 35)) as pilot:
+                    await pilot.click("#tab_pro")
+                    await pilot.click("#stack_pro_step")
+                    await settle(app, pilot, lambda: approval_open(app))
+                    lookup.assert_called_once_with("active-play-profile", close_apps=True)
+                    command = run.call_args.args[0]
+                    self.assertIn("--scan", command)
+                    self.assertEqual(SERIAL, command[command.index("--serial") + 1])
+                    self.assertEqual(ACCOUNT, command[command.index("--account") + 1])
+                    self.assertIsInstance(app.screen, Approval)
+                    await pilot.click("#approve")
+                    await settle(app, pilot, lambda: idle(app) and not approval_open(app))
+                    self.assertIn("--launch", run.call_args.args[0])
+                    self.assertFalse(app.busy)
+
+    async def test_unreadable_or_mismatched_play_account_starts_nothing(self):
+        with tempfile.TemporaryDirectory() as directory:
+            cases = (
+                (None, {"status": "device_missing"}),
+                (None, {"status": "ui_capture_failed"}),
+                ("other@example.com", {"status": "ready", "account": ACCOUNT, "serial": SERIAL}),
+            )
+            for selected, data in cases:
+                app = self.make_app(directory, selected)
+                with (
+                    patch.object(app, "_checkout_device", return_value=None),
+                    patch.object(app, "_poll_connection"),
+                    patch.object(app, "_account_runtime_value", return_value=json.dumps(data)),
+                    patch("tui.subprocess.run") as run,
+                ):
+                    async with app.run_test(size=(110, 35)) as pilot:
+                        await pilot.click("#tab_pro")
+                        await pilot.click("#stack_pro_step")
+                        await settle(app, pilot, lambda: idle(app))
+                        run.assert_not_called()
+                        self.assertFalse(app.busy)
+                        self.assertFalse(app._diagnosing)
+                        self.assertFalse(app.query_one("#stack_pro_step", Button).disabled)
+
+    async def test_empty_scan_opens_no_approval(self):
+        with tempfile.TemporaryDirectory() as directory:
+            app = self.make_app(directory)
+            empty = SimpleNamespace(returncode=0, stdout="EPLUS_PRO_STACK:[]")
+            with (
+                patch.object(app, "_checkout_device", return_value=SERIAL),
+                patch.object(app, "_poll_connection"),
+                patch("tui.subprocess.run", return_value=empty) as run,
+            ):
+                async with app.run_test(size=(110, 35)) as pilot:
+                    await pilot.click("#tab_pro")
+                    await pilot.click("#stack_pro_step")
+                    await settle(app, pilot, lambda: idle(app) and run.call_count == 1)
+                    self.assertNotIsInstance(app.screen, Approval)
+                    self.assertEqual(1, run.call_count)
+                    self.assertFalse(app.busy)
+
+    async def test_stack_button_is_visible_at_compact_size(self):
+        with tempfile.TemporaryDirectory() as directory:
+            app = self.make_app(directory)
+            with patch.object(app, "_poll_connection"):
+                async with app.run_test(size=(90, 20)) as pilot:
+                    await pilot.click("#tab_pro")
+                    pro = app.query_one("#pro_group")
+                    button = pro.query_one("#stack_pro_step", Button)
+                    self.assertTrue(pro.region.contains_region(button.region))
+                    self.assertLess(app.query_one("#status_panel").region.y, 20)
+
+
+if __name__ == "__main__":
+    unittest.main()

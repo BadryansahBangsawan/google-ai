@@ -46,6 +46,33 @@ def running_google_one(adb, serial):
                 any(token.isdigit() for token in result.stdout.split()))
 
 
+# Apps whose foreground windows can stop Android UI capture or Play Store
+# account reads. Closed (never uninstalled or cleared) before Pro actions.
+BLOCKING_APPS = (
+    ("Google One", GOOGLE_ONE),
+    ("Google Pay", "com.google.android.apps.walletnfcrel"),
+    ("Google Pay", "com.google.android.apps.nbu.paisa.user"),
+)
+
+
+def close_blocking_apps(adb, serial):
+    """Force-stop Google One and Google Pay only if they are running.
+
+    Returns the labels that were closed. Never raises and never touches other
+    apps; a failure just leaves the app running for the engine's own checks.
+    """
+    closed = []
+    for label, package in BLOCKING_APPS:
+        running = adb_command(adb, "-s", serial, "shell", "pidof", package)
+        if not (running is not None and running.returncode == 0
+                and any(token.isdigit() for token in running.stdout.split())):
+            continue
+        stopped = adb_command(adb, "-s", serial, "shell", "am", "force-stop", package, timeout=15)
+        if stopped is not None and stopped.returncode == 0 and label not in closed:
+            closed.append(label)
+    return closed
+
+
 def installed_google_one(adb, serial):
     result = adb_command(adb, "-s", serial, "shell", "pm", "path", GOOGLE_ONE)
     return bool(result is not None and result.returncode == 0 and

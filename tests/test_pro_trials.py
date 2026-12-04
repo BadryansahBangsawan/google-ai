@@ -121,16 +121,12 @@ class ProOfficialNavigationTests(unittest.TestCase):
 
 
 class ProDashboardTests(unittest.IsolatedAsyncioTestCase):
-    async def test_dashboard_runs_pro_in_live_status(self):
+    async def test_pro_tab_has_only_the_approval_gated_stack_step(self):
         with tempfile.TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory))
-            result = SimpleNamespace(
-                returncode=0, stdout="GOOGLE AI PRO - READ-ONLY TRIAL METADATA\nObserved offers: 1"
-            )
             with (
-                patch.object(app, "_checkout_device", return_value="emulator-5554"),
                 patch.object(app, "_poll_connection"),
-                patch("tui.subprocess.run", return_value=result) as scan,
+                patch("tui.subprocess.run") as run,
             ):
                 async with app.run_test(size=(90, 20)) as pilot:
                     self.assertTrue(app.query_one("#settings_group").display)
@@ -141,16 +137,12 @@ class ProDashboardTests(unittest.IsolatedAsyncioTestCase):
                     await pilot.click("#tab_pro")
                     self.assertFalse(app.query_one("#welcome_panel").display)
                     pro = app.query_one("#pro_group")
-                    button = pro.query_one("#run_pro_step", Button)
+                    self.assertEqual(0, len(app.query("#run_pro_step")))
+                    self.assertEqual(["stack_pro_step"], [b.id for b in pro.query(Button)])
+                    button = pro.query_one("#stack_pro_step", Button)
                     self.assertTrue(pro.region.contains_region(button.region))
                     self.assertLess(app.query_one("#status_panel").region.y, 19)
-                    await pilot.click(button)
-                    await app.workers.wait_for_complete()
-                    scan.assert_called_once()
-                    self.assertEqual(scan.call_args.args[0][-2:], ["--serial", "emulator-5554"])
-                    self.assertIn("Observed offers: 1", str(app.query_one("#message", Static).render()))
-                    self.assertFalse(button.disabled)
-                    self.assertGreater(app.query_one("#status_panel").region.height, 3)
+                    run.assert_not_called()
 
 
 if __name__ == "__main__":

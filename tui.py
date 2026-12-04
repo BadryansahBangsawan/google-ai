@@ -31,7 +31,8 @@ from textual.widgets import Button, Link, RichLog, Select, Static
 from offer_discovery import parse_step1, offer_details
 from tui_core import STAGES, Outcome, command_for_step, mask_email, account_picker_options, redact_diagnostic, \
     needs_setup, outcome_for_stage, read_fresh_report, cli_issue_outcome, \
-    readable_issue_line, report_summary, safe_launch_diagnostic, validate_step
+    readable_issue_line, report_summary, safe_launch_diagnostic, validate_step, \
+    parse_pro_stack_scan, pro_stack_approval_message, PRO_STACK_LAUNCHED_MARKER, PRO_STACK_CHANGED_MARKER
 from device_diagnostics import (
     ConnectionDiagnosis, ConnectionStatus, inspect_connection, locate_adb, open_google_one_listing, poll_connection,
 )
@@ -413,8 +414,8 @@ class GoogleAITUI(App[None]):
     #progress Static { width: 1fr; height: 1; content-align: center middle; color: #aabfd0; }
     #progress .running { background: #103b43; color: #59e2ee; text-style: bold; }
     #progress .verified { color: #a0e5ca; }
-    #pro_step { width: 1fr; height: 3; border: round #557287; padding: 0 1; }
-    #run_pro_step { width: 18; margin-left: 1; }
+    #stack_pro_step { width: 18; margin-left: 1; }
+    #stack_pro_label { width: 1fr; height: 3; border: round #557287; padding: 0 1; }
     #history { display: none; }
     #history_toggle { width: auto; min-width: 0; height: 1; min-height: 1; padding: 0; border: none;
                       color: #59e2ee; background: #10222f; text-style: underline; }
@@ -513,8 +514,10 @@ class GoogleAITUI(App[None]):
 
     def __init__(self, *, repo: Path, selected_step: int = 1,
                  start_sequence: bool = False, initial_debug: bool = False,
-                 show_advanced: bool = False, startup_probe: bool = False) -> None:
+                 show_advanced: bool = False, startup_probe: bool = False,
+                 initial_tab: str = "settings") -> None:
         super().__init__()
+        self.initial_tab = initial_tab if initial_tab in ("settings", "ultra", "pro") else "settings"
         self.repo = repo.resolve()
         self.initial_step = validate_step(selected_step)
         self.macos_mode = is_macos_platform()
@@ -618,8 +621,8 @@ class GoogleAITUI(App[None]):
                             yield Static("Ultra Steps 1–3 can open checkout and require confirmation.", id="read_only")
                     with Vertical(id="pro_group", classes="group_panel"):
                         with Horizontal(id="pro_controls"):
-                            yield Static("Check Pro offers", id="pro_step")
-                            yield Button("Run this step", id="run_pro_step", variant="primary")
+                            yield Static("Stack free trials → checkout (asks first)", id="stack_pro_label")
+                            yield Button("Run this step", id="stack_pro_step", variant="primary")
                         yield Static("", id="stage_pro", classes="workflow-step")
                     with Vertical(id="status_panel"):
                         with Horizontal(id="status_header"):
@@ -671,9 +674,9 @@ class GoogleAITUI(App[None]):
     def environment_pressed(self) -> None:
         self._confirm_stage(0, False)
 
-    @on(Button.Pressed, "#run_pro_step")
-    def pro_pressed(self) -> None:
-        self._start_pro_step()
+    @on(Button.Pressed, "#stack_pro_step")
+    def pro_stack_pressed(self) -> None:
+        self._start_pro_stack_scan()
 
     @on(Button.Pressed, "#nav_home")
     def home_pressed(self) -> None:
@@ -722,11 +725,14 @@ class GoogleAITUI(App[None]):
                           "This does not open checkout or change the active Play Store account.")
         self.discover_account_candidates()
 
-    def _account_runtime_value(self, command: str, serial: str = "", *, timeout: int = 60) -> str:
+    def _account_runtime_value(self, command: str, serial: str = "", *, timeout: int = 60,
+                               close_apps: bool = False) -> str:
         lookup = self.repo / "scripts" / "runtime-lookup.py"
         args = [sys.executable, str(lookup), command]
         if serial:
             args.extend(["--serial", serial])
+        if close_apps:
+            args.append("--close-apps")
         result = subprocess.run(args, capture_output=True, text=True, errors="replace",
                                 timeout=timeout, check=False)
         match = re.fullmatch(r"RUNTIME_RESULT:([A-Za-z0-9+/=]*)", result.stdout.strip())
@@ -1004,6 +1010,8 @@ class GoogleAITUI(App[None]):
         self.query_one("#debug", Button).label = "D  Hide details" if self.debug_visible else "D  Technical details"
         if self.start_sequence or self.show_advanced:
             self._show_group("ultra")
+        elif self.initial_tab != "settings":
+            self._show_group(self.initial_tab)
         self._update_run_mode()
         if self.startup_probe:
             self._poll_connection(startup=True)
@@ -1267,7 +1275,14 @@ class GoogleAITUI(App[None]):
             self._set_message("Review the account and terms before starting this step.")
             self._confirm_stage(step, sequence, previous_verified, active_profile=(account, serial))
             return
-        title, guidance = {
+        title, guidance = self._profile_failure(status)
+        self._set_status(title)
+        self._set_message(guidance)
+        self.push_screen(SetupNotice(title, guidance))
+
+    @staticmethod
+    def _profile_failure(status) -> tuple[str, str]:
+        return {
             "device_missing": ("Android is not connected", "Start MuMu and connect the intended device over ADB."),
             "device_ambiguous": ("Multiple Android devices are connected", "Leave the intended device connected and retry."),
             "adb_missing": ("ADB is unavailable", "Run Diagnose Android connection and check the ADB installation."),
@@ -1290,9 +1305,6 @@ class GoogleAITUI(App[None]):
             "Could not identify the active Play account",
             "On Android, select the intended account in Google Play, close the profile menu, then retry this step.",
         ))
-        self._set_status(title)
-        self._set_message(guidance)
-        self.push_screen(SetupNotice(title, guidance))
 
     def _confirm_stage(self, step: int, sequence: bool,
                        previous_verified: bool = False, *,
@@ -1384,17 +1396,15 @@ class GoogleAITUI(App[None]):
         self.query_one("#offers_title", Static).display = True
         view.call_after_refresh(lambda: view.scroll_home(animate=False))
 
-    def _start_pro_step(self) -> None:
-        if self.busy or self._diagnosing or self._accounts_loading:
-            return
+    def _pro_device(self) -> str | None:
         serial = self._checkout_device()
         connection = self._connection_state
         if not serial and connection and connection.state == "connected" and len(connection.devices) == 1:
             serial = connection.devices[0]
-        if not serial:
-            self._set_status("Pro · Android device required")
-            self._set_message("Connect Android and use Choose account or Check Device & Offers first.")
-            return
+        return serial
+
+    def _lock_pro_controls(self, title: str, activity: str) -> tuple[int | None, tuple]:
+        """Mark a Pro action busy and disable every way to start another step."""
         self.busy = True
         previous_step = self.current_step
         self.current_step = None
@@ -1403,7 +1413,7 @@ class GoogleAITUI(App[None]):
         self._started_at = time.monotonic()
         self._last_activity_at = None
         controls = [self.query_one(selector) for selector in (
-            "#run_pro_step", "#pro_step", "#settings_environment",
+            "#stack_pro_step", "#stack_pro_label", "#settings_environment",
             "#review_step2", "#quickstart", "#choose_account", "#diagnose",
             "#run", "#refresh_offers", "#step", "#next",
         )]
@@ -1413,8 +1423,8 @@ class GoogleAITUI(App[None]):
         self.query_one("#offers_title", Static).display = False
         self.query_one("#offer_view", RichLog).display = False
         self.query_one("#step_result", Static).update("")
-        self._set_activity("Reading Google AI Pro offers…")
-        self.query_one("#active_step", Static).update("Check Pro offers")
+        self._set_activity(activity)
+        self.query_one("#active_step", Static).update(title)
         self.query_one("#live_step").display = True
         self._set_status("")
         self._sync_stop_button()
@@ -1422,41 +1432,191 @@ class GoogleAITUI(App[None]):
         self._set_message("")
         self._refresh_elapsed()
         self.query_one("#status_panel").scroll_home(animate=False)
-        self.run_pro(serial, previous_step, tuple(zip(controls, previous)))
+        return previous_step, tuple(zip(controls, previous))
 
-    @work(thread=True, exclusive=True, group="pro-trial-readonly")
-    def run_pro(self, serial: str, previous_step: int | None, controls: tuple) -> None:
+    # -- Pro trial stacking -------------------------------------------------
+    # Scan (no checkout) -> separate approval showing the observed offers ->
+    # launch of ONE Google Play checkout. The toolkit never taps Subscribe and
+    # never reports a purchase as successful.
+
+    def _start_pro_stack_scan(self, active_profile: tuple[str, str] | None = None) -> None:
+        if self.busy or self._diagnosing or self._accounts_loading:
+            return
+        if active_profile is not None:
+            account, serial = active_profile
+        else:
+            serial = self._pro_device()
+            account = self._selected_account or self._offer_ready_account
+            if not serial or not account:
+                # Same as the Ultra steps: read the account currently active in
+                # Google Play instead of requiring a separate offer check first.
+                self._invalidate_connection_polls()
+                self._diagnosing = True
+                for control in self._PRO_PROFILE_LOCKS:
+                    self.query_one(control).disabled = True
+                self._set_status("Pro · Reading the active Google Play account...")
+                self._set_message("Closing Google One / Google Pay if open. Keep the intended Play profile ready.")
+                self._read_pro_stack_profile()
+                return
+        previous_step, controls = self._lock_pro_controls(
+            "Scan Pro trials", "Reading zero-price Pro offers. No checkout is opened…")
+        self.run_pro_stack(serial, account, None, previous_step, controls)
+
+    _PRO_PROFILE_LOCKS = ("#choose_account", "#quickstart", "#diagnose", "#next",
+                          "#stack_pro_step", "#stack_pro_label")
+
+    @work(thread=True, exclusive=True, group="pro-stack-profile")
+    def _read_pro_stack_profile(self) -> None:
+        try:
+            # Google One / Google Pay are closed first if they are open.
+            data = json.loads(self._account_runtime_value("active-play-profile", close_apps=True))
+        except subprocess.TimeoutExpired:
+            data = {"status": "lookup_timeout"}
+        except (OSError, RuntimeError, ValueError):
+            data = None
+        self.call_from_thread(self._pro_stack_profile_ready, data)
+
+    def _pro_stack_profile_ready(self, data) -> None:
+        self._diagnosing = False
+        for control in self._PRO_PROFILE_LOCKS:
+            self.query_one(control).disabled = False
+        next_button = self.query_one("#next", Button)
+        next_button.disabled = not next_button.display
+        self._update_run_mode()
+        data = data if isinstance(data, dict) else {}
+        status, account, serial = data.get("status"), data.get("account"), data.get("serial")
+        if (status == "ready" and isinstance(account, str) and isinstance(serial, str)
+                and re.fullmatch(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", account)
+                and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,89}", serial)):
+            account = account.lower()
+            if self._selected_account_device and serial != self._selected_account_device:
+                self._set_status("Android device changed")
+                self._set_message("Reconnect the selected device before stacking. No checkout started.")
+                return
+            if self._selected_account and account != self._selected_account:
+                self._set_status("Google Play is using a different account")
+                self._set_message("Switch to the selected profile in Google Play, then retry. No checkout started.")
+                return
+            self._start_pro_stack_scan(active_profile=(account, serial))
+            return
+        title, guidance = self._profile_failure(status if isinstance(status, str) else "")
+        self._set_status(title)
+        self._set_message(guidance)
+        self.push_screen(SetupNotice(title, guidance))
+
+    def _run_pro_stack_process(self, serial: str, account: str, approved: list[str] | None) -> tuple[bool, str]:
+        command = [sys.executable, str(self.repo.resolve() / "pro_trial_stack.py"),
+                   "--serial", serial, "--account", account]
+        command += ["--launch", "--approved", ",".join(approved)] if approved else ["--scan"]
         try:
             result = subprocess.run(
-                [sys.executable, str(self.repo.resolve() / "pro_trials.py"), "--serial", serial],
-                cwd=self.repo, capture_output=True, encoding="utf-8", errors="replace",
-                env={**os.environ, "PYTHONIOENCODING": "utf-8"}, timeout=100, check=False,
+                command, cwd=self.repo, capture_output=True, encoding="utf-8", errors="replace",
+                env={**os.environ, "PYTHONIOENCODING": "utf-8"}, timeout=240, check=False,
+                stdin=subprocess.DEVNULL,
             )
-            output = result.stdout.strip()
-            valid_output = output.startswith("GOOGLE AI PRO - READ-ONLY TRIAL METADATA")
-            ok = result.returncode == 0 and valid_output
-            if not valid_output:
-                output = "Could not read Pro offers. Check Google One, ADB and Frida."
         except subprocess.TimeoutExpired:
-            ok, output = False, "Pro offer check timed out. Check Google One and retry."
+            return False, "TIMEOUT"
         except OSError:
-            ok, output = False, "Could not start the Pro offer check. Check the toolkit environment."
-        self.app.call_from_thread(self.pro_finished, ok, output, previous_step, controls)
+            return False, "START_FAILED"
+        output = (result.stdout or "").strip()
+        return result.returncode == 0, output
 
-    def pro_finished(self, ok: bool, output: str, previous_step: int | None, controls: tuple) -> None:
+    @work(thread=True, exclusive=True, group="pro-trial-stack")
+    def run_pro_stack(self, serial: str, account: str, approved: list[str] | None,
+                      previous_step: int | None, controls: tuple) -> None:
+        ok, output = self._run_pro_stack_process(serial, account, approved)
+        handler = self.pro_stack_launched if approved else self.pro_stack_scanned
+        self.app.call_from_thread(handler, ok, output, serial, account, previous_step, controls)
+
+    def _pro_stack_failure(self, output: str, *, launching: bool) -> str:
+        if output == "TIMEOUT":
+            return ("Pro trial stacking timed out. "
+                    + ("The checkout result is UNKNOWN: check Android and Google Play before retrying."
+                       if launching else "Check Google One and retry. No checkout was started."))
+        if output == "START_FAILED":
+            return "Could not start Pro trial stacking. Check the toolkit environment. No checkout started."
+        lines = output.splitlines()
+        if PRO_STACK_CHANGED_MARKER in lines:
+            return ("The observed offers changed since you reviewed them. No checkout was opened. "
+                    "Scan again and review the new list.")
+        issue = cli_issue_outcome(lines, 1)
+        if issue:
+            return f"{issue.title}. {issue.instruction}"
+        detail = next((line for line in reversed(lines) if line.startswith("[X] ")), "")
+        text = detail[4:] if detail else "Check Google One, ADB and Frida."
+        return (f"Pro trial stacking stopped: {text} "
+                + ("Check Google Play before retrying." if launching else "No checkout started."))
+
+    def _end_pro_action(self, previous_step: int | None, controls: tuple) -> bool:
+        """Release the Pro lock. Returns False when the toolkit is exiting."""
         self._refresh_elapsed()
         self.current_step = previous_step
         self.busy = False
         self._sync_stop_button()
         if self._exit_after_step:
             self.exit()
-            return
+            return False
         for control, disabled in controls:
             control.disabled = disabled
         self._set_activity("")
-        self._set_status("Pro · Check complete" if ok else "Pro · Check failed")
-        self.query_one("#stage_pro", Static).update("✓  Pro" if ok else "!  Pro")
-        self._set_message(escape(output))
+        return True
+
+    def pro_stack_scanned(self, ok: bool, output: str, serial: str, account: str,
+                          previous_step: int | None, controls: tuple) -> None:
+        trials = parse_pro_stack_scan(output) if ok else None
+        if self._exit_after_step or trials is None or not trials:
+            if self._end_pro_action(previous_step, controls):
+                self._set_status("Pro · Scan failed" if trials is None else "Pro · No stackable trials")
+                self.query_one("#stage_pro", Static).update("!  Pro")
+                if trials is None:
+                    self._set_message(escape(self._pro_stack_failure(output, launching=False)))
+                else:
+                    self._set_message("No zero-price first phases were observed. A missing offer does not "
+                                      "prove ineligibility. No checkout started.")
+            return
+        self._set_activity("Waiting for your approval. No checkout has been opened.")
+        self._set_status(f"Pro · {len(trials)} zero-price offer(s) observed")
+        products = [item["product"] for item in trials]
+
+        def approved(result: bool) -> None:
+            if not result or self._exit_after_step:
+                if self._end_pro_action(previous_step, controls):
+                    self._set_status("Pro · Stacking cancelled")
+                    self.query_one("#stage_pro", Static).update("✓  Pro")
+                    self._set_message("No checkout was opened.")
+                return
+            current = self._pro_device()
+            expected = self._selected_account or self._offer_ready_account
+            # The launch re-verifies account and device itself; this only catches a
+            # selection that changed while the approval dialog was open.
+            if (current and current != serial) or (expected and expected != account):
+                if self._end_pro_action(previous_step, controls):
+                    self._set_status("Pro · Account or device changed")
+                    self._set_message("The selected account or device changed. No checkout was opened. Scan again.")
+                return
+            self.query_one("#active_step", Static).update("Open Pro checkout")
+            self._set_activity("Opening one Google Play checkout. Review it on Android…")
+            self._set_status("")
+            self.run_pro_stack(serial, account, products, previous_step, controls)
+
+        self.push_screen(Approval("Open one checkout with these Pro offers?",
+                                  pro_stack_approval_message(trials, account)), approved)
+
+    def pro_stack_launched(self, ok: bool, output: str, serial: str, account: str,
+                           previous_step: int | None, controls: tuple) -> None:
+        launched = ok and PRO_STACK_LAUNCHED_MARKER in output.splitlines()
+        if not self._end_pro_action(previous_step, controls):
+            return
+        if launched:
+            self._set_status("Pro · Checkout opened on Android")
+            self.query_one("#stage_pro", Static).update("●  Pro")
+            self._set_message("A Google Play checkout is open on Android. Nothing is confirmed yet. "
+                              "Review the items, amount due today and renewal dates, then tap Subscribe "
+                              "yourself. Verify the result in Google Play subscriptions.")
+        else:
+            self._set_status("Pro · Checkout was not opened")
+            self.query_one("#stage_pro", Static).update("!  Pro")
+            self._set_message(escape(self._pro_stack_failure(output, launching=True)))
 
     @on(Button.Pressed, "#quickstart")
     def quickstart_pressed(self) -> None:
@@ -1476,7 +1636,7 @@ class GoogleAITUI(App[None]):
         if self.busy or self._diagnosing or self._accounts_loading:
             return
         if self.query_one("#pro_group").display:
-            self._start_pro_step()
+            self._start_pro_stack_scan()
         else:
             self._confirm_stage(self._selected(), self.start_sequence)
 
@@ -1732,7 +1892,7 @@ class GoogleAITUI(App[None]):
             self._offer_ready_account = None
         self.query_one("#quickstart", Button).label = "Check Device & Offers"
         self.busy = True
-        for selector in ("#run_pro_step", "#pro_step", "#settings_environment"):
+        for selector in ("#stack_pro_step", "#stack_pro_label", "#settings_environment"):
             self.query_one(selector).disabled = True
         self.query_one("#review_step2", Button).disabled = True
         self.query_one("#reload", Button).disabled = True
@@ -2137,7 +2297,7 @@ class GoogleAITUI(App[None]):
         self._last_outcome = outcome
         self.query_one("#manual", Button).display = False
         self.query_one("#manual", Button).disabled = True
-        for selector in ("#run_pro_step", "#pro_step", "#settings_environment"):
+        for selector in ("#stack_pro_step", "#stack_pro_label", "#settings_environment"):
             self.query_one(selector).disabled = False
         self.query_one("#quickstart", Button).remove_class("checking")
         self.query_one("#choose_account", Button).disabled = self._accounts_loading
@@ -2230,7 +2390,9 @@ def main(argv: list[str] | None = None) -> int:
     GoogleAITUI(repo=Path(__file__).resolve().parent, selected_step=selected,
                 start_sequence=args.sequence, initial_debug=args.debug,
                 show_advanced=linux and (args.step is not None or args.sequence),
-                startup_probe=True).run()
+                startup_probe=True,
+                # Open on Pro by default; an explicit --step/--sequence keeps its own tab.
+                initial_tab="settings" if args.step is not None or args.sequence else "pro").run()
     return 0
 
 

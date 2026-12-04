@@ -76,7 +76,7 @@ class LauncherTests(unittest.TestCase):
 
 
 class LinuxAdapterTests(unittest.TestCase):
-    def test_linux_dashboard_passes_explicit_approval_only_for_paid_stages(self):
+    def test_linux_dashboard_routes_selected_step_with_identity_binding(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "macos_runner.py").touch()
@@ -84,9 +84,15 @@ class LinuxAdapterTests(unittest.TestCase):
             with patch("tui_core.sys.platform", "linux"):
                 for step in range(5):
                     with self.subTest(step=step):
-                        command = command_for_step(step, root)
-                        self.assertEqual("--confirmed" in command, step >= 2)
-                        self.assertEqual("--active-confirmed" in command, step >= 3)
+                        if step >= 2:
+                            command = command_for_step(step, root, account="verified@example.test", device="fixture-device")
+                            self.assertEqual(command[command.index("--expected-account") + 1], "verified@example.test")
+                            self.assertEqual(command[command.index("--expected-device") + 1], "fixture-device")
+                            self.assertEqual(command.count("--stage"), 1)
+                        else:
+                            command = command_for_step(step, root)
+                            self.assertNotIn("--stage", command)
+                        self.assertNotIn("--force", command)
 
     def test_linux_isolates_engine_temporary_files(self):
         paths = []
@@ -358,9 +364,8 @@ class LinuxDashboardTests(unittest.IsolatedAsyncioTestCase):
             app = GoogleAITUI(repo=ROOT)
             with patch.object(app, "run_stage") as run:
                 async with app.run_test(size=(90, 20)) as pilot:
-                    # Current TUI refuses to offer checkout before an
-                    # account-bound Step 1 has verified a unique device.
-                    app._confirm_stage(2, True)
+                    # An unverified identity must never open checkout.
+                    app._start(2, True)
                     await pilot.pause()
                     self.assertNotIsInstance(app.screen, Approval)
                     run.assert_not_called()
@@ -391,6 +396,7 @@ class LinuxDashboardTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(app._cancel_requested)
                     app.busy = False
                     app._offer_check_ready = True
+                    app._offer_ready_account = "verified@example.test"
                     app._offer_ready_device = "mock-device"
                     app._connection_state = diagnostics.ConnectionStatus(
                         "connected", ("mock-device",))

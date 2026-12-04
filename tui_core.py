@@ -9,6 +9,7 @@ from pathlib import Path
 import importlib.metadata
 import json
 import re
+import hashlib
 import shutil
 import sys
 import time
@@ -34,11 +35,10 @@ def needs_setup() -> bool:
 
 STAGES = (
     Stage(0, "Environment", ""),
-    Stage(1, "Available offers", ""),
-    Stage(2, "Pro 12 months", "12months-eft"),
-    Stage(3, "Pro +6 months", "6months-eft"),
-    Stage(4, "Pro +6 months (second)", "6months-eft-2"),
-    Stage(5, "Optional +6 months", "6months-eft-ss-2026"),
+    Stage(1, "Available offers (Plan A)", ""),
+    Stage(2, "1. Initial: 30GB + Gmail Add-on", "initial"),
+    Stage(3, "2. Add Ultra: Keep 30GB, replace Gmail → Ultra", "add-ultra"),
+    Stage(4, "3. Strip base: Remove 30GB, keep only Ultra", "strip-base"),
 )
 
 
@@ -51,6 +51,20 @@ class Outcome:
 
 
 MESSAGES = {
+    "plan_a_frida_timeout": (
+        "Android billing tools timed out",
+        "Check Google One on Android and open Show technical details for the event that timed out.",
+    ),
+    "plan_a_initial_required": (
+        "Could not match the existing 30 GB + Gmail Add-on purchase",
+        "Check Google Play on the selected account for the bundle you want to change. "
+        "If it is already active or pending, do not buy it again.",
+    ),
+    "plan_a_add_ultra_required": (
+        "Could not match the existing 30 GB + Ultra purchase",
+        "Check Google Play on the selected account for the bundle you want to change. "
+        "If a change is already active or pending, review it before retrying.",
+    ),
     "checkout_account_mismatch": (
         "Checkout is using a different account",
         "Review the account shown in Google Play checkout. Close checkout, select the intended account in Play Store and Google One, then run Check Device & Offers again. Verify any earlier purchase in Google Play.",
@@ -213,6 +227,7 @@ CLI_ISSUES = {
     ),
     "device_missing": ("Android device is not connected", "Start your Android device or emulator and enable ADB debugging, then run the device check."),
     "device_mismatch": ("Android device changed since the offer check", "Reconnect the Android device verified in Step 1 and run Check Device & Offers again. No checkout started."),
+    "checkout_device_mismatch": ("Selected Android device is unavailable", "Reconnect that Android device or use Choose account on the intended device."),
     "device_ambiguous": ("More than one Android device is connected", "Disconnect extra Android devices, leaving only the intended device connected, then retry."),
     "app_missing": ("An Android app is missing or disabled", "Enable Google Play and Google One; install Google One from Play Store, or use a Google Play-enabled emulator image."),
     "adb_missing": ("ADB is unavailable", "Run setup_env.py on Windows or install Android SDK platform-tools."),
@@ -313,7 +328,7 @@ def safe_launch_diagnostic(error: Exception) -> str:
     """Classify local launch exceptions without exposing file paths or secrets."""
     message = str(error).lower()
     if isinstance(error, FileNotFoundError):
-        for filename in ("setup_env.py", "run-all.ps1", "macos_runner.py"):
+        for filename in ("setup_env.py", "run-all.ps1", "macos_runner.py", "ultra0.py"):
             if filename in message:
                 return f"Required toolkit file missing: {filename}. Restore the repository files."
         return "A required local file is missing. Check the toolkit installation."
@@ -327,14 +342,47 @@ def safe_launch_diagnostic(error: Exception) -> str:
 
 
 def validate_step(step: int) -> int:
-    if type(step) is not int or not 0 <= step <= 5:
-        raise ValueError("Step must be a number between 0 and 5")
+    if type(step) is not int or step not in range(len(STAGES)):
+        raise ValueError(f"Plan A step must be a number between 0 and {len(STAGES) - 1}")
     return step
+
+
+def plan_a_state_path(repo: Path, account: str) -> Path:
+    digest = hashlib.sha256(account.strip().lower().encode("utf-8")).hexdigest()
+    return repo / "multiline-ultra-report" / f"account-{digest}.json"
 
 
 def command_for_step(step: int, repo: Path, shell: str | None = None,
                      account: str | None = None, device: str | None = None) -> list[str]:
     validate_step(step)
+    # Plan A flow stages (ZIP)
+    stage_map = {2: "initial", 3: "add-ultra", 4: "strip-base"}
+    if step == 1 and sys.platform != "linux":
+        script = repo / "ultra0.py"
+        if not script.is_file():
+            raise FileNotFoundError("ultra0.py is missing")
+        if sys.platform == "win32":
+            cmd = [sys.executable, str(script), "--catalog-only"]
+            if device:
+                cmd.extend(["--serial", device])
+            return cmd
+        cmd = [sys.executable, str(script), "--plan", "plana", "--list"]
+        if account:
+            cmd.extend(["--account", account, "--no-add", "--no-switch"])
+        if device:
+            cmd.extend(["--serial", device])
+        return cmd
+    if step in stage_map:
+        stage = stage_map[step]
+        cmd = [sys.executable, str(repo / "multiline_ultra.py"), "--stage", stage]
+        # The same account/device binding is required on every dashboard host.
+        # An unbound command is only suitable for offline route inspection.
+        if account and device:
+            state = plan_a_state_path(repo, account)
+            return [*cmd, "--expected-account", account, "--expected-device", device, "--state", str(state)]
+        if account or device:
+            raise ValueError("Both a verified account and device are required for a paid step")
+        return cmd
     if sys.platform in ("darwin", "linux") and shell is None:
         bridge = repo / "macos_runner.py"
         if not bridge.is_file():
@@ -428,6 +476,10 @@ def outcome_for_stage(step: int, exit_code: int, report: dict | None) -> Outcome
         return Outcome("missing_report", "Could not verify the result",
                        "A fresh result report was not found. Do not proceed to another paid step.")
     status = str(report.get("status", "unknown"))
+    if step >= 2 and status == "plan_a_review" and report.get("stage") == STAGES[step].offer:
+        return Outcome("plan_a_review", "Review the change in Google Play",
+                       "Verify the actual subscription, charges and renewal date before continuing.",
+                       can_review=True)
     sheet = report.get("sheet")
     reason = str(sheet.get("reason", "")) if isinstance(sheet, dict) else ""
     # A report may have a contradictory checkout_requested status but an

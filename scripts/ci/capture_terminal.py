@@ -21,20 +21,20 @@ ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = Path(os.environ.get("PREVIEW_OUTPUT", "terminal-previews"))
 XTERM = Path(os.environ["XTERM_DIST"])
 CASES = [
-    ("01-startup", "startup", 110, 35, ("Check Device & Offers", "Ready — no check started", "Auto-detect", "Not checked", "LIVE STATUS")),
+    ("01-startup", "startup", 110, 35, ("Run Step 2", "Check Device & Offers", "Auto-detect", "Not checked", "LIVE STATUS")),
     ("02-disconnected", "disconnected", 110, 35, ("Android is not connected", "Got it")),
-    ("03-offer-found", "offer_found", 110, 35, ("Continue to Step 2", "Later")),
+    ("03-offer-found", "offer_found", 110, 35, ("Review the offer check", "Got it")),
     ("04-step-picker-compact", "step_picker", 90, 20, ("Run this step", "Only this step will run")),
-    ("05-approval-compact", "approval", 90, 20, ("Start initial 12-month checkout", "not guaranteed", "Cancel", "Continue")),
+    ("05-approval-compact", "approval", 90, 20, ("Review the 30 GB plan and Gmail add-on?", "Cancel", "Continue")),
     ("06-play-review", "review", 110, 35, ("Verified in Google Play",)),
     ("07-linux-startup", "linux_startup", 110, 35, ("GET STARTED", "Diagnose Android connection", "Ready — no check started")),
     ("08-linux-step-picker", "linux_step_picker", 110, 35, ("Choose a step", "Run this step")),
     ("09-step1-sku-offers", "sku_offers", 120, 55,
-     ("SKU / PRODUCT / OFFER", "PLAY ACCOUNT UNVERIFIED", "g1.play.20tb", "19.99 USD", "Check Device & Offers")),
+     ("OBSERVED OFFERS (READ-ONLY)", "g1.30gb", "Currency: USD", "Check Device & Offers")),
     ("10-step1-sku-missing", "sku_missing", 120, 55,
-     ("No subscription offers returned", "Not returned", "Check Device & Offers")),
+     ("No offers found in this scan.", "Check Device & Offers")),
     ("11-step1-discovered-offers", "sku_extra_steps", 120, 55,
-     ("5. Optional", "6months-eft-ss-2026", "PRODUCT / OFFER", "Check Device & Offers")),
+     ("OBSERVED OFFERS (READ-ONLY)", "g1.workspace_addon", "Check Device & Offers")),
     ("12-step0-ready", "environment_ready", 120, 42,
      ("Environment ready (SIMULATED)", "Check Device & Offers")),
     ("13-step0-adb-missing", "adb_missing", 120, 42,
@@ -46,25 +46,23 @@ CASES = [
     ("16-step1-running", "offer_running", 120, 42,
      ("Checking offers", "Checking device and offers (SIMULATED)", "Stop")),
     ("17-step3-approval", "approval_3", 120, 42,
-     ("Start Step 3 (+6 months)?", "Card check 2 of 3", "Cancel", "Continue")),
+     ("Replace the Gmail add-on with Ultra?", "Cancel", "Continue")),
     ("18-step4-approval", "approval_4", 120, 42,
-     ("Start Step 4 (+6 months)?", "Card check 3 of 3", "Cancel", "Continue")),
-    ("19-step5-approval", "approval_5", 120, 42,
-     ("Start Step 5 (+6 months)?", "Step 5 is optional", "Cancel", "Continue")),
+     ("Remove the 30 GB plan?", "Cancel", "Continue")),
     ("20-step3-review", "review_3", 120, 42,
      ("Step 3 submitted (SIMULATED)", "Verified in Google Play")),
     ("21-step4-review", "review_4", 120, 42,
      ("Step 4 submitted (SIMULATED)", "Review the actual subscription in Google Play")),
-    ("22-step5-review", "review_5", 120, 42,
-     ("Step 5 submitted (SIMULATED)", "Review the actual subscription in Google Play")),
     ("23-step3-retry", "retry_3", 120, 42,
-     ("Start Step 3 (+6 months)?", "RETRY SAFETY", "Cancel", "Continue")),
+     ("Replace the Gmail add-on with Ultra?", "RETRY SAFETY", "Cancel", "Continue")),
     ("24-step1-unverified", "account_unverified", 120, 42,
-     ("Review the offer check", "Verify the active Play account", "Got it")),
+     ("Review the offer check", "Offer browsing does not verify eligibility", "Got it")),
     ("25-step2-approval-wide", "approval_2", 120, 42,
-     ("Start initial 12-month checkout", "Card check 1 of 3", "Cancel", "Continue")),
-    ("26-step5-picker", "optional_picker", 120, 52,
-     ("5. Optional", "Run optional Step 5", "Known optional offer")),
+     ("Review the 30 GB plan and Gmail add-on?", "Cancel", "Continue")),
+    # Leave enough vertical space for both lines of the Step 3 guidance.
+    ("26-direct-step-picker", "direct_step_picker", 120, 64,
+     ("Choose a step", "Run this step", "Step 3 checks the existing 30 GB + Gmail Add-on bundle",
+      "Offer browsing is optional.", "before checkout.")),
 ]
 
 
@@ -122,8 +120,7 @@ def main():
                         if scenario.startswith("sku_"):
                             # Unsupported synthetic offers must not appear as purchasable steps.
                             matches = matches and "6. Ultra" not in visible
-                            if scenario != "sku_extra_steps":
-                                matches = matches and "5. Optional" not in visible
+                            matches = matches and "5. Optional" not in visible
                         if not matches:
                             found_at = None
                         elif found_at is None:

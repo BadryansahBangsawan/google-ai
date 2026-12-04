@@ -47,20 +47,20 @@ class LauncherTests(unittest.TestCase):
 
             with self.subTest("syntax"):
                 subprocess.run(["sh", "-n", str(root / "run-linux.sh")], check=True)
-            self.assertIn("Steps 2–5 can submit real charges", invoke("--help").stdout)
+            self.assertIn("Steps 2–4 can submit real charges", invoke("--help").stdout)
             for args, expected in [
                 ((), ["tui.py"]),
                 (("--check",), ["macos_runner.py", "--step", "0"]),
                 (("--list",), ["macos_runner.py", "--step", "1"]),
                 (("--sequence",), ["tui.py", "--sequence"]),
                 (("--step", "3", "--sequence"), ["tui.py", "--step", "3", "--sequence"]),
-                *((("--step", str(i)), ["tui.py", "--step", str(i)]) for i in range(6)),
+                *((("--step", str(i)), ["tui.py", "--step", str(i)]) for i in range(5)),
             ]:
                 with self.subTest(args=args):
                     result = invoke(*args)
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertEqual(result.stdout.splitlines(), expected)
-            for args in [("--step",), ("--step", "6"), ("--step", "1.5"),
+            for args in [("--step",), ("--step", "5"), ("--step", "6"), ("--step", "1.5"),
                          ("--force",), ("--list", "--check")]:
                 self.assertEqual(invoke(*args).returncode, 2)
             self.assertIn("ADB_PATH", invoke(ADB_PATH=str(root / "missing")).stderr)
@@ -76,13 +76,23 @@ class LauncherTests(unittest.TestCase):
 
 
 class LinuxAdapterTests(unittest.TestCase):
-    def test_stage_routes_use_native_adapter(self):
-        with patch("tui_core.sys.platform", "linux"):
-            for step in range(6):
-                command = command_for_step(step, ROOT)
-                self.assertEqual(command[1:4], [str(ROOT / "macos_runner.py"), "--step", str(step)])
-                self.assertEqual("--confirmed" in command, step >= 2)
-                self.assertEqual("--active-confirmed" in command, step >= 3)
+    def test_linux_dashboard_routes_selected_step_with_identity_binding(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "macos_runner.py").touch()
+            (root / "ultra0.py").touch()
+            with patch("tui_core.sys.platform", "linux"):
+                for step in range(5):
+                    with self.subTest(step=step):
+                        if step >= 2:
+                            command = command_for_step(step, root, account="verified@example.test", device="fixture-device")
+                            self.assertEqual(command[command.index("--expected-account") + 1], "verified@example.test")
+                            self.assertEqual(command[command.index("--expected-device") + 1], "fixture-device")
+                            self.assertEqual(command.count("--stage"), 1)
+                        else:
+                            command = command_for_step(step, root)
+                            self.assertNotIn("--stage", command)
+                        self.assertNotIn("--force", command)
 
     def test_linux_isolates_engine_temporary_files(self):
         paths = []
@@ -345,7 +355,8 @@ class LinuxDashboardTests(unittest.IsolatedAsyncioTestCase):
                             self.assertEqual(app.query_one("#mode", Select).value, "from" if guided else "single")
                             self.assertEqual(app.query_one("#step", Select).value, 2 if guided else 1)
                             self.assertEqual(app.query_one("#workflow_actions").display, guided)
-                            self.assertEqual(len(app.query("#workflow .workflow-step")), 6)
+                            self.assertEqual([node.id for node in app.query("#workflow .workflow-step")],
+                                             [f"stage_{step}" for step in range(5)])
                             run.assert_not_called()
 
     async def test_decline_quick_check_stop_and_checkout_exit(self):
@@ -353,9 +364,8 @@ class LinuxDashboardTests(unittest.IsolatedAsyncioTestCase):
             app = GoogleAITUI(repo=ROOT)
             with patch.object(app, "run_stage") as run:
                 async with app.run_test(size=(90, 20)) as pilot:
-                    # Current TUI refuses to offer checkout before an
-                    # account-bound Step 1 has verified a unique device.
-                    app._confirm_stage(2, True)
+                    # An unverified identity must never open checkout.
+                    app._start(2, True)
                     await pilot.pause()
                     self.assertNotIsInstance(app.screen, Approval)
                     run.assert_not_called()
@@ -386,6 +396,7 @@ class LinuxDashboardTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(app._cancel_requested)
                     app.busy = False
                     app._offer_check_ready = True
+                    app._offer_ready_account = "verified@example.test"
                     app._offer_ready_device = "mock-device"
                     app._connection_state = diagnostics.ConnectionStatus(
                         "connected", ("mock-device",))
@@ -413,6 +424,7 @@ class LinuxDashboardTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as tmp, patch("tui.sys.platform", "linux"):
             repo = Path(tmp)
             (repo / "macos_runner.py").touch()
+            (repo / "ultra0.py").touch()
             reports = repo / "ultra0-report"
             reports.mkdir()
             (reports / "current.json").write_text('{"status": "listed", "offers": [{}, {}]}')
@@ -448,10 +460,17 @@ class LinuxEntryTests(unittest.TestCase):
     def test_cli_step_and_sequence_open_advanced_without_starting_stage(self):
         for args, step, guided in [([], 1, False), (["--step", "0"], 0, False),
                                    (["--sequence"], 2, True),
-                                   (["--step", "5", "--sequence"], 5, True)]:
+                                   (["--step", "4", "--sequence"], 4, True)]:
             with self.subTest(args=args), patch("tui.sys.platform", "linux"), \
                  patch("tui.GoogleAITUI") as create:
                 self.assertEqual(main(args), 0)
                 self.assertEqual(create.call_args.kwargs["selected_step"], step)
                 self.assertEqual(create.call_args.kwargs["start_sequence"], guided)
                 self.assertEqual(create.call_args.kwargs["show_advanced"], bool(args))
+
+    def test_retired_step_is_rejected_before_dashboard_creation(self):
+        with patch("tui.GoogleAITUI") as create, patch("sys.stderr", new_callable=StringIO):
+            with self.assertRaises(SystemExit) as error:
+                main(["--step", "5"])
+        self.assertEqual(error.exception.code, 2)
+        create.assert_not_called()

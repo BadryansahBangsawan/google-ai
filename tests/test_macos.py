@@ -126,17 +126,23 @@ class MacStageAdapterTests(unittest.TestCase):
                 self.assertEqual(command[command.index("--expected-device") + 1], "device-a")
                 self.assertEqual(command[command.index("--expected-account") + 1], "alice@example.com")
 
-    def test_tui_core_mac_passes_explicit_checkout_approval(self):
-        with tempfile.TemporaryDirectory() as temp:
-            root = Path(temp)
-            (root / "macos_runner.py").write_text("# mock", encoding="utf-8")
+    def test_darwin_dashboard_routes_selected_step_with_identity_binding(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "macos_runner.py").touch()
+            (root / "ultra0.py").touch()
             with patch("tui_core.sys.platform", "darwin"):
-                for step in range(6):
-                    command = command_for_step(step, root)
-                    self.assertEqual(command[0], sys.executable)
-                    self.assertEqual(command[command.index("--step") + 1], str(step))
-                    self.assertEqual("--confirmed" in command, step >= 2)
-                    self.assertEqual("--active-confirmed" in command, step >= 3)
+                for step in range(5):
+                    with self.subTest(step=step):
+                        if step >= 2:
+                            command = command_for_step(step, root, account="verified@example.test", device="fixture-device")
+                            self.assertEqual(command[command.index("--expected-account") + 1], "verified@example.test")
+                            self.assertEqual(command[command.index("--expected-device") + 1], "fixture-device")
+                            self.assertEqual(command.count("--stage"), 1)
+                        else:
+                            command = command_for_step(step, root)
+                            self.assertNotIn("--stage", command)
+                        self.assertNotIn("--force", command)
 
     def test_reports_must_be_fresh(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -164,13 +170,13 @@ class MacStageAdapterTests(unittest.TestCase):
 
     def test_launcher_help_is_explicit_about_real_charges(self):
         src = (Path(__file__).resolve().parents[1] / "run-macos.sh").read_text(encoding="utf-8")
-        self.assertIn("Steps 2–5 can submit real charges", src)
+        self.assertIn("Steps 2–4 can submit real charges", src)
         self.assertIn("sh run-macos.sh", src)
         self.assertNotIn("ultra0.py --force", src)
 
 
 class MacTuiTests(unittest.IsolatedAsyncioTestCase):
-    async def test_macos_exposes_all_six_steps_but_never_auto_runs(self):
+    async def test_macos_exposes_only_plan_a_steps_and_never_auto_runs(self):
         from textual.widgets import Button, Select
         from tui import GoogleAITUI
         with tempfile.TemporaryDirectory() as temp:
@@ -179,7 +185,8 @@ class MacTuiTests(unittest.IsolatedAsyncioTestCase):
             with patch("tui.subprocess.Popen") as child:
                 async with app.run_test(size=(100, 30)) as pilot:
                     self.assertEqual(app.query_one("#step", Select).value, 3)
-                    self.assertEqual(len(app.query("#workflow .workflow-step")), 6)
+                    self.assertEqual([node.id for node in app.query("#workflow .workflow-step")],
+                                     [f"stage_{step}" for step in range(5)])
                     self.assertFalse(app.query_one("#mode", Select).disabled)
                     self.assertFalse(app.busy)
                     await pilot.pause()
@@ -193,6 +200,8 @@ class MacTuiTests(unittest.IsolatedAsyncioTestCase):
             with patch("tui.subprocess.Popen") as child:
                 async with app.run_test(size=(100, 30)) as pilot:
                     app._offer_check_ready = True
+                    app._offer_ready_account = "verified@example.test"
+                    app._offer_ready_device = "fixture-device"
                     app._confirm_stage(3, False)
                     await pilot.pause()
                     self.assertIsInstance(app.screen, Approval)

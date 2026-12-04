@@ -15,10 +15,11 @@ While idle, the dashboard checks existing ADB connections roughly every five sec
 1. Click **Check Device & Offers** on the welcome screen. It invokes **Step 1 — Available offers**, intended to *list* offers rather than initiate checkout.
 2. Watch the top line of **Live Status** for the latest activity. The stage, elapsed time and result appear below it. **Show technical details** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
 3. Check the account and offer information on the Android screen. A listed offer is **not** a guarantee of eligibility or a successful subscription.
-4. If the verified account has a listed 12-month offer with a zero-priced first phase, choose **Continue to Step 2** in the completion dialog or on the main screen. A separate approval explains the payment risk before the step starts. If the offer is absent, review the listed offers instead.
-5. Expand **Choose another step** only when you deliberately need to select a different stage.
+4. On Windows, select **Run Step 2** to open the confirmation for the 30 GB plan and Gmail add-on. Use **Choose another step** for Steps 3 and 4. **Check Device & Offers** is optional. Each paid stage checks the device, active Play account and offer before checkout. Use **Choose account** to specify a different profile.
 
-Steps 2–5 stay locked until a fresh offer check returns offers and verifies the Play account. A new check or failed paid stage locks them again. The engine rechecks the device, account and chosen offer before a paid action; the earlier check does not guarantee eligibility or connectivity.
+On Windows, Step 1 is optional for Plan A. Use it to view monthly plans for 30 GB, Gmail add-on and Ultra. After confirming a change in Google Play, use **Check subscription** to check the result.
+
+The **US$2.89/month** in the example is for the initial **30 GB + Gmail Add-on** bundle. During **Step 3**, compare the amount due today with the next renewal price and date shown by Google Play. Plan A requests that the Gmail Add-on be replaced with Ultra and billed at renewal. If Google Play shows an unexpected charge due today, cancel and review the change before confirming.
 
 **Important distinction:** Step 1 does not initiate a purchase, but underlying environment preflight can still install or repair ADB/Frida and change emulator/network settings. **Step 0 — Environment** is a setup/diagnostics stage, not a purchase-free guarantee of zero local side effects.
 
@@ -40,7 +41,7 @@ During Step 1, the Account card keeps the masked account hint for the connected 
 
 From PowerShell, close the dashboard after the current stage finishes. Find the instance's serial with `adb devices` and run `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>`. If ADB is outside the usual locations, set `ADB_PATH` to your existing `adb.exe`.
 
-**Recent history** shows the last six saved events for the selected or freshly verified account, newest first. It records stage starts, results and the user's **Verified in Google Play → Next** action. Private history stays under `logs/stage-history/`, with hashed account filenames. Opening the toolkit requires a fresh device and offer check before paid stages.
+**Recent history** shows the last six saved events for the selected or verified account, newest first. It records stage starts, results and the user's **Verified in Google Play → Next** action. Private history stays under `logs/stage-history/`, with hashed account filenames. Each paid step verifies the device and account when it runs.
 Startup displays the most recently saved history even before account selection. The sidebar uses **↺** for previously attempted steps. Select an account to view its own history. A fresh current-session check is still required. Attempts made before account detection are saved as account unverified.
 
 Before automatically tapping Subscribe, the toolkit requires the checkout screen to show exactly the expected email address. If the checkout account is missing, different or ambiguous, inspect the account in the Google Play checkout screen and repeat the device and offer check.
@@ -54,9 +55,9 @@ By default, only the selected step runs. To choose a guided sequence, expand **C
 
 | Mode | Behavior |
 | --- | --- |
-| **Stop after this step** | Runs only the selected Step **0–5**. |
-| **Offer the next step** | Begins a guided checkout sequence at the chosen Step **2–5**, without replaying earlier checkout steps. |
-| **Start at Step 2** | Begins the guided checkout sequence at **Step 2**. Step **5** is optional. |
+| **Stop after this step** | Runs only the selected Step **0–4**. |
+| **Offer the next step** | Begins a guided checkout sequence at the chosen Step **2–4**. |
+| **Start at Step 2** | Begins the guided sequence at Step 2 and ends at Step 4. |
 
 All checkout stages on the dashboard require **explicit approval per stage**. After a stage reports that it attempted to submit checkout, check the real Google Play subscription and renewal date. The tool cannot independently confirm a successful activation or extension. Only press **Verified in Google Play → Next** if the change has actually been verified. The next stage still requires separate approval. Failed or ambiguous results do not authorize advancing.
 
@@ -64,33 +65,30 @@ All checkout stages on the dashboard require **explicit approval per stage**. Af
 | --- | --- | --- |
 | **0 — Environment** | Diagnose/prepare Android, ADB and Frida | No subscription checkout; local/emulator changes possible |
 | **1 — Available offers** | Query offers for the active Google Play account | No subscription checkout; preflight changes possible |
-| **2 — Pro 12 months** | Original 12-month offer | **May start real checkout** |
-| **3 — Pro +6 months** | Original subscription update | **May start real checkout** |
-| **4 — Pro +6 months (second)** | Another original update | **May start real checkout** |
-| **5 — Optional +6 months** | Optional original update | **May start real checkout** |
+| **2 — Initial** | Subscribe to 30 GB + Gmail Add-on | **May start real checkout** |
+| **3 — Add Ultra** | Match an existing 30 GB + Gmail Add-on purchase and replace Gmail Add-on with Ultra | **May start real checkout** |
+| **4 — Strip base** | Match an existing 30 GB + Ultra purchase, then remove 30 GB and keep Ultra | **May start real checkout** |
 
-If Google Play already shows an active subscription, do **not** repeat Step 2. The names and durations of offers are historical labels, not guaranteed entitlements or extensions.
+If Google Play already shows the required bundle, select the matching change stage. Plan A can match a purchase completed outside the toolkit through the selected account's Google Play records. Step 4's removal may take effect at renewal.
 
 ### Controls, Stop and Exit
 
 While a stage is running, **Check Device & Offers**, Run, Run mode and Step selection are locked so another stage cannot be started. Help and technical details remain accessible.
 During Step 1, the **Check Device & Offers** button displays the elapsed time in seconds.
-If Steps 2–5 are selected without a fresh verified check, the step panel shows a green **Check Device & Offers — Step 1** action and explains the prerequisite. Click it to refresh the current device, account and offers.
-During Steps 2–5, the same button shows **Running Step N…** and elapsed seconds until the step finishes.
+During Steps 2–4, the running button displays the step and elapsed time until it finishes.
 The **Run this step** button in step selection also shows the running step and elapsed seconds.
-**Reload toolkit** restarts the dashboard with the current local code. It is available while idle and starts a new session requiring a fresh Step 1 check.
-The engine restarts Google One after the device and account checks, before querying offers. **Live Status** reports when this restart begins. A failed stop command ends the attempt.
-When the Windows offer check completes its Environment check, Step 0 receives a checkmark while Step 1 continues running.
+**Reload toolkit** restarts the idle dashboard with the current local code.
+In the Windows Plan A dashboard, Steps 1–4 reopen Google Play Store and then Google One before working with the plan. **Check subscription** verifies the resulting purchase without restarting either app. **Live Status** reports when this restart begins. A failed stop command ends the attempt.
 The action panel fits its controls, and **Live Status** fills the remaining height. Expanding the step controls keeps them in a scrollable panel.
 
 - **Stop check (Steps 0–1):** requests cancellation of the local process tree. Cancellation can fail if a child process is stuck; inspect technical details.
-- **Stop after this step (Steps 2–5):** prevents further stages, but **does not force-kill a checkout in progress**. The remote payment outcome could otherwise become unknown.
-- **Exit toolkit / Q:** exits immediately while idle; during Steps 0–1 it requests cancellation and exits afterward, and during Steps 2–5 it queues exit after the current stage.
+- **Stop after this step (Steps 2–4)** prevents further stages and lets the current stage finish.
+- **Exit toolkit / Q** exits immediately while idle, requests cancellation during Steps 0–1, or queues exit after the current paid step during Steps 2–4.
 - **D** toggles technical details. Opening the log jumps to the latest line and follows new output. **R** uses the selected advanced run mode. A **Next** button is available only for a reviewable checkout outcome in a guided sequence.
 
 Neither Stop nor closing the terminal reverses an existing Google Play transaction. Always verify the real transaction and subscription status directly.
 
-Linux users can open the advanced controls with `sh run-linux.sh --step N` for Steps 0–5 or `sh run-linux.sh --sequence` to start with Step 2 selected in guided mode. These commands open the dashboard without running a stage. [Linux setup and command reference](LINUX.md).
+Linux users can open the advanced controls with `sh run-linux.sh --step N` for Steps 0–4 or `sh run-linux.sh --sequence` to start with Step 2 selected in guided mode. These commands open the dashboard without running a stage. [Linux setup and command reference](LINUX.md).
 
 ## PowerShell CLI (advanced)
 

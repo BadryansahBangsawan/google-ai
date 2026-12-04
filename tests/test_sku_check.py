@@ -219,6 +219,7 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
             app = GoogleAITUI(repo=Path(directory))
             async with app.run_test(size=(110, 35)) as pilot:
                 app._verified_account = "verified@example.test"
+                app._selected_account = "verified@example.test"
                 app._checked_device = "fixture-device"
                 app._connection_state = ConnectionStatus("connected", ("fixture-device",))
                 report = {

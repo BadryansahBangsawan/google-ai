@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: 9beaef8e1636a40f119bce7442f9b38852bd0521 -->
+<!-- Source README.md git-blob: 86d1f4754c18b764241760fb2f19e1364ad17bc9 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -12,10 +12,10 @@
 ![ePlus AI Toolkit 界面](images/terminal-ui-overview.png)
 
 > [!CAUTION]
-> **非官方工具，可能产生真实费用。** **Step 2–5** 可能打开 Google Play 的真实结账页面，并自动点击 **Subscribe（订阅）**。发现优惠、看到首期价格为 0，或收到“已提交结账”的消息，**均不代表**账户有资格、订阅免费、已激活或续期成功。每次操作前，请在 Google Play 上核实账户、本次收费、后续价格和续订日期。停止工具不能撤销已经提交的交易。
+> **非官方工具，可能产生实际费用。** Plan A 的 Step 2–4 会打开 Google Play 结账页面，由用户手动确认。旧版 Pro CLI 的 Step 2–5 在完成收银台校验后可能自动点击 **Subscribe**。请在 Google Play 核对账号、今日应付金额、续费价格和日期。优惠列表或结账消息本身无法确认订阅已生效。
 
 > [!NOTE]
-> **至少准备 3 美元可用余额，用于三笔各 1 美元的独立交易，并非一次扣除 3 美元。** 在用户报告的 **24 个月**流程中，Step 2（最初 12 个月）、Step 3（延长 6 个月）和 Step 4（再延长 6 个月）各涉及**一笔 1 美元的银行卡验证或支付交易**：**3 × US$1 = US$3**。其中的 1 美元可能只是临时预授权冻结，并非已入账的实际扣款；金额也可能因银行、账户或 Google Play 的要求而不同。**3 美元只是这一案例的最低备用余额，不是固定手续费，也不保证所有账户都能获得 24 个月。** 预授权会暂时占用可用余额，通常依据银行处理情况在 **1–14 个工作日**内解除。每完成一步，请到 Google Play 核实交易状态和订阅续订日期。可选的 Step 5 **不计入上述三笔交易**。[Google Play 官方说明](https://support.google.com/googleplay/answer/6224192?hl=en)。
+> **旧版 Pro CLI 的历史示例。** **至少准备 3 美元可用余额，用于三笔各 1 美元的独立交易，并非一次扣除 3 美元。** 在用户报告的 **24 个月**流程中，Step 2（最初 12 个月）、Step 3（延长 6 个月）和 Step 4（再延长 6 个月）各涉及**一笔 1 美元的银行卡验证或支付交易**：**3 × US$1 = US$3**。其中的 1 美元可能只是临时预授权冻结，并非已入账的实际扣款；金额也可能因银行、账户或 Google Play 的要求而不同。**3 美元只是这一案例的最低备用余额，不是固定手续费，也不保证所有账户都能获得 24 个月。** 预授权会暂时占用可用余额，通常依据银行处理情况在 **1–14 个工作日**内解除。每完成一步，请到 Google Play 核实交易状态和订阅续订日期。可选的 Step 5 **不计入上述三笔交易**。[Google Play 官方说明](https://support.google.com/googleplay/answer/6224192?hl=en)。
 
 ## 免责声明
 
@@ -36,7 +36,7 @@
 | Frida | **16.5.9**，可由 Windows 配置程序准备 | 在 `.venv` 中安装 **16.5.9**，仍需核实与 Android 的兼容性 | **16.5.9**，不支持 Android 16+ |
 | 启动命令 | `.\run-all.ps1` | `sh run-macos.sh` 或 `ePlus-AI-Toolkit.command` | `sh run-linux.sh` |
 
-无论使用哪种系统，都需要一个已经正确配置、且你有权访问的 Android 环境。虽然 macOS 版本已实现 Steps 0–5，**但尚未在真实 Mac/MuMu 环境中验证支付流程**。另请参考 [Windows 指南](docs/INSTALLATION.md)和 [macOS 指南](docs/MACOS-PREVIEW.md)。
+无论使用哪种系统，都需要一个已经正确配置、且你有权访问的 Android 环境。虽然 macOS 版本已实现 Steps 0–4，**但尚未在真实 Mac/MuMu 环境中验证支付流程**。另请参考 [Windows 指南](docs/INSTALLATION.md)和 [macOS 指南](docs/MACOS-PREVIEW.md)。
 
 ### Windows 环境要求
 
@@ -103,7 +103,7 @@ adb devices
 sh run-macos.sh
 ```
 
-`sh run-macos.sh` 打开包含 **步骤 0–5** 的 Textual 界面。`--check` 检查环境（可能改变配置）；`--list` 仅查询优惠；`--step 2` 只预选该步骤，**不会自动付款**。步骤 2–5 可能产生真实费用，必须逐步确认。**真实 Mac/MuMu 上的支付尚未验证。** 参阅 [Mac 详细指南](docs/MACOS-PREVIEW.md)。
+`sh run-macos.sh` 打开包含 **步骤 0–4** 的 Textual 界面。`--check` 检查环境（可能改变配置）；`--list` 仅查询优惠；`--step 2` 只预选该步骤，**不会自动付款**。步骤 2–4 可能产生真实费用，必须逐步确认。**真实 Mac/MuMu 上的支付尚未验证。** 参阅 [Mac 详细指南](docs/MACOS-PREVIEW.md)。
 
 ## Linux — 安装和启动
 
@@ -126,7 +126,7 @@ sh run-linux.sh
 
 **Android 16 及更高版本：** 固定使用的 Frida 16.5.9 尚不支持 Android 16，因此 Linux 启动脚本会在配置设备前停止。仍可通过 **Diagnose Android connection** 检查 USB 连接。
 
-**第 2–5 步可能产生真实的 Google Play 费用。** 每一步都须单独确认、核实当前 Play 账号，并通过本次查询确认优惠完全匹配且首期价格为零。继续引导流程前，请在 Google Play 中核实订阅和续订日期。Linux 结账仅通过模拟测试，真机端到端验证尚未完成。 [Linux 安装、USB 故障排查和验证](docs/LINUX.md).
+**第 2–4 步可能产生真实的 Google Play 费用。** 每一步都须单独确认、核实当前 Play 账号，并找到匹配的优惠。继续引导流程前，请在 Google Play 中核实订阅和续订日期。Linux 结账仅通过模拟测试，真机端到端验证尚未完成。 [Linux 安装、USB 故障排查和验证](docs/LINUX.md).
 
 
 ## 3. Textual 界面
@@ -144,7 +144,11 @@ sh run-linux.sh
 
 在 Windows 上，点击首页的 **Run Step 2**，即可打开 30 GB 套餐和 Gmail 附加服务的确认窗口。**Check Device & Offers** 为可选操作。Step 3 和 Step 4 可从 **Choose another step** 中选择。 确认窗口会显示当前 Play 账号。如需指定其他账号，可使用 **Choose account**。工具会在打开结账前核对设备、当前 Play 账号和优惠。
 
-在旧版 Pro 控制台流程中，只有新的 Step 1 检查返回优惠并确认 Play 账号后，Step 2–5 才会解锁。如果 12 个月优惠 `12months-eft` 的首期价格为 0，完成弹窗和主界面会显示 **Continue to Step 2**；否则请查看优惠列表。该按钮只会打开单独的确认窗口，并不保证账号符合条件或最终费用为零。提交付款请求后，请先在 Google Play 核对订阅、续费日期和实际费用，再选择 **Verified in Google Play → Next**。后续每一步都需要单独确认。重新检查、付款步骤失败或设备变化可能使付款步骤重新锁定。
+Step 2、3、4 可以分别运行。Step 3 需要在所选 Play 账号下找到 **30 GB + Gmail 附加服务** 的购买记录。Step 4 需要已有 **30 GB + Ultra**，移除 30 GB 可能在续费日生效。即使套餐是在工具之外购买的，也可通过所选账号的 Google Play 购买记录进行匹配。
+
+每月 **US$2.89** 是 **30 GB + Gmail 附加服务** 的示例价格。请分别查看 **Due today**、**Upcoming charges** 以及生效日期。在 Google Play 手动确认后，点击 **Check subscription** 核实结果。如果交易正在处理，请先查看订单状态再重试。
+
+旧版 Pro 仪表盘的截图显示，核实 `12months-eft` 优惠后会出现 **Continue to Step 2**。Plan A 使用上文所述的控件。
 
 在 **Choose another step** 中，可选择：
 
@@ -152,20 +156,20 @@ sh run-linux.sh
 
 | 模式 | 行为 |
 | --- | --- |
-| **Stop after this step** | 只执行所选的 Step 0–5 |
+| **Stop after this step** | 只执行所选的 Step 0–4。 |
 | **Offer the next step** | 从所选 Step 2–4 启动引导式流程 |
-| **Start at Step 2** | 从 Step 2 启动引导式流程；Step 5 可选 |
+| **Start at Step 2** | 从 Step 2 开始引导流程，在 Step 4 结束。 |
 
 | 步骤 | 用途 | 风险 |
 | --- | --- | --- |
 | **0 — Environment** | 准备/诊断 Android、ADB、Frida | 不结账，但可能修改本地/模拟器设置 |
 | **1 — Available offers** | 查询 Google Play 优惠 | 不结账，但预检查可能修改环境 |
-| **2 — Pro 12 months** | 原始 12 个月优惠流程 | **可能扣费** |
-| **3 — Pro +6 months** | 原始订阅更新流程 | **可能扣费** |
-| **4 — Pro +6 months (second)** | 第二次订阅更新流程 | **可能扣费** |
-| **5 — Optional +6 months** | 可选更新流程 | **可能扣费** |
+| **2 — Initial** | 订阅 30 GB 和 Gmail 附加服务。 | **可能扣费** |
+| **3 — Add Ultra** | 保留 30 GB，将 Gmail 附加服务替换为 Ultra。 | **可能扣费** |
+| **4 — Strip base** | 移除 30 GB，保留 Ultra。 | **可能扣费** |
 
-**用户报告的 24 个月示例（需要在 Google Play 核实）：**
+
+**旧版 Pro CLI 的历史示例。** **用户报告的 24 个月示例（需要在 Google Play 核实）：**
 
 | 步骤 | 成功生效后的累计时长 | 独立交易 |
 | --- | --- | --- |
@@ -180,23 +184,23 @@ sh run-linux.sh
 
 TUI 中**每个结账步骤均需单独批准**。当工具提示已尝试提交结账时，请到 [Google Play Subscriptions](https://play.google.com/store/account/subscriptions) 亲自确认实际套餐、收费与续订日期。只有确认订阅确实改变后才能选择 **Verified in Google Play → Next**；工具本身**无法独立证明激活成功**。
 
-**停止与退出：**Step 0–1 的 Stop 会请求终止本地检查。Step 2–5 的 **Stop after this step** 只阻止后续步骤，**不会强制中断正在进行的支付**。**Q / Exit** 在结账期间会等当前步骤结束；**D** 切换技术日志，**R** 执行当前选择。
+**停止与退出：**Step 0–1 的 Stop 会请求终止本地检查。Step 2–4 的 **Stop after this step** 只阻止后续步骤，**不会强制中断正在进行的支付**。**Q / Exit** 在结账期间会等当前步骤结束；**D** 切换技术日志，**R** 执行当前选择。
 
 ### 设备、账号与历史记录
 
-Device 卡片显示读取到的 Android 版本、SDK、ABI 和 ADB 连接信息，悬停可查看完整内容。Account 旁的 **Choose account** 会列出 Android 已登录的账号。请在 Play Store 和 Google One 中选择目标账号，然后重新运行 Step 1。若 Play Store 明确提供当前个人资料的邮箱，工具会据此识别正在使用的账号。
+Device 卡片显示读取到的 Android 版本、SDK、ABI 和 ADB 连接信息，悬停可查看完整内容。Account 旁的 **Choose account** 会列出 Android 已登录的账号。请在 Play Store 和 Google One 中选择目标账号，然后重试所选步骤。若 Play Store 明确提供当前个人资料的邮箱，工具会据此识别正在使用的账号。
 
-操作面板按内容调整高度，**Live Status** 使用剩余空间，最新活动显示在顶部。**Show technical details** 的日志会自动跟随新行。主按钮和 **Run this step** 均显示正在运行的步骤及已用秒数。Windows 的优惠查询流程完成环境检查后，Step 0 会出现勾选标记。缺少新的已验证检查结果时，会显示绿色 **Check Device & Offers — Step 1** 按钮。
+**Live Status** 显示运行状态和用时。通过 **Show technical details** 查看日志，通过 **Run this step** 执行所选步骤。
 
 在 Windows 上，仅通过 ADB 连接要操作的 MuMu 实例，然后打开 **Choose account** 后，点击 **Remove account in Android**。在 Android 设置中选择账号并确认**移除账号**。此操作会从该实例移除账号及其同步数据。订阅请在 Google Play 中单独管理。返回仪表板，点击 **Done managing**，再为要使用的账号运行 Step 1。若使用 PowerShell，请等当前步骤结束，关闭仪表板，再用 `adb devices` 查到的设备序列号运行 `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>`。
 
-**Recent history** 将开始、结果和 **Verified in Google Play → Next** 操作保存到本地 `logs/stage-history/`。启动时恢复最近保存的记录，选择账号后显示该账号的历史。**↺** 表示曾尝试运行的步骤。历史本身不能证明订阅成功，也不会解锁付款。重新打开工具或更换账号后，需要重新运行 Step 1。加入历史记录功能之前的运行无法恢复。
+**Recent history** 将启动、结果和 **Verified in Google Play → Next** 操作保存到 `logs/stage-history/`。启动后显示最近记录，选择账号可查看对应的记录。**↺** 表示以前尝试过的步骤。请在 Google Play 核实订阅变化。
 
 启动工具时若没有连接 Android 设备，或空闲期间连接断开，工具会显示提示。关闭提示后，连接状态发生变化时才会再次提示。
 
 断开连接的弹窗提供 **Retry connection**，处理时显示 **Retrying…** 和已用秒数；**Got it** 关闭弹窗。Windows 会尝试重新连接本地模拟器，启动步骤时找不到在线 ADB 设备也会尝试连接。只读查询期间，应用启动失败会重启一次。若仍失败，请关闭并重新打开 MuMu，等待 Android 启动完成后重跑 Step 1。在 Windows 的 Plan A 界面中，Step 1–4 会重新打开 Google Play Store 和 Google One，然后再查询优惠或开始更改订阅。空闲时点击 **Reload toolkit** 可使用本地代码重新打开界面并开始新会话。
 
-自动点击 **Subscribe** 前，付款画面必须显示准确匹配的邮箱、今天应付总额为零及预期试用期，所请求的优惠也必须匹配。邮箱缺失或不匹配时，会停止自动点击并要求人工核对。每个付款步骤都需要单独批准。提交后仍需在 Google Play 核实订阅、续费日期和扣款。三次银行卡验证的提醒显示在付款确认框中。
+**旧版 Pro CLI 的历史示例。** 自动点击 **Subscribe** 前，付款画面必须显示准确匹配的邮箱、今天应付总额为零及预期试用期，所请求的优惠也必须匹配。邮箱缺失或不匹配时，会停止自动点击并要求人工核对。每个付款步骤都需要单独批准。提交后仍需在 Google Play 核实订阅、续费日期和扣款。三次银行卡验证的提醒显示在付款确认框中。
 
 ## 4. PowerShell 命令行操作（高级）
 

@@ -80,6 +80,7 @@ class LinuxAdapterTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
             (root / "macos_runner.py").touch()
+            (root / "ultra0.py").touch()
             with patch("tui_core.sys.platform", "linux"):
                 for step in range(5):
                     with self.subTest(step=step):
@@ -417,6 +418,7 @@ class LinuxDashboardTests(unittest.IsolatedAsyncioTestCase):
         with tempfile.TemporaryDirectory() as tmp, patch("tui.sys.platform", "linux"):
             repo = Path(tmp)
             (repo / "macos_runner.py").touch()
+            (repo / "ultra0.py").touch()
             reports = repo / "ultra0-report"
             reports.mkdir()
             (reports / "current.json").write_text('{"status": "listed", "offers": [{}, {}]}')

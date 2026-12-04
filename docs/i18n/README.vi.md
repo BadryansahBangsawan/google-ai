@@ -13,7 +13,7 @@
 
 Bộ công cụ dòng lệnh dành chủ yếu cho **Windows**, sử dụng **PowerShell, Python, ADB, Frida và máy ảo Android (MuMuPlayer)** để kiểm tra ưu đãi Google AI Pro thông qua Google One/Google Play. Giao diện Textual sử dụng chung bộ xử lý với chế độ CLI.
 
-![Giao diện ePlus AI Toolkit](https://github.com/user-attachments/assets/f16cde7e-022f-43bc-97fe-310012b0a5d3)
+![Giao diện ePlus AI Toolkit](../../images/terminal-ui-overview.png)
 
 > [!CAUTION]
 > **Đây là công cụ không chính thức và có rủi ro thanh toán.** Các bước **2–5** có thể mở quy trình thanh toán thật trên Google Play và tự nhấn **Subscribe**. Việc nhìn thấy ưu đãi hoặc mức giá ban đầu bằng 0 **không chứng minh** tài khoản đủ điều kiện, được miễn phí, đã kích hoạt hay đã gia hạn. Trước khi checkout, phải xác minh tài khoản, số tiền trả hôm nay, giá gia hạn và ngày thanh toán tiếp theo **trên Google Play**. Dừng công cụ không thể hoàn tác giao dịch đã gửi.

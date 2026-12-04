@@ -1,9 +1,8 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: 86d1f4754c18b764241760fb2f19e1364ad17bc9 -->
+<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
-
 
 > **原始文档：**[英文 README](README.md)。中文版采用更易理解的表述，同时保留原文中的命令、技术要求和安全警告。如文档与实际运行情况不一致，请以源代码及英文原文为准。
 
@@ -11,11 +10,13 @@
 
 ![ePlus AI Toolkit 界面](images/terminal-ui-overview.png)
 
+*由 CI 生成的最新界面。[查看全部终端截图](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121)。账户、优惠和结账结果均为模拟数据，未进行真实支付。*
+
 > [!CAUTION]
-> **非官方工具，可能产生实际费用。** Plan A 的 Step 2–4 会打开 Google Play 结账页面，由用户手动确认。旧版 Pro CLI 的 Step 2–5 在完成收银台校验后可能自动点击 **Subscribe**。请在 Google Play 核对账号、今日应付金额、续费价格和日期。优惠列表或结账消息本身无法确认订阅已生效。
+> **非官方工具，可能产生实际费用。** 界面的 Step 2–4 会打开 Google Play 结账页面，由用户手动确认。旧版 Pro CLI 的 Step 2–5 在完成收银台校验后可能自动点击 **Subscribe**。请在 Google Play 核对账号、今日应付金额、续费价格和日期。优惠列表或结账消息本身无法确认订阅已生效。
 
 > [!NOTE]
-> **旧版 Pro CLI 的历史示例。** **至少准备 3 美元可用余额，用于三笔各 1 美元的独立交易，并非一次扣除 3 美元。** 在用户报告的 **24 个月**流程中，Step 2（最初 12 个月）、Step 3（延长 6 个月）和 Step 4（再延长 6 个月）各涉及**一笔 1 美元的银行卡验证或支付交易**：**3 × US$1 = US$3**。其中的 1 美元可能只是临时预授权冻结，并非已入账的实际扣款；金额也可能因银行、账户或 Google Play 的要求而不同。**3 美元只是这一案例的最低备用余额，不是固定手续费，也不保证所有账户都能获得 24 个月。** 预授权会暂时占用可用余额，通常依据银行处理情况在 **1–14 个工作日**内解除。每完成一步，请到 Google Play 核实交易状态和订阅续订日期。可选的 Step 5 **不计入上述三笔交易**。[Google Play 官方说明](https://support.google.com/googleplay/answer/6224192?hl=en)。
+> **初始总费用——含税可能低至 US$3.08。** 据项目维护者报告，如果后续订阅变更不产生额外费用，整个流程的初始支出可能仅为 **US$3.08**。初始 **30 GB + Gmail Professional Add-on** 订阅凭证显示：每月 US$0.89 + US$2.00，另加 US$0.14 州销售税和 US$0.05 地方销售税，初始套餐合计 **US$3.08/月**。这是真实订阅费用，而非银行卡验证预授权或 Google AI Ultra 的续费价格。凭证仅记录初始套餐，不能证明后续变更的费用或结果。税费、资格、额外收费及续费价格可能不同。确认前请核对每次 Google Play 结账页面。不保证持续访问或退款。
 
 ## 免责声明
 
@@ -66,7 +67,9 @@ cd google-ai
 已克隆仓库时：
 
 ```powershell
-git pull --ff-only
+git fetch origin
+git switch main
+git pull --ff-only origin main
 .\run-all.ps1
 ```
 
@@ -128,37 +131,46 @@ sh run-linux.sh
 
 **第 2–4 步可能产生真实的 Google Play 费用。** 每一步都须单独确认、核实当前 Play 账号，并找到匹配的优惠。继续引导流程前，请在 Google Play 中核实订阅和续订日期。Linux 结账仅通过模拟测试，真机端到端验证尚未完成。 [Linux 安装、USB 故障排查和验证](docs/LINUX.md).
 
-
 ## 3. Textual 界面
 
 在某个步骤运行期间，**Check Device & Offers**、**Run** 以及模式和步骤选择功能会暂时锁定，避免重复执行。Step 0 可能修改电脑上的设置；Step 1 虽不会主动付款，但在准备过程中可能调整 ADB/Frida。请先到 Google Play 核实结果，再进入下一步。**点击 Stop 或 Exit 并不能撤销已提交的交易。**
 
+点击 **Check Device & Offers** 执行 **Step 1 — Available offers**：查询优惠，**不会发起订阅结账**。可通过 **Live Status** 和 **Technical details** 查看进度。如果 30 秒内没有新日志，程序会给出提醒，但这**不一定表示程序卡住了**。
 
-点击 **Check Device & Offers** 执行 **Step 1 — Available offers**：查询优惠，**不会发起订阅结账**。可通过 **Live Status** 和 **Show technical details** 查看进度。如果 30 秒内没有新日志，程序会给出提醒，但这**不一定表示程序卡住了**。
-
-在 Plan A 控制台中，**Check Device & Offers** 只读查询一次 `g1.30gb`、`g1.workspace_addon` 和 `g1.ai.pro`。结果显示 Google Play 返回的单一计费阶段付费月订阅，可滚动列表查看。使用 **Stop check** 或 Exit 可请求取消。列出订阅方案并不代表已验证资格或已授权付款。参阅 [SKU 查询](docs/SKU-EXPLORER.md)。
+在 控制台中，**Check Device & Offers** 只读查询一次 `g1.30gb`、`g1.workspace_addon` 和 `g1.ai.pro`。结果显示 Google Play 返回的单一计费阶段付费月订阅，可滚动列表查看。使用 **Stop check** 或 Exit 可请求取消。列出订阅方案并不代表已验证资格或已授权付款。参阅 [SKU 查询](docs/SKU-EXPLORER.md)。
 
 界面空闲时，工具约每 5 秒检查一次现有 ADB 连接。找不到 ADB 或 Android 设备时，会弹窗说明处理方法；工具会继续检查并更新设备状态。重新连接本身不会解锁付款步骤。执行步骤或显示其他对话框时，监测会暂停。工具不会在后台安装或连接设备，但 `adb devices` 可能启动电脑上的本地 ADB 服务。
 
-在 Windows 上，运行 **Check Device & Offers** 时，工具会查找 ADB，必要时尝试下载官方 Android SDK Platform-Tools。下载或安装可能失败，请通过 **Show technical details** 查看详情。macOS 请按 Mac 指南安装 Platform-Tools。MuMu 需要自行安装和启动，并启用 root、ADB 调试，登录 Google Play 与 Google One。
+在 Windows 上，运行 **Check Device & Offers** 时，工具会查找 ADB，必要时尝试下载官方 Android SDK Platform-Tools。下载或安装可能失败，请通过 **Technical details** 查看详情。macOS 请按 Mac 指南安装 Platform-Tools。MuMu 需要自行安装和启动，并启用 root、ADB 调试，登录 Google Play 与 Google One。
 
-在 Windows 上，点击首页的 **Run Step 2**，即可打开 30 GB 套餐和 Gmail 附加服务的确认窗口。**Check Device & Offers** 为可选操作。Step 3 和 Step 4 可从 **Choose another step** 中选择。 确认窗口会显示当前 Play 账号。如需指定其他账号，可使用 **Choose account**。工具会在打开结账前核对设备、当前 Play 账号和优惠。
+### 选择方案：Ultra 还是 Pro
+
+界面有两个方案标签页。**Ultra** 通过三个受控步骤更改现有订阅；**Pro** 只有一个步骤，会打开一次 Google Play 结账，其中包含首个计费阶段价格为 0 的 Google AI Pro 优惠。请自行在 Google Play 核实可用性、价格和订阅是否生效。
+
+| | **Ultra** | **Pro** |
+|---|---|---|
+| 界面标签页 | **Ultra**：三个步骤（CLI 和历史记录中为 Step 2–4） | **Pro**：一个步骤，**Stack free trials → checkout** |
+| 功能 | 从 **30 GB + Gmail Add-on** 开始，把 Gmail Add-on 换成 **Ultra**，再移除 **30 GB** | 扫描首个计费阶段价格为 0 的 Pro 优惠，并打开**一次**已全部选中的结账 |
+| 所需资金 | 真实的订阅费用。文档记载的初始组合为 US$3.08，详见本 README 开头 | 银行卡上至少需要约 **US$1** 供 Google 验证（据项目维护者报告；金额及处理方式由 Google 决定） |
+| 结账之前 | 每一步都要单独批准 | 如已打开则先关闭 Google One 和 Google Pay，读取当前 Play 账号并扫描，然后列出优惠并单独请你批准 |
+| 最终确认 | 由你在 Google Play 中确认 | 由你自己在 Google Play 中点击 **Subscribe**；工具不会代为点击 |
+| 账号 | 第二、第三步需要有匹配的购买记录 | 没有处于有效状态的 Google One 订阅（来自流程作者的说明；工具不会检查） |
+| 续费 | 以 Google Play 为准 | 每个优惠单独续费；请在到期前于 Google Play 取消不需要的优惠 |
+| 结果 | 请在 Google Play 中核实 | 请在 Google Play 中核实；试用期不可叠加，也不保证符合资格 |
+
+两个标签页都不保证符合资格、免费订阅或退款。Pro 流程尚未在真实的 Windows、macOS、Linux 设备或线上 Google Play 上验证。
+
+在 **Settings** 中检查设备和优惠，在 **Pro** 中把试用优惠合并到一次结账。**Ultra** 的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。顶部显示本地时间，右下角是 **Support** 链接。通过 **Help** 查看作者信息或重新加载工具。
+
+在 Windows 上，打开 **Ultra**，选择第 1、2 或 3 步（对应命令行和历史记录中的步骤 2–4），然后点击 **Run this step**。**Check Device & Offers** 为可选操作。确认窗口会显示当前 Play 账号。如需指定其他账号，请使用 **Choose account**。工具会在打开付款页面前核对设备、当前 Play 账号和优惠。
 
 Step 2、3、4 可以分别运行。Step 3 需要在所选 Play 账号下找到 **30 GB + Gmail 附加服务** 的购买记录。Step 4 需要已有 **30 GB + Ultra**，移除 30 GB 可能在续费日生效。即使套餐是在工具之外购买的，也可通过所选账号的 Google Play 购买记录进行匹配。
 
-每月 **US$2.89** 是 **30 GB + Gmail 附加服务** 的示例价格。请分别查看 **Due today**、**Upcoming charges** 以及生效日期。在 Google Play 手动确认后，点击 **Check subscription** 核实结果。如果交易正在处理，请先查看订单状态再重试。
+请分别查看 **Due today**、**Upcoming charges** 以及生效日期。在 Google Play 手动确认后，点击 **Check subscription** 核实结果。如果交易正在处理，请先查看订单状态再重试。
 
-旧版 Pro 仪表盘的截图显示，核实 `12months-eft` 优惠后会出现 **Continue to Step 2**。Plan A 使用上文所述的控件。
+在 **Ultra** 中，可选择：
 
-在 **Choose another step** 中，可选择：
-
-默认只执行所选步骤。在 **Choose another step** 的步骤下拉列表底部选择 **More run options…**，即可显示引导式运行模式。
-
-| 模式 | 行为 |
-| --- | --- |
-| **Stop after this step** | 只执行所选的 Step 0–4。 |
-| **Offer the next step** | 从所选 Step 2–4 启动引导式流程 |
-| **Start at Step 2** | 从 Step 2 开始引导流程，在 Step 4 结束。 |
+**Run this step** 仅运行所选步骤。如果通过启动命令以引导模式打开面板，**Start sequence** 会从所选的 Ultra 步骤开始。
 
 | 步骤 | 用途 | 风险 |
 | --- | --- | --- |
@@ -168,20 +180,6 @@ Step 2、3、4 可以分别运行。Step 3 需要在所选 Play 账号下找到 
 | **3 — Add Ultra** | 保留 30 GB，将 Gmail 附加服务替换为 Ultra。 | **可能扣费** |
 | **4 — Strip base** | 移除 30 GB，保留 Ultra。 | **可能扣费** |
 
-
-**旧版 Pro CLI 的历史示例。** **用户报告的 24 个月示例（需要在 Google Play 核实）：**
-
-| 步骤 | 成功生效后的累计时长 | 独立交易 |
-| --- | --- | --- |
-| **2 — Pro 12 months** | 最初 **12 个月** | **1 美元**（第 1 笔） |
-| **3 — Pro +6 months** | 合计 **18 个月** | **1 美元**（第 2 笔） |
-| **4 — Pro +6 months (second)** | 合计 **24 个月** | **1 美元**（第 3 笔） |
-| **截至 Step 4** | 核实后合计 **24 个月** | **3 × US$1 = US$3**，不是一次支付 3 美元 |
-
-**可选的 Step 5 不计入这三笔交易。** 页面上显示的时长或银行卡预授权并不能证明续期成功；每一步完成后都应在 Google Play 中确认订阅和续订日期。
-
-以上月数只是**历史流程名称**，不保证真正延长订阅。如果已有有效订阅，**不要重复 Step 2**。
-
 TUI 中**每个结账步骤均需单独批准**。当工具提示已尝试提交结账时，请到 [Google Play Subscriptions](https://play.google.com/store/account/subscriptions) 亲自确认实际套餐、收费与续订日期。只有确认订阅确实改变后才能选择 **Verified in Google Play → Next**；工具本身**无法独立证明激活成功**。
 
 **停止与退出：**Step 0–1 的 Stop 会请求终止本地检查。Step 2–4 的 **Stop after this step** 只阻止后续步骤，**不会强制中断正在进行的支付**。**Q / Exit** 在结账期间会等当前步骤结束；**D** 切换技术日志，**R** 执行当前选择。
@@ -190,59 +188,19 @@ TUI 中**每个结账步骤均需单独批准**。当工具提示已尝试提交
 
 Device 卡片显示读取到的 Android 版本、SDK、ABI 和 ADB 连接信息，悬停可查看完整内容。Account 旁的 **Choose account** 会列出 Android 已登录的账号。请在 Play Store 和 Google One 中选择目标账号，然后重试所选步骤。若 Play Store 明确提供当前个人资料的邮箱，工具会据此识别正在使用的账号。
 
-**Live Status** 显示运行状态和用时。通过 **Show technical details** 查看日志，通过 **Run this step** 执行所选步骤。
+**Live Status** 显示运行状态和用时。通过 **Technical details** 查看日志，通过 **Run this step** 执行所选步骤。
 
 在 Windows 上，仅通过 ADB 连接要操作的 MuMu 实例，然后打开 **Choose account** 后，点击 **Remove account in Android**。在 Android 设置中选择账号并确认**移除账号**。此操作会从该实例移除账号及其同步数据。订阅请在 Google Play 中单独管理。返回仪表板，点击 **Done managing**，再为要使用的账号运行 Step 1。若使用 PowerShell，请等当前步骤结束，关闭仪表板，再用 `adb devices` 查到的设备序列号运行 `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>`。
 
-**Recent history** 将启动、结果和 **Verified in Google Play → Next** 操作保存到 `logs/stage-history/`。启动后显示最近记录，选择账号可查看对应的记录。**↺** 表示以前尝试过的步骤。请在 Google Play 核实订阅变化。
+**Activity history** 将启动、结果和 **Verified in Google Play → Next** 操作保存到 `logs/stage-history/`。启动后显示最近记录，选择账号可查看对应的记录。**↺** 表示以前尝试过的步骤。请在 Google Play 核实订阅变化。
 
 启动工具时若没有连接 Android 设备，或空闲期间连接断开，工具会显示提示。关闭提示后，连接状态发生变化时才会再次提示。
 
-断开连接的弹窗提供 **Retry connection**，处理时显示 **Retrying…** 和已用秒数；**Got it** 关闭弹窗。Windows 会尝试重新连接本地模拟器，启动步骤时找不到在线 ADB 设备也会尝试连接。只读查询期间，应用启动失败会重启一次。若仍失败，请关闭并重新打开 MuMu，等待 Android 启动完成后重跑 Step 1。在 Windows 的 Plan A 界面中，Step 1–4 会重新打开 Google Play Store 和 Google One，然后再查询优惠或开始更改订阅。空闲时点击 **Reload toolkit** 可使用本地代码重新打开界面并开始新会话。
+断开连接的弹窗提供 **Retry connection**，处理时显示 **Retrying…** 和已用秒数；**Got it** 关闭弹窗。Windows 会尝试重新连接本地模拟器，启动步骤时找不到在线 ADB 设备也会尝试连接。只读查询期间，应用启动失败会重启一次。若仍失败，请关闭并重新打开 MuMu，等待 Android 启动完成后重跑 Step 1。在 Windows 的 界面中，Step 1–4 会重新打开 Google Play Store 和 Google One，然后再查询优惠或开始更改订阅。空闲时点击 **Reload** 可使用本地代码重新打开界面并开始新会话。
 
-**旧版 Pro CLI 的历史示例。** 自动点击 **Subscribe** 前，付款画面必须显示准确匹配的邮箱、今天应付总额为零及预期试用期，所请求的优惠也必须匹配。邮箱缺失或不匹配时，会停止自动点击并要求人工核对。每个付款步骤都需要单独批准。提交后仍需在 Google Play 核实订阅、续费日期和扣款。三次银行卡验证的提醒显示在付款确认框中。
+## 4. 旧版命令行
 
-## 4. PowerShell 命令行操作（高级）
-
-**仅适用于 Windows。** 以下命令在 PowerShell 中使用。Mac 用户请改用 `run-macos.sh`，并参考 [macOS 使用指南](docs/MACOS-PREVIEW.md)。启动时指定参数会直接进入 CLI 模式，而不是打开 Textual 界面。
-
-**查询/诊断：不发起结账**
-
-```powershell
-.\run-all.ps1 -Step 1
-.\run-all.ps1 -Step 1 -Debug
-.\run-all.ps1 -Step 0
-.\run-all.ps1 -Cli
-```
-
-**以下命令可能发起真实交易：**
-
-```powershell
-.\run-all.ps1 -Step 2
-.\run-all.ps1 -Step 3
-.\run-all.ps1 -Step 4
-.\run-all.ps1 -Step 5
-```
-
-与 TUI 不同，独立执行 `-Step 2..5` 时 **PowerShell 不会再次弹出批准提示**。请确认自己确实希望发起结账并已核实条款。
-
-引导式 CLI：
-
-```powershell
-.\run-all.ps1 -AllStages
-.\run-all.ps1 -AllStages -StartStep 3
-```
-
-CLI 确认选项为 **1 = Continue（继续）、2 = End run（结束）、0 = Stop（停止）**。每步后必须自行检查 Google Play。使用 `-StartStep 3` **不代表**前面的订阅更新已成功。
-
-可指定设备或预期账号：
-
-```powershell
-.\run-all.ps1 -Step 1 -Serial emulator-5554
-.\run-all.ps1 -AllStages -Email "account@gmail.com"
-```
-
-仅使用 ADB 实际显示的序列号。请避免 `-Force`：它会绕过账号匹配检查，但**不能**绕过优惠资格或 Google 支付限制。
+请使用当前 界面。旧命令行脚本可能自动发起实际交易，不适合作为当前 订阅指南。
 
 ## 5. 查看结果与排查问题
 
@@ -272,7 +230,7 @@ CLI 确认选项为 **1 = Continue（继续）、2 = End run（结束）、0 = S
 | 文件或目录 | 用途 |
 | --- | --- |
 | `run-all.ps1` | 在 Windows 上打开 Textual 界面或命令行模式 |
-| `run-macos.sh`、`ePlus-AI-Toolkit.command`、`macos_runner.py` | 在 Mac 上启动、运行 Steps 0–5；尚未验证真实支付 |
+| `run-macos.sh`、`ePlus-AI-Toolkit.command`、`macos_runner.py` | 在 Mac 上启动、运行 Steps 0–4；尚未验证真实支付 |
 | `tui.py`、`tui_core.py`、`ultra0.py`、`setup_env.py`、`device_selector.py`、`query_sku.py` | 工具当前使用的 Python 组件 |
 | [`tools/windows/`](tools/windows/README.md) | 按需使用的 Windows 手动配置工具 |
 | [`legacy/windows/`](legacy/windows/README.md) | 旧版 .bat 脚本；部分脚本使用 `--force` 跳过账户检查，**可能产生实际费用** |

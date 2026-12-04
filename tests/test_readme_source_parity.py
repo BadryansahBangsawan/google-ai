@@ -21,7 +21,7 @@ TECHNICAL = (
     "docs/LINUX.md", "Ubuntu x86_64", "ADB_PATH", "python3-venv", "Android 16",
     "sh run-linux.sh --check", "sh run-linux.sh --list",
     "sh run-linux.sh --step 3", "sh run-linux.sh --sequence",
-    "[!CAUTION]", "[!NOTE]", "2–5", "16.5.9",
+    "[!CAUTION]", "[!NOTE]", "2–4", "16.5.9",
 )
 
 class ReadmeSourceParityTests(unittest.TestCase):
@@ -89,32 +89,33 @@ class ReadmeSourceParityTests(unittest.TestCase):
                     "Screenshot differs from README.md; sync the image and source marker",
                 )
 
-    def test_three_separate_one_dollar_transactions_documented(self):
-        """Do not regress to calling three $1 events a single $3 charge."""
-        english = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.assertIn("three separate US$1 transactions", english)
-        self.assertNotIn("hold of around US$3", english)
-        for locale in LOCALES:
-            with self.subTest(locale=locale):
-                localized = (ROOT / ("README." + locale + ".md")).read_text(encoding="utf-8")
-                self.assertIn("3 × US$1 = US$3", localized)
-                self.assertIn("24", localized)
-                self.assertIn("Step 5", localized)
+    def test_current_initial_cost_documented_in_all_locales(self):
+        """Keep the initial bundle price and tax breakdown consistent."""
+        for name in ("README.md", *(f"README.{locale}.md" for locale in LOCALES)):
+            with self.subTest(name=name):
+                content = (ROOT / name).read_text(encoding="utf-8")
+                for detail in ("US$3.08", "US$0.89", "US$2.00", "US$0.14",
+                               "US$0.05", "Gmail Professional Add-on"):
+                    self.assertIn(detail, content)
+                for obsolete in ("US$2.98", "3 × US$1 = US$3", "12months-eft",
+                                 "Pro 12 months", "Pro +6 months"):
+                    self.assertNotIn(obsolete, content)
 
     def test_connection_and_step_two_flow_documented_in_all_locales(self):
         for name in ("README.md", *(f"README.{locale}.md" for locale in LOCALES)):
             with self.subTest(name=name):
                 content = (ROOT / name).read_text(encoding="utf-8")
-                for label in ("adb devices", "12months-eft", "Continue to Step 2",
-                              "Verified in Google Play → Next", "More run options"):
+                for label in ("adb devices", "**Ultra**", "Run this step",
+                              "Verified in Google Play → Next", "Start sequence"):
                     self.assertIn(label, content)
 
     def test_current_dashboard_controls_and_history_documented_in_all_locales(self):
         for name in ("README.md", *(f"README.{locale}.md" for locale in LOCALES)):
             with self.subTest(name=name):
                 content = (ROOT / name).read_text(encoding="utf-8")
-                for detail in ("Choose account", "Recent history", "logs/stage-history/",
-                               "Retry connection", "Retrying…", "Reload toolkit",
+                for detail in ("**Settings**", "**Pro**", "**Support**", "Choose account",
+                               "Activity history", "logs/stage-history/",
+                               "Retry connection", "Retrying…", "**Reload**",
                                "Run this step", "Check subscription", "Due today",
                                "Upcoming charges", "Add Ultra", "Strip base", "↺"):
                     self.assertIn(detail, content)

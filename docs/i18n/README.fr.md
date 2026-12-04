@@ -73,6 +73,25 @@ Si l'exécution de la dernière version du dépôt provoque des erreurs, vous po
 
 ## 3. Interface Textual
 
+### Choisir un forfait : Ultra ou Pro
+
+Le tableau de bord comporte deux onglets de forfait. **Ultra** modifie un abonnement existant en trois étapes protégées. **Pro** n’a qu’une seule étape, qui ouvre un paiement Google Play contenant les offres Google AI Pro dont la première phase tarifaire est à zéro. Vérifiez séparément dans Google Play la disponibilité, le prix et l’activation de l’abonnement.
+
+| | **Ultra** | **Pro** |
+|---|---|---|
+| Onglet du tableau de bord | **Ultra** : trois étapes (étapes 2–4 dans la ligne de commande et l’historique) | **Pro** : une étape, **Stack free trials → checkout** |
+| Fonction | Part de **30 GB + Gmail Add-on**, remplace Gmail Add-on par **Ultra**, puis retire **30 GB** | Recherche les offres Pro dont la première phase est à zéro et ouvre **un** paiement avec toutes les offres sélectionnées |
+| Somme nécessaire | Un vrai paiement d’abonnement. Le lot initial documenté est de US$3.08, comme indiqué en haut de ce README | Au moins environ **US$1** disponible sur la carte pour que Google la vérifie (selon le responsable du projet ; Google décide du montant et de son traitement) |
+| Avant le paiement | Approbation distincte pour chaque étape | Ferme Google One et Google Pay s’ils sont ouverts, lit le compte Play actif, analyse, puis demande une approbation distincte avec la liste des offres |
+| Confirmation finale | Vous confirmez dans Google Play | Vous appuyez vous-même sur **Subscribe** dans Google Play ; l’outil ne le fait jamais |
+| Compte | Nécessite un achat correspondant pour les deuxième et troisième étapes | Aucun abonnement Google One actif (d’après les notes de l’auteur du procédé ; l’outil ne le vérifie pas) |
+| Renouvellement | Selon Google Play | Chaque offre se renouvelle séparément ; annulez celles dont vous ne voulez pas dans Google Play avant leur fin |
+| Résultat | À vérifier dans Google Play | À vérifier dans Google Play ; les périodes d’essai ne s’additionnent pas et l’éligibilité n’est pas garantie |
+
+Aucun des deux onglets ne garantit l’éligibilité, un abonnement gratuit ou un remboursement. Le procédé Pro n’a pas été vérifié sur de vrais appareils Windows, macOS ou Linux ni sur Google Play en production.
+
+> Le tableau d’étapes ci-dessous correspond à l’ancienne organisation de la CLI ; le tableau de bord actuel utilise les deux onglets Ultra et Pro décrits ci-dessus.
+
 **Check Device & Offers** exécute **Step 1 — Available offers**, pour consulter les offres **sans déclencher de paiement**. Surveillez **Live Status** et **Show technical details** ; l'absence de nouveaux journaux pendant 30 secondes ne signifie pas forcément que l'outil est bloqué.
 
 Dans **Advanced: Run by step** :

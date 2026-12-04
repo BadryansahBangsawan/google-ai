@@ -26,20 +26,23 @@ from textual import on, work
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
-from textual.widgets import Button, Footer, Header, Link, RichLog, Select, Static
+from textual.widgets import Button, Link, RichLog, Select, Static
 
 from offer_discovery import parse_step1, offer_details
 from tui_core import STAGES, Outcome, command_for_step, mask_email, account_picker_options, redact_diagnostic, \
     needs_setup, outcome_for_stage, read_fresh_report, cli_issue_outcome, \
-    readable_issue_line, report_summary, safe_launch_diagnostic, validate_step
+    readable_issue_line, report_summary, safe_launch_diagnostic, validate_step, \
+    parse_pro_stack_scan, pro_stack_approval_message, PRO_STACK_LAUNCHED_MARKER, PRO_STACK_CHANGED_MARKER
 from device_diagnostics import (
     ConnectionDiagnosis, ConnectionStatus, inspect_connection, locate_adb, open_google_one_listing, poll_connection,
 )
 from stage_history import latest_history, read_history, record_history
 
+STEP_TITLES = ("Environment", "Available offers", "30 GB + Gmail Add-on", "Add Ultra", "Remove 30 GB")
+
 
 class LocalClock(Static):
-    """Display the host's local date, time and current UTC offset."""
+    """Display the host's local time and current UTC offset."""
 
     def on_mount(self) -> None:
         self.update_time()
@@ -48,13 +51,15 @@ class LocalClock(Static):
     def update_time(self) -> None:
         local_time = datetime.now().astimezone()
         offset = local_time.strftime("%z")
-        self.update(f"{local_time:%Y-%m-%d %H:%M:%S} UTC{offset[:3]}:{offset[3:]}")
+        self.update(f"{local_time:%H:%M:%S} UTC{offset[:3]}:{offset[3:]}")
 
 
-class DashboardHeader(Header):
+class DashboardHeader(Horizontal):
     def compose(self) -> ComposeResult:
-        yield from super().compose()
+        yield Static("ePlus AI Toolkit", id="dashboard_title")
         yield LocalClock(id="local_clock")
+        yield Link("Play subscriptions", url="https://play.google.com/store/account/subscriptions",
+                   tooltip="Open Google Play subscriptions in your browser", id="play_subscriptions")
 
 
 class TechnicalLog(RichLog):
@@ -356,33 +361,30 @@ def is_macos_platform() -> bool:
 class GoogleAITUI(App[None]):
     TITLE = "ePlus AI Toolkit"
     SUB_TITLE = "ePlus.DEV"
+    ENABLE_COMMAND_PALETTE = False
     BINDINGS = [
-        ("d", "toggle_debug", "Debug"),
-        ("r", "run_selected", "Run step"),
+        ("d", "toggle_debug", "Technical details"),
+        ("r", "run_selected", "Run"),
         ("q", "quit_safely", "Quit"),
+        ("question_mark", "show_help", "Help"),
     ]
     CSS = """
-    Screen { background: #081424; color: #e8f2fc; }
-    Header, Footer { background: #11243e; color: #d7e8fa; }
-    DashboardHeader HeaderClockSpace { display: none; }
-    #local_clock {
-        dock: right; width: 31; max-width: 100%; height: 100%; padding: 0 1;
-        background: #1c3450; content-align: center middle; text-wrap: nowrap;
+    Screen { background: #0b1924; color: #e7eef6; }
+    DashboardHeader, #dashboard_footer { background: #10222f; height: 1; padding: 0 1; }
+    #dashboard_title { width: 1fr; text-style: bold; }
+    #local_clock { width: auto; color: #b5c6d4; margin-right: 2; text-wrap: nowrap; }
+    #play_subscriptions, #support_link { width: auto; color: #59e2ee; text-style: underline; }
+    #dashboard_footer { dock: bottom; }
+    #footer_keys { width: 1fr; height: 1; }
+    #footer_keys Button {
+        width: auto; min-width: 0; height: 1; min-height: 1; margin-right: 1;
+        padding: 0 1; border: none; background: #10222f; color: #d6e5f0;
     }
-    Screen.tiny DashboardHeader HeaderIcon { width: 3; }
+    #footer_keys Button:focus, #footer_keys Button:hover { color: #59e2ee; }
     #screen { height: 1fr; min-height: 0; padding: 0 1; }
-    #brand {
-        height: 3; background: #122741; border: round #28628d;
-        color: #f0f8ff; padding: 0 2; align: left middle;
-    }
-    #support_label { width: auto; height: 1; color: #c8dff1; }
-    #brand Link {
-        width: auto; height: 1; color: #75d8ff;
-        text-style: underline bold;
-    }
-    #brand Link:hover { color: #e6f8ff; }
-    #play_subscriptions { dock: right; margin-left: 1; }
-    #credit { height: 1; color: #87b8d4; }
+    #screen .group_panel Button, #choose_account { border: round #557287; background: #10222f; }
+    #screen .group_panel Button.-primary { border: round #499be9; background: #086ccd; color: #f4fbff; }
+    #credit { display: none; height: 1; color: #87b8d4; }
     #credit Static { width: auto; height: 1; color: #87b8d4; }
     #credit Link { width: auto; height: 1; color: #75d8ff; text-style: underline; }
     #credit Link:hover { color: #e6f8ff; }
@@ -393,63 +395,77 @@ class GoogleAITUI(App[None]):
     }
     #account { margin-left: 1; }
     #content { height: 1fr; min-height: 0; }
-    #controls {
-        width: 26; min-width: 26; min-height: 0;
-        border: round #2b5577; background: #101f35;
-        padding: 0 1; overflow-y: auto; scrollbar-size: 1 1;
+    #results { width: 100%; height: 1fr; min-height: 0; overflow-y: auto; scrollbar-size: 1 1; }
+    #group_tabs, .action_row, #progress, #status_header, #live_step, #step_controls, #pro_controls { height: auto; }
+    #group_tabs Button { background: #10222f; color: #d6e5f0; border-bottom: solid #294453; }
+    #group_tabs Button.active-tab { border-bottom: solid #59e2ee; color: #f4fbff; text-style: bold; }
+    #group_tabs Button:focus { text-style: bold; }
+    #group_tabs Button, .action_row Button {
+        width: 1fr; min-width: 0; height: 3; margin: 0 1 0 0;
     }
-    #results { width: 1fr; min-width: 26; min-height: 0; margin-left: 1; overflow-y: auto; scrollbar-size: 1 1; }
-    .section { color: #6cdbf8; text-style: bold; margin: 0 0 1 0; }
-    #workflow { height: auto; margin-bottom: 1; }
-    .workflow-step { color: #b4cbe0; height: 1; }
-    .extra-offer-step { color: #9fc9e8; }
-    #nav_help, #diagnose, #debug, #reload, #exit {
-        width: 100%; height: 3; margin: 0;
+    #group_tabs #tab_pro, .action_row Button:last-of-type { margin-right: 0; }
+    .group_panel {
+        height: auto; border: round #557287; background: #10222f;
+        padding: 0 1; margin-bottom: 1;
     }
+    #welcome_panel, #pro_group { display: none; }
+    .workflow-step { display: none; }
+    #progress { margin-bottom: 1; border: round #557287; }
+    #progress Static { width: 1fr; height: 1; content-align: center middle; color: #aabfd0; }
+    #progress .running { background: #103b43; color: #59e2ee; text-style: bold; }
+    #progress .verified { color: #a0e5ca; }
+    #stack_pro_step { width: 18; margin-left: 1; }
+    #stack_pro_label { width: 1fr; height: 3; border: round #557287; padding: 0 1; }
+    #history { display: none; }
+    #history_toggle { width: auto; min-width: 0; height: 1; min-height: 1; padding: 0; border: none;
+                      color: #59e2ee; background: #10222f; text-style: underline; }
+    #status_header .section, #active_step { width: 1fr; }
+    #status_header .section { margin: 0; text-style: bold; }
+    #live_step { display: none; background: #103b43; color: #59e2ee; padding: 0 1; text-style: bold; }
+    #elapsed { width: auto; }
+    #state, #message, #activity { height: auto; }
+    #help_controls { display: none; }
+    #review_step2 { display: none; }
+    #settings_group #quickstart { width: 25; }
+    #settings_environment { width: 17; }
+    #settings_group #diagnose { width: 21; }
     #nav_home, #nav_quick, #advanced, #sequence, #run_all { display: none; }
     #choose_account { width: 18; min-width: 18; height: 3; margin: 0 0 0 1; }
-    #start_actions { height: auto; }
-    #quickstart { display: block; width: 100%; height: 3; margin: 0; }
-    #start_actions.windows Button { width: 1fr; min-width: 0; height: 3; margin: 0; }
-    #review_step2 { display: none; }
-    #start_actions.windows #review_step2 { display: block; }
     #quickstart.checking:disabled, #run.checking:disabled {
         background: #123b31; color: #e5fff2; text-style: bold;
         text-opacity: 1; opacity: 1;
     }
-    #advanced_toggle { width: 100%; height: 3; margin: 0; }
+    #advanced_toggle { display: none; }
     #refresh_offers { display: none; width: 100%; height: 3; }
-    #workflow_actions { display: none; height: auto; margin-top: 1; border-top: solid #285d83; padding-top: 1; }
+    #workflow_actions { display: none; height: auto; }
     #status_panel { min-height: 8; overflow-y: auto; scrollbar-size: 1 1; }
 
-    #welcome_panel {
-        height: auto; max-height: 60%; min-height: 8; overflow-y: auto; scrollbar-size: 1 1;
-        border: round #2b97bc; background: #112b49; padding: 0 2; margin-bottom: 1;
-    }
-    #welcome { color: #91e3ff; text-style: bold; height: 1; }
-    #quick_hint { color: #afcce3; height: auto; margin: 0; }
-    #read_only { color: #81c6df; height: auto; margin-top: 1; }
+    #welcome { display: none; color: #91e3ff; text-style: bold; height: 1; }
+    #quick_hint { display: none; }
+    #read_only { display: none; }
     #workflow_actions { height: auto; }
-    #form_row { height: auto; }
-    #mode_field { display: none; }
+    #form_row { width: 1fr; height: auto; }
     .field { width: 1fr; min-width: 12; height: auto; }
-    #step_field { margin-left: 1; }
-    #mode_label, #advanced_label {
+    #advanced_label { display: none; }
+    #advanced_label {
         color: #8edff1; text-style: bold; height: 1; margin: 0 0 1 0;
     }
-    #mode, #step { width: 100%; margin: 0; }
-    #run_row { layout: vertical; width: 1fr; height: auto; margin: 1 0 0 1; }
+    #step { width: 100%; margin: 0; }
+    #run_row { width: 18; height: auto; margin-left: 1; }
     #run { width: 100%; min-width: 0; height: 3; margin: 0; content-align: center middle; }
+    #ultra_stop { display: none; width: 100%; min-width: 0; height: 3; margin: 0; }
+    #run_row.stopping { width: 24; }
+    Screen.ultra-running #mode_hint { display: none; }
     #mode_hint {
         width: 1fr; height: auto; color: #a5c8df;
-        padding: 1 0 0 0;
+        padding: 0;
     }
     #next, #stop { display: none; width: 100%; height: 3; margin-top: 1; }
     #status_panel {
-        height: 1fr; min-height: 8; border: round #285a80;
-        background: #101f35; padding: 0 1;
+        height: 1fr; min-height: 8; border: round #557287;
+        background: #10222f; padding: 0 1;
     }
-    #state { color: #f2f9ff; text-style: bold; margin: 1 0 0 0; }
+    #state { color: #f2f9ff; text-style: bold; }
     #message { color: #c5ddee; }
     #step_result { color: #8cdfbb; height: auto; }
     #offers_title { display: none; color: #8edff1; text-style: bold; margin-top: 1; }
@@ -458,53 +474,50 @@ class GoogleAITUI(App[None]):
         border: round #285a80; background: #081a2d;
     }
     #elapsed, #activity { color: #95c4dd; }
+    #activity { display: none; }
     #debug_log {
         display: none; height: 7;
         border: round #294b67; background: #071528;
     }
     #manual { display: none; width: 100%; height: 3; }
-    #hint { color: #83b1cf; height: auto; margin-top: 1; }
-    Screen.compact #brand { height: 1; border: none; padding: 0 1; }
+    #hint { display: none; }
     Screen.compact #credit, Screen.compact #hint { display: none; }
     Screen.compact #details { height: 1; }
     Screen.compact #device, Screen.compact #account { height: 1; border: none; }
     Screen.compact #choose_account { height: 1; min-height: 1; border: none; padding: 0; }
-    Screen.compact #welcome_panel { padding: 0 1; }
     Screen.compact #quick_hint, Screen.compact #read_only { display: none; }
-    Screen.compact #welcome { display: none; }
     Screen.compact #debug_log { height: 5; }
-    Screen.compact #welcome_panel { padding: 0 1; }
-    Screen.compact #welcome_panel { min-height: 7; }
+    Screen.compact #settings_group .workflow-step { display: none; }
+    Screen.compact #welcome_panel .workflow-step { display: none; }
+    Screen.compact #welcome, Screen.compact #review_step2,
+    Screen.compact #advanced_toggle, Screen.compact #mode_hint { display: none; }
+    Screen.compact .group_panel { max-height: 9; overflow-y: auto; }
+    Screen.compact #settings_group .action_row Button {
+        height: 1; min-height: 1; border: none; padding: 0;
+    }
+    Screen.compact #settings_group #quickstart { height: 3; }
+    Screen.tiny #settings_group #quickstart { width: 2fr; }
+    Screen.tiny #settings_group .action_row Button { width: 1fr; }
     Screen.compact #status_panel { height: 1fr; min-height: 5; }
     Screen.compact #status_panel .section, Screen.compact #state { margin: 0; }
-    Screen.compact #history { display: none; }
+    Screen.compact #progress { border: none; margin: 0; }
     Screen.compact #workflow_actions { margin-top: 0; padding-top: 0; border-top: none; }
-    Screen.compact #mode_label, Screen.compact #advanced_label { margin-bottom: 0; }
-    Screen.compact #run_row { margin-top: 0; margin-right: 1; offset: 1 0; }
+    Screen.compact #advanced_label { margin-bottom: 0; }
+    Screen.compact #group_tabs Button { height: 2; min-height: 2; }
     Screen.compact #mode_hint { padding: 0; }
     Screen.compact #quickstart, Screen.compact #advanced_toggle { height: 3; }
     Screen.narrow #form_row { layout: vertical; }
-    Screen.narrow #step_field { margin: 1 0 0 0; }
-    Screen.narrow #run_row { layout: vertical; }
-    Screen.narrow #run { width: 1fr; margin-left: 1; }
+    Screen.tiny #local_clock { margin-right: 1; }
+    Screen.tiny #dashboard_title { width: 1fr; min-width: 8; text-wrap: nowrap; }
     Screen.narrow #mode_hint { padding: 1 0 0 0; }
-    Screen.narrow #start_actions { layout: vertical; }
-    Screen.narrow #controls { width: 21; min-width: 21; }
-    Screen.tiny #content { layout: vertical; }
-    Screen.tiny #controls {
-        width: 100%; min-width: 0; height: auto;
-        max-height: 11; overflow-y: auto; margin-bottom: 1;
-    }
-    Screen.compact.tiny #controls { dock: bottom; max-height: 4; margin-bottom: 0; }
-    Screen.tiny #workflow { display: none; }
-    Screen.tiny #start_actions { layout: horizontal; }
-    Screen.tiny #results { width: 100%; min-width: 0; margin-left: 0; }
     """
 
     def __init__(self, *, repo: Path, selected_step: int = 1,
                  start_sequence: bool = False, initial_debug: bool = False,
-                 show_advanced: bool = False, startup_probe: bool = False) -> None:
+                 show_advanced: bool = False, startup_probe: bool = False,
+                 initial_tab: str = "settings") -> None:
         super().__init__()
+        self.initial_tab = initial_tab if initial_tab in ("settings", "ultra", "pro") else "settings"
         self.repo = repo.resolve()
         self.initial_step = validate_step(selected_step)
         self.macos_mode = is_macos_platform()
@@ -528,6 +541,7 @@ class GoogleAITUI(App[None]):
         self._cancel_requested = False
         self._exit_after_step = False
         self._last_outcome: Outcome | None = None
+        self._verified_sequence_steps: set[int] = set()
         self._verified_account: str | None = None
         self._selected_account: str | None = None
         self._history_account: str | None = None
@@ -546,20 +560,12 @@ class GoogleAITUI(App[None]):
         self._started_at: float | None = None
         self._last_activity_at: float | None = None
         self.advanced_visible = False
-        self.more_modes_visible = False
-        self._last_selected_step = self.initial_step
         self._last_mode = "single"
         self._offer_report: dict | None = None
 
     def compose(self) -> ComposeResult:
         yield DashboardHeader()
         with Vertical(id="screen"):
-            with Horizontal(id="brand"):
-                yield Static("Support: ", id="support_label")
-                yield Link("https://t.me/eplus_news", url="https://t.me/eplus_news",
-                           tooltip="Telegram support channel", id="support_link")
-                yield Link("Play subscriptions", url="https://play.google.com/store/account/subscriptions",
-                           tooltip="Open Google Play subscriptions in your browser", id="play_subscriptions")
             with Horizontal(id="credit"):
                 yield Static("  Original ")
                 yield Link("@gylive", url="https://github.com/gylive",
@@ -571,81 +577,106 @@ class GoogleAITUI(App[None]):
                 yield Static("Device  •  Auto-detect", id="device")
                 yield Static("Account  •  Not checked", id="account")
                 yield Button("Choose account", id="choose_account")
-            with Horizontal(id="content"):
-                with Vertical(id="controls"):
-                    yield Static("PLAN A", classes="section")
-                    with Vertical(id="workflow"):
-                        for stage in STAGES:
-                            yield Static(f"○  {stage.number}. {stage.label}",
-                                         id=f"stage_{stage.number}", classes="workflow-step")
-                    yield Button("Help & Guide", id="nav_help")
-                    yield Button("Diagnose Android connection", id="diagnose")
-                    yield Button("Show technical details", id="debug")
-                    yield Button("Reload toolkit", id="reload")
-                    yield Button("Exit toolkit", id="exit")
+            with Horizontal(id="group_tabs"):
+                yield Button("Settings", id="tab_settings", classes="active-tab")
+                yield Button("Ultra", id="tab_ultra")
+                yield Button("Pro", id="tab_pro")
+            with Vertical(id="content"):
                 with Vertical(id="results"):
                     yield TechnicalLog(id="debug_log", wrap=True, highlight=False, markup=False)
-                    with Vertical(id="welcome_panel"):
-                        yield Static(
-                            "PLAN A · GET STARTED" if self.windows_mode
-                            else "GET STARTED · OFFER CHECK" if self.linux_mode
-                            else "GET STARTED · READ-ONLY CHECK", id="welcome")
-                        yield Static(
-                            "Review the 30 GB plan and Gmail add-on. The device, "
-                            "Play account and offer are checked before checkout." if self.windows_mode
-                            else "Check Android offers without opening checkout." if self.linux_mode
-                            else "Check MuMu connection and Google AI offers without opening checkout.",
-                            id="quick_hint")
-                        with Horizontal(id="start_actions", classes="windows" if self.windows_mode else ""):
-                            yield Button("Run Step 2", id="review_step2", variant="primary")
-                            yield Button("Check Device & Offers", id="quickstart",
-                                         variant="default" if self.windows_mode else "success")
-                        yield Button("Stop after current step", id="stop", disabled=True)
-                        yield Button("Verified in Google Play → Next", id="next", disabled=True)
+                    with Vertical(id="settings_group", classes="group_panel"):
+                        with Horizontal(classes="action_row"):
+                            yield Button("Check Device & Offers", id="quickstart", variant="primary")
+                            yield Button("Environment", id="settings_environment")
+                            yield Button("Diagnose Android", id="diagnose")
+                        with Horizontal(id="help_controls", classes="action_row"):
+                            yield Button("Reload", id="reload")
+                        for stage in STAGES[:2]:
+                            yield Static(f"○  {stage.number}. {stage.label}",
+                                         id=f"stage_{stage.number}", classes="workflow-step")
+                    with Vertical(id="welcome_panel", classes="group_panel"):
+                        yield Static("ULTRA", id="welcome")
+                        yield Static("Choose a step to manage Ultra on the selected Play account.", id="quick_hint")
+                        with Horizontal(id="progress"):
+                            for stage in STAGES[2:]:
+                                yield Static(f"○  {stage.number - 1} · Pending", id=f"stage_{stage.number}")
+                        yield Button("Run Ultra Step 1", id="review_step2", variant="primary")
                         yield Button("Choose another step  +", id="advanced_toggle")
                         with Vertical(id="workflow_actions"):
                             yield Button("Check Device & Offers — Step 1", id="refresh_offers", variant="success")
-                            with Horizontal(id="form_row"):
-                                with Vertical(classes="field", id="step_field"):
-                                    yield Static("Choose a step", id="advanced_label")
-                                    yield Select(
-                                        [(f"{stage.number}. {stage.label}", stage.number)
-                                         for stage in STAGES] + [("More run options…", 99)],
-                                        value=self.initial_step, id="step", allow_blank=False)
-                                with Vertical(classes="field", id="mode_field"):
-                                    yield Static("After this step", id="mode_label")
-                                    yield Select([
-                                        ("Stop after this step", "single"),
-                                        ("Offer the next step", "from"),
-                                        ("Start at Step 2", "all"),
-                                    ], value="single", id="mode", allow_blank=False)
-                            with Horizontal(id="run_row"):
-                                yield Button("Run this step", id="run", variant="primary")
-                                yield Static("Runs one step; no next step is automatic.", id="mode_hint")
+                            with Horizontal(id="step_controls"):
+                                with Horizontal(id="form_row"):
+                                    with Vertical(classes="field", id="step_field"):
+                                        yield Static("Choose a step", id="advanced_label")
+                                        yield Select(
+                                            [(f"Step {stage.number - 1} · {STEP_TITLES[stage.number]}", stage.number)
+                                             for stage in STAGES[2:]],
+                                            value=max(2, self.initial_step), id="step", allow_blank=False)
+                                with Horizontal(id="run_row"):
+                                    yield Button("Run this step", id="run", variant="primary")
+                                    yield Button("Stop after this step", id="ultra_stop", variant="primary")
+                            yield Static("Confirm each paid step before checkout.", id="mode_hint")
                             yield Button("Run sequence from step", id="sequence")
                             yield Button("Run all", id="run_all")
-                            yield Static("Steps 2–4 can open checkout and require confirmation.", id="read_only")
+                            yield Static("Ultra Steps 1–3 can open checkout and require confirmation.", id="read_only")
+                    with Vertical(id="pro_group", classes="group_panel"):
+                        with Horizontal(id="pro_controls"):
+                            yield Static("Stack free trials → checkout (asks first)", id="stack_pro_label")
+                            yield Button("Run this step", id="stack_pro_step", variant="primary")
+                        yield Static("", id="stage_pro", classes="workflow-step")
                     with Vertical(id="status_panel"):
-                        yield Static("LIVE STATUS", classes="section")
-                        yield Static("Waiting for your action.", id="activity")
-                        yield Static("History appears after selecting or verifying an account.", id="history", markup=False)
-                        yield Static("Ready — no check started", id="state")
-                        yield Static(
-                            "Select Run Step 2 to start Plan A." if self.windows_mode
-                            else "Check the device and offers to begin.", id="message")
+                        with Horizontal(id="status_header"):
+                            yield Static("Live Status", classes="section")
+                            yield Button("Activity history", id="history_toggle")
+                        with Horizontal(id="live_step"):
+                            yield Static("", id="active_step")
+                            yield Static("00:00", id="elapsed")
+                        yield Button("Stop after current step", id="stop", disabled=True)
+                        yield Button("Verified in Google Play → Next", id="next", disabled=True)
+                        yield Static("", id="activity")
+                        yield Static("Ready", id="state")
+                        yield Static("", id="message")
                         yield Static("", id="step_result")
+                        yield Static("", id="history", markup=False)
                         yield Static("SUPPORTED OFFERS · FIRST PHASE ONLY", id="offers_title")
                         yield RichLog(id="offer_view", wrap=True, highlight=False, markup=False)
-                        yield Static("Elapsed: --", id="elapsed")
                         yield Button("Completed action on Android", id="manual", disabled=True)
                         yield Static("Review Google Play pricing and renewal terms "
                                      "before each checkout.", id="hint")
-        yield Footer()
+        with Horizontal(id="dashboard_footer"):
+            with Horizontal(id="footer_keys"):
+                yield Button("D  Technical details", id="debug")
+                yield Button("R  Run", id="footer_run")
+                yield Button("Q  Quit", id="exit")
+                yield Button("?  Help", id="nav_help")
+            yield Link("Support: t.me/eplus_news", url="https://t.me/eplus_news",
+                       tooltip="Telegram support channel", id="support_link")
 
     def on_resize(self, event) -> None:
         self.screen.set_class(event.size.height < 27, "compact")
         self.screen.set_class(event.size.width < 90, "narrow")
         self.screen.set_class(event.size.width < 62, "tiny")
+
+    @on(Button.Pressed, "#group_tabs Button")
+    def group_pressed(self, event: Button.Pressed) -> None:
+        self._show_group(event.button.id.removeprefix("tab_"))
+
+    def _show_group(self, group: str) -> None:
+        for name, panel in (("settings", "settings_group"), ("ultra", "welcome_panel"), ("pro", "pro_group")):
+            self.query_one(f"#{panel}").display = group == name
+            self.query_one(f"#tab_{name}", Button).set_class(group == name, "active-tab")
+        if group == "ultra" and not self.advanced_visible:
+            self.advanced_pressed()
+        self._sync_stop_button()
+        self.query_one("#results").scroll_home(animate=False)
+
+    @on(Button.Pressed, "#settings_environment")
+    def environment_pressed(self) -> None:
+        self._confirm_stage(0, False)
+
+    @on(Button.Pressed, "#stack_pro_step")
+    def pro_stack_pressed(self) -> None:
+        self._start_pro_stack_scan()
 
     @on(Button.Pressed, "#nav_home")
     def home_pressed(self) -> None:
@@ -665,12 +696,22 @@ class GoogleAITUI(App[None]):
         except OSError:
             self.notify("Could not reload toolkit. Close and reopen it.", severity="error")
 
+    @on(Button.Pressed, "#history_toggle")
+    def toggle_activity_history(self) -> None:
+        history = self.query_one("#history", Static)
+        history.display = not history.display
+        self.query_one("#history_toggle", Button).label = "Hide history" if history.display else "Activity history"
+        if history.display:
+            self.call_after_refresh(history.scroll_visible)
+
     @on(Button.Pressed, "#nav_help")
-    def help_pressed(self) -> None:
-        start = ("Select Run Step 2 to start Plan A." if self.windows_mode
-                 else "Start with a read-only offer check.")
-        self._set_message(f"{start} Steps 2-4 can request "
-                          "real payments; verify the account, terms and renewal date.")
+    def action_show_help(self) -> None:
+        self._show_group("settings")
+        tools = self.query_one("#help_controls")
+        tools.display = not tools.display
+        self.query_one("#credit").display = tools.display
+        if tools.display and not self.busy:
+            self._set_message("Ultra Steps 1–3 can request real payments. Verify the account, pricing and renewal date.")
 
     @on(Button.Pressed, "#choose_account")
     def choose_account_pressed(self) -> None:
@@ -684,11 +725,14 @@ class GoogleAITUI(App[None]):
                           "This does not open checkout or change the active Play Store account.")
         self.discover_account_candidates()
 
-    def _account_runtime_value(self, command: str, serial: str = "", *, timeout: int = 60) -> str:
+    def _account_runtime_value(self, command: str, serial: str = "", *, timeout: int = 60,
+                               close_apps: bool = False) -> str:
         lookup = self.repo / "scripts" / "runtime-lookup.py"
         args = [sys.executable, str(lookup), command]
         if serial:
             args.extend(["--serial", serial])
+        if close_apps:
+            args.append("--close-apps")
         result = subprocess.run(args, capture_output=True, text=True, errors="replace",
                                 timeout=timeout, check=False)
         match = re.fullmatch(r"RUNTIME_RESULT:([A-Za-z0-9+/=]*)", result.stdout.strip())
@@ -814,7 +858,7 @@ class GoogleAITUI(App[None]):
         self._update_run_mode()
         self._set_status("Account selected — not yet verified")
         if self.windows_mode:
-            self._set_message("Select the same profile in Google Play, then choose a Plan A step.")
+            self._set_message("Select the same profile in Google Play, then choose an Ultra step.")
         else:
             self._set_message("In Google Play, switch to the selected account. "
                               "Run Check Device & Offers. Selecting a candidate alone "
@@ -936,7 +980,6 @@ class GoogleAITUI(App[None]):
         self.query_one("#diagnose", Button).disabled = False
         self.query_one("#quickstart", Button).disabled = False
         self.query_one("#run", Button).disabled = False
-        self.query_one("#mode", Select).disabled = False
         self.query_one("#sequence", Button).disabled = False
         self._set_status(diagnosis.headline)
         self._set_message(diagnosis.guidance)
@@ -957,25 +1000,19 @@ class GoogleAITUI(App[None]):
                 "Check Android and Google AI offers before any subscription step."
             )
             self.query_one("#read_only", Static).update(
-                "Steps 2–4 can charge money. Confirm account, future price and renewal date."
+                "Ultra Steps 1–3 can charge money. Confirm account, future price and renewal date."
             )
         if self.linux_mode:
             self._set_message(
                 "Offer checks can change Android settings. Use Diagnose Android connection to inspect USB first."
             )
         self.query_one("#debug_log", RichLog).display = self.debug_visible
-        self.query_one("#debug", Button).label = "Hide technical details" if self.debug_visible else "Show technical details"
-        if self.start_sequence:
-            self.query_one("#mode", Select).value = "from"
-            self.more_modes_visible = True
-            self.advanced_visible = True
-            self.query_one("#workflow_actions", Vertical).display = True
-            self.query_one("#advanced_toggle", Button).label = "Hide step selection  −"
-            self.query_one("#mode_field", Vertical).display = True
-        elif self.show_advanced:
-            self.advanced_visible = True
-            self.query_one("#workflow_actions", Vertical).display = True
-            self.query_one("#advanced_toggle", Button).label = "Hide step selection  −"
+        self.query_one("#debug", Button).label = "D  Hide details" if self.debug_visible else "D  Technical details"
+        if self.start_sequence or self.show_advanced:
+            self._show_group("ultra")
+        elif self.initial_tab != "settings":
+            self._show_group(self.initial_tab)
+        self._update_run_mode()
         if self.startup_probe:
             self._poll_connection(startup=True)
 
@@ -1096,32 +1133,8 @@ class GoogleAITUI(App[None]):
             # Keep the bottom border inside the viewport on compact terminals.
             self.query_one("#results").scroll_relative(y=1, animate=False, immediate=True)
 
-    def toggle_more_modes(self) -> None:
-        if self.busy or self._diagnosing:
-            return
-        self.more_modes_visible = not self.more_modes_visible
-        self.query_one("#mode_field", Vertical).display = self.more_modes_visible
-        if not self.more_modes_visible:
-            self.query_one("#mode", Select).value = "single"
-        self._update_run_mode()
-        self.call_after_refresh(
-            lambda: self._reveal_step_control("#mode_hint")
-        )
-
-    @on(Select.Changed, "#mode")
-    def mode_changed(self, event: Select.Changed) -> None:
-        self._update_run_mode()
-
     @on(Select.Changed, "#step")
-    def step_changed(self, event: Select.Changed) -> None:
-        if event.value == 99:
-            # Access advanced modes through the existing dropdown: never
-            # attempt to run this synthetic menu item as a stage.
-            self.query_one("#step", Select).value = self._last_selected_step
-            self.toggle_more_modes()
-            return
-        if isinstance(event.value, int) and event.value in range(len(STAGES)):
-            self._last_selected_step = event.value
+    def step_changed(self) -> None:
         self._update_run_mode()
 
     def _update_run_mode(self) -> None:
@@ -1130,40 +1143,23 @@ class GoogleAITUI(App[None]):
                 self.busy or self._diagnosing or self._accounts_loading
             )
         if self.busy or self._diagnosing:
-            for control in ("#step", "#mode", "#run", "#sequence"):
+            for control in ("#step", "#run", "#sequence"):
                 if len(self.query(control)):
                     self.query_one(control).disabled = True
             return
         # Textual can deliver a queued Select.Changed while its screen is
         # being unmounted (especially on Windows). Ignore stale UI events.
-        if not len(self.query("#mode")) or not len(self.query("#step")):
+        if not len(self.query("#step")):
             return
-        mode = self.query_one("#mode", Select).value
-        step = self.query_one("#step", Select).value
-        if mode == "all":
-            if self.query_one("#step", Select).value != 2:
-                self.query_one("#step", Select).value = 2
-            self.query_one("#step", Select).disabled = True
-            self.query_one("#run", Button).label = "Start Step 2"
-            hint = "After each step, review Google Play before continuing."
-        elif mode == "from":
-            self.query_one("#step", Select).disabled = False
-            self.query_one("#run", Button).label = "Run this step"
-            hint = ("Choose Step 2–4 to continue through later steps."
-                    if step in (0, 1) else "After this step, verify Google Play before the next one.")
-        else:
-            self.query_one("#step", Select).disabled = False
-            self.query_one("#run", Button).label = "Run this step"
-            hint = "Only this step will run. Steps 2–4 can request payment."
-        paid_selected = mode == "all" or (mode in ("single", "from") and step in (2, 3, 4))
+        picker = self.query_one("#step", Select)
+        picker.disabled = False
         self.query_one("#refresh_offers", Button).display = False
-        self.query_one("#run", Button).disabled = False
-        if paid_selected:
-            hint = ("Offer browsing is optional. Each paid run checks the device, "
-                    "Play account and offer before checkout.")
-        if step == 3 and mode != "all":
-            hint = ("Step 3 checks the existing 30 GB + Gmail Add-on bundle.\n"
-                    "Offer browsing is optional. Device, Play account and offer checked before checkout.")
+        run = self.query_one("#run", Button)
+        run.disabled = False
+        run.label = "Start sequence" if self.start_sequence else "Run this step"
+        hint = "Each paid run checks the device, Play account and offer before checkout."
+        if picker.value == 3:
+            hint = "Ultra Step 2 checks the existing 30 GB + Gmail Add-on bundle. " + hint
         self.query_one("#mode_hint", Static).update(hint)
 
     def action_toggle_advanced(self) -> None:
@@ -1177,38 +1173,60 @@ class GoogleAITUI(App[None]):
         if not self.busy or self._started_at is None:
             return
         elapsed = int(time.monotonic() - self._started_at)
-        self.query_one("#elapsed", Static).update(f"Elapsed: {elapsed // 60:02d}:{elapsed % 60:02d}")
+        self.query_one("#elapsed", Static).update(f"{elapsed // 60:02d}:{elapsed % 60:02d}")
         if self.current_step == 1:
             self.query_one("#quickstart", Button).label = f"Checking offers… {elapsed}s"
         elif self.current_step is not None:
-            self.query_one("#quickstart", Button).label = f"Running Step {self.current_step}… {elapsed}s"
+            self.query_one("#quickstart", Button).label = f"Running Ultra Step {self.current_step - 1}… {elapsed}s"
         if self.current_step is not None:
-            self.query_one("#run", Button).label = f"Running Step {self.current_step}… {elapsed}s"
+            self.query_one("#run", Button).label = f"Running {self._step_label(self.current_step)}… {elapsed}s"
         if self._last_activity_at is not None:
             idle = int(time.monotonic() - self._last_activity_at)
             if idle >= 30:
                 waiting = ""
                 if self._stop_after_step and self.current_step not in (0, 1):
                     waiting = "Exit queued. " if self._exit_after_step else "Stop queued. "
-                self.query_one("#activity", Static).update(
+                self._set_activity(
                     f"{waiting}No new output for {idle}s. Check "
                     f"{'Android' if self.native_mode else 'MuMu'} or technical details."
                 )
+
+    @staticmethod
+    def _step_label(step: int) -> str:
+        return f"Ultra Step {step - 1}" if step >= 2 else f"Step {step}"
 
     def _set_workflow(self, step: int, state: str) -> None:
         marker = {"running": "●", "done": "✓", "review": "!"}.get(state, "○")
         if step not in range(len(STAGES)):
             return
-        label = f"{step}. {STAGES[step].label}"
+        label = f"{step}. {STEP_TITLES[step]}"
         nodes = self.query(f"#stage_{step}")
         if len(nodes):
-            nodes.first().update(f"{marker}  {label}")
+            node = nodes.first()
+            if step >= 2:
+                icon, text = {
+                    "pending": ("○", "Pending"), "attempted": ("↺", "Attempted"),
+                    "running": ("●", "Running"), "verified": ("✓", "Verified"),
+                    "review": ("!", "Review"), "done": ("✓", "Done"),
+                }[state]
+                node.update(f"{icon} {step - 1} · {text}")
+                node.set_class(state == "running", "running")
+                node.set_class(state == "verified", "verified")
+            else:
+                node.update(f"{marker}  {label}")
 
     def _set_message(self, value: str) -> None:
         self.query_one("#message", Static).update(value)
 
+    def _set_activity(self, value: str) -> None:
+        activity = self.query_one("#activity", Static)
+        activity.update(value)
+        activity.display = bool(value)
+
     def _set_status(self, value: str) -> None:
-        self.query_one("#state", Static).update(value)
+        status = self.query_one("#state", Static)
+        status.update(value)
+        status.display = bool(value)
 
     def _selected(self) -> int:
         step = int(self.query_one("#step", Select).value)
@@ -1257,7 +1275,14 @@ class GoogleAITUI(App[None]):
             self._set_message("Review the account and terms before starting this step.")
             self._confirm_stage(step, sequence, previous_verified, active_profile=(account, serial))
             return
-        title, guidance = {
+        title, guidance = self._profile_failure(status)
+        self._set_status(title)
+        self._set_message(guidance)
+        self.push_screen(SetupNotice(title, guidance))
+
+    @staticmethod
+    def _profile_failure(status) -> tuple[str, str]:
+        return {
             "device_missing": ("Android is not connected", "Start MuMu and connect the intended device over ADB."),
             "device_ambiguous": ("Multiple Android devices are connected", "Leave the intended device connected and retry."),
             "adb_missing": ("ADB is unavailable", "Run Diagnose Android connection and check the ADB installation."),
@@ -1280,9 +1305,6 @@ class GoogleAITUI(App[None]):
             "Could not identify the active Play account",
             "On Android, select the intended account in Google Play, close the profile menu, then retry this step.",
         ))
-        self._set_status(title)
-        self._set_message(guidance)
-        self.push_screen(SetupNotice(title, guidance))
 
     def _confirm_stage(self, step: int, sequence: bool,
                        previous_verified: bool = False, *,
@@ -1374,6 +1396,228 @@ class GoogleAITUI(App[None]):
         self.query_one("#offers_title", Static).display = True
         view.call_after_refresh(lambda: view.scroll_home(animate=False))
 
+    def _pro_device(self) -> str | None:
+        serial = self._checkout_device()
+        connection = self._connection_state
+        if not serial and connection and connection.state == "connected" and len(connection.devices) == 1:
+            serial = connection.devices[0]
+        return serial
+
+    def _lock_pro_controls(self, title: str, activity: str) -> tuple[int | None, tuple]:
+        """Mark a Pro action busy and disable every way to start another step."""
+        self.busy = True
+        previous_step = self.current_step
+        self.current_step = None
+        self._invalidate_connection_polls()
+        self._exit_after_step = False
+        self._started_at = time.monotonic()
+        self._last_activity_at = None
+        controls = [self.query_one(selector) for selector in (
+            "#stack_pro_step", "#stack_pro_label", "#settings_environment",
+            "#review_step2", "#quickstart", "#choose_account", "#diagnose",
+            "#run", "#refresh_offers", "#step", "#next",
+        )]
+        previous = [control.disabled for control in controls]
+        for control in controls:
+            control.disabled = True
+        self.query_one("#offers_title", Static).display = False
+        self.query_one("#offer_view", RichLog).display = False
+        self.query_one("#step_result", Static).update("")
+        self._set_activity(activity)
+        self.query_one("#active_step", Static).update(title)
+        self.query_one("#live_step").display = True
+        self._set_status("")
+        self._sync_stop_button()
+        self.query_one("#stage_pro", Static).update("●  Pro")
+        self._set_message("")
+        self._refresh_elapsed()
+        self.query_one("#status_panel").scroll_home(animate=False)
+        return previous_step, tuple(zip(controls, previous))
+
+    # -- Pro trial stacking -------------------------------------------------
+    # Scan (no checkout) -> separate approval showing the observed offers ->
+    # launch of ONE Google Play checkout. The toolkit never taps Subscribe and
+    # never reports a purchase as successful.
+
+    def _start_pro_stack_scan(self, active_profile: tuple[str, str] | None = None) -> None:
+        if self.busy or self._diagnosing or self._accounts_loading:
+            return
+        if active_profile is not None:
+            account, serial = active_profile
+        else:
+            serial = self._pro_device()
+            account = self._selected_account or self._offer_ready_account
+            if not serial or not account:
+                # Same as the Ultra steps: read the account currently active in
+                # Google Play instead of requiring a separate offer check first.
+                self._invalidate_connection_polls()
+                self._diagnosing = True
+                for control in self._PRO_PROFILE_LOCKS:
+                    self.query_one(control).disabled = True
+                self._set_status("Pro · Reading the active Google Play account...")
+                self._set_message("Closing Google One / Google Pay if open. Keep the intended Play profile ready.")
+                self._read_pro_stack_profile()
+                return
+        previous_step, controls = self._lock_pro_controls(
+            "Scan Pro trials", "Reading zero-price Pro offers. No checkout is opened…")
+        self.run_pro_stack(serial, account, None, previous_step, controls)
+
+    _PRO_PROFILE_LOCKS = ("#choose_account", "#quickstart", "#diagnose", "#next",
+                          "#stack_pro_step", "#stack_pro_label")
+
+    @work(thread=True, exclusive=True, group="pro-stack-profile")
+    def _read_pro_stack_profile(self) -> None:
+        try:
+            # Google One / Google Pay are closed first if they are open.
+            data = json.loads(self._account_runtime_value("active-play-profile", close_apps=True))
+        except subprocess.TimeoutExpired:
+            data = {"status": "lookup_timeout"}
+        except (OSError, RuntimeError, ValueError):
+            data = None
+        self.call_from_thread(self._pro_stack_profile_ready, data)
+
+    def _pro_stack_profile_ready(self, data) -> None:
+        self._diagnosing = False
+        for control in self._PRO_PROFILE_LOCKS:
+            self.query_one(control).disabled = False
+        next_button = self.query_one("#next", Button)
+        next_button.disabled = not next_button.display
+        self._update_run_mode()
+        data = data if isinstance(data, dict) else {}
+        status, account, serial = data.get("status"), data.get("account"), data.get("serial")
+        if (status == "ready" and isinstance(account, str) and isinstance(serial, str)
+                and re.fullmatch(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", account)
+                and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,89}", serial)):
+            account = account.lower()
+            if self._selected_account_device and serial != self._selected_account_device:
+                self._set_status("Android device changed")
+                self._set_message("Reconnect the selected device before stacking. No checkout started.")
+                return
+            if self._selected_account and account != self._selected_account:
+                self._set_status("Google Play is using a different account")
+                self._set_message("Switch to the selected profile in Google Play, then retry. No checkout started.")
+                return
+            self._start_pro_stack_scan(active_profile=(account, serial))
+            return
+        title, guidance = self._profile_failure(status if isinstance(status, str) else "")
+        self._set_status(title)
+        self._set_message(guidance)
+        self.push_screen(SetupNotice(title, guidance))
+
+    def _run_pro_stack_process(self, serial: str, account: str, approved: list[str] | None) -> tuple[bool, str]:
+        command = [sys.executable, str(self.repo.resolve() / "pro_trial_stack.py"),
+                   "--serial", serial, "--account", account]
+        command += ["--launch", "--approved", ",".join(approved)] if approved else ["--scan"]
+        try:
+            result = subprocess.run(
+                command, cwd=self.repo, capture_output=True, encoding="utf-8", errors="replace",
+                env={**os.environ, "PYTHONIOENCODING": "utf-8"}, timeout=240, check=False,
+                stdin=subprocess.DEVNULL,
+            )
+        except subprocess.TimeoutExpired:
+            return False, "TIMEOUT"
+        except OSError:
+            return False, "START_FAILED"
+        output = (result.stdout or "").strip()
+        return result.returncode == 0, output
+
+    @work(thread=True, exclusive=True, group="pro-trial-stack")
+    def run_pro_stack(self, serial: str, account: str, approved: list[str] | None,
+                      previous_step: int | None, controls: tuple) -> None:
+        ok, output = self._run_pro_stack_process(serial, account, approved)
+        handler = self.pro_stack_launched if approved else self.pro_stack_scanned
+        self.app.call_from_thread(handler, ok, output, serial, account, previous_step, controls)
+
+    def _pro_stack_failure(self, output: str, *, launching: bool) -> str:
+        if output == "TIMEOUT":
+            return ("Pro trial stacking timed out. "
+                    + ("The checkout result is UNKNOWN: check Android and Google Play before retrying."
+                       if launching else "Check Google One and retry. No checkout was started."))
+        if output == "START_FAILED":
+            return "Could not start Pro trial stacking. Check the toolkit environment. No checkout started."
+        lines = output.splitlines()
+        if PRO_STACK_CHANGED_MARKER in lines:
+            return ("The observed offers changed since you reviewed them. No checkout was opened. "
+                    "Scan again and review the new list.")
+        issue = cli_issue_outcome(lines, 1)
+        if issue:
+            return f"{issue.title}. {issue.instruction}"
+        detail = next((line for line in reversed(lines) if line.startswith("[X] ")), "")
+        text = detail[4:] if detail else "Check Google One, ADB and Frida."
+        return (f"Pro trial stacking stopped: {text} "
+                + ("Check Google Play before retrying." if launching else "No checkout started."))
+
+    def _end_pro_action(self, previous_step: int | None, controls: tuple) -> bool:
+        """Release the Pro lock. Returns False when the toolkit is exiting."""
+        self._refresh_elapsed()
+        self.current_step = previous_step
+        self.busy = False
+        self._sync_stop_button()
+        if self._exit_after_step:
+            self.exit()
+            return False
+        for control, disabled in controls:
+            control.disabled = disabled
+        self._set_activity("")
+        return True
+
+    def pro_stack_scanned(self, ok: bool, output: str, serial: str, account: str,
+                          previous_step: int | None, controls: tuple) -> None:
+        trials = parse_pro_stack_scan(output) if ok else None
+        if self._exit_after_step or trials is None or not trials:
+            if self._end_pro_action(previous_step, controls):
+                self._set_status("Pro · Scan failed" if trials is None else "Pro · No stackable trials")
+                self.query_one("#stage_pro", Static).update("!  Pro")
+                if trials is None:
+                    self._set_message(escape(self._pro_stack_failure(output, launching=False)))
+                else:
+                    self._set_message("No zero-price first phases were observed. A missing offer does not "
+                                      "prove ineligibility. No checkout started.")
+            return
+        self._set_activity("Waiting for your approval. No checkout has been opened.")
+        self._set_status(f"Pro · {len(trials)} zero-price offer(s) observed")
+        products = [item["product"] for item in trials]
+
+        def approved(result: bool) -> None:
+            if not result or self._exit_after_step:
+                if self._end_pro_action(previous_step, controls):
+                    self._set_status("Pro · Stacking cancelled")
+                    self.query_one("#stage_pro", Static).update("✓  Pro")
+                    self._set_message("No checkout was opened.")
+                return
+            current = self._pro_device()
+            expected = self._selected_account or self._offer_ready_account
+            # The launch re-verifies account and device itself; this only catches a
+            # selection that changed while the approval dialog was open.
+            if (current and current != serial) or (expected and expected != account):
+                if self._end_pro_action(previous_step, controls):
+                    self._set_status("Pro · Account or device changed")
+                    self._set_message("The selected account or device changed. No checkout was opened. Scan again.")
+                return
+            self.query_one("#active_step", Static).update("Open Pro checkout")
+            self._set_activity("Opening one Google Play checkout. Review it on Android…")
+            self._set_status("")
+            self.run_pro_stack(serial, account, products, previous_step, controls)
+
+        self.push_screen(Approval("Open one checkout with these Pro offers?",
+                                  pro_stack_approval_message(trials, account)), approved)
+
+    def pro_stack_launched(self, ok: bool, output: str, serial: str, account: str,
+                           previous_step: int | None, controls: tuple) -> None:
+        launched = ok and PRO_STACK_LAUNCHED_MARKER in output.splitlines()
+        if not self._end_pro_action(previous_step, controls):
+            return
+        if launched:
+            self._set_status("Pro · Checkout opened on Android")
+            self.query_one("#stage_pro", Static).update("●  Pro")
+            self._set_message("A Google Play checkout is open on Android. Nothing is confirmed yet. "
+                              "Review the items, amount due today and renewal dates, then tap Subscribe "
+                              "yourself. Verify the result in Google Play subscriptions.")
+        else:
+            self._set_status("Pro · Checkout was not opened")
+            self.query_one("#stage_pro", Static).update("!  Pro")
+            self._set_message(escape(self._pro_stack_failure(output, launching=True)))
+
     @on(Button.Pressed, "#quickstart")
     def quickstart_pressed(self) -> None:
         self._confirm_stage(1, False)
@@ -1389,25 +1633,18 @@ class GoogleAITUI(App[None]):
 
     @on(Button.Pressed, "#run")
     def selected_pressed(self) -> None:
-        if self.busy or self._diagnosing:
+        if self.busy or self._diagnosing or self._accounts_loading:
             return
-        mode = self.query_one("#mode", Select).value
-        if mode == "all":
-            self._confirm_stage(2, True)
-        elif mode == "from":
-            step = self._selected()
-            if step < 2:
-                self._set_message("Choose Step 2-4 to start a guided checkout sequence.")
-                return
-            self._confirm_stage(step, True)
+        if self.query_one("#pro_group").display:
+            self._start_pro_stack_scan()
         else:
-            self._confirm_stage(self._selected(), False)
+            self._confirm_stage(self._selected(), self.start_sequence)
 
     @on(Button.Pressed, "#sequence")
     def sequence_pressed(self) -> None:
         step = self._selected()
         if step < 2:
-            self._set_message("Choose Step 2, 3 or 4 to start the subscription sequence.")
+            self._set_message("Choose an Ultra step to start the subscription sequence.")
             return
         self._confirm_stage(step, True)
 
@@ -1422,9 +1659,13 @@ class GoogleAITUI(App[None]):
         if next_step > 4:
             return
         self._save_history(self._history_account, self.current_step, "user_verified")
+        self._verified_sequence_steps.add(self.current_step)
+        self._set_workflow(self.current_step, "verified")
         self._confirm_stage(next_step, True, previous_verified=True)
 
-    def _show_history(self, account: str) -> None:
+    def _show_history(self, account: str, *, preserve_sequence: bool = False) -> None:
+        if not preserve_sequence:
+            self._verified_sequence_steps.clear()
         self._render_history(read_history(self.repo, account),
                              f"Recent history · {mask_email(account)}")
 
@@ -1446,12 +1687,25 @@ class GoogleAITUI(App[None]):
                     continue
                 step = entry.get("step")
                 if type(step) is int and 0 <= step < len(STAGES):
-                    self.query_one(f"#stage_{step}", Static).update(
-                        f"↺  {step}. {STAGES[step].label}")
-        for entry in reversed(entries[-6:]):
+                    if step >= 2:
+                        self._set_workflow(step, "verified" if step in self._verified_sequence_steps else "attempted")
+                    else:
+                        self.query_one(f"#stage_{step}", Static).update(f"↺  {step}. {STEP_TITLES[step]}")
+        completed_steps = set()
+        for entry in reversed(entries):
             if isinstance(entry, dict) and isinstance(entry.get("step"), int):
-                status = labels.get(entry.get("status"), "Stopped; review Google Play before retrying")
-                lines.append(f"Step {entry['step']} · {status} · {entry.get('at', '')}")
+                step = entry["step"]
+                if entry.get("status") == "started":
+                    if step in completed_steps:
+                        completed_steps.discard(step)
+                        continue
+                else:
+                    completed_steps.add(step)
+                fallback = "Stopped" if step <= 1 else "Stopped; review Google Play before retrying"
+                status = labels.get(entry.get("status"), fallback)
+                lines.append(f"Step {step} · {status} · {entry.get('at', '')}")
+                if len(lines) >= 8:
+                    break
         if not entries:
             lines.append("No saved runs.")
         self.query_one("#history", Static).update("\n".join(lines))
@@ -1460,7 +1714,7 @@ class GoogleAITUI(App[None]):
         try:
             record_history(self.repo, account or "", step, status)
             if account:
-                self._show_history(account)
+                self._show_history(account, preserve_sequence=account == self._history_account)
             else:
                 self._render_history(read_history(self.repo, ""),
                                      "Recent history · account not verified")
@@ -1468,6 +1722,7 @@ class GoogleAITUI(App[None]):
             self.notify("Could not save local step history.", severity="warning")
 
     @on(Button.Pressed, "#stop")
+    @on(Button.Pressed, "#ultra_stop")
     def stop_pressed(self) -> None:
         if not self.busy:
             return
@@ -1476,13 +1731,28 @@ class GoogleAITUI(App[None]):
         else:
             self._queue_checkout_stop()
 
+    def _sync_stop_button(self) -> None:
+        stop = self.query_one("#stop", Button)
+        ultra = self.query_one("#ultra_stop", Button)
+        active = self.busy and self.current_step is not None and self.current_step >= 2
+        ultra.display = active
+        ultra.disabled = stop.disabled
+        ultra.label = stop.label
+        self.query_one("#footer_run", Button).display = not self.busy
+        self.query_one("#run", Button).display = not active
+        self.query_one("#run_row").set_class(active, "stopping")
+        self.screen.set_class(active, "ultra-running")
+        ultra_visible = active and self.query_one("#welcome_panel").display
+        stop.display = self.busy and self.current_step is not None and not ultra_visible
+
     def _queue_checkout_stop(self) -> None:
         self._stop_after_step = True
         action = "Exit" if self._exit_after_step else "Stop"
         button = self.query_one("#stop", Button)
         button.label = f"{action} queued · waiting for checkout"
         button.disabled = True
-        self.query_one("#activity", Static).update(f"{action} queued. Review the current checkout in Google Play.")
+        self._sync_stop_button()
+        self._set_activity(f"{action} queued. Review the current checkout in Google Play.")
         self._set_message("Finish or review the current checkout on Android. No later step will run.")
         if self._manual_reply == "y\n":
             self._reply_to_child("n\n")
@@ -1559,17 +1829,24 @@ class GoogleAITUI(App[None]):
                 if self.debug_visible else None
             )
         self.query_one("#debug", Button).label = (
-            "Hide technical details" if self.debug_visible else "Show technical details"
+            "D  Hide details" if self.debug_visible else "D  Technical details"
         )
 
+    @on(Button.Pressed, "#footer_run")
     def action_run_selected(self) -> None:
-        self.selected_pressed()
+        if self.query_one("#settings_group").display:
+            self.quickstart_pressed()
+        else:
+            self.selected_pressed()
 
     def action_quit_safely(self) -> None:
         if not self.busy:
             self.exit()
             return
         self._exit_after_step = True
+        if self.current_step is None:
+            self._set_message("Waiting for the Pro check to finish before exiting.")
+            return
         if self.current_step in (0, 1):
             self._cancel_readonly()
             self._set_message("Stopping read-only check; toolkit will exit when it stops.")
@@ -1598,6 +1875,10 @@ class GoogleAITUI(App[None]):
             self._set_message("Reconnect the intended device and retry the selected step. No checkout started.")
             return
         self._invalidate_connection_polls()
+        if (not sequence or self.current_step != step - 1
+                or self.current_step not in self._verified_sequence_steps
+                or (account, target_device) != (self._history_account, self._run_checkout_device)):
+            self._verified_sequence_steps.clear()
         self._history_account = account
         self._run_checkout_device = target_device if step >= 2 else None
         self._save_history(self._history_account, step, "started")
@@ -1611,11 +1892,15 @@ class GoogleAITUI(App[None]):
             self._offer_ready_account = None
         self.query_one("#quickstart", Button).label = "Check Device & Offers"
         self.busy = True
+        for selector in ("#stack_pro_step", "#stack_pro_label", "#settings_environment"):
+            self.query_one(selector).disabled = True
         self.query_one("#review_step2", Button).disabled = True
         self.query_one("#reload", Button).disabled = True
         self.query_one("#refresh_offers", Button).disabled = True
         self.sequence = sequence
         self.current_step = step
+        if step >= 2:
+            self.query_one("#step", Select).value = step
         self._stop_after_step = False
         self._cancel_requested = False
         self._exit_after_step = False
@@ -1638,9 +1923,12 @@ class GoogleAITUI(App[None]):
         self.query_one("#manual", Button).disabled = True
         self._started_at = time.monotonic()
         self._last_activity_at = self._started_at
-        self.query_one("#elapsed", Static).update("Elapsed: 00:00")
+        self.query_one("#elapsed", Static).update("00:00")
+        step_label = self._step_label(step)
+        self.query_one("#active_step", Static).update(f"{step_label} · {STEP_TITLES[step]}")
+        self.query_one("#live_step").display = True
         self.query_one("#status_panel").scroll_home(animate=False)
-        self.query_one("#activity", Static).update(
+        self._set_activity(
             "Connecting to Android diagnostics..." if self.native_mode
             else "Connecting to MuMu and preparing tools..."
         )
@@ -1649,32 +1937,29 @@ class GoogleAITUI(App[None]):
         quick_check.add_class("checking")
         run_button = self.query_one("#run", Button)
         run_button.add_class("checking")
-        run_button.label = f"Running Step {step}… 0s"
+        run_button.label = f"Running {step_label}… 0s"
         if step == 1:
             quick_check.label = "Checking offers… 0s"
         else:
-            quick_check.label = f"Running Step {step}… 0s"
+            quick_check.label = f"Running {step_label}… 0s"
         self.query_one("#diagnose", Button).disabled = True
         self.query_one("#quickstart", Button).display = True
         self.query_one("#choose_account", Button).disabled = True
         self.query_one("#run", Button).disabled = True
         self.query_one("#sequence", Button).disabled = True
-        self.query_one("#mode", Select).disabled = True
         self.query_one("#step", Select).disabled = True
         self.query_one("#next", Button).disabled = True
         self.query_one("#stop", Button).disabled = False
         self.query_one("#stop", Button).label = "Stop check" if step <= 1 else "Stop after this step"
         self.query_one("#stop", Button).display = True
+        self._sync_stop_button()
         self.query_one("#next", Button).display = False
-        self.query_one("#step_result", Static).update(f"Step {step} · {STAGES[step].label}")
+        self.query_one("#step_result", Static).update("")
         self._set_workflow(step, "running")
-        self._set_status(
-            "Running — check Android if prompted" if self.native_mode
-            else "Running — check MuMu if prompted"
-        )
+        self._set_status("")
         self._set_message(
             "Checking Android over ADB. Setup may alter Frida or device settings." if self.linux_mode
-            else "Preparing tools and checking Google Play. Missing dependencies are installed automatically."
+            else ""
         )
         self.run_stage(step)
 
@@ -1852,7 +2137,7 @@ class GoogleAITUI(App[None]):
                 self._set_status(checkout_review)
                 self._set_message("Waiting for the tool to finish. If Google Play already shows payment, do not run this step again.")
                 if not self._stop_after_step:
-                    self.query_one("#activity", Static).update(checkout_review)
+                    self._set_activity(checkout_review)
             return
         # Keep the original marker for the parser, but never print raw
         # EPLUS_ISSUE codes in the visible RichLog, even when Debug is open.
@@ -1874,7 +2159,7 @@ class GoogleAITUI(App[None]):
         else:
             phase = "Process responding. Details available in technical log."
         if not (self._stop_after_step and self.current_step not in (0, 1)):
-            self.query_one("#activity", Static).update(phase)
+            self._set_activity(phase)
         if self.debug_visible:
             self.query_one("#debug_log", RichLog).write(visible_line, scroll_end=True)
         if re.search(r"Action required:|Press Enter to continue", line, re.I):
@@ -2012,6 +2297,8 @@ class GoogleAITUI(App[None]):
         self._last_outcome = outcome
         self.query_one("#manual", Button).display = False
         self.query_one("#manual", Button).disabled = True
+        for selector in ("#stack_pro_step", "#stack_pro_label", "#settings_environment"):
+            self.query_one(selector).disabled = False
         self.query_one("#quickstart", Button).remove_class("checking")
         self.query_one("#choose_account", Button).disabled = self._accounts_loading
         self.query_one("#quickstart", Button).disabled = False
@@ -2019,29 +2306,29 @@ class GoogleAITUI(App[None]):
         self.query_one("#diagnose", Button).disabled = False
         self.query_one("#run", Button).disabled = False
         self.query_one("#sequence", Button).disabled = False
-        self.query_one("#mode", Select).disabled = False
         self.query_one("#step", Select).disabled = False
         self._update_run_mode()
         self.query_one("#stop", Button).disabled = True
         self.query_one("#stop", Button).display = False
+        self._sync_stop_button()
         self.query_one("#exit", Button).disabled = False
         self._started_at = None
-        self.query_one("#activity", Static).update("Step finished. Review the result below.")
+        self._set_activity("")
         self.query_one("#status_panel").scroll_home(animate=False)
         self._set_workflow(step, "done" if outcome.code in ("listed", "environment_ok") else "review")
         self._set_status(outcome.title)
         instruction = outcome.instruction
         if catalog_only and outcome.code == "listed":
-            instruction += " You can choose a Plan A step. The Play account is checked before checkout."
+            instruction += " You can choose an Ultra step. The Play account is checked before checkout."
         elif step == 1 and outcome.code == "listed" and not self._offer_check_ready:
             instruction += (" Offer browsing does not verify eligibility. The active "
                             "Play account and device will be checked before checkout.")
         elif step == 1 and self._offer_check_ready:
-            instruction += " Review the observed offers before selecting a Plan A step."
+            instruction += " Review the observed offers before selecting an Ultra step."
         if outcome.code in ("tool_error", "exception", "missing_report", "setup_failed"):
             # Never echo arbitrary child-process lines on the main status screen:
             # they can contain internal codes, local paths or private account data.
-            instruction += " Open Show technical details for troubleshooting."
+            instruction += " Open Technical details for troubleshooting."
         self._set_message(instruction)
         if step == 1:
             self.query_one("#step_result", Static).update(report_summary(report))
@@ -2103,7 +2390,9 @@ def main(argv: list[str] | None = None) -> int:
     GoogleAITUI(repo=Path(__file__).resolve().parent, selected_step=selected,
                 start_sequence=args.sequence, initial_debug=args.debug,
                 show_advanced=linux and (args.step is not None or args.sequence),
-                startup_probe=True).run()
+                startup_probe=True,
+                # Open on Pro by default; an explicit --step/--sequence keeps its own tab.
+                initial_tab="settings" if args.step is not None or args.sequence else "pro").run()
     return 0
 
 

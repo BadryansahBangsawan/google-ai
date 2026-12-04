@@ -73,6 +73,25 @@ Si la versión actual del repositorio da errores, puedes probar una **versión p
 
 ## 3. Usar el panel Textual
 
+### Elegir plan: Ultra o Pro
+
+El panel tiene dos pestañas de plan. **Ultra** cambia una suscripción existente en tres pasos protegidos. **Pro** tiene un único paso que abre un pago de Google Play con las ofertas de Google AI Pro cuya primera fase de precio es de cero. Comprueba por separado en Google Play la disponibilidad, el precio y la activación de la suscripción.
+
+| | **Ultra** | **Pro** |
+|---|---|---|
+| Pestaña del panel | **Ultra**: tres pasos (pasos 2–4 en la CLI y el historial) | **Pro**: un paso, **Stack free trials → checkout** |
+| Qué hace | Parte de **30 GB + Gmail Add-on**, sustituye Gmail Add-on por **Ultra** y después quita **30 GB** | Busca ofertas Pro con una primera fase de precio cero y abre **un** pago con todas seleccionadas |
+| Dinero necesario | Un cargo de suscripción real. El paquete inicial documentado es de US$3.08, como se indica al principio de este README | Al menos unos **US$1** disponibles en la tarjeta para que Google la verifique (según el responsable del proyecto; Google decide el importe y qué ocurre con él) |
+| Antes del pago | Aprobación independiente para cada paso | Cierra Google One y Google Pay si están abiertos, lee la cuenta de Play activa, analiza y pide una aprobación aparte con la lista de ofertas |
+| Confirmación final | Confirmas en Google Play | Tú mismo pulsas **Subscribe** en Google Play; la herramienta nunca lo pulsa |
+| Cuenta | Requiere una compra coincidente para el segundo y el tercer paso | Sin suscripción activa de Google One (según las notas del autor del flujo; la herramienta no lo comprueba) |
+| Renovación | Según Google Play | Cada oferta se renueva por separado; cancela las que no quieras en Google Play antes de que terminen |
+| Resultado | Comprueba en Google Play | Comprueba en Google Play; los periodos de prueba no se suman y la elegibilidad no está garantizada |
+
+Ninguna pestaña garantiza elegibilidad, una suscripción gratuita ni un reembolso. El flujo Pro no se ha verificado en dispositivos reales con Windows, macOS o Linux ni en Google Play real.
+
+> La tabla de pasos siguiente corresponde al diseño anterior de la CLI; el panel actual usa las dos pestañas Ultra y Pro descritas arriba.
+
 **Check Device & Offers** ejecuta **Step 1 — Available offers**: consulta ofertas y **no inicia el pago**. Supervisa **Live Status** y **Show technical details**; 30 segundos sin nuevos mensajes no implican necesariamente un bloqueo.
 
 En **Advanced: Run by step**:

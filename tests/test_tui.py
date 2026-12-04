@@ -1,4 +1,5 @@
 """Offline tests for the Textual frontend and its safe execution boundary."""
+import asyncio
 import json
 import os
 from pathlib import Path
@@ -415,6 +416,26 @@ class AccountCommandTests(unittest.TestCase):
 
 
 class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
+    async def test_ultra_shows_the_running_step_and_stop_in_the_workflow_row(self):
+        from tui import GoogleAITUI
+
+        with tempfile.TemporaryDirectory() as directory:
+            app = GoogleAITUI(repo=Path(directory))
+            with patch.object(app, "_poll_connection"), patch.object(app, "run_stage") as worker:
+                async with app.run_test(size=(90, 20)) as pilot:
+                    await pilot.click("#tab_ultra")
+                    app._start(3, False, active_profile=("test@example.invalid", "emulator-5554"))
+                    await pilot.pause()
+                    self.assertTrue(app.query_one("#stage_3").has_class("running"))
+                    self.assertIn("2 · Running", str(app.query_one("#stage_3").render()))
+                    self.assertFalse(app.query_one("#stage_2").has_class("verified"))
+                    self.assertIn("Ultra Step 2 · Add Ultra", str(app.query_one("#active_step").render()))
+                    self.assertEqual(app.query_one("#ultra_stop").region.y, app.query_one("#step").region.y)
+                    self.assertFalse(app.query_one("#stop").display)
+                    self.assertTrue(app.query_one("#step").disabled)
+                    self.assertTrue(app.query_one("#choose_account").disabled)
+                    worker.assert_called_once_with(3)
+
     async def test_catalog_button_reads_only_the_childs_result(self):
         from textual.widgets import Static
         from tui import GoogleAITUI
@@ -466,7 +487,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    async def test_header_clock_shows_local_date_time_and_utc_offset(self):
+    async def test_header_clock_shows_local_time_and_utc_offset(self):
         from datetime import datetime, timedelta, timezone
         from tui import GoogleAITUI, LocalClock
 
@@ -481,15 +502,17 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     async with app.run_test(size=size) as pilot:
                         await pilot.pause()
                         clock = app.query_one(LocalClock)
-                        self.assertEqual(str(clock.render()), "2026-11-25 23:59:59 UTC+07:00")
-                        self.assertEqual(clock.region.right, size[0])
+                        self.assertEqual(str(clock.render()), "23:59:59 UTC+07:00")
                         self.assertGreaterEqual(clock.region.width, len(str(clock.render())))
-                        self.assertLessEqual(app.query_one("HeaderTitle").region.right, clock.region.x)
+                        self.assertLessEqual(app.query_one("#dashboard_title").region.right, clock.region.x)
+                        link = app.query_one("#play_subscriptions")
+                        self.assertLessEqual(clock.region.right, link.region.x)
+                        self.assertLessEqual(link.region.right, size[0])
                         host_time.now.return_value.astimezone.return_value = datetime(
                             2026, 11, 26, tzinfo=local_zone,
                         )
                         clock.update_time()
-                        self.assertEqual(str(clock.render()), "2026-11-26 00:00:00 UTC+07:00")
+                        self.assertEqual(str(clock.render()), "00:00:00 UTC+07:00")
 
     async def test_mode_refresh_ignores_unmounted_widgets(self):
         from tui import GoogleAITUI
@@ -664,7 +687,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(app.query_one("#step", Select).value, step)
                         self.assertFalse(app.query_one("#run", Button).disabled)
                         hint = str(app.query_one("#mode_hint", Static).render())
-                        self.assertIn("Offer browsing is optional", hint)
+                        self.assertIn("Each paid run checks the device, Play account and offer", hint)
                         self.assertIn("before checkout", hint)
                         if step == 3:
                             self.assertIn("existing 30 GB + Gmail Add-on bundle", hint)
@@ -812,7 +835,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 app = GoogleAITUI(repo=Path(directory))
                 with patch.object(GoogleAITUI, "_confirm_stage") as confirm:
                     async with app.run_test(size=size) as pilot:
-                        app.advanced_pressed()
+                        await pilot.click("#tab_ultra")
                         # Windows runners can need several refreshes for the
                         # deferred scroll and layout to settle.
                         for _ in range(30):
@@ -822,7 +845,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                                    app.query_one(q).region.bottom <= viewport.bottom
                                    for q in ("#step", "#run")):
                                 break
-                        self.assertFalse(app.query_one("#mode_field").display)
+                        self.assertFalse(app.query("#mode_field, #mode"))
                         self.assertTrue(app.query_one("#step", Select).display)
                         viewport = app.query_one("#results").region
                         for selector in ("#step", "#run"):
@@ -830,55 +853,36 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                             self.assertGreaterEqual(region.y, viewport.y)
                             self.assertLessEqual(region.bottom, viewport.bottom)
                         self.assertIn("Run this step", str(app.query_one("#run", Button).label))
-                        self.assertEqual(app.query_one("#mode", Select).value, "single")
                         app.selected_pressed()
-                        confirm.assert_called_with(1, False)
-                        # The advanced modes are accessible at the end of
-                        # the step dropdown, without a separate third button.
-                        app.query_one("#step", Select).value = 99
-                        for _ in range(20):
-                            await pilot.pause(0.05)
-                            if app.query_one("#mode_field").display:
-                                break
-                        self.assertTrue(app.query_one("#mode_field").display)
-                        self.assertEqual(app.query_one("#step", Select).value, 1)
-                        app.query_one("#mode", Select).value = "from"
-                        app.query_one("#step", Select).value = 99
-                        for _ in range(20):
-                            await pilot.pause(0.05)
-                            if not app.query_one("#mode_field").display:
-                                break
-                        self.assertFalse(app.query_one("#mode_field").display)
-                        self.assertEqual(app.query_one("#mode", Select).value, "single")
+                        confirm.assert_called_with(2, False)
 
-    async def test_run_hint_sits_below_the_run_button_not_beside_it(self):
+    async def test_ultra_run_layout_and_responsive_hint(self):
         from tui import GoogleAITUI
         for size in ((110, 35), (90, 20)):
             with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
                 app = GoogleAITUI(repo=Path(directory))
                 with patch.object(GoogleAITUI, "_confirm_stage"):
                     async with app.run_test(size=size) as pilot:
-                        app.advanced_pressed()
-                        # Windows runners can need several refreshes for the
-                        # deferred scroll and layout to settle.
+                        await pilot.click("#tab_ultra")
                         for _ in range(30):
                             await pilot.pause(0.1)
                             viewport = app.query_one("#results").region
-                            hint = app.query_one("#mode_hint").region
-                            if viewport.y <= hint.y and hint.bottom <= viewport.bottom:
+                            run = app.query_one("#run").region
+                            if run.height and viewport.y <= run.y and run.bottom <= viewport.bottom:
                                 break
-                        run = app.query_one("#run").region
                         step = app.query_one("#step").region
-                        hint = app.query_one("#mode_hint").region
-                        # The primary action must match the step selector in
-                        # both compact and regular terminal layouts.
-                        self.assertEqual(run.x, step.x)
-                        self.assertEqual(run.width, step.width)
-                        self.assertGreaterEqual(hint.y, run.bottom)
-                        viewport = app.query_one("#results").region
-                        for region in (run, hint):
-                            self.assertGreaterEqual(region.y, viewport.y)
-                            self.assertLessEqual(region.bottom, viewport.bottom)
+                        hint = app.query_one("#mode_hint")
+                        self.assertGreater(step.height, 0)
+                        self.assertGreater(run.height, 0)
+                        self.assertGreaterEqual(run.x, step.right)
+                        self.assertGreaterEqual(run.y, viewport.y)
+                        self.assertLessEqual(run.bottom, viewport.bottom)
+                        if size[1] >= 27:
+                            self.assertTrue(hint.display)
+                            self.assertGreaterEqual(hint.region.y, run.bottom)
+                            self.assertLessEqual(hint.region.bottom, viewport.bottom)
+                        else:
+                            self.assertFalse(hint.display)
 
     async def test_connection_monitor_warns_once_and_recovers_without_unlocking_checkout(self):
         from tui import GoogleAITUI, ConnectionNotice
@@ -1033,9 +1037,9 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(channel.url, "https://t.me/eplus_news")
                         self.assertTrue(channel.display)
                         self.assertGreater(channel.region.width, 8)
-                        self.assertIn(
-                            "Support:", str(app.query_one("#support_label", Static).render())
-                        )
+                        self.assertIn("Support:", channel.text)
+                        self.assertEqual(channel.region.bottom, size[1])
+                        self.assertEqual(channel.region.right, size[0] - 1)
                     launch.assert_not_called()
 
     async def test_github_credits_are_clickable_links(self):
@@ -1070,7 +1074,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         link = app.query_one("#play_subscriptions", Link)
                         support = app.query_one("#support_link", Link)
                         self.assertEqual(link.url, url)
-                        self.assertGreaterEqual(link.region.x, support.region.right)
+                        self.assertLess(link.region.y, support.region.y)
                         self.assertLessEqual(link.region.right, size[0])
                         self.assertGreaterEqual(link.region.width, len(link.text))
                         open_url.assert_not_called()
@@ -1105,22 +1109,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 async with app.run_test(size=(90, 20)) as pilot:
                     self.assertFalse(app.query_one("#workflow_actions").display)
                     self.assertTrue(app.query_one("#quickstart", Button).display)
-                    self.assertEqual(app.query_one("#mode", Select).value, "single")
-                    self.assertEqual(app.query_one("#step", Select).value, 1)
+                    self.assertEqual(app.query_one("#step", Select).value, 2)
                     self.assertFalse(app.query_one("#stop", Button).display)
                     self.assertFalse(app.query_one("#next", Button).display)
                     self.assertIn("Run this step", str(app.query_one("#run", Button).label))
-                    app.query_one("#mode", Select).value = "all"
-                    # Select.Changed can be queued behind layout work on Windows.
-                    # Wait for the event rather than asserting after one idle tick.
-                    for _ in range(20):
-                        if app.query_one("#step", Select).disabled:
-                            break
-                        await pilot.pause(0.05)
-                    self.assertTrue(app.query_one("#step", Select).disabled)
-                    run_button = app.query_one("#run", Button)
-                    self.assertEqual(str(run_button.label), "Start Step 2")
-                    self.assertFalse(run_button.disabled)
                 popen.assert_not_called()
 
     async def test_run_controls_use_wide_content_not_sidebar(self):
@@ -1132,17 +1124,13 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
             with patch("tui.subprocess.Popen") as popen:
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.pause()
-                    app.advanced_pressed()
-                    app.toggle_more_modes()
-                    await pilot.pause()
-                    sidebar = app.query_one("#controls").region
-                    for selector in ("#mode", "#step", "#run"):
+                    await pilot.click("#tab_ultra")
+                    area = app.query_one("#welcome_panel").region
+                    for selector in ("#step", "#run"):
                         widget = app.query_one(selector)
-                        self.assertGreaterEqual(widget.region.x, sidebar.right)
+                        self.assertTrue(area.contains_region(widget.region))
                         self.assertGreater(widget.region.width, 15)
-                    self.assertTrue(app.query_one("#run", Button).display)
-                    self.assertTrue(app.query_one("#quickstart", Button).display)
-                    self.assertEqual(app.query_one("#mode", Select).value, "single")
+                    self.assertFalse(app.query("#mode_field, #mode"))
                 popen.assert_not_called()
 
     async def test_compact_run_controls_remain_visible(self):
@@ -1156,26 +1144,20 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 self.assertGreater(app.query_one("#quickstart").region.width, 15)
                 self.assertGreater(app.query_one("#status_panel").region.height, 3)
 
-    async def test_all_and_from_modes_route_to_expected_step(self):
+    async def test_normal_run_and_explicit_sequence_route_to_selected_step(self):
         from textual.widgets import Select
         from tui import GoogleAITUI
-        with tempfile.TemporaryDirectory() as directory:
-            app = GoogleAITUI(repo=Path(directory))
-            with patch.object(GoogleAITUI, "_confirm_stage") as confirm:
-                async with app.run_test(size=(110, 35)) as pilot:
-                    app.query_one("#mode", Select).value = "all"
-                    await pilot.pause()
-                    app.selected_pressed()
-                    confirm.assert_called_with(2, True)
-                    app.query_one("#mode", Select).value = "from"
-                    app.query_one("#step", Select).value = 4
-                    await pilot.pause()
-                    app.selected_pressed()
-                    confirm.assert_called_with(4, True)
-                    app.query_one("#mode", Select).value = "single"
-                    await pilot.pause()
-                    app.selected_pressed()
-                    confirm.assert_called_with(4, False)
+
+        for sequence in (False, True):
+            with self.subTest(sequence=sequence), tempfile.TemporaryDirectory() as directory:
+                app = GoogleAITUI(repo=Path(directory), start_sequence=sequence)
+                with patch.object(app, "_confirm_stage") as confirm:
+                    async with app.run_test(size=(110, 35)) as pilot:
+                        if not sequence:
+                            await pilot.click("#tab_ultra")
+                        app.query_one("#step", Select).value = 3
+                        await pilot.click("#run")
+                        confirm.assert_called_once_with(3, sequence)
 
     async def test_new_run_clears_stale_debug_and_device_account_cards(self):
         from textual.widgets import Button, RichLog, Static
@@ -1274,7 +1256,6 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 async with app.run_test(size=(110, 35)) as pilot:
                     app._start(1, False)
                     self.assertTrue(app.query_one("#run", Button).disabled)
-                    self.assertTrue(app.query_one("#mode", Select).disabled)
                     self.assertTrue(app.query_one("#step", Select).disabled)
                     self.assertTrue(app.query_one("#quickstart", Button).disabled)
                     self.assertFalse(app.query_one("#nav_help", Button).disabled)
@@ -1445,6 +1426,25 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(app._cancel_requested)
                     stop.assert_called_once()
 
+    async def _click_ultra_run(self, pilot):
+        from textual.widgets import Button
+
+        app = pilot.app
+        self.assertTrue(await pilot.click("#tab_ultra"))
+        run = app.query_one("#run", Button)
+        # Wait for the layout refresh before clicking the button once.
+        for _ in range(50):
+            await pilot.pause(0.1)
+            region = run.region
+            if not region.area or not app.screen.region.contains_region(region):
+                continue
+            offset = (region.width // 2, region.height // 2)
+            target, _ = app.get_widget_at(region.x + offset[0], region.y + offset[1])
+            if target is run and not run.disabled:
+                self.assertTrue(await pilot.click(run, offset=offset))
+                return run
+        self.fail("Run this step is not clickable after opening the Ultra tab")
+
     async def test_windows_home_opens_step_two_review_without_offer_browsing(self):
         from textual.widgets import Button, Static
         from tui import Approval, GoogleAITUI
@@ -1453,22 +1453,22 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
                 app = GoogleAITUI(repo=Path(directory))
                 app.windows_mode = True
+                lookup_started = asyncio.Event()
                 with patch.object(app, "_poll_connection"), \
-                        patch.object(app, "_read_checkout_profile") as lookup, \
+                        patch.object(app, "_read_checkout_profile",
+                                     side_effect=lambda *_: lookup_started.set()) as lookup, \
                         patch.object(app, "_start") as start:
                     async with app.run_test(size=size) as pilot:
                         await pilot.pause()
-                        review = app.query_one("#review_step2", Button)
-                        self.assertTrue(review.display)
-                        self.assertFalse(review.disabled)
                         self.assertTrue(app.query_one("#quickstart", Button).display)
                         self.assertFalse(app._offer_check_ready)
                         self.assertFalse(app.advanced_visible)
                         start.assert_not_called()
                         lookup.assert_not_called()
-                        self.assertTrue(await pilot.click("#review_step2"))
+                        run = await self._click_ultra_run(pilot)
+                        await asyncio.wait_for(lookup_started.wait(), timeout=5)
                         lookup.assert_called_once_with(2, False, False)
-                        self.assertTrue(review.disabled)
+                        self.assertTrue(run.disabled)
                         start.assert_not_called()
                         app._checkout_profile_ready(2, False, False, {
                             "status": "ready", "account": "test@example.invalid", "serial": "emulator-5554",
@@ -1489,25 +1489,29 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertNotIsInstance(app.screen, Approval)
 
     async def test_step_two_reports_unresponsive_android_instead_of_account_failure(self):
-        from textual.widgets import Button
         from tui import GoogleAITUI, SetupNotice
 
         with tempfile.TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory))
             app.windows_mode = True
+            lookup_started = asyncio.Event()
             with patch.object(app, "_poll_connection"), \
-                    patch.object(app, "_read_checkout_profile"), \
+                    patch.object(app, "_read_checkout_profile",
+                                 side_effect=lambda *_: lookup_started.set()) as lookup, \
                     patch.object(app, "_start") as start:
                 async with app.run_test(size=(90, 20)) as pilot:
                     await pilot.pause()
-                    self.assertTrue(await pilot.click("#review_step2"))
+                    run = await self._click_ultra_run(pilot)
+                    await asyncio.wait_for(lookup_started.wait(), timeout=5)
+                    lookup.assert_called_once_with(2, False, False)
+                    self.assertTrue(run.disabled)
                     app._checkout_profile_ready(2, False, False, {"status": "adb_shell_unresponsive"})
                     await pilot.pause()
                     self.assertIsInstance(app.screen, SetupNotice)
                     self.assertIn("Restart the Android instance", app.screen.instruction)
                     start.assert_not_called()
-                    await pilot.click("#notice_close")
-                    self.assertFalse(app.query_one("#review_step2", Button).disabled)
+                    self.assertTrue(await pilot.click("#notice_close"))
+                    self.assertFalse(run.disabled)
 
     async def test_step_three_explains_missing_step_two_result_in_a_dialog(self):
         from tui import GoogleAITUI, SetupNotice
@@ -1544,7 +1548,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
             app = GoogleAITUI(repo=Path(directory))
             async with app.run_test(size=(110, 35)) as pilot:
                 self.assertFalse(app.query_one("#workflow_actions").display)
-                await pilot.click("#advanced_toggle")
+                await pilot.click("#tab_ultra")
                 await pilot.pause()
                 self.assertTrue(app.query_one("#workflow_actions").display)
                 app.advanced_pressed()
@@ -1725,14 +1729,14 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertTrue(button.disabled)
                         self.assertTrue(button.display)
                         self.assertTrue(button.has_class("checking"))
-                        self.assertEqual(str(button.label), f"Running Step {step}… 0s")
+                        self.assertEqual(str(button.label), f"Running Ultra Step {step - 1}… 0s")
                         run_button = app.query_one("#run", Button)
-                        self.assertEqual(str(run_button.label), f"Running Step {step}… 0s")
+                        self.assertEqual(str(run_button.label), f"Running Ultra Step {step - 1}… 0s")
                         self.assertTrue(run_button.has_class("checking"))
                         with patch("tui.time.monotonic", return_value=app._started_at + 92.5):
                             app._refresh_elapsed()
-                        self.assertEqual(str(button.label), f"Running Step {step}… 92s")
-                        self.assertEqual(str(run_button.label), f"Running Step {step}… 92s")
+                        self.assertEqual(str(button.label), f"Running Ultra Step {step - 1}… 92s")
+                        self.assertEqual(str(run_button.label), f"Running Ultra Step {step - 1}… 92s")
                         app.quickstart_pressed()
                         run.assert_called_once_with(step)
                     app._finished(step, Outcome("cancelled", "Stopped", ""), None)
@@ -1773,8 +1777,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     self.assertGreaterEqual(status.region.height, 5)
                     if size[1] >= 35:
                         self.assertGreater(status.region.height, welcome.region.height)
-                    app.advanced_pressed()
-                    await pilot.pause()
+                    await pilot.click("#tab_ultra")
                     self.assertGreaterEqual(status.region.height, 5)
                     self.assertTrue(app.query_one("#workflow_actions").display)
 
@@ -1792,7 +1795,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     activity = app.query_one("#activity", Static)
                     self.assertEqual(activity.render().plain, "Checking available offers...")
                     self.assertLess(activity.region.y, app.query_one("#state").region.y)
-                    self.assertLess(activity.region.y, app.query_one("#elapsed").region.y)
+                    self.assertFalse(app.query_one("#live_step").display)
                     self.assertLess(activity.region.y, app.query_one("#status_panel").content_region.bottom)
 
     async def test_technical_log_reveals_and_follows_latest_output(self):
@@ -1907,14 +1910,20 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     app._offer_ready_account = "selected@example.test"
                     app._offer_ready_device = "emulator-5554"
                     app._update_run_mode()
-                    await pilot.click("#advanced_toggle")
+                    await pilot.click("#tab_ultra")
                     await pilot.pause()
                     await pilot.click("#run")
                     await pilot.pause()
                     self.assertIsInstance(app.screen, Approval)
                     start.assert_not_called()
-                    await pilot.click("#approve")
-                    await pilot.pause()
+                    # Exercise the focused confirmation button through the keyboard,
+                    # independent of Windows mouse-event scheduling.
+                    app.screen.query_one("#approve").focus()
+                    await pilot.press("enter")
+                    for _ in range(30):
+                        await pilot.pause(0.1)
+                        if start.called:
+                            break
                     start.assert_called_once_with(3, False)
                     await pilot.click("#run")
                     await pilot.pause()
@@ -1940,6 +1949,8 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     app._start(2, False)
                     self.assertFalse(app.busy)
                     run.assert_not_called()
+                    await pilot.click("#tab_ultra")
+                    await pilot.pause()
                     app.action_run_selected()
                     await app.workers.wait_for_complete()
                     await pilot.pause()

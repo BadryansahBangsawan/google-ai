@@ -599,3 +599,59 @@ def offer_explorer_lines(report: dict | None, limit: int = 20) -> list[str]:
         rows.append(f"... {len(items) - max(0, limit)} more offer(s) not shown.")
     rows.append("Future renewal price, account eligibility and active subscription NOT verified.")
     return rows
+
+
+PRO_STACK_SCAN_MARKER = "EPLUS_PRO_STACK:"
+PRO_STACK_LAUNCHED_MARKER = "EPLUS_PRO_STACK_LAUNCHED"
+PRO_STACK_CHANGED_MARKER = "EPLUS_PRO_STACK_CHANGED"
+_PRO_PRODUCT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._]{0,79}")
+
+
+def parse_pro_stack_scan(output: str, limit: int = 30) -> list[dict] | None:
+    """Parse the Pro stacking scan result; ``None`` means no valid result.
+
+    The result is untrusted subprocess text: every field is validated and no
+    token or account value is accepted. An empty list is a valid "no offers".
+    """
+    for line in reversed(str(output).splitlines()):
+        if not line.startswith(PRO_STACK_SCAN_MARKER):
+            continue
+        try:
+            data = json.loads(line[len(PRO_STACK_SCAN_MARKER):])
+        except ValueError:
+            return None
+        if not isinstance(data, list) or len(data) > limit:
+            return None
+        trials = []
+        for row in data:
+            if not isinstance(row, dict):
+                return None
+            product, offer, label = row.get("product"), row.get("offer"), row.get("label")
+            if (not isinstance(product, str) or not _PRO_PRODUCT_ID.fullmatch(product)
+                    or not isinstance(offer, str) or len(offer) > 80
+                    or not isinstance(label, str) or len(label) > 40):
+                return None
+            trials.append({"product": product, "offer": offer, "label": label})
+        return trials
+    return None
+
+
+def pro_stack_approval_message(trials: list[dict], account: str = "") -> str:
+    """Plain-language approval text. Never claims eligibility or success."""
+    rows = "\n".join(f"  {index}. {item['label']:<18} {item['product']}"
+                     for index, item in enumerate(trials, 1))
+    who = f" Expected account: {mask_email(account)}." if account else ""
+    return (
+        f"Google Play returned {len(trials)} offer(s) whose FIRST phase is zero-priced "
+        f"(shortest first):\n\n{rows}\n\n"
+        "Continue opens ONE Google Play checkout on Android with all of them selected. "
+        "The toolkit never taps Subscribe: you must review and confirm on Android yourself."
+        f"{who}\n\n"
+        "Before confirming in Google Play check: the amount due today, each renewal price and "
+        "date, and that the account has no active Google One subscription. Each offer renews "
+        "separately; cancel the ones you do not want in Google Play before they end. Periods are "
+        "not additive and a zero-price phase does not guarantee eligibility or a free subscription. "
+        "Do not disconnect the network while Google Play is processing. If anything looks wrong, "
+        "cancel in Google Play. After an interruption treat the result as unknown until you verify "
+        "it in Google Play."
+    )

@@ -188,10 +188,11 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
         with TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory))
             async with app.run_test(size=(110, 35)) as pilot:
-                self.assertEqual(app.query_one("#step", Select).value, 1)
+                self.assertEqual(app.query_one("#step", Select).value, 2)
                 self.assertEqual(len(app.query("#sku_explorer")), 0)
-                self.assertGreater(app.query_one("#quickstart", Button).region.width, 25)
-                self.assertEqual(len(app.query("#workflow .workflow-step")), 5)
+                self.assertGreaterEqual(app.query_one("#quickstart", Button).region.width, 25)
+                self.assertEqual(len(app.query("#progress Static")), 3)
+                self.assertEqual(len(app.query("#settings_group .workflow-step")), 2)
                 self.assertEqual(len(app.query("#stage_5")), 0)
                 app._offer_report = {"offers": [{
                     "product": "g1.30gb", "id": "", "base_plan": "monthly",
@@ -257,6 +258,8 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                         app._update_run_mode()
                         self.assertFalse(app.query_one("#run", Button).disabled)
                         self.assertFalse(app.query_one("#refresh_offers", Button).display)
+                    await pilot.click("#tab_ultra")
+                    await pilot.pause()
                     app.query_one("#step", Select).value = 3
                     app.action_run_selected()
                     await app.workers.wait_for_complete()
@@ -297,9 +300,11 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                 ]}
                 app._render_offer_catalog()
                 await pilot.pause()
-                self.assertEqual([node.id for node in app.query("#workflow .workflow-step")],
-                                 [f"stage_{step}" for step in range(5)])
-                self.assertEqual(app.query_one("#step", Select).value, 1)
+                self.assertEqual([node.id for node in app.query("#progress Static")],
+                                 [f"stage_{step}" for step in range(2, 5)])
+                self.assertEqual([node.id for node in app.query("#settings_group .workflow-step")],
+                                 ["stage_0", "stage_1"])
+                self.assertEqual(app.query_one("#step", Select).value, 2)
                 with patch.object(app, "_start") as start:
                     app._confirm_stage(5, False)
                     start.assert_not_called()

@@ -22,7 +22,7 @@ class DocumentationNavigationTests(unittest.TestCase):
         self.assertGreater(len(english), 12000)
         for heading in ("## Disclaimer", "## Install and prepare",
                         "## macOS", "## Use the dashboard (recommended)",
-                        "## PowerShell CLI (advanced)", "## Troubleshooting and results",
+                        "## Command-line diagnostics (Windows)", "## Troubleshooting and results",
                         "## Community support and related projects", "## Credits"):
             with self.subTest(heading=heading):
                 self.assertIn(heading, english)
@@ -157,7 +157,7 @@ class DocumentationNavigationTests(unittest.TestCase):
         self.assertIn("(docs/SAFETY.md)", readme)
         self.assertIn("(docs/USAGE.md)", readme)
         self.assertIn("sh run-macos.sh", readme)
-        self.assertIn("## PowerShell CLI (advanced)", readme)
+        self.assertIn("## Command-line diagnostics (Windows)", readme)
         self.assertIn("## Troubleshooting and results", readme)
         self.assertIn("## Repository structure", readme)
         self.assertNotIn("git switch dev", readme)

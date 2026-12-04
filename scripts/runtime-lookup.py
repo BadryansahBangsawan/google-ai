@@ -48,9 +48,11 @@ def open_android_accounts(serial, *, single_device=False):
     return "opened"
 
 
-def read_active_play_profile():
+def read_active_play_profile(close_apps=False):
     from device_diagnostics import locate_adb
-    from device_selector import adb_command, online_serials, prefer_alias, same_boot_transports
+    from device_selector import (
+        adb_command, close_blocking_apps, online_serials, prefer_alias, same_boot_transports,
+    )
     import ultra0
 
     adb = locate_adb()
@@ -68,6 +70,9 @@ def read_active_play_profile():
     if probe is None or probe.returncode or probe.stdout.strip() != "eplus-adb-check":
         return {"status": "adb_shell_unresponsive"}
     ultra0.ADB, ultra0.SERIAL = adb, serial
+    if close_apps:
+        # Opt-in (Pro): an open Google One or Google Pay window can break UI capture.
+        close_blocking_apps(adb, serial)
     try:
         account = ultra0.current_play_account(restart=True)
     except ultra0.UICaptureError:
@@ -77,10 +82,10 @@ def read_active_play_profile():
     return {"status": "ready", "account": account, "serial": serial}
 
 
-def resolve_value(command, serial=None, vmindex=None):
+def resolve_value(command, serial=None, vmindex=None, close_apps=False):
     with contextlib.redirect_stdout(io.StringIO()):
         if command == "active-play-profile":
-            return json.dumps(read_active_play_profile(), separators=(",", ":"))
+            return json.dumps(read_active_play_profile(close_apps=close_apps), separators=(",", ":"))
         if command == "adb":
             import setup_env
             return str(setup_env.find_adb())
@@ -134,6 +139,8 @@ def main(argv=None):
                                            "android-account-settings", "android-account-settings-connected"))
     parser.add_argument("--serial", help="ADB device serial for account commands")
     parser.add_argument("--vmindex", type=int, help="Existing MuMu instance number")
+    parser.add_argument("--close-apps", action="store_true",
+                        help="active-play-profile only: close Google One and Google Pay if running first")
     args = parser.parse_args(argv)
     if args.command in ("play-account", "play-accounts", "play-accounts-existing") and not args.serial:
         parser.error("--serial is required for Play account lookup")
@@ -144,7 +151,8 @@ def main(argv=None):
         parser.error("A valid --serial is required to open Android account settings")
     try:
         value = (resolve_value(args.command, args.serial, args.vmindex)
-                 if args.command == "start-mumu" else resolve_value(args.command, args.serial))
+                 if args.command == "start-mumu"
+                 else resolve_value(args.command, args.serial, close_apps=args.close_apps))
     except RuntimeUICaptureError:
         return 23
     except (Exception, SystemExit) as exc:

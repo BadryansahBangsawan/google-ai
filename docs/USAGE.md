@@ -4,7 +4,9 @@
 
 ## Use the dashboard (recommended)
 
-The top-right clock shows the local date, time, and current UTC offset of the computer running the dashboard.
+The header clock shows the local time and current UTC offset. The **Support** link is at the bottom right.
+
+The **Ultra** progress row highlights the running step. Ultra Steps **1–3** in the dashboard correspond to CLI and history Steps **2–4**. **Verified** appears after you confirm the step in Google Play. **Live Status** shows the step name, current activity, and elapsed time. Open **Activity history** to see previous runs.
 
 Choose **Play subscriptions** at the top of the dashboard to open Google Play subscriptions in your browser.
 
@@ -12,10 +14,12 @@ Choose **Play subscriptions** at the top of the dashboard to open Google Play su
 
 While idle, the dashboard checks existing ADB connections roughly every five seconds. If Android is not connected, it shows a dismissible notice and checks again; connecting does not by itself unlock paid steps. Monitoring pauses during stages and other dialogs. It only reads `adb devices` (which can start the local ADB server); it does not scan ports, connect devices, or install ADB in the background.
 
-1. Click **Check Device & Offers** on the welcome screen. It invokes **Step 1 — Available offers**, intended to *list* offers rather than initiate checkout.
-2. Watch the top line of **Live Status** for the latest activity. The stage, elapsed time and result appear below it. **Show technical details** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
+1. In **Settings**, select **Check Device & Offers** to run **Step 1 — Available offers**. Use **Environment** there to run Step 0.
+2. Watch the top line of **Live Status** for the latest activity. The stage, elapsed time and result appear below it. **Technical details** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
 3. Check the account and offer information on the Android screen. A listed offer is **not** a guarantee of eligibility or a successful subscription.
-4. On Windows, select **Run Step 2** to open the confirmation for the 30 GB plan and Gmail add-on. Use **Choose another step** for Steps 3 and 4. **Check Device & Offers** is optional. Each paid stage checks the device, active Play account and offer before checkout. Use **Choose account** to specify a different profile.
+4. In **Ultra**, choose Step 1, 2, or 3 and select **Run this step**. **Check Device & Offers** is optional. Each paid stage checks the device, active Play account and offer before checkout. Use **Choose account** to specify a different profile.
+
+In **Pro**, select **Check Pro offers** and **Run this step** to read pricing metadata in the same **Live Status** panel. **Step 2 · Stack free trials** (optional) can open one Google Play checkout and requires its own approval; see the [Pro guide](PRO-TRIALS.md).
 
 On Windows, Step 1 is optional for Plan A. Use it to view monthly plans for 30 GB, Gmail add-on and Ultra. After confirming a change in Google Play, use **Check subscription** to check the result.
 
@@ -51,13 +55,7 @@ After **Check Device & Offers** reads the Android device, the **Device** card sh
 
 ### Additional run options
 
-By default, only the selected step runs. To choose a guided sequence, expand **Choose another step** and select **More run options…** at the bottom of the step dropdown. There is no third button in the default picker.
-
-| Mode | Behavior |
-| --- | --- |
-| **Stop after this step** | Runs only the selected Step **0–4**. |
-| **Offer the next step** | Begins a guided checkout sequence at the chosen Step **2–4**. |
-| **Start at Step 2** | Begins the guided sequence at Step 2 and ends at Step 4. |
+**Run this step** runs only the selected step. If the launcher opens the dashboard in guided mode, **Start sequence** starts at the selected Ultra step.
 
 All checkout stages on the dashboard require **explicit approval per stage**. After a stage reports that it attempted to submit checkout, check the real Google Play subscription and renewal date. The tool cannot independently confirm a successful activation or extension. Only press **Verified in Google Play → Next** if the change has actually been verified. The next stage still requires separate approval. Failed or ambiguous results do not authorize advancing.
 

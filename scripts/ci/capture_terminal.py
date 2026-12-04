@@ -21,14 +21,17 @@ ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = Path(os.environ.get("PREVIEW_OUTPUT", "terminal-previews"))
 XTERM = Path(os.environ["XTERM_DIST"])
 CASES = [
-    ("01-startup", "startup", 110, 35, ("Run Step 2", "Check Device & Offers", "Auto-detect", "Not checked", "LIVE STATUS")),
+    ("01-startup", "startup", 110, 35,
+     ("Settings", "Ultra", "Pro", "Check Device & Offers", "Auto-detect", "Not checked", "Live Status")),
     ("02-disconnected", "disconnected", 110, 35, ("Android is not connected", "Got it")),
     ("03-offer-found", "offer_found", 110, 35, ("Review the offer check", "Got it")),
-    ("04-step-picker-compact", "step_picker", 90, 20, ("Run this step", "Only this step will run")),
+    ("04-step-picker-compact", "step_picker", 90, 20, ("30 GB + Gmail Add-on", "Run this step", "Live Status")),
     ("05-approval-compact", "approval", 90, 20, ("Review the 30 GB plan and Gmail add-on?", "Cancel", "Continue")),
     ("06-play-review", "review", 110, 35, ("Verified in Google Play",)),
-    ("07-linux-startup", "linux_startup", 110, 35, ("GET STARTED", "Diagnose Android connection", "Ready — no check started")),
-    ("08-linux-step-picker", "linux_step_picker", 110, 35, ("Choose a step", "Run this step")),
+    ("07-linux-startup", "linux_startup", 110, 35,
+     ("Settings", "Check Device & Offers", "Diagnose Android", "Live Status", "Ready")),
+    ("08-linux-step-picker", "linux_step_picker", 110, 35,
+     ("Step 1 · 30 GB + Gmail Add-on", "Run this step", "Live Status")),
     ("09-step1-sku-offers", "sku_offers", 120, 55,
      ("OBSERVED OFFERS (READ-ONLY)", "g1.30gb", "Currency: USD", "Check Device & Offers")),
     ("10-step1-sku-missing", "sku_missing", 120, 55,
@@ -59,10 +62,9 @@ CASES = [
      ("Review the offer check", "Offer browsing does not verify eligibility", "Got it")),
     ("25-step2-approval-wide", "approval_2", 120, 42,
      ("Review the 30 GB plan and Gmail add-on?", "Cancel", "Continue")),
-    # Leave enough vertical space for both lines of the Step 3 guidance.
     ("26-direct-step-picker", "direct_step_picker", 120, 64,
-     ("Choose a step", "Run this step", "Step 3 checks the existing 30 GB + Gmail Add-on bundle",
-      "Offer browsing is optional.", "before checkout.")),
+     ("Step 2 · Add Ultra", "Run this step", "Ultra Step 2 checks the existing 30 GB + Gmail Add-on bundle",
+      "before checkout.")),
 ]
 
 

@@ -1,10 +1,10 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: 86d1f4754c18b764241760fb2f19e1364ad17bc9 -->
+<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
-**Vista previa de macOS:** la [versión para Mac](docs/MACOS-PREVIEW.md) implementa los pasos 0–5. Los pasos de pago 2–5 pueden generar cargos reales y requieren confirmación individual; el funcionamiento real con Mac/MuMu aún no se ha verificado.
+**Vista previa de macOS:** la [versión para Mac](docs/MACOS-PREVIEW.md) implementa los pasos 0–4. Los pasos de pago 2–5 pueden generar cargos reales y requieren confirmación individual; el funcionamiento real con Mac/MuMu aún no se ha verificado.
 
 > **Documento de referencia:** [README original en inglés](README.md). Esta versión está redactada en español para que resulte más fácil de seguir, sin cambiar las instrucciones técnicas ni las advertencias. Si encuentras alguna diferencia, consulta el código y la documentación original.
 
@@ -12,11 +12,13 @@
 
 ![Interfaz de ePlus AI Toolkit](images/terminal-ui-overview.png)
 
+*Última interfaz generada por CI. [Ver todas las capturas de terminal](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). Las cuentas, ofertas y resultados de pago son simulados; no se realizó ningún pago real.*
+
 > [!CAUTION]
-> **Proyecto no oficial. Pueden producirse cargos.** Los pasos 2–4 del panel Plan A abren el pago en Google Play para que lo confirmes. La antigua CLI de Pro (pasos 2–5) puede pulsar **Subscribe** automáticamente tras las comprobaciones. Verifica la cuenta, el importe de hoy, el precio de renovación y su fecha en Google Play. La lista de ofertas y los mensajes de pago por sí solos no confirman una suscripción.
+> **Proyecto no oficial. Pueden producirse cargos.** Los pasos 2–4 del panel abren el pago en Google Play para que lo confirmes. La antigua CLI de Pro (pasos 2–5) puede pulsar **Subscribe** automáticamente tras las comprobaciones. Verifica la cuenta, el importe de hoy, el precio de renovación y su fecha en Google Play. La lista de ofertas y los mensajes de pago por sí solos no confirman una suscripción.
 
 > [!NOTE]
-> **Ejemplo histórico de la CLI de Pro.** **Ten al menos 3 USD disponibles para tres operaciones separadas de 1 USD; no es un único cargo de 3 USD.** En el caso comunicado de **24 meses**, el paso 2 (12 meses iniciales), el paso 3 (+6 meses) y el paso 4 (+6 meses) corresponden a **tres operaciones de verificación de tarjeta o pago de 1 USD cada una**: **3 × US$1 = US$3**. Una operación puede ser una retención temporal de autorización y no un cargo definitivo; Google Play o el banco pueden aplicar importes distintos. **Los 3 USD son el saldo mínimo del ejemplo, no una tarifa fija ni una garantía de que cualquier cuenta obtenga los 24 meses.** Las preautorizaciones pueden reducir el saldo disponible y suelen liberarse en **1–14 días laborables**, según el banco. Comprueba tras cada paso la operación y la fecha de renovación en Google Play. El paso 5 es opcional y **no forma parte de estas tres operaciones**. [Información oficial de Google Play](https://support.google.com/googleplay/answer/6224192?hl=en).
+> **Coste inicial total — podría ser de solo US$3.08 (impuestos incluidos).** Según el responsable del proyecto, el proceso completo podría costar únicamente **US$3.08** inicialmente si los cambios posteriores no generan cargos adicionales. El recibo del paquete inicial **30 GB + Gmail Professional Add-on** indica US$0.89/mes + US$2.00/mes, más US$0.14 de impuesto estatal y US$0.05 de impuesto local, para un total de **US$3.08/mes** por ese paquete inicial. Es un cargo real de suscripción, no una retención de verificación ni el precio de renovación de Google AI Ultra. El recibo solo documenta el paquete inicial; no acredita los costes ni el resultado de los cambios posteriores. Los impuestos, la elegibilidad, los cargos adicionales y las renovaciones pueden variar. Revisa cada pantalla de pago de Google Play antes de confirmar. No se garantizan el acceso continuado ni los reembolsos.
 
 ## Descargo de responsabilidad
 
@@ -67,7 +69,9 @@ cd google-ai
 Si ya clonaste el repositorio:
 
 ```powershell
-git pull --ff-only
+git fetch origin
+git switch main
+git pull --ff-only origin main
 .\run-all.ps1
 ```
 
@@ -129,37 +133,46 @@ Usa una versión que incluya `run-linux.sh`. El script abre el panel e instala l
 
 **Los pasos 2–4 pueden generar cargos reales en Google Play.** Cada uno requiere aprobación propia, la verificación de la cuenta activa de Play y una oferta que coincida. Antes de avanzar, verifica la suscripción y la fecha de renovación en Google Play. Los pagos en Linux se comprueban con simulaciones. Sigue pendiente la validación completa en un dispositivo real. [Instalación en Linux, solución de problemas de USB y verificación](docs/LINUX.md).
 
-
 ## 3. Usar el panel Textual
 
 Mientras se ejecuta un paso, se desactivan **Check Device & Offers**, **Run** y los controles para cambiar de modo o de paso, de modo que no se inicien varias acciones a la vez. El paso 0 puede cambiar ajustes del equipo y el paso 1, aunque no realiza compras, puede preparar ADB/Frida. Antes de continuar con **Next**, comprueba el resultado en Google Play. **Detener o cerrar la aplicación no anula un pago ya enviado.**
 
+**Check Device & Offers** ejecuta **Step 1 — Available offers**: consulta ofertas y **no inicia el pago**. Supervisa **Live Status** y **Technical details**; 30 segundos sin nuevos mensajes no implican necesariamente un bloqueo.
 
-**Check Device & Offers** ejecuta **Step 1 — Available offers**: consulta ofertas y **no inicia el pago**. Supervisa **Live Status** y **Show technical details**; 30 segundos sin nuevos mensajes no implican necesariamente un bloqueo.
-
-En el panel de Plan A, **Check Device & Offers** realiza una sola consulta de lectura de `g1.30gb`, `g1.workspace_addon` y `g1.ai.pro`. La lista muestra los planes mensuales de pago con una única fase de precio que devuelve Google Play. Desplázate por la lista para revisarlos. Usa **Stop check** o Exit para solicitar la cancelación. Que un plan aparezca en la lista no confirma la elegibilidad ni autoriza el pago. Consulta [inspección de SKU](docs/SKU-EXPLORER.md).
+En el panel, **Check Device & Offers** realiza una sola consulta de lectura de `g1.30gb`, `g1.workspace_addon` y `g1.ai.pro`. La lista muestra los planes mensuales de pago con una única fase de precio que devuelve Google Play. Desplázate por la lista para revisarlos. Usa **Stop check** o Exit para solicitar la cancelación. Que un plan aparezca en la lista no confirma la elegibilidad ni autoriza el pago. Consulta [inspección de SKU](docs/SKU-EXPLORER.md).
 
 Mientras la interfaz está inactiva, la herramienta comprueba las conexiones ADB existentes aproximadamente cada cinco segundos. Si no encuentra ADB o el dispositivo Android, muestra una ventana con indicaciones. Sigue comprobando y actualiza el estado del dispositivo; reconectarlo no desbloquea por sí solo los pasos de pago. La supervisión se pausa durante un paso o mientras hay otros diálogos abiertos. No instala ni conecta dispositivos en segundo plano, aunque `adb devices` puede iniciar el servidor ADB local.
 
-En Windows, al ejecutar **Check Device & Offers**, la herramienta busca ADB y, si hace falta, intenta descargar Android SDK Platform-Tools oficial. La descarga o instalación puede fallar; consulta **Show technical details** si ocurre. En macOS, instala Platform-Tools siguiendo las instrucciones para Mac. Instala e inicia MuMu por separado, activa root y la depuración ADB e inicia sesión en Google Play y Google One.
+En Windows, al ejecutar **Check Device & Offers**, la herramienta busca ADB y, si hace falta, intenta descargar Android SDK Platform-Tools oficial. La descarga o instalación puede fallar; consulta **Technical details** si ocurre. En macOS, instala Platform-Tools siguiendo las instrucciones para Mac. Instala e inicia MuMu por separado, activa root y la depuración ADB e inicia sesión en Google Play y Google One.
 
-En Windows, selecciona **Run Step 2** en la pantalla inicial para abrir la confirmación del plan de 30 GB y el complemento de Gmail. **Check Device & Offers** es opcional. Para los pasos 3 y 4, abre **Choose another step**. La ventana de confirmación muestra el perfil activo de Play. Usa **Choose account** si quieres indicar otro perfil. La herramienta comprueba el dispositivo, la cuenta activa de Play y la oferta antes de abrir la pantalla de pago.
+### Elegir plan: Ultra o Pro
+
+El panel tiene dos pestañas de plan. **Ultra** cambia una suscripción existente en tres pasos protegidos. **Pro** tiene un único paso que abre un pago de Google Play con las ofertas de Google AI Pro cuya primera fase de precio es de cero. Comprueba por separado en Google Play la disponibilidad, el precio y la activación de la suscripción.
+
+| | **Ultra** | **Pro** |
+|---|---|---|
+| Pestaña del panel | **Ultra**: tres pasos (pasos 2–4 en la CLI y el historial) | **Pro**: un paso, **Stack free trials → checkout** |
+| Qué hace | Parte de **30 GB + Gmail Add-on**, sustituye Gmail Add-on por **Ultra** y después quita **30 GB** | Busca ofertas Pro con una primera fase de precio cero y abre **un** pago con todas seleccionadas |
+| Dinero necesario | Un cargo de suscripción real. El paquete inicial documentado es de US$3.08, como se indica al principio de este README | Al menos unos **US$1** disponibles en la tarjeta para que Google la verifique (según el responsable del proyecto; Google decide el importe y qué ocurre con él) |
+| Antes del pago | Aprobación independiente para cada paso | Cierra Google One y Google Pay si están abiertos, lee la cuenta de Play activa, analiza y pide una aprobación aparte con la lista de ofertas |
+| Confirmación final | Confirmas en Google Play | Tú mismo pulsas **Subscribe** en Google Play; la herramienta nunca lo pulsa |
+| Cuenta | Requiere una compra coincidente para el segundo y el tercer paso | Sin suscripción activa de Google One (según las notas del autor del flujo; la herramienta no lo comprueba) |
+| Renovación | Según Google Play | Cada oferta se renueva por separado; cancela las que no quieras en Google Play antes de que terminen |
+| Resultado | Comprueba en Google Play | Comprueba en Google Play; los periodos de prueba no se suman y la elegibilidad no está garantizada |
+
+Ninguna pestaña garantiza elegibilidad, una suscripción gratuita ni un reembolso. El flujo Pro no se ha verificado en dispositivos reales con Windows, macOS o Linux ni en Google Play real.
+
+Consulta el dispositivo y las ofertas en **Settings**, y en **Pro**, reunir las pruebas gratuitas en un solo pago. La fila de progreso de **Ultra** destaca el paso en curso y muestra **Verified** cuando confirmas el resultado en Google Play. El reloj local está arriba y el enlace **Support**, abajo a la derecha. En **Help** puedes consultar los créditos o recargar la herramienta.
+
+En Windows, abre **Ultra**, elige el paso 1, 2 o 3 (pasos 2–4 en la línea de comandos y el historial) y selecciona **Run this step**. **Check Device & Offers** es opcional. La ventana de confirmación muestra el perfil activo de Play. Usa **Choose account** para indicar otro perfil. La herramienta comprueba el dispositivo, la cuenta activa de Play y la oferta antes de abrir la pantalla de pago.
 
 Puedes ejecutar los pasos 2, 3 y 4 por separado. El paso 3 requiere una compra de **30 GB + complemento de Gmail** en la cuenta de Play elegida. El paso 4 requiere **30 GB + Ultra** y Play puede programar la retirada de los 30 GB para la renovación. El panel puede reconocer compras hechas fuera de la aplicación si coinciden con los registros de esa cuenta.
 
-El ejemplo de **US$2.89 al mes** corresponde a **30 GB + complemento de Gmail**. Revisa por separado **Due today**, **Upcoming charges** y la fecha de efecto. Tras confirmar en Google Play, pulsa **Check subscription**. Si el pago está pendiente, consulta el estado del pedido antes de repetirlo.
+Revisa por separado **Due today**, **Upcoming charges** y la fecha de efecto. Tras confirmar en Google Play, pulsa **Check subscription**. Si el pago está pendiente, consulta el estado del pedido antes de repetirlo.
 
-Las capturas del panel Pro anterior muestran **Continue to Step 2** después de verificar la oferta `12months-eft`. Plan A usa los controles descritos arriba.
+En **Ultra**:
 
-En **Choose another step**:
-
-De forma predeterminada solo se ejecuta el paso elegido. En **Choose another step**, selecciona **More run options…** al final del menú de pasos para mostrar los modos guiados.
-
-| Modo | Acción |
-| --- | --- |
-| **Stop after this step** | Ejecuta solo el paso seleccionado, del 0 al 4. |
-| **Offer the next step** | Inicia una secuencia guiada desde el paso que elijas (entre el 2 y el 5) |
-| **Start at Step 2** | Inicia la secuencia guiada en el paso 2 y termina en el 4. |
+**Run this step** ejecuta solo el paso seleccionado. Si el iniciador abre el panel en modo guiado, **Start sequence** inicia la secuencia en el paso de Ultra seleccionado.
 
 | Paso | Función | Riesgo |
 | --- | --- | --- |
@@ -169,20 +182,6 @@ De forma predeterminada solo se ejecuta el paso elegido. En **Choose another ste
 | **3 — Add Ultra** | Conserva 30 GB y sustituye el complemento de Gmail por Ultra. | **Posible cargo real** |
 | **4 — Strip base** | Quita 30 GB y conserva Ultra. | **Posible cargo real** |
 
-
-**Ejemplo histórico de la CLI de Pro.** **Ejemplo comunicado de 24 meses (debe confirmarse en Google Play):**
-
-| Paso | Duración si se aplica | Operación independiente |
-| --- | --- | --- |
-| **2 — Pro 12 months** | **12 meses** iniciales | **1 USD** (primera operación) |
-| **3 — Pro +6 months** | **18 meses** en total | **1 USD** (segunda operación) |
-| **4 — Pro +6 months (second)** | **24 meses** en total | **1 USD** (tercera operación) |
-| **Total hasta el paso 4** | **24 meses, si se confirma** | **3 × US$1 = US$3**; no un pago único de 3 USD |
-
-**El paso 5 es opcional y no se incluye en estas tres operaciones.** El plazo anunciado o una preautorización no demuestran que la ampliación se haya completado: verifica la suscripción y su renovación después de cada paso.
-
-Los meses son **nombres históricos de los pasos**, no una garantía de ampliación. Si ya tienes una suscripción activa, **no repitas el paso 2**.
-
 El TUI exige **aprobación explícita por cada paso de pago**. Aunque aparezca un mensaje de pago enviado, comprueba el estado real, los cargos y la renovación en [Suscripciones de Google Play](https://play.google.com/store/account/subscriptions). Pulsa **Verified in Google Play → Next** solo si has confirmado personalmente el cambio. La herramienta **no puede demostrar por sí misma** la activación.
 
 **Detener/salir:** Stop en los pasos 0–1 solicita cancelar el proceso local. En los pasos 2–4, **Stop after this step** evita los pasos siguientes, pero **no fuerza la interrupción de un pago en curso**. **Q / Exit** espera a que acabe el paso de pago actual. **D** alterna los detalles; **R** inicia el modo seleccionado.
@@ -191,59 +190,19 @@ El TUI exige **aprobación explícita por cada paso de pago**. Aunque aparezca u
 
 La tarjeta Device muestra la versión de Android, SDK, ABI y conexión ADB cuando están disponibles; sitúa el puntero encima para ver los datos completos. **Choose account**, junto a Account, enumera las cuentas iniciadas en Android. Selecciona el perfil correcto en Play Store y Google One y vuelve a intentar el paso elegido. El programa utiliza el correo del perfil activo cuando Play Store lo identifica explícitamente.
 
-**Live Status** muestra el estado y el tiempo transcurrido. **Show technical details** abre el registro. **Run this step** ejecuta el paso seleccionado.
+**Live Status** muestra el estado y el tiempo transcurrido. **Technical details** abre el registro. **Run this step** ejecuta el paso seleccionado.
 
 En Windows, conecta por ADB solo la instancia de MuMu que quieras usar y abre **Choose account** y selecciona **Remove account in Android**. En los ajustes de Android, selecciona la cuenta y confirma **Quitar cuenta**. Se quitarán la cuenta y sus datos sincronizados de esa instancia. Las suscripciones se gestionan por separado en Google Play. Vuelve al panel, selecciona **Done managing** y ejecuta Step 1 con la cuenta que quieras usar. Si prefieres PowerShell, espera a que termine el paso en curso, cierra el panel y ejecuta `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>` con el número de serie que muestra `adb devices`.
 
-**Recent history** guarda inicios, resultados y la acción **Verified in Google Play → Next** en `logs/stage-history/`. Al abrir la aplicación se restaura el último historial y, al elegir una cuenta, se muestra el suyo. **↺** marca un intento anterior. Confirma los cambios en Google Play.
+**Activity history** guarda inicios, resultados y la acción **Verified in Google Play → Next** en `logs/stage-history/`. Al abrir la aplicación se restaura el último historial y, al elegir una cuenta, se muestra el suyo. **↺** marca un intento anterior. Confirma los cambios en Google Play.
 
 El aviso aparece si Android no está conectado al abrir la herramienta o si se pierde la conexión mientras el panel está inactivo. Una vez cerrado, vuelve a aparecer cuando cambia el estado de la conexión.
 
-El aviso de desconexión incluye **Retry connection**, que muestra **Retrying…** y los segundos; **Got it** cierra el aviso. En Windows se intenta reconectar el emulador local, también al iniciar un paso sin dispositivos ADB conectados. Durante las consultas se intenta reiniciar una vez una aplicación que no arranca. Si falla, cierra MuMu, vuelve a abrirlo, espera a que Android termine de arrancar y repite Step 1. En el panel Plan A de Windows, los pasos 1–4 vuelven a abrir Google Play Store y Google One antes de consultar ofertas o iniciar un cambio de suscripción. **Reload toolkit** reinicia la interfaz inactiva con el código local y crea una sesión nueva.
+El aviso de desconexión incluye **Retry connection**, que muestra **Retrying…** y los segundos; **Got it** cierra el aviso. En Windows se intenta reconectar el emulador local, también al iniciar un paso sin dispositivos ADB conectados. Durante las consultas se intenta reiniciar una vez una aplicación que no arranca. Si falla, cierra MuMu, vuelve a abrirlo, espera a que Android termine de arrancar y repite Step 1. En el panel de Windows, los pasos 1–4 vuelven a abrir Google Play Store y Google One antes de consultar ofertas o iniciar un cambio de suscripción. **Reload** reinicia la interfaz inactiva con el código local y crea una sesión nueva.
 
-**Ejemplo histórico de la CLI de Pro.** Antes de pulsar **Subscribe** automáticamente, la pantalla de pago debe mostrar exactamente el correo esperado, un total de hoy de cero y la duración de prueba prevista; la oferta solicitada también debe coincidir. Si el correo falta o difiere, se detiene la pulsación para permitir una revisión manual. Cada paso de pago requiere aprobación propia. Después del envío, verifica la suscripción, la renovación y los cargos en Google Play. El recordatorio de las tres verificaciones de tarjeta aparece en las aprobaciones de pago.
+## 4. Línea de comandos anterior
 
-## 4. Comandos de PowerShell (avanzado)
-
-**Solo para Windows.** Estos comandos utilizan PowerShell; en macOS debes usar `run-macos.sh` y las [instrucciones para Mac](docs/MACOS-PREVIEW.md). Si indicas parámetros, se abre el modo CLI en lugar del panel Textual.
-
-**Consulta y diagnóstico, sin pago:**
-
-```powershell
-.\run-all.ps1 -Step 1
-.\run-all.ps1 -Step 1 -Debug
-.\run-all.ps1 -Step 0
-.\run-all.ps1 -Cli
-```
-
-**Los siguientes comandos pueden iniciar pagos reales:**
-
-```powershell
-.\run-all.ps1 -Step 2
-.\run-all.ps1 -Step 3
-.\run-all.ps1 -Step 4
-.\run-all.ps1 -Step 5
-```
-
-A diferencia del TUI, un comando individual `-Step 2..5` **no pide una segunda aprobación escrita en PowerShell**. Ejecútalo solo si realmente deseas intentar una compra y ya comprobaste las condiciones.
-
-Secuencia guiada del CLI:
-
-```powershell
-.\run-all.ps1 -AllStages
-.\run-all.ps1 -AllStages -StartStep 3
-```
-
-Confirmaciones: **1 = Continue (continuar), 2 = End run (terminar), 0 = Stop (detener)**. Comprueba Google Play antes de pasar al paso siguiente. `-StartStep 3` no demuestra que las ampliaciones anteriores hayan funcionado.
-
-Parámetros opcionales:
-
-```powershell
-.\run-all.ps1 -Step 1 -Serial emulator-5554
-.\run-all.ps1 -AllStages -Email "account@gmail.com"
-```
-
-Usa solo un número de serie mostrado por ADB. Evita `-Force`: omite la comprobación de la cuenta, **pero no modifica** la elegibilidad ni las restricciones de pago de Google.
+Utiliza el panel actual. Los scripts CLI antiguos pueden iniciar transacciones reales automáticamente.
 
 ## 5. Resultados y solución de problemas
 
@@ -272,7 +231,7 @@ Los scripts de inicio y los módulos Python principales siguen en la carpeta ra�
 | Archivo o carpeta | Para qué sirve |
 | --- | --- |
 | `run-all.ps1` | Abre el panel Textual o el modo CLI de Windows |
-| `run-macos.sh`, `ePlus-AI-Toolkit.command`, `macos_runner.py` | Inicio y ejecución de los pasos 0–5 en Mac; los pagos reales no se han verificado |
+| `run-macos.sh`, `ePlus-AI-Toolkit.command`, `macos_runner.py` | Inicio y ejecución de los pasos 0–4 en Mac; los pagos reales no se han verificado |
 | `tui.py`, `tui_core.py`, `ultra0.py`, `setup_env.py`, `device_selector.py`, `query_sku.py` | Componentes Python que utiliza actualmente la herramienta |
 | [`tools/windows/`](tools/windows/README.md) | Configuración manual opcional para Windows |
 | [`legacy/windows/`](legacy/windows/README.md) | Archivos .bat antiguos; algunos usan `--force` para omitir la comprobación de cuenta y pueden provocar **cargos reales** |

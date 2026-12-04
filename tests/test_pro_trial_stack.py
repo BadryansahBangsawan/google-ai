@@ -315,6 +315,13 @@ class DefaultTabTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(app.query_one("#settings_group").display)
 
 
+async def press(app, pilot, selector):
+    """Press a button directly: a pointer click can miss while layout is still settling."""
+    await pilot.pause()
+    app.screen.query_one(selector, Button).press()
+    await pilot.pause()
+
+
 async def settle(app, pilot, condition, attempts=100):
     """Wait for background workers and the UI to reach a state (load-tolerant)."""
     for _ in range(attempts):
@@ -350,7 +357,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
             ):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.click("#tab_pro")
-                    await pilot.click("#stack_pro_step")
+                    await press(app, pilot, "#stack_pro_step")
                     await settle(app, pilot, lambda: approval_open(app))
                     # The scan alone must not open a checkout; approval is pending and locked.
                     self.assertEqual(1, run.call_count)
@@ -359,7 +366,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(app.busy)
                     self.assertTrue(app.query_one("#stack_pro_step", Button).disabled)
                     self.assertTrue(app.query_one("#quickstart", Button).disabled)
-                    await pilot.click("#approve")
+                    await press(app, pilot, "#approve")
                     await settle(app, pilot, lambda: idle(app) and not approval_open(app))
                     self.assertEqual(2, run.call_count)
                     command = run.call_args.args[0]
@@ -383,9 +390,9 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
             ):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.click("#tab_pro")
-                    await pilot.click("#stack_pro_step")
+                    await press(app, pilot, "#stack_pro_step")
                     await settle(app, pilot, lambda: approval_open(app))
-                    await pilot.click("#cancel")
+                    await press(app, pilot, "#cancel")
                     await settle(app, pilot, lambda: idle(app) and not approval_open(app))
                     self.assertEqual(1, run.call_count)
                     self.assertFalse(app.busy)
@@ -404,7 +411,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
             ):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.click("#tab_pro")
-                    await pilot.click("#stack_pro_step")
+                    await press(app, pilot, "#stack_pro_step")
                     await settle(app, pilot, lambda: approval_open(app))
                     lookup.assert_called_once_with("active-play-profile", close_apps=True)
                     command = run.call_args.args[0]
@@ -412,7 +419,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(SERIAL, command[command.index("--serial") + 1])
                     self.assertEqual(ACCOUNT, command[command.index("--account") + 1])
                     self.assertIsInstance(app.screen, Approval)
-                    await pilot.click("#approve")
+                    await press(app, pilot, "#approve")
                     await settle(app, pilot, lambda: idle(app) and not approval_open(app))
                     self.assertIn("--launch", run.call_args.args[0])
                     self.assertFalse(app.busy)
@@ -434,7 +441,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                 ):
                     async with app.run_test(size=(110, 35)) as pilot:
                         await pilot.click("#tab_pro")
-                        await pilot.click("#stack_pro_step")
+                        await press(app, pilot, "#stack_pro_step")
                         await settle(app, pilot, lambda: idle(app))
                         run.assert_not_called()
                         self.assertFalse(app.busy)
@@ -452,7 +459,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
             ):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.click("#tab_pro")
-                    await pilot.click("#stack_pro_step")
+                    await press(app, pilot, "#stack_pro_step")
                     await settle(app, pilot, lambda: idle(app) and run.call_count == 1)
                     self.assertNotIsInstance(app.screen, Approval)
                     self.assertEqual(1, run.call_count)

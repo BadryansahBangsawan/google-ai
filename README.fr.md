@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: 3982cec554c7d2728a2f06ddc4f7806418e478da -->
+<!-- Source README.md git-blob: c2c65842c705710b131bb60a0664370d3fcc4903 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
@@ -18,7 +18,7 @@
 > **Projet non officiel. Des frais peuvent s’appliquer.** Les étapes 2 à 4 du tableau de bord ouvrent la page de paiement Google Play pour une confirmation manuelle. L’ancienne interface Pro en ligne de commande (étapes 2–5) peut appuyer automatiquement sur **Subscribe** après ses vérifications. Contrôlez le compte, le montant dû aujourd’hui, le prix et la date de renouvellement dans Google Play. Une offre affichée ou un message de paiement ne suffit pas à confirmer un abonnement.
 
 > [!NOTE]
-> **Step 2 — paiement initial réel de US$2.98.** Selon le responsable du projet, le paiement initial pour passer à **30 Go + option Gmail** est de **US$2.98**. Il s’agit d’un paiement réel d’abonnement, et non d’une préautorisation de carte ni d’un achat direct de Google AI Ultra. Les changements d’abonnement ultérieurs et les frais de renouvellement sont distincts ; vérifiez les montants et les conditions dans Google Play avant de confirmer. L’éligibilité, l’accès continu et les remboursements ne sont pas garantis.
+> **Coût initial total — potentiellement limité à US$3.08 (taxes comprises).** Selon le responsable du projet, le coût initial de l’ensemble de la procédure pourrait être de seulement **US$3.08** si les modifications ultérieures n’entraînent aucuns frais supplémentaires. Le justificatif de l’abonnement initial **30 Go + Gmail Professional Add-on** indique US$0.89/mois + US$2.00/mois, auxquels s’ajoutent US$0.14 de taxe d’État et US$0.05 de taxe locale, soit **US$3.08/mois** pour cette formule initiale. Il s’agit de frais d’abonnement réels, et non d’une préautorisation ou du tarif de renouvellement de Google AI Ultra. Le justificatif concerne uniquement la formule initiale et ne prouve ni le coût ni le résultat des modifications suivantes. Les taxes, l’éligibilité, les frais supplémentaires et le tarif de renouvellement peuvent varier. Vérifiez chaque écran de paiement Google Play avant de confirmer. L’accès continu et les remboursements ne sont pas garantis.
 
 ## Avertissement et responsabilité
 

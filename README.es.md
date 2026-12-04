@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: 3982cec554c7d2728a2f06ddc4f7806418e478da -->
+<!-- Source README.md git-blob: c2c65842c705710b131bb60a0664370d3fcc4903 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
@@ -18,7 +18,7 @@
 > **Proyecto no oficial. Pueden producirse cargos.** Los pasos 2–4 del panel abren el pago en Google Play para que lo confirmes. La antigua CLI de Pro (pasos 2–5) puede pulsar **Subscribe** automáticamente tras las comprobaciones. Verifica la cuenta, el importe de hoy, el precio de renovación y su fecha en Google Play. La lista de ofertas y los mensajes de pago por sí solos no confirman una suscripción.
 
 > [!NOTE]
-> **Step 2 — pago inicial real de US$2.98.** Según el responsable del proyecto, el pago inicial para pasar a **30 GB + complemento de Gmail** es de **US$2.98**. Es un pago real de suscripción, no una retención de verificación de tarjeta ni una compra directa de Google AI Ultra. Los cambios posteriores de suscripción y los cargos de renovación son independientes; comprueba los importes y las condiciones en Google Play antes de confirmar. No se garantizan la elegibilidad, el acceso continuado ni los reembolsos.
+> **Coste inicial total — podría ser de solo US$3.08 (impuestos incluidos).** Según el responsable del proyecto, el proceso completo podría costar únicamente **US$3.08** inicialmente si los cambios posteriores no generan cargos adicionales. El recibo del paquete inicial **30 GB + Gmail Professional Add-on** indica US$0.89/mes + US$2.00/mes, más US$0.14 de impuesto estatal y US$0.05 de impuesto local, para un total de **US$3.08/mes** por ese paquete inicial. Es un cargo real de suscripción, no una retención de verificación ni el precio de renovación de Google AI Ultra. El recibo solo documenta el paquete inicial; no acredita los costes ni el resultado de los cambios posteriores. Los impuestos, la elegibilidad, los cargos adicionales y las renovaciones pueden variar. Revisa cada pantalla de pago de Google Play antes de confirmar. No se garantizan el acceso continuado ni los reembolsos.
 
 ## Descargo de responsabilidad
 

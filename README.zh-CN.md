@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: 3982cec554c7d2728a2f06ddc4f7806418e478da -->
+<!-- Source README.md git-blob: c2c65842c705710b131bb60a0664370d3fcc4903 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -16,7 +16,7 @@
 > **非官方工具，可能产生实际费用。** 界面的 Step 2–4 会打开 Google Play 结账页面，由用户手动确认。旧版 Pro CLI 的 Step 2–5 在完成收银台校验后可能自动点击 **Subscribe**。请在 Google Play 核对账号、今日应付金额、续费价格和日期。优惠列表或结账消息本身无法确认订阅已生效。
 
 > [!NOTE]
-> **Step 2 — 首次实际支付 US$2.98。** 据项目维护者报告，首次升级至 **30 GB + Gmail 附加服务** 的实际付款为 **US$2.98**。这是真实订阅费用，并非银行卡验证预授权，也不是直接购买 Google AI Ultra 的费用。后续订阅变更及续费费用另行计算；确认前请在 Google Play 核对金额和条款。不保证资格、持续访问或退款。
+> **初始总费用——含税可能低至 US$3.08。** 据项目维护者报告，如果后续订阅变更不产生额外费用，整个流程的初始支出可能仅为 **US$3.08**。初始 **30 GB + Gmail Professional Add-on** 订阅凭证显示：每月 US$0.89 + US$2.00，另加 US$0.14 州销售税和 US$0.05 地方销售税，初始套餐合计 **US$3.08/月**。这是真实订阅费用，而非银行卡验证预授权或 Google AI Ultra 的续费价格。凭证仅记录初始套餐，不能证明后续变更的费用或结果。税费、资格、额外收费及续费价格可能不同。确认前请核对每次 Google Play 结账页面。不保证持续访问或退款。
 
 ## 免责声明
 

@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: 3982cec554c7d2728a2f06ddc4f7806418e478da -->
+<!-- Source README.md git-blob: c2c65842c705710b131bb60a0664370d3fcc4903 -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -16,7 +16,7 @@
 > **Công cụ không chính thức. Có thể phát sinh phí.** Step 2–4 trong giao diện mở màn hình thanh toán để bạn tự xác nhận. CLI Pro cũ ở Step 2–5 có thể tự nhấn **Subscribe** sau các bước kiểm tra. Hãy đối chiếu tài khoản, khoản phải trả hôm nay, giá kỳ sau và ngày gia hạn trên Google Play. Danh sách ưu đãi và thông báo gửi giao dịch chưa xác nhận gói đã kích hoạt.
 
 > [!NOTE]
-> **Step 2 — thanh toán ban đầu thực tế US$2.98.** Khoản thanh toán để nâng cấp lên **30 GB + Gmail Add-on** là **US$2.98**, theo thông tin từ người duy trì dự án. Đây là tiền mua gói thực tế, không phải khoản tạm giữ xác minh thẻ hay khoản mua trực tiếp Google AI Ultra. Các thay đổi gói tiếp theo và phí gia hạn là riêng biệt; kiểm tra số tiền và điều khoản trên Google Play trước khi xác nhận. Không bảo đảm điều kiện tham gia, quyền truy cập hoặc hoàn tiền.
+> **Tổng chi phí ban đầu — có thể chỉ US$3.08 (đã gồm thuế).** Theo người duy trì dự án, toàn bộ quy trình thay đổi gói có thể chỉ tốn **US$3.08** ban đầu nếu các lần thay đổi tiếp theo không phát sinh phí. Gói ban đầu **30 GB + Gmail Professional Add-on** trên chứng từ có giá US$0.89/tháng + US$2.00/tháng, cộng US$0.14 thuế bang và US$0.05 thuế địa phương, tổng cộng **US$3.08/tháng** cho gói ban đầu. Đây là khoản thanh toán đăng ký thực tế, không phải khoản tạm giữ xác minh thẻ hay giá gia hạn Google AI Ultra. Chứng từ chỉ thể hiện gói ban đầu, không xác nhận chi phí hoặc kết quả của các lần thay đổi tiếp theo. Thuế, điều kiện tham gia, phí phát sinh và giá gia hạn có thể khác nhau. Kiểm tra từng màn hình thanh toán Google Play trước khi xác nhận. Không bảo đảm quyền truy cập hoặc hoàn tiền.
 
 ## Tuyên bố miễn trừ trách nhiệm
 

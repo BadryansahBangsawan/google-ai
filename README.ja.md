@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: 63575c2a5923b58a88fc27ac6afa9bb6c7d6d9ae -->
+<!-- Source README.md git-blob: 5d6a2e39c6c2ceebd418633ac68ec2ccfa4b7059 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -142,7 +142,9 @@ Plan A のダッシュボードで **Check Device & Offers** を選ぶと、`g1.
 
 Windows で **Check Device & Offers** を実行すると ADB を探し、必要に応じて公式の Android SDK Platform-Tools のダウンロードを試みます。ダウンロードやインストールに失敗した場合は **Show technical details** を確認してください。macOS では Mac 向けの手順で Platform-Tools をインストールします。MuMu は別途インストールして起動し、root と ADB デバッグを有効にして、Google Play と Google One にログインしてください。
 
-新しい Step 1 の確認でオファーが取得され、Play アカウントが確認できた場合に限り、Step 2–5 が解除されます。12か月オファー `12months-eft` の初回期間が 0 の場合は、完了ポップアップとメイン画面に **Continue to Step 2** が表示されます。それ以外の場合はオファー一覧を確認してください。このボタンは別の確認画面を開くだけで、適用資格や最終料金を保証するものではありません。決済リクエスト後は Google Play で契約、更新日、実際の料金を確認してから **Verified in Google Play → Next** を選んでください。以降の各ステップでも個別の確認が必要です。再確認、決済ステップの失敗、端末の変更により、決済ステップが再びロックされる場合があります。
+Windows では、Plan A の Step 2–4 を直接選択できます。**Choose account** で使用する Play アカウントを選んでください。ツールは決済画面を開く前に端末、現在の Play アカウント、対象プランを確認します。
+
+従来の Pro ダッシュボードの手順では、新しい Step 1 の確認でオファーが取得され、Play アカウントが確認できた場合に限り、Step 2–5 が解除されます。12か月オファー `12months-eft` の初回期間が 0 の場合は、完了ポップアップとメイン画面に **Continue to Step 2** が表示されます。それ以外の場合はオファー一覧を確認してください。このボタンは別の確認画面を開くだけで、適用資格や最終料金を保証するものではありません。決済リクエスト後は Google Play で契約、更新日、実際の料金を確認してから **Verified in Google Play → Next** を選んでください。以降の各ステップでも個別の確認が必要です。再確認、決済ステップの失敗、端末の変更により、決済ステップが再びロックされる場合があります。
 
 **Choose another step** のモード：
 

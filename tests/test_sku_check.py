@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import unittest
 from pathlib import Path
 from unittest.mock import Mock, patch
@@ -233,50 +234,43 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                 self.assertIsInstance(app.screen, SetupNotice)
                 self.assertTrue(app._offer_check_ready)
 
-    async def test_unverified_catalog_allows_selection_but_requires_account_and_approval(self):
+    async def test_windows_paid_steps_can_be_selected_without_step_one(self):
         from tempfile import TemporaryDirectory
-        from device_diagnostics import ConnectionStatus
         from textual.widgets import Button, Select
-        from tui import Approval, GoogleAITUI, SetupNotice
-        from tui_core import Outcome
+        from tui import Approval, GoogleAITUI
 
         with TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory))
-            async with app.run_test(size=(90, 20)) as pilot:
-                app._checked_device = "fixture-device"
-                app._connection_state = ConnectionStatus("connected", ("fixture-device",))
-                report = {
-                    "status": "listed", "account_binding_verified": False,
-                    "offers": [{"product": "g1.30gb", "id": "", "base_plan": "monthly",
-                                "micros": "1000000", "period": "P1M"}],
-                }
-                with patch("tui.sys.platform", "win32"):
-                    app._finished(1, Outcome("listed", "Offers loaded", "Review"), report)
-                await pilot.pause()
-                self.assertIsInstance(app.screen, SetupNotice)
-                self.assertIn("You can choose a Plan A step", app.screen.instruction)
-                self.assertFalse(app._offer_check_ready)
-                self.assertIsNone(app._offer_ready_account)
-                app.screen.dismiss(None)
-                await pilot.pause()
+            app.windows_mode = True
+            with patch.object(app, "_poll_connection"), \
+                 patch.object(app, "_account_runtime_value", return_value=json.dumps({
+                     "status": "ready", "account": "selected@example.test", "serial": "fixture-device",
+                 })) as profile, patch.object(app, "choose_account_pressed") as choose, \
+                 patch.object(app, "run_stage") as run:
+                async with app.run_test(size=(90, 20)) as pilot:
+                    self.assertIsNone(app._offer_report)
+                    self.assertFalse(app._offer_check_ready)
 
-                with patch.object(app, "choose_account_pressed") as choose, \
-                     patch.object(app, "run_stage") as run:
                     for step in (2, 3, 4):
                         app.query_one("#step", Select).value = step
                         app._update_run_mode()
                         self.assertFalse(app.query_one("#run", Button).disabled)
-                    app._confirm_stage(2, False)
-                    choose.assert_called_once()
-                    run.assert_not_called()
-                    app._account_chosen("selected@example.test")
-                    app._confirm_stage(2, False)
+                        self.assertFalse(app.query_one("#refresh_offers", Button).display)
+                    app.query_one("#step", Select).value = 3
+                    app.action_run_selected()
+                    await app.workers.wait_for_complete()
                     await pilot.pause()
+                    choose.assert_not_called()
+                    profile.assert_called_once_with("active-play-profile")
+                    self.assertIsNone(app._selected_account)
                     self.assertIsInstance(app.screen, Approval)
+                    self.assertIn("se***@example.test", app.screen.message_text)
                     run.assert_not_called()
                     app.screen.dismiss(True)
                     await pilot.pause()
-                    run.assert_called_once_with(2)
+                    run.assert_called_once_with(3)
+                    self.assertEqual(app._history_account, "selected@example.test")
+                    self.assertEqual(app._run_checkout_device, "fixture-device")
                     child = Mock()
                     app._child = child
                     app.manual_pressed()

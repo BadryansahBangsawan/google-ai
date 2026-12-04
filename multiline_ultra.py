@@ -698,7 +698,7 @@ class FridaBridge:
             print("EPLUS_ISSUE:adb_missing", flush=True)
             raise StateError("ADB is unavailable.")
         if self.expected_device not in online_serials(adb):
-            print("EPLUS_ISSUE:device_mismatch", flush=True)
+            print("EPLUS_ISSUE:checkout_device_mismatch", flush=True)
             raise StateError("The selected Android device is no longer connected.")
         ultra0.ADB = self.device.ADB = adb
         ultra0.SERIAL = self.device.SERIAL = self.expected_device

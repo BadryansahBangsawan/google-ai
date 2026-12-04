@@ -12,7 +12,7 @@ The offer list shows the single-phase paid monthly plans that Google Play return
 
 Use **Stop check** or Exit to request cancellation. Device and account changes invalidate the current check. Step 1 reads existing configuration and may run Android environment preflight. It never opens checkout.
 
-On Windows, Step 1 uses the Plan A BillingClient 9.1.0 catalog and waits for its query result. Once it loads, you can select Steps 2–4. Each paid step verifies the active Play account against the account selected in the dashboard before opening checkout. The catalog itself only reads product details. The standalone `sku_check_runner.py` remains a diagnostic for explicit SKU queries.
+On Windows, Step 1 uses the Plan A BillingClient 9.1.0 catalog and waits for its query result. You can select Steps 2–4 directly. Each paid step verifies the active Play account against the account selected in the dashboard before opening checkout. The catalog itself only reads product details. The standalone `sku_check_runner.py` remains a diagnostic for explicit SKU queries.
 
 ## Historical CI screenshots and tests
 

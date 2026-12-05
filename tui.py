@@ -131,7 +131,7 @@ class ProOfferReview(ModalScreen[list[str] | None]):
 
     def compose(self) -> ComposeResult:
         with Vertical(id="pro_review_card"):
-            yield Static("Offer Selection — read-only", classes="section")
+            yield Static("Offer Selection", classes="section")
             yield Select([("All Offers (Default)", "all"),
                           ("Exclude 15-Month Offer", "exclude15"),
                           ("Custom Selection", "custom")],

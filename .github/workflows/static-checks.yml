@@ -2,9 +2,9 @@ name: Static checks
 
 on:
   # Keep a lightweight result on main for the exact-commit release gate.
-  # Feature branches are validated on PR, not again on every push.
+  # Development branches are validated on PR; direct dev pushes can be checked manually.
   push:
-    branches: [main, dev]
+    branches: [main]
   pull_request:
     paths:
       - '**/*.py'

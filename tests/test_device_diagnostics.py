@@ -120,6 +120,7 @@ class DeviceDiagnosticsTests(unittest.TestCase):
     def test_checkout_account_read_restarts_play_store_before_ui_capture(self):
         launcher = f"{mod.VENDING}/.LauncherAlias"
         with (
+            patch.object(mod.sys, "platform", "win32"),
             patch.object(mod, "sh", side_effect=["", launcher, ""]) as adb,
             patch.object(mod.time, "sleep"),
             patch.object(mod, "nodes", return_value=[{"desc": "Google Account: selected@example.test"}]),

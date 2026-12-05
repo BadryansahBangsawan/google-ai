@@ -28,6 +28,11 @@ on:
       - '.github/workflows/linux-offline.yml'
   workflow_dispatch:
 
+concurrency:
+  # Independent manual/release runs must not cancel each other.
+  group: linux-offline-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 permissions:
   contents: read
 

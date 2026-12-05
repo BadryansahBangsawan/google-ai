@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: 435c88fae532fe734443da05d285811da6a29a2d -->
+<!-- Source README.md git-blob: 15d95308aaddc207f7f12a84fc73ef6009b3b092 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -145,22 +145,22 @@ sh run-linux.sh
 
 ### 选择方案：Ultra 还是 Pro
 
-界面有两个方案标签页。**Ultra** 通过三个受控步骤更改现有订阅。**Pro** 扫描优惠信息供查看，并提供 Google One 官方链接。资格、价格和激活由 Google 决定。
+界面有两个方案标签页。**Ultra** 通过三个受控步骤更改现有订阅。Pro 标签页显示优惠信息和选择控件；Continue 请求在 Android 上打开结账页面，但不保证成功。
 
 > [!WARNING]
 > **Antigravity 兼容性警告：** 社区报告称，15 个月 Pro 试用（`g1.2tb.ai.15months_eft`）可能限制高级 Antigravity 模型的访问。Google 尚未确认此 SKU 存在特定限制。其他试用也不保证兼容，请通过 Google 官方服务核实权益。
 
 在 **Pro** 中选择 **Run this step** 扫描优惠，然后选择 **All Offers**（默认）、**Exclude 15-Month Offer** 或 **Custom Selection**。筛选会改变查看选择。选择行为已通过离线测试，尚未在真实 Android 设备上验证结账。显示优惠不代表符合资格。通过 **Continue** 在官方服务中查看并订阅符合资格的优惠。
 
-状态从 **Ready** 变为 **Scanning**，然后是 **Review**。Continue 会请求在 Android 上打开结账页面，但不保证成功。扫描或打开结账失败显示 **Failed**；成功但无优惠时显示 **Completed**。按 Cancel 或 Esc 取消并返回 **Ready**，不会开始结账。未选择任何优惠时 Continue 不可用。Completed 仅表示已在 Android 上打开结账，不表示订阅已激活。
+状态从 **Ready** 变为 **Scanning**，然后是 **Review**。Continue 会请求在 Android 上打开结账页面，但不保证成功。扫描或打开结账失败显示 **Failed**；成功但无优惠时显示 **Completed**。按 Cancel 或 Esc 取消并返回 **Ready**，不会开始结账。未选择任何优惠时 Continue 不可用。Completed 表示扫描成功但无优惠，或系统报告已打开结账页面。两者均不表示订阅已激活。结果未知时，请先检查 Google Play 再重试。
 
 | | **Ultra** | **Pro** |
 |---|---|---|
 | 界面标签页 | **Ultra**：三个步骤（CLI 和历史记录中为 Step 2–4） | **Pro**：一步，**Run this step** |
-| 功能 | 从 **30 GB + Gmail Add-on** 开始，把 Gmail Add-on 换成 **Ultra**，再移除 **30 GB** | 扫描 Pro 优惠信息并显示只读列表 |
+| 功能 | 从 **30 GB + Gmail Add-on** 开始，把 Gmail Add-on 换成 **Ultra**，再移除 **30 GB** | 扫描 Pro 优惠信息并显示选择界面 |
 | 所需资金 | 真实的订阅费用。文档记载的初始组合为 US$3.08，详见本 README 开头 | 价格和银行卡验证要求由 Google 决定，请查看官方结账页面 |
-| 结账之前 | 每一步都要单独批准 | 读取当前 Play 账号前可能关闭 Android 上的 Google One 和 Google Pay；扫描并显示 Google One 链接 |
-| 最终确认 | 由你在 Google Play 中确认 | Continue 在 Android 上打开官方 Google Play 结账；你自己确认 Subscribe。工具从不自动点击 Subscribe |
+| 结账之前 | 每一步都要单独批准 | 显示优惠以及 Continue 和 Cancel |
+| 最终确认 | 由你在 Google Play 中确认 | Continue 请求在 Android 上打开结账；确认前请检查实际条款。 |
 | 账号 | 第二、第三步需要有匹配的购买记录 | 资格由 Google 决定 |
 | 续费 | 以 Google Play 为准 | 在 Google One / Google Play 查看条款 |
 | 结果 | 请在 Google Play 中核实 | 在 Google One 或 Google Play 订阅中核实；不保证符合资格 |

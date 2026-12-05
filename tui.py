@@ -1676,7 +1676,7 @@ class GoogleAITUI(App[None]):
             return
         self._set_pro_state("Review")
         self._set_status(f"Pro · {len(trials)} offer(s) observed")
-        self._set_message("Review the offers. Continue opens an official Google Play checkout on Android.")
+        self._set_message("Review the offers. Continue requests an Android checkout; the result is not guaranteed.")
 
         def finished(products: list[str] | None) -> None:
             self._pro_review_finished(products, serial, account)
@@ -1707,7 +1707,8 @@ class GoogleAITUI(App[None]):
                               "yourself. Verify the result in Google Play subscriptions.")
         else:
             self._set_pro_state("Failed")
-            self._set_status("Pro · Checkout was not opened")
+            refused = output == "START_FAILED" or PRO_STACK_CHANGED_MARKER in output.splitlines()
+            self._set_status("Pro · Checkout was not opened" if refused else "Pro · Checkout outcome unknown")
             self._set_message(escape(self._pro_stack_failure(output, launching=True)))
 
     @on(Button.Pressed, "#quickstart")

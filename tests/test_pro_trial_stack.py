@@ -508,7 +508,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     await press(app, pilot, "#pro_review_continue")
                     await settle(app, pilot, lambda: run.call_count == 2 and not approval_open(app))
                     self.assertIn("Failed", str(app.query_one("#stage_pro", Static).render()))
-                    self.assertIn("Checkout was not opened", str(app.query_one("#state", Static).render()))
+                    self.assertIn("Checkout outcome unknown", str(app.query_one("#state", Static).render()))
                     self.assertFalse(app.busy)
 
     async def test_reads_active_play_account_without_prior_offer_check(self):

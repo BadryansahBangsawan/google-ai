@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: 435c88fae532fe734443da05d285811da6a29a2d -->
+<!-- Source README.md git-blob: 15d95308aaddc207f7f12a84fc73ef6009b3b092 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
@@ -147,22 +147,22 @@ Sous Windows, **Check Device & Offers** recherche ADB et tente, si nécessaire, 
 
 ### Choisir un forfait : Ultra ou Pro
 
-Le tableau de bord comporte deux onglets. **Ultra** modifie un abonnement existant en trois étapes protégées. **Pro** consulte les informations des offres et fournit un lien officiel vers Google One. Google détermine l’éligibilité, les prix et l’activation.
+Le tableau de bord comporte deux onglets. **Ultra** modifie un abonnement existant en trois étapes protégées. L’onglet Pro affiche les offres observées et les contrôles de sélection. Continue demande l’ouverture du paiement sur Android, sans garantie de réussite.
 
 > [!WARNING]
 > **Avertissement de compatibilité Antigravity :** Des membres de la communauté signalent que l’essai Pro de 15 mois (`g1.2tb.ai.15months_eft`) pourrait limiter l’accès aux modèles avancés d’Antigravity. Google n’a pas confirmé de restriction propre à ce SKU. La compatibilité des autres essais n’est pas garantie ; vérifiez les avantages auprès des services officiels de Google.
 
 Dans **Pro**, sélectionnez **Run this step** pour consulter les offres, puis **All Offers** (par défaut), **Exclude 15-Month Offer** ou **Custom Selection**. Les filtres modifient la sélection à examiner. Le comportement de la sélection a été vérifié par des tests hors ligne, pas par des paiements sur de véritables appareils Android. Les offres affichées ne garantissent pas l’éligibilité. Utilisez **Continue** pour vérifier les offres éligibles et vous abonner via le service officiel.
 
-L’état passe de **Ready** à **Scanning**, puis à **Review**. Continue demande l’ouverture du paiement sur Android, sans garantie de réussite. Un échec d’analyse ou d’ouverture du paiement affiche **Failed** ; une consultation réussie sans offre affiche **Completed**. Appuyez sur Cancel ou Échap pour annuler et revenir à **Ready** sans démarrer de paiement. Continue est désactivé si aucune offre n’est sélectionnée. Completed indique uniquement que le paiement a été ouvert sur Android, pas l’activation de l’abonnement.
+L’état passe de **Ready** à **Scanning**, puis à **Review**. Continue demande l’ouverture du paiement sur Android, sans garantie de réussite. Un échec d’analyse ou d’ouverture du paiement affiche **Failed** ; une consultation réussie sans offre affiche **Completed**. Appuyez sur Cancel ou Échap pour annuler et revenir à **Ready** sans démarrer de paiement. Continue est désactivé si aucune offre n’est sélectionnée. Completed indique une consultation réussie sans offre ou une ouverture du paiement signalée. Aucun de ces résultats ne confirme l’activation de l’abonnement. Si le résultat est inconnu, vérifiez Google Play avant de réessayer.
 
 | | **Ultra** | **Pro** |
 |---|---|---|
 | Onglet du tableau de bord | **Ultra** : trois étapes (étapes 2–4 dans la ligne de commande et l’historique) | **Pro** : une étape, **Run this step** |
-| Fonction | Part de **30 GB + Gmail Add-on**, remplace Gmail Add-on par **Ultra**, puis retire **30 GB** | Consulte les informations des offres Pro et affiche une liste en lecture seule |
+| Fonction | Part de **30 GB + Gmail Add-on**, remplace Gmail Add-on par **Ultra**, puis retire **30 GB** | Consulte les informations des offres Pro et affiche les contrôles de sélection |
 | Somme nécessaire | Un vrai paiement d’abonnement. Le lot initial documenté est de US$3.08, comme indiqué en haut de ce README | Google détermine le prix et les exigences de vérification de la carte ; consultez le paiement officiel |
-| Avant le paiement | Approbation distincte pour chaque étape | Peut fermer Google One et Google Pay sur Android avant de lire le compte Play actif ; consulte les offres et affiche un lien Google One |
-| Confirmation finale | Vous confirmez dans Google Play | Continue ouvre un paiement Google Play officiel sur Android ; vous confirmez Subscribe vous-même. L’outil n’appuie jamais sur Subscribe |
+| Avant le paiement | Approbation distincte pour chaque étape | Affiche les offres observées avec Continue et Cancel |
+| Confirmation finale | Vous confirmez dans Google Play | Continue demande l’ouverture du paiement sur Android ; vérifiez les conditions réelles avant de confirmer. |
 | Compte | Nécessite un achat correspondant pour les deuxième et troisième étapes | Google détermine l’éligibilité |
 | Renouvellement | Selon Google Play | Consultez les conditions dans Google One / Google Play |
 | Résultat | À vérifier dans Google Play | Vérifiez dans Google One ou les abonnements Google Play ; l’éligibilité n’est pas garantie |

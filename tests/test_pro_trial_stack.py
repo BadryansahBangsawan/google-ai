@@ -118,9 +118,19 @@ class RunTests(unittest.TestCase):
         self.assertIn(stack.LAUNCHED_MARKER, text)
         self.assertNotIn("SECRET_TOKEN", text)
 
-    def test_launch_refuses_when_offers_changed_after_review(self):
+    def test_launch_accepts_non_empty_subset_of_observed_offers(self):
+        """Exclude 15-Month and Custom Selection pass a subset; it must launch."""
         bridge = FakeBridge(self.ROWS)
         code, text, _ = run_stack(bridge, launch=True, approved={"g1.2tb.ai.6months_eft"})
+        self.assertEqual(0, code)
+        self.assertEqual(1, len(bridge.launched))
+        message = bridge.launched[0]
+        self.assertEqual(["g1.2tb.ai.6months_eft"], message["expectedProducts"])
+        self.assertIn(stack.LAUNCHED_MARKER, text)
+
+    def test_launch_refuses_when_approved_product_is_no_longer_observed(self):
+        bridge = FakeBridge(self.ROWS)
+        code, text, _ = run_stack(bridge, launch=True, approved={"g1.2tb.ai.12months_eft"})
         self.assertEqual(2, code)
         self.assertEqual([], bridge.launched)
         self.assertIn(stack.CHANGED_MARKER, text)

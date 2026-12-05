@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: 15d95308aaddc207f7f12a84fc73ef6009b3b092 -->
+<!-- Source README.md git-blob: 15ed8e59893000c585f268843a34e1b9d7d0dfd6 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
@@ -161,8 +161,8 @@ El estado cambia de **Ready** a **Scanning**, luego a **Review**. Continue solic
 | Pestaña del panel | **Ultra**: tres pasos (pasos 2–4 en la CLI y el historial) | **Pro**: un paso, **Run this step** |
 | Qué hace | Parte de **30 GB + Gmail Add-on**, sustituye Gmail Add-on por **Ultra** y después quita **30 GB** | Consulta información de ofertas Pro y muestra controles de selección |
 | Dinero necesario | Un cargo de suscripción real. El paquete inicial documentado es de US$3.08, como se indica al principio de este README | Google determina el precio y la verificación de la tarjeta; consulta el pago oficial |
-| Antes del pago | Aprobación independiente para cada paso | Muestra las ofertas observadas con Continue y Cancel |
-| Confirmación final | Confirmas en Google Play | Continue solicita abrir el pago en Android; comprueba las condiciones reales antes de confirmar. |
+| Antes del pago | Aprobación independiente para cada paso | Muestra las ofertas observadas con Continue y Cancel Google One y Google Pay pueden cerrarse en Android. |
+| Confirmación final | Confirmas en Google Play | Continue solicita abrir el pago en Android; comprueba las condiciones reales antes de confirmar. La herramienta no confirma automáticamente una suscripción. |
 | Cuenta | Requiere una compra coincidente para el segundo y el tercer paso | Google determina la elegibilidad |
 | Renovación | Según Google Play | Consulta las condiciones en Google One / Google Play |
 | Resultado | Comprueba en Google Play | Verifica en Google One o las suscripciones de Google Play; la elegibilidad no está garantizada |

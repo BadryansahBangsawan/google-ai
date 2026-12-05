@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: 15d95308aaddc207f7f12a84fc73ef6009b3b092 -->
+<!-- Source README.md git-blob: 15ed8e59893000c585f268843a34e1b9d7d0dfd6 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -159,8 +159,8 @@ Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한
 | 대시보드 탭 | **Ultra**: 세 단계(CLI와 기록에서는 Step 2–4) | **Pro**: 한 단계, **Run this step** |
 | 기능 | **30 GB + Gmail Add-on**에서 시작해 Gmail Add-on을 **Ultra**로 바꾼 뒤 **30 GB**를 제거합니다 | Pro 혜택 정보를 검색하고 선택 화면 표시 |
 | 필요한 금액 | 실제 구독 요금이 청구됩니다. 문서에 기록된 초기 묶음은 US$3.08입니다(이 README 상단 참조) | 가격과 카드 확인 요건은 Google이 결정합니다. 공식 결제 화면을 확인하세요 |
-| 결제 전 | 단계마다 별도의 승인이 필요합니다 | 검색 결과와 Continue 및 Cancel을 표시 |
-| 최종 확인 | Google Play에서 직접 확인합니다 | Continue는 Android 결제 화면 열기를 요청합니다. 확인 전에 실제 조건을 검토하세요. |
+| 결제 전 | 단계마다 별도의 승인이 필요합니다 | 검색 결과와 Continue 및 Cancel을 표시 Android의 Google One과 Google Pay가 종료될 수 있습니다. |
+| 최종 확인 | Google Play에서 직접 확인합니다 | Continue는 Android 결제 화면 열기를 요청합니다. 확인 전에 실제 조건을 검토하세요. 도구는 구독을 자동으로 확인하지 않습니다. |
 | 계정 | 두 번째와 세 번째 단계에는 일치하는 구매 내역이 필요합니다 | 자격은 Google이 결정합니다 |
 | 갱신 | Google Play 정책에 따릅니다 | Google One / Google Play에서 조건을 확인하세요 |
 | 결과 | Google Play에서 확인하세요 | Google One 또는 Google Play 구독에서 확인하세요. 자격은 보장되지 않습니다 |

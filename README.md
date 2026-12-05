@@ -156,8 +156,8 @@ The status changes from **Ready** to **Scanning**, then **Review**. Continue req
 | Dashboard tab | **Ultra** — three steps (CLI and history Steps 2–4) | **Pro** — one step, **Run this step** |
 | What it does | Starts from **30 GB + Gmail Add-on**, replaces Gmail Add-on with **Ultra**, then removes **30 GB** | Scans Pro offer metadata and shows selection controls |
 | Money needed | A real subscription charge. The documented initial bundle is US$3.08, as described at the top of this README | Google determines the price and any card verification requirement; review the official checkout |
-| Before checkout | Separate approval for every step | Displays observed offers with Continue and Cancel |
-| Final confirmation | You confirm in Google Play | Continue requests an Android checkout; review actual terms before confirming anything. |
+| Before checkout | Separate approval for every step | Displays observed offers with Continue and Cancel Google One and Google Pay may be closed on Android. |
+| Final confirmation | You confirm in Google Play | Continue requests an Android checkout; review actual terms before confirming anything. The toolkit does not automatically confirm a subscription. |
 | Account | Needs a matching purchase for the second and third steps | Eligibility is determined by Google |
 | Renewal | Per Google Play | Review the terms in Google One / Google Play |
 | Result | Verify in Google Play | Verify in Google One or Google Play subscriptions; eligibility is not guaranteed |

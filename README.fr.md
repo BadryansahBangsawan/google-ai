@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: 15d95308aaddc207f7f12a84fc73ef6009b3b092 -->
+<!-- Source README.md git-blob: 15ed8e59893000c585f268843a34e1b9d7d0dfd6 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
@@ -161,8 +161,8 @@ L’état passe de **Ready** à **Scanning**, puis à **Review**. Continue deman
 | Onglet du tableau de bord | **Ultra** : trois étapes (étapes 2–4 dans la ligne de commande et l’historique) | **Pro** : une étape, **Run this step** |
 | Fonction | Part de **30 GB + Gmail Add-on**, remplace Gmail Add-on par **Ultra**, puis retire **30 GB** | Consulte les informations des offres Pro et affiche les contrôles de sélection |
 | Somme nécessaire | Un vrai paiement d’abonnement. Le lot initial documenté est de US$3.08, comme indiqué en haut de ce README | Google détermine le prix et les exigences de vérification de la carte ; consultez le paiement officiel |
-| Avant le paiement | Approbation distincte pour chaque étape | Affiche les offres observées avec Continue et Cancel |
-| Confirmation finale | Vous confirmez dans Google Play | Continue demande l’ouverture du paiement sur Android ; vérifiez les conditions réelles avant de confirmer. |
+| Avant le paiement | Approbation distincte pour chaque étape | Affiche les offres observées avec Continue et Cancel Google One et Google Pay peuvent être fermés sur Android. |
+| Confirmation finale | Vous confirmez dans Google Play | Continue demande l’ouverture du paiement sur Android ; vérifiez les conditions réelles avant de confirmer. L’outil ne confirme pas automatiquement un abonnement. |
 | Compte | Nécessite un achat correspondant pour les deuxième et troisième étapes | Google détermine l’éligibilité |
 | Renouvellement | Selon Google Play | Consultez les conditions dans Google One / Google Play |
 | Résultat | À vérifier dans Google Play | Vérifiez dans Google One ou les abonnements Google Play ; l’éligibilité n’est pas garantie |

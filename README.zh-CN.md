@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: 15d95308aaddc207f7f12a84fc73ef6009b3b092 -->
+<!-- Source README.md git-blob: 15ed8e59893000c585f268843a34e1b9d7d0dfd6 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -159,8 +159,8 @@ sh run-linux.sh
 | 界面标签页 | **Ultra**：三个步骤（CLI 和历史记录中为 Step 2–4） | **Pro**：一步，**Run this step** |
 | 功能 | 从 **30 GB + Gmail Add-on** 开始，把 Gmail Add-on 换成 **Ultra**，再移除 **30 GB** | 扫描 Pro 优惠信息并显示选择界面 |
 | 所需资金 | 真实的订阅费用。文档记载的初始组合为 US$3.08，详见本 README 开头 | 价格和银行卡验证要求由 Google 决定，请查看官方结账页面 |
-| 结账之前 | 每一步都要单独批准 | 显示优惠以及 Continue 和 Cancel |
-| 最终确认 | 由你在 Google Play 中确认 | Continue 请求在 Android 上打开结账；确认前请检查实际条款。 |
+| 结账之前 | 每一步都要单独批准 | 显示优惠以及 Continue 和 Cancel Android 上的 Google One 和 Google Pay 可能被关闭。 |
+| 最终确认 | 由你在 Google Play 中确认 | Continue 请求在 Android 上打开结账；确认前请检查实际条款。 工具不会自动确认订阅。 |
 | 账号 | 第二、第三步需要有匹配的购买记录 | 资格由 Google 决定 |
 | 续费 | 以 Google Play 为准 | 在 Google One / Google Play 查看条款 |
 | 结果 | 请在 Google Play 中核实 | 在 Google One 或 Google Play 订阅中核实；不保证符合资格 |

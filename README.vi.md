@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: 15d95308aaddc207f7f12a84fc73ef6009b3b092 -->
+<!-- Source README.md git-blob: 15ed8e59893000c585f268843a34e1b9d7d0dfd6 -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -161,8 +161,8 @@ Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review**. Conti
 | Tab trong giao diện | **Ultra** — ba bước (Step 2–4 trong CLI và lịch sử) | **Pro** — một bước, **Run this step** |
 | Chức năng | Bắt đầu từ **30 GB + Gmail Add-on**, đổi Gmail Add-on thành **Ultra**, rồi gỡ **30 GB** | Quét thông tin ưu đãi Pro và hiển thị lựa chọn |
 | Số tiền cần có | Phí đăng ký thật. Gói ban đầu theo tài liệu là US$3.08, như nêu ở đầu README này | Google quyết định giá và yêu cầu xác minh thẻ; kiểm tra trang thanh toán chính thức |
-| Trước khi thanh toán | Mỗi bước cần được duyệt riêng | Hiển thị ưu đãi với Continue và Cancel |
-| Xác nhận cuối | Bạn xác nhận trong Google Play | Continue yêu cầu mở checkout trên Android; kiểm tra điều khoản thực tế trước khi xác nhận. |
+| Trước khi thanh toán | Mỗi bước cần được duyệt riêng | Hiển thị ưu đãi với Continue và Cancel Google One và Google Pay trên Android có thể bị đóng. |
+| Xác nhận cuối | Bạn xác nhận trong Google Play | Continue yêu cầu mở checkout trên Android; kiểm tra điều khoản thực tế trước khi xác nhận. Công cụ không tự xác nhận đăng ký. |
 | Tài khoản | Cần có giao dịch khớp cho bước thứ hai và thứ ba | Google quyết định điều kiện ưu đãi |
 | Gia hạn | Theo Google Play | Kiểm tra điều khoản trên Google One / Google Play |
 | Kết quả | Kiểm tra trong Google Play | Kiểm tra trong Google One hoặc mục đăng ký Google Play; không đảm bảo đủ điều kiện |

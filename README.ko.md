@@ -147,6 +147,9 @@ Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한
 
 대시보드에는 플랜 탭이 두 개 있습니다. **Ultra**는 보호된 세 단계로 기존 구독을 변경합니다. **Pro**는 단 한 단계로, 첫 요금 단계가 0원인 Google AI Pro 혜택을 모두 담은 Google Play 결제 화면을 하나 엽니다. 제공 여부, 가격, 구독 활성화는 반드시 Google Play에서 별도로 확인하세요.
 
+> [!WARNING]
+> **Antigravity 호환성 경고:** 15개월 Pro 체험판(`g1.2tb.ai.15months_eft`)에서 고급 Antigravity 모델 접근이 제한될 수 있다는 커뮤니티 보고가 있습니다. Google은 이 SKU의 특정 제한을 확인하지 않았습니다. 다른 체험판도 호환성이 보장되지 않으므로 Google 공식 서비스에서 혜택을 확인하세요.
+
 | | **Ultra** | **Pro** |
 |---|---|---|
 | 대시보드 탭 | **Ultra**: 세 단계(CLI와 기록에서는 Step 2–4) | **Pro**: 한 단계, **Stack free trials → checkout** |

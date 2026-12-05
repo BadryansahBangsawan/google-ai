@@ -391,14 +391,20 @@ def ensure_vending(*, retry_startup: bool = False, restart: bool = False) -> boo
         if not restart:
             ok("Google Play Store process is running")
             return True
-        note("Restarting Google Play Store before checking offers.")
-        sh("shell", f"am force-stop {VENDING}", timeout=15, check=True)
+        note("Refreshing Google Play Store before checking offers.")
+        if sys.platform == "darwin":
+            # MuMu Pro on macOS strands the Play Store splash when the app is
+            # force-stopped just before launch; dismiss the current UI instead.
+            sh("shell", "input keyevent 4", timeout=10)
+        else:
+            sh("shell", f"am force-stop {VENDING}", timeout=15, check=True)
     else:
         warn("Google Play Store is not running; attempting to start it...")
     for attempt in range(2 if retry_startup else 1):
         if attempt:
             warn("Google Play Store did not start during the offer check; restarting it once.")
-            sh("shell", f"am force-stop {VENDING}", timeout=15)
+            if sys.platform != "darwin":
+                sh("shell", f"am force-stop {VENDING}", timeout=15)
         try:
             sh("shell", f"monkey -p {VENDING} -c android.intent.category.LAUNCHER 1", timeout=30)
         except subprocess.TimeoutExpired:
@@ -751,8 +757,14 @@ def is_account_settings(description: str) -> bool:
 def current_play_account(*, restart: bool = False) -> str:
     """Read the visible account from Play Store; unknown is not an account mismatch."""
     if restart:
-        note("Restarting Google Play Store before verifying the account.")
-        sh("shell", f"am force-stop {VENDING}", timeout=15, check=True)
+        note("Refreshing Google Play Store before verifying the account.")
+        if sys.platform == "darwin":
+            # MuMu Pro on macOS strands the Play Store splash when the app is
+            # force-stopped just before launch. Dismiss any open account sheet;
+            # the start below brings Play Store forward without killing it.
+            sh("shell", "input keyevent 4", timeout=10)
+        else:
+            sh("shell", f"am force-stop {VENDING}", timeout=15, check=True)
         xml = ""
     else:
         xml = ui_xml()

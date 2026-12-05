@@ -82,6 +82,7 @@ class DeviceDiagnosticsTests(unittest.TestCase):
     def test_play_store_startup_retry_is_limited_to_offer_checks(self):
         for retry, expected_launches in ((False, 1), (True, 2)):
             with self.subTest(retry=retry), \
+                 patch.object(mod.sys, "platform", "win32"), \
                  patch.object(mod, "sh", return_value="") as adb, \
                  patch.object(mod.time, "sleep"):
                 mod.ensure_vending(retry_startup=retry)
@@ -97,6 +98,7 @@ class DeviceDiagnosticsTests(unittest.TestCase):
 
     def test_catalog_restarts_play_store_even_when_running(self):
         with (
+            patch.object(mod.sys, "platform", "win32"),
             patch.object(mod, "sh", side_effect=["1234", "", "", "5678"]) as adb,
             patch.object(mod.time, "sleep"),
         ):
@@ -120,6 +122,7 @@ class DeviceDiagnosticsTests(unittest.TestCase):
     def test_checkout_account_read_restarts_play_store_before_ui_capture(self):
         launcher = f"{mod.VENDING}/.LauncherAlias"
         with (
+            patch.object(mod.sys, "platform", "win32"),
             patch.object(mod, "sh", side_effect=["", launcher, ""]) as adb,
             patch.object(mod.time, "sleep"),
             patch.object(mod, "nodes", return_value=[{"desc": "Google Account: selected@example.test"}]),

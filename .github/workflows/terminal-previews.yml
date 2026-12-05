@@ -126,6 +126,7 @@ jobs:
               "28-pro-review-all.png": "Pro review — all offers (default)",
               "29-pro-review-exclude15.png": "Pro review — exclude 15-month offer",
               "30-pro-review-custom.png": "Pro review — custom selection",
+              "31-pro-review-compact.png": "Pro review — compact terminal (90×20)",
           }
           expected = sorted(previews)
           paths = sorted(p.name for p in Path('images').iterdir())

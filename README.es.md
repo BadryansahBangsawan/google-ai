@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
+<!-- Source README.md git-blob: 15ed8e59893000c585f268843a34e1b9d7d0dfd6 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
@@ -147,22 +147,29 @@ En Windows, al ejecutar **Check Device & Offers**, la herramienta busca ADB y, s
 
 ### Elegir plan: Ultra o Pro
 
-El panel tiene dos pestañas de plan. **Ultra** cambia una suscripción existente en tres pasos protegidos. **Pro** tiene un único paso que abre un pago de Google Play con las ofertas de Google AI Pro cuya primera fase de precio es de cero. Comprueba por separado en Google Play la disponibilidad, el precio y la activación de la suscripción.
+El panel tiene dos pestañas. **Ultra** cambia una suscripción existente en tres pasos protegidos. La pestaña Pro muestra las ofertas observadas y los controles de selección. Continue solicita abrir el pago en Android, sin garantía de éxito.
+
+> [!WARNING]
+> **Advertencia de compatibilidad con Antigravity:** La comunidad ha informado de que la prueba Pro de 15 meses (`g1.2tb.ai.15months_eft`) puede restringir el acceso a modelos avanzados de Antigravity. Google no ha confirmado una restricción específica para este SKU. Tampoco se garantiza la compatibilidad de otras pruebas; comprueba las ventajas en los servicios oficiales de Google.
+
+En **Pro**, selecciona **Run this step** para consultar ofertas y elige **All Offers** (predeterminado), **Exclude 15-Month Offer** o **Custom Selection**. Los filtros cambian la selección de revisión. La selección se ha comprobado mediante pruebas sin conexión, no mediante pagos en dispositivos Android reales. Las ofertas mostradas no garantizan elegibilidad. Usa **Continue** para consultar y contratar una oferta elegible en el servicio oficial.
+
+El estado cambia de **Ready** a **Scanning**, luego a **Review**. Continue solicita abrir el pago en Android, sin garantía de éxito. Un fallo de escaneo o de apertura del pago muestra **Failed**; una consulta correcta sin ofertas muestra **Completed**. Pulsa Cancel o Esc para cancelar y volver a **Ready** sin iniciar el pago. Continue se desactiva si no hay ofertas seleccionadas. Completed indica una consulta correcta sin ofertas o que se informó de la apertura del pago. Ninguno confirma la activación de la suscripción. Si el resultado es desconocido, comprueba Google Play antes de reintentar.
 
 | | **Ultra** | **Pro** |
 |---|---|---|
-| Pestaña del panel | **Ultra**: tres pasos (pasos 2–4 en la CLI y el historial) | **Pro**: un paso, **Stack free trials → checkout** |
-| Qué hace | Parte de **30 GB + Gmail Add-on**, sustituye Gmail Add-on por **Ultra** y después quita **30 GB** | Busca ofertas Pro con una primera fase de precio cero y abre **un** pago con todas seleccionadas |
-| Dinero necesario | Un cargo de suscripción real. El paquete inicial documentado es de US$3.08, como se indica al principio de este README | Al menos unos **US$1** disponibles en la tarjeta para que Google la verifique (según el responsable del proyecto; Google decide el importe y qué ocurre con él) |
-| Antes del pago | Aprobación independiente para cada paso | Cierra Google One y Google Pay si están abiertos, lee la cuenta de Play activa, analiza y pide una aprobación aparte con la lista de ofertas |
-| Confirmación final | Confirmas en Google Play | Tú mismo pulsas **Subscribe** en Google Play; la herramienta nunca lo pulsa |
-| Cuenta | Requiere una compra coincidente para el segundo y el tercer paso | Sin suscripción activa de Google One (según las notas del autor del flujo; la herramienta no lo comprueba) |
-| Renovación | Según Google Play | Cada oferta se renueva por separado; cancela las que no quieras en Google Play antes de que terminen |
-| Resultado | Comprueba en Google Play | Comprueba en Google Play; los periodos de prueba no se suman y la elegibilidad no está garantizada |
+| Pestaña del panel | **Ultra**: tres pasos (pasos 2–4 en la CLI y el historial) | **Pro**: un paso, **Run this step** |
+| Qué hace | Parte de **30 GB + Gmail Add-on**, sustituye Gmail Add-on por **Ultra** y después quita **30 GB** | Consulta información de ofertas Pro y muestra controles de selección |
+| Dinero necesario | Un cargo de suscripción real. El paquete inicial documentado es de US$3.08, como se indica al principio de este README | Google determina el precio y la verificación de la tarjeta; consulta el pago oficial |
+| Antes del pago | Aprobación independiente para cada paso | Muestra las ofertas observadas con Continue y Cancel Google One y Google Pay pueden cerrarse en Android. |
+| Confirmación final | Confirmas en Google Play | Continue solicita abrir el pago en Android; comprueba las condiciones reales antes de confirmar. La herramienta no confirma automáticamente una suscripción. |
+| Cuenta | Requiere una compra coincidente para el segundo y el tercer paso | Google determina la elegibilidad |
+| Renovación | Según Google Play | Consulta las condiciones en Google One / Google Play |
+| Resultado | Comprueba en Google Play | Verifica en Google One o las suscripciones de Google Play; la elegibilidad no está garantizada |
 
 Ninguna pestaña garantiza elegibilidad, una suscripción gratuita ni un reembolso. El flujo Pro no se ha verificado en dispositivos reales con Windows, macOS o Linux ni en Google Play real.
 
-Consulta el dispositivo y las ofertas en **Settings**, y en **Pro**, reunir las pruebas gratuitas en un solo pago. La fila de progreso de **Ultra** destaca el paso en curso y muestra **Verified** cuando confirmas el resultado en Google Play. El reloj local está arriba y el enlace **Support**, abajo a la derecha. En **Help** puedes consultar los créditos o recargar la herramienta.
+Consulta el dispositivo y las ofertas en **Settings**, y consulta las ofertas en **Pro**. La fila de progreso de **Ultra** destaca el paso en curso y muestra **Verified** cuando confirmas el resultado en Google Play. El reloj local está arriba y el enlace **Support**, abajo a la derecha. En **Help** puedes consultar los créditos o recargar la herramienta.
 
 En Windows, abre **Ultra**, elige el paso 1, 2 o 3 (pasos 2–4 en la línea de comandos y el historial) y selecciona **Run this step**. **Check Device & Offers** es opcional. La ventana de confirmación muestra el perfil activo de Play. Usa **Choose account** para indicar otro perfil. La herramienta comprueba el dispositivo, la cuenta activa de Play y la oferta antes de abrir la pantalla de pago.
 

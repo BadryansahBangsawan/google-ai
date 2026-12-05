@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
+<!-- Source README.md git-blob: 15ed8e59893000c585f268843a34e1b9d7d0dfd6 -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -147,22 +147,29 @@ Trên Windows, khi chạy **Check Device & Offers**, công cụ tìm ADB và th�
 
 ### Chọn gói — Ultra hay Pro
 
-Giao diện có hai tab gói. **Ultra** thay đổi gói đăng ký hiện có qua ba bước có kiểm soát. **Pro** chỉ có một bước, mở một màn hình thanh toán Google Play gồm các ưu đãi Google AI Pro có giai đoạn đầu giá 0. Bạn vẫn phải tự kiểm tra tình trạng khả dụng, giá và việc kích hoạt trong Google Play.
+Giao diện có hai tab gói. **Ultra** thay đổi gói đăng ký hiện có qua ba bước có kiểm soát. Tab Pro hiển thị thông tin ưu đãi và lựa chọn; Continue yêu cầu mở checkout trên Android, không bảo đảm thành công.
+
+> [!WARNING]
+> **Cảnh báo tương thích Antigravity:** Cộng đồng báo cáo trial Pro 15 tháng (`g1.2tb.ai.15months_eft`) có thể bị giới hạn quyền truy cập mô hình nâng cao của Antigravity. Google chưa xác nhận giới hạn riêng cho SKU này. Các trial khác cũng không được bảo đảm tương thích; hãy kiểm tra quyền lợi qua dịch vụ chính thức của Google.
+
+Trong **Pro**, chọn **Run this step** để quét ưu đãi, sau đó chọn **All Offers** (mặc định), **Exclude 15-Month Offer** hoặc **Custom Selection**. Bộ lọc thay đổi lựa chọn xem xét. Hành vi lựa chọn đã được kiểm tra bằng test offline, chưa kiểm thử checkout trên Android thực tế. Ưu đãi hiển thị không chứng minh đủ điều kiện. Chọn **Continue** để kiểm tra và đăng ký ưu đãi đủ điều kiện qua Google.
+
+Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review**. Continue yêu cầu mở thanh toán trên Android; không bảo đảm mở thành công. Quét hoặc mở thanh toán thất bại hiển thị **Failed**; quét thành công nhưng không có ưu đãi hiển thị **Completed**. Nhấn Cancel hoặc Esc để hủy và trở về **Ready** mà không bắt đầu thanh toán. Continue bị vô hiệu hóa khi không chọn ưu đãi nào. Completed nghĩa là quét thành công nhưng không có ưu đãi hoặc hệ thống báo đã mở checkout. Cả hai không xác nhận đăng ký đã kích hoạt. Nếu chưa rõ kết quả, kiểm tra Google Play trước khi thử lại.
 
 | | **Ultra** | **Pro** |
 |---|---|---|
-| Tab trong giao diện | **Ultra** — ba bước (Step 2–4 trong CLI và lịch sử) | **Pro** — một bước, **Stack free trials → checkout** |
-| Chức năng | Bắt đầu từ **30 GB + Gmail Add-on**, đổi Gmail Add-on thành **Ultra**, rồi gỡ **30 GB** | Quét các ưu đãi Pro có giai đoạn đầu giá 0 và mở **một** màn hình thanh toán chọn sẵn tất cả |
-| Số tiền cần có | Phí đăng ký thật. Gói ban đầu theo tài liệu là US$3.08, như nêu ở đầu README này | Thẻ cần có ít nhất khoảng **US$1** để Google xác thực (theo người duy trì dự án; Google quyết định số tiền và cách xử lý khoản này) |
-| Trước khi thanh toán | Mỗi bước cần được duyệt riêng | Đóng Google One và Google Pay nếu đang mở, đọc tài khoản Play đang dùng, quét rồi hỏi duyệt riêng kèm danh sách ưu đãi |
-| Xác nhận cuối | Bạn xác nhận trong Google Play | Bạn tự bấm **Subscribe** trong Google Play; công cụ không bao giờ bấm thay |
-| Tài khoản | Cần có giao dịch khớp cho bước thứ hai và thứ ba | Không có gói Google One nào đang hoạt động (theo ghi chú của tác giả quy trình; công cụ không kiểm tra) |
-| Gia hạn | Theo Google Play | Mỗi ưu đãi gia hạn riêng; hãy hủy ưu đãi không cần trong Google Play trước khi hết hạn |
-| Kết quả | Kiểm tra trong Google Play | Kiểm tra trong Google Play; thời gian dùng thử không cộng dồn và không đảm bảo đủ điều kiện |
+| Tab trong giao diện | **Ultra** — ba bước (Step 2–4 trong CLI và lịch sử) | **Pro** — một bước, **Run this step** |
+| Chức năng | Bắt đầu từ **30 GB + Gmail Add-on**, đổi Gmail Add-on thành **Ultra**, rồi gỡ **30 GB** | Quét thông tin ưu đãi Pro và hiển thị lựa chọn |
+| Số tiền cần có | Phí đăng ký thật. Gói ban đầu theo tài liệu là US$3.08, như nêu ở đầu README này | Google quyết định giá và yêu cầu xác minh thẻ; kiểm tra trang thanh toán chính thức |
+| Trước khi thanh toán | Mỗi bước cần được duyệt riêng | Hiển thị ưu đãi với Continue và Cancel Google One và Google Pay trên Android có thể bị đóng. |
+| Xác nhận cuối | Bạn xác nhận trong Google Play | Continue yêu cầu mở checkout trên Android; kiểm tra điều khoản thực tế trước khi xác nhận. Công cụ không tự xác nhận đăng ký. |
+| Tài khoản | Cần có giao dịch khớp cho bước thứ hai và thứ ba | Google quyết định điều kiện ưu đãi |
+| Gia hạn | Theo Google Play | Kiểm tra điều khoản trên Google One / Google Play |
+| Kết quả | Kiểm tra trong Google Play | Kiểm tra trong Google One hoặc mục đăng ký Google Play; không đảm bảo đủ điều kiện |
 
 Không tab nào đảm bảo đủ điều kiện, đăng ký miễn phí hay hoàn tiền. Quy trình Pro chưa được kiểm chứng trên thiết bị Windows, macOS, Linux thật hay Google Play thật.
 
-Mở **Settings** để kiểm tra thiết bị và ưu đãi, hoặc **Pro** để gộp các ưu đãi dùng thử vào một lần thanh toán. Trong **Ultra**, hàng trạng thái làm nổi bật bước đang chạy và chỉ hiện **Verified** sau khi bạn xác nhận trên Google Play. Đồng hồ địa phương nằm ở đầu màn hình, liên kết **Support** nằm ở góc dưới bên phải. Mở **Help** để xem thông tin tác giả hoặc tải lại công cụ.
+Mở **Settings** để kiểm tra thiết bị và ưu đãi, hoặc **Pro** để xem thông tin ưu đãi. Trong **Ultra**, hàng trạng thái làm nổi bật bước đang chạy và chỉ hiện **Verified** sau khi bạn xác nhận trên Google Play. Đồng hồ địa phương nằm ở đầu màn hình, liên kết **Support** nằm ở góc dưới bên phải. Mở **Help** để xem thông tin tác giả hoặc tải lại công cụ.
 
 Trên Windows, mở tab **Ultra**, chọn bước 1, 2 hoặc 3 (tương ứng Step 2–4 trong dòng lệnh và lịch sử) rồi bấm **Run this step**. **Check Device & Offers** là tùy chọn. Hộp xác nhận hiển thị hồ sơ Play đang hoạt động. Dùng **Choose account** nếu muốn chọn hồ sơ khác. Công cụ kiểm tra thiết bị, tài khoản Play đang hoạt động và ưu đãi trước khi mở thanh toán.
 

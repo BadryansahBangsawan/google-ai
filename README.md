@@ -142,18 +142,25 @@ The `main` branch is the stable entrypoint for Linux. The launcher opens the das
 
 ## Choose a plan — Ultra or Pro
 
-The dashboard has two plan tabs. **Ultra** changes an existing subscription in three guarded steps. **Pro** has a single step that opens one Google Play checkout containing the Google AI Pro offers whose first pricing phase is zero-priced. Offer discovery is optional; availability, pricing and subscription activation must be verified independently in Google Play.
+The dashboard has two plan tabs. **Ultra** changes an existing subscription in three guarded steps. The Pro tab displays observed offers and selection controls; Continue requests an Android checkout, without guaranteeing success.
+
+> [!WARNING]
+> **Antigravity compatibility warning:** Community reports associate the 15-month Pro trial (`g1.2tb.ai.15months_eft`) with restricted access to advanced Antigravity models. Google has not confirmed a SKU-specific restriction. Other trials are not guaranteed to work with Antigravity; verify benefits through official Google services.
+
+In **Pro**, select **Run this step** to scan offers, then use **All Offers** (default), **Exclude 15-Month Offer**, or **Custom Selection**. Filters change the review selection. Selection behavior is covered by offline tests, not live Android checkout tests. Displayed offers do not establish eligibility. Use **Continue** to review and subscribe to an eligible offer through Google.
+
+The status changes from **Ready** to **Scanning**, then **Review**. Continue requests a checkout on Android; a successful launch is not guaranteed. A failed scan or checkout launch shows **Failed**; an empty successful scan shows **Completed** with no offers. Press Cancel or Esc to cancel the review and return to **Ready** without starting checkout. If no rows are selected, Continue is disabled. Completed means a successful scan found no offers or a checkout opening was reported. Neither confirms subscription activation. If the result is unknown, check Google Play before retrying.
 
 | | **Ultra** | **Pro** |
 |---|---|---|
-| Dashboard tab | **Ultra** — three steps (CLI and history Steps 2–4) | **Pro** — one step, **Stack free trials → checkout** |
-| What it does | Starts from **30 GB + Gmail Add-on**, replaces Gmail Add-on with **Ultra**, then removes **30 GB** | Scans Pro offers with a zero-priced first phase and opens **one** checkout with all of them selected |
-| Money needed | A real subscription charge. The documented initial bundle is US$3.08, as described at the top of this README | At least about **US$1** available on the card so Google can verify it (reported by the maintainer; Google decides the amount and what happens to it) |
-| Before checkout | Separate approval for every step | Closes Google One and Google Pay if open, reads the active Play account, scans, then asks for a separate approval that lists the offers |
-| Final confirmation | You confirm in Google Play | You tap **Subscribe** yourself in Google Play; the toolkit never taps it |
-| Account | Needs a matching purchase for the second and third steps | No active Google One subscription (from the flow author's notes; not checked by the toolkit) |
-| Renewal | Per Google Play | Each offer renews separately; cancel unwanted ones in Google Play before they end |
-| Result | Verify in Google Play | Verify in Google Play; trial periods are not additive and eligibility is not guaranteed |
+| Dashboard tab | **Ultra** — three steps (CLI and history Steps 2–4) | **Pro** — one step, **Run this step** |
+| What it does | Starts from **30 GB + Gmail Add-on**, replaces Gmail Add-on with **Ultra**, then removes **30 GB** | Scans Pro offer metadata and shows selection controls |
+| Money needed | A real subscription charge. The documented initial bundle is US$3.08, as described at the top of this README | Google determines the price and any card verification requirement; review the official checkout |
+| Before checkout | Separate approval for every step | Displays observed offers with Continue and Cancel Google One and Google Pay may be closed on Android. |
+| Final confirmation | You confirm in Google Play | Continue requests an Android checkout; review actual terms before confirming anything. The toolkit does not automatically confirm a subscription. |
+| Account | Needs a matching purchase for the second and third steps | Eligibility is determined by Google |
+| Renewal | Per Google Play | Review the terms in Google One / Google Play |
+| Result | Verify in Google Play | Verify in Google One or Google Play subscriptions; eligibility is not guaranteed |
 
 Neither tab guarantees eligibility, a free subscription or a refund. The Pro flow has not been verified on real Windows, macOS or Linux devices or on live Google Play.
 
@@ -164,7 +171,7 @@ Neither tab guarantees eligibility, a free subscription or a refund. The Pro flo
 1. In **Settings**, select **Check Device & Offers**. It invokes **Step 1 — Available offers**, intended to *list* offers rather than initiate checkout.
 2. Watch **Live Status** for the stage, elapsed time, current activity and result. **Technical details** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
 3. Check the account and offer information on the Android screen. A listed offer is **not** a guarantee of eligibility or a successful subscription.
-4. Open **Ultra** for its three steps or **Pro** to stack free trials into one checkout. Both tabs use **Run this step**.
+4. Open **Ultra** for its three steps or **Pro** to review offers. Both tabs use **Run this step**.
 
 In the dashboard, **Check Device & Offers** runs one read-only query for `g1.30gb`, `g1.workspace_addon` and `g1.ai.pro`. The results show single-phase paid monthly plans returned by Google Play. Scroll the offer list to review them. Use **Stop check** or Exit to request cancellation. A listed plan does not verify eligibility or authorize payment. See [SKU inspection](docs/SKU-EXPLORER.md).
 

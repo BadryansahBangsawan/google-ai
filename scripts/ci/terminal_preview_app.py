@@ -6,15 +6,16 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tui import GoogleAITUI  # noqa: E402
+from tui import GoogleAITUI, ProOfferReview  # noqa: E402
 from tui_core import Outcome  # noqa: E402
 from device_diagnostics import ConnectionStatus  # noqa: E402
-from textual.widgets import Button, Select, Static  # noqa: E402
+from textual.widgets import Button, Select, SelectionList, Static  # noqa: E402
 
 SCENARIOS = {"startup", "disconnected", "offer_found", "step_picker", "approval", "review",
              "linux_startup", "linux_step_picker", "sku_offers", "sku_missing",
              "sku_extra_steps",
-             "environment_ready", "adb_missing", "account_picker", "offer_error", "offer_running", "approval_3", "approval_4", "review_3", "review_4", "retry_3", "account_unverified", "approval_2", "direct_step_picker"}
+             "environment_ready", "adb_missing", "account_picker", "offer_error", "offer_running", "approval_3", "approval_4", "review_3", "review_4", "retry_3", "account_unverified", "approval_2", "direct_step_picker",
+             "pro_startup", "pro_review_all", "pro_review_exclude15", "pro_review_custom"}
 scenario = os.environ.get("PREVIEW_SCENARIO", "")
 if scenario not in SCENARIOS:
     raise SystemExit("Invalid preview scenario")
@@ -38,6 +39,9 @@ class PreviewApp(GoogleAITUI):
 
     def _start(self, step, sequence, **kwargs):
         raise RuntimeError("Real operations are disabled in terminal previews")
+
+    def run_pro_stack(self, *args, **kwargs):
+        raise RuntimeError("Real Pro operations are disabled in terminal previews")
 
     def _save_history(self, account, step, status):
         pass  # Do not persist fixture accounts or history.
@@ -63,7 +67,28 @@ class PreviewApp(GoogleAITUI):
         self.set_timer(0.5, self.prepare_scenario)
 
     def prepare_scenario(self):
-        if scenario in {"startup", "linux_startup"}:
+        if scenario in {"startup", "linux_startup", "pro_startup"}:
+            return
+        if scenario.startswith("pro_review_"):
+            # Use the actual read-only modal with synthetic observations only.
+            self._show_group("pro")
+            self._set_pro_state("Review")
+            trials = [
+                {"product": "g1.2tb.ai.12months_eft", "label": "12 months"},
+                {"product": "g1.2tb.ai.15months_eft", "label": "15 months"},
+                {"product": "g1.2tb.ai.18months_eft", "label": "18 months"},
+            ]
+            screen = ProOfferReview(trials)
+
+            def configure():
+                mode = scenario.removeprefix("pro_review_")
+                screen.query_one("#pro_review_mode", Select).value = mode
+                if mode == "custom":
+                    screen.query_one("#pro_review_custom", SelectionList).deselect(1)
+                    screen.query_one("#pro_review_custom", SelectionList).deselect(2)
+
+            self.push_screen(screen)
+            screen.call_after_refresh(configure)
             return
         if scenario == "environment_ready":
             self._connection_polled(ConnectionStatus("connected", ("emulator-5554",)))
@@ -168,4 +193,4 @@ class PreviewApp(GoogleAITUI):
 
 if __name__ == "__main__":
     with TemporaryDirectory(prefix="eplus-terminal-preview-") as directory:
-        PreviewApp(repo=Path(directory)).run()
+        PreviewApp(repo=Path(directory), initial_tab="pro" if scenario == "pro_startup" else "settings").run()

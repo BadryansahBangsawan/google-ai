@@ -136,6 +136,13 @@ def main():
                             # Unsupported synthetic offers must not appear as purchasable steps.
                             matches = matches and "6. Ultra" not in visible
                             matches = matches and "5. Optional" not in visible
+                        if scenario == "pro_startup":
+                            matches = matches and "Review offers" not in visible
+                        if scenario == "pro_review_exclude15":
+                            matches = matches and "g1.2tb.ai.15months_eft" not in visible
+                        if scenario == "pro_review_custom":
+                            matches = matches and "|  g1.2tb.ai.15months_eft" not in visible
+                            matches = matches and "|  g1.2tb.ai.18months_eft" not in visible
                         if not matches:
                             found_at = None
                         elif found_at is None:

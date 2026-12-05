@@ -3,6 +3,29 @@ name: Linux full-stage offline validation
 on:
   pull_request:
     branches: [dev, main, feature]
+    paths:
+      - '*.py'
+      - '*.ps1'
+      - '*.sh'
+      - '*.command'
+      - 'requirements*.txt'
+      - 'assets/**'
+      - 'modules/**'
+      - 'scripts/**'
+      - '!scripts/ci/**'
+      - 'legacy/**/*.bat'
+      - 'tools/**/*.bat'
+      - 'tests/**/*.py'
+      - '!tests/test_docs_navigation.py'
+      - '!tests/test_readme_locales.py'
+      - '!tests/test_readme_source_parity.py'
+      - '!tests/test_maintainer_docs.py'
+      - '!tests/test_english_only.py'
+      - '!tests/test_release_workflow.py'
+      - '!tests/test_gitignore.py'
+      - '!tests/test_ci_scope.py'
+      - '!tests/test_one_sku_research.py'
+      - '.github/workflows/linux-offline.yml'
   workflow_dispatch:
 
 permissions:
@@ -17,8 +40,8 @@ jobs:
       matrix:
         python: ["3.11", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
       - name: Install the pinned Linux dependencies

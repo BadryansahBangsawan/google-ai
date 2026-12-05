@@ -4,18 +4,28 @@ on:
   pull_request:
     branches: [dev, main, feature]
     paths:
-      - "run-macos.sh"
-      - "ePlus-AI-Toolkit.command"
-      - "macos_runner.py"
-      - "tui.py"
-      - "tui_core.py"
-      - "device_diagnostics.py"
-      - "ultra0.py"
-      - "tests/test_device_diagnostics.py"
-      - "tests/test_macos_playstore_restart.py"
-      - "tests/test_macos.py"
-      - "docs/MACOS-PREVIEW.md"
-      - ".github/workflows/macos-readonly.yml"
+      - 'run-macos.sh'
+      - 'ePlus-AI-Toolkit.command'
+      - 'macos_runner.py'
+      - 'device_diagnostics.py'
+      - 'device_selector.py'
+      - 'tui.py'
+      - 'tui_core.py'
+      - 'stage_history.py'
+      - 'offer_discovery.py'
+      - 'pro_trial_stack.py'
+      - 'pro_trials.py'
+      - 'sku_check_core.py'
+      - 'sku_check_runner.py'
+      - 'requirements*.txt'
+      - 'ultra0.py'
+      - 'multiline_ultra.py'
+      - 'scripts/runtime-lookup.py'
+      - 'assets/frida/**'
+      - 'assets/modules/**'
+      - 'tests/test_macos*.py'
+      - 'tests/test_device_diagnostics.py'
+      - '.github/workflows/macos-readonly.yml'
   workflow_dispatch:
 
 permissions:
@@ -30,8 +40,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
       - name: Install pinned Textual and Frida on macOS host
@@ -44,11 +54,10 @@ jobs:
           sh -n ePlus-AI-Toolkit.command
           sh run-macos.sh --help
           python -m py_compile macos_runner.py tui.py tui_core.py ultra0.py device_selector.py
-      - name: Mock-only tests for all six stage routes and payment guards
+      - name: Mock-only macOS stage, restart and safety regressions
         run: |
-          python -m unittest discover -s tests -p 'test_macos.py' -v
+          python -m unittest discover -s tests -p 'test_macos*.py' -v
           python -m unittest discover -s tests -p 'test_device_diagnostics.py' -v
-          python -m unittest discover -s tests -p 'test_macos_playstore_restart.py' -v
       - name: Package runnable macOS source bundle and SHA-256
         shell: bash
         run: |
@@ -66,7 +75,7 @@ jobs:
           test -s "$zip"
           (cd "$RUNNER_TEMP" && shasum -a 256 "$name.zip" > "$name.zip.sha256")
       - name: Upload tested macOS bundle (not a signed app)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: macos-source-${{ matrix.os }}-${{ github.sha }}
           path: |

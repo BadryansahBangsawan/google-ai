@@ -1151,12 +1151,16 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
         for sequence in (False, True):
             with self.subTest(sequence=sequence), tempfile.TemporaryDirectory() as directory:
                 app = GoogleAITUI(repo=Path(directory), start_sequence=sequence)
-                with patch.object(app, "_confirm_stage") as confirm:
+                with patch.object(app, "_confirm_stage") as confirm, patch.object(app, "_poll_connection"):
                     async with app.run_test(size=(110, 35)) as pilot:
+                        await pilot.pause()
                         if not sequence:
-                            await pilot.click("#tab_ultra")
+                            self.assertTrue(await pilot.click("#tab_ultra"))
+                            await pilot.pause()
+                        self.assertTrue(app.query_one("#welcome_panel").display)
                         app.query_one("#step", Select).value = 3
-                        await pilot.click("#run")
+                        await self._click_ultra_run(pilot, open_tab=False)
+                        await pilot.pause()
                         confirm.assert_called_once_with(3, sequence)
 
     async def test_new_run_clears_stale_debug_and_device_account_cards(self):
@@ -1184,31 +1188,43 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_step_one_keeps_masked_account_hint_and_drops_it_on_device_change(self):
         from device_diagnostics import ConnectionStatus
-        from textual.widgets import Static
+        from textual.widgets import Button, Static
         from tui import GoogleAITUI
         from tui_core import mask_email
 
         for device_changed in (False, True):
             with self.subTest(device_changed=device_changed), tempfile.TemporaryDirectory() as directory:
                 app = GoogleAITUI(repo=Path(directory))
-                async with app.run_test(size=(110, 35)) as pilot:
-                    serial = "emulator-5554"
-                    account = "fixture@example.com"
-                    app._connection_state = ConnectionStatus("connected", (serial,))
-                    app._display_account_candidates([account], serial)
-                    with patch.object(app, "run_stage") as run:
-                        self.assertTrue(await pilot.click("#quickstart"))
-                    run.assert_called_once_with(1)
-                    card = app.query_one("#account", Static)
-                    self.assertIn(mask_email(account), str(card.render()))
-                    self.assertIn("Checking", str(card.render()))
-                    self.assertNotIn(account, str(card.render()))
-                    self.assertIsNone(app._verified_account)
-                    app._received("Device " + ("emulator-5556" if device_changed else serial))
-                    app._finished(1, Outcome("listed", "Offers listed", "Review offers."), {"offers": []})
-                    self.assertEqual(mask_email(account) in str(card.render()), not device_changed)
-                    self.assertIn("Play unverified", str(card.render()))
-                    self.assertFalse(app._offer_check_ready)
+                # Keep the synthetic connection and mocked worker active for
+                # the entire session, including queued events during teardown.
+                with patch.object(app, "_poll_connection"), patch.object(app, "run_stage") as run:
+                    async with app.run_test(size=(110, 35)) as pilot:
+                        await pilot.pause()
+                        serial = "emulator-5554"
+                        account = "fixture@example.com"
+                        app._connection_state = ConnectionStatus("connected", (serial,))
+                        app._display_account_candidates([account], serial)
+                        button = app.query_one("#quickstart", Button)
+                        self.assertTrue(button.visible)
+                        self.assertFalse(button.disabled)
+                        button.press()
+                        # Button.Pressed is asynchronous on slower Windows runners.
+                        for _ in range(100):
+                            await pilot.pause()
+                            if run.called:
+                                break
+                            await asyncio.sleep(0.05)
+                        run.assert_called_once_with(1)
+                        card = app.query_one("#account", Static)
+                        self.assertIn(mask_email(account), str(card.render()))
+                        self.assertIn("Checking", str(card.render()))
+                        self.assertNotIn(account, str(card.render()))
+                        self.assertIsNone(app._verified_account)
+                        app._received("Device " + ("emulator-5556" if device_changed else serial))
+                        app._finished(1, Outcome("listed", "Offers listed", "Review offers."), {"offers": []})
+                        self.assertEqual(mask_email(account) in str(card.render()), not device_changed)
+                        self.assertIn("Play unverified", str(card.render()))
+                        self.assertFalse(app._offer_check_ready)
 
     async def test_debug_reopen_includes_hidden_lines_without_duplicates(self):
         from textual.widgets import RichLog
@@ -1426,11 +1442,12 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(app._cancel_requested)
                     stop.assert_called_once()
 
-    async def _click_ultra_run(self, pilot):
+    async def _click_ultra_run(self, pilot, *, open_tab=True):
         from textual.widgets import Button
 
         app = pilot.app
-        self.assertTrue(await pilot.click("#tab_ultra"))
+        if open_tab:
+            self.assertTrue(await pilot.click("#tab_ultra"))
         run = app.query_one("#run", Button)
         # Wait for the layout refresh before clicking the button once.
         for _ in range(50):

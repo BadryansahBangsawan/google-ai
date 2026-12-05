@@ -24,6 +24,7 @@ on:
       - 'assets/frida/**'
       - 'assets/modules/**'
       - 'tests/test_macos*.py'
+      - 'tests/test_device_diagnostics.py'
       - '.github/workflows/macos-readonly.yml'
   workflow_dispatch:
 
@@ -54,7 +55,9 @@ jobs:
           sh run-macos.sh --help
           python -m py_compile macos_runner.py tui.py tui_core.py ultra0.py device_selector.py
       - name: Mock-only macOS stage, restart and safety regressions
-        run: python -m unittest discover -s tests -p 'test_macos*.py' -v
+        run: |
+          python -m unittest discover -s tests -p 'test_macos*.py' -v
+          python -m unittest discover -s tests -p 'test_device_diagnostics.py' -v
       - name: Package runnable macOS source bundle and SHA-256
         shell: bash
         run: |

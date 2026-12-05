@@ -155,7 +155,9 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_frida_compat.py' -v
       - name: Device/account diagnostic unit tests (no Android or purchases)
         if: ${{ steps.scope.outputs.runtime == 'true' }}
-        run: python -m unittest discover -s tests -p 'test_device_diagnostics.py' -v
+        run: |
+          python -m unittest discover -s tests -p 'test_device_diagnostics.py' -v
+          python -m unittest discover -s tests -p 'test_macos_playstore_restart.py' -v
       - name: Manual confirmation and timeout safety tests (offline)
         if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_manual_verification.py' -v

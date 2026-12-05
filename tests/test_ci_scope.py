@@ -43,5 +43,22 @@ class StaticScopeTests(unittest.TestCase):
             self.assertIsNone(scope.changed_paths())
 
 
+    def test_workflows_use_supported_action_runtimes(self):
+        import re
+        root = SOURCE.parents[2]
+        supported = {
+            "checkout": 7,
+            "setup-python": 7,
+            "setup-node": 7,
+            "upload-artifact": 7,
+            "download-artifact": 8,
+        }
+        for workflow in (root / ".github/workflows").glob("*.yml"):
+            content = workflow.read_text(encoding="utf-8")
+            for name, version in re.findall(r"uses:\s*actions/([\w-]+)@v(\d+)", content):
+                if name in supported:
+                    with self.subTest(workflow=workflow.name, action=name):
+                        self.assertGreaterEqual(int(version), supported[name])
+
 if __name__ == "__main__":
     unittest.main()

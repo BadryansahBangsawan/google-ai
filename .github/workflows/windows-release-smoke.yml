@@ -52,8 +52,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -128,7 +128,7 @@ jobs:
           Write-Host "Source ZIP checksum (SHA-256): $checksum"
 
       - name: Preserve CI-tested source ZIP and checksum for real-device validation
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: eplus-ai-toolkit-source-${{ github.sha }}
           path: |

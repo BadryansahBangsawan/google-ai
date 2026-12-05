@@ -636,11 +636,14 @@ def parse_pro_stack_scan(output: str, limit: int = 30) -> list[dict] | None:
     return None
 
 
+PRO_15_MONTH_PRODUCT = "g1.2tb.ai.15months_eft"
+
+
 def filter_pro_offer_review(trials: list[dict], mode: object = "all",
                             selected: list[int] | None = None) -> list[dict]:
     """Filter display rows only; never modify billing or checkout inputs."""
     if mode == "exclude15":
-        return [item for item in trials if item["product"] != "g1.2tb.ai.15months_eft"]
+        return [item for item in trials if item["product"] != PRO_15_MONTH_PRODUCT]
     if mode == "custom":
         indices = set(selected or [])
         return [item for i, item in enumerate(trials) if i in indices]
@@ -656,7 +659,7 @@ def pro_stack_approval_message(trials: list[dict], account: str = "") -> str:
         "Antigravity warning: community reports associate the 15-month Pro trial with "
         "restricted access to advanced Antigravity models. Google has not confirmed "
         "a SKU-specific restriction.\n\n"
-        if any(item["product"] == "g1.2tb.ai.15months_eft" for item in trials)
+        if any(item["product"] == PRO_15_MONTH_PRODUCT for item in trials)
         else ""
     )
     return (
@@ -666,7 +669,7 @@ def pro_stack_approval_message(trials: list[dict], account: str = "") -> str:
         "The toolkit never taps Subscribe: you must review and confirm on Android yourself."
         f"{who}\n\n"
         f"{compatibility}"
-        "Antigravity compatibility is not guaranteed for any trial. Verify benefits in Google.\n\n"
+        "Antigravity compatibility is not guaranteed for any trial. Verify benefits through official Google services.\n\n"
         "Before confirming in Google Play check: the amount due today, each renewal price and "
         "date, and that the account has no active Google One subscription. Each offer renews "
         "separately; cancel the ones you do not want in Google Play before they end. Periods are "

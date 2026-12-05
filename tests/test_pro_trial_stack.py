@@ -14,7 +14,7 @@ from unittest.mock import MagicMock, patch
 from textual.widgets import Button, Static
 
 import pro_trial_stack as stack
-from tui import Approval, GoogleAITUI, ProOfferReview
+from tui import GoogleAITUI, ProOfferReview
 from tui_core import parse_pro_stack_scan, pro_stack_approval_message, filter_pro_offer_review
 
 SERIAL = "emulator-5554"
@@ -392,14 +392,27 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     mode = app.screen.query_one("#pro_review_mode", Select)
                     choices = app.screen.query_one("#pro_review_custom", SelectionList)
                     self.assertEqual("all", mode.value)
+                    self.assertIn("Review", str(app.query_one("#stage_pro", Static).render()))
+                    self.assertFalse(choices.display)
+                    mode.value = "exclude15"
+                    await pilot.pause()
+                    self.assertFalse(choices.display)
                     mode.value = "custom"
                     await pilot.pause()
                     self.assertTrue(choices.display)
+                    choices.deselect(1)
+                    await pilot.pause()
+                    self.assertIn("1 observed offer(s) shown.", str(app.screen.query_one("#pro_review_count", Static).render()))
+                    self.assertNotIn("6months", str(app.screen.query_one("#pro_review_rows", Static).render()))
+                    choices.deselect(0)
+                    await pilot.pause()
+                    self.assertIn("No offers selected.", str(app.screen.query_one("#pro_review_rows", Static).render()))
                     self.assertIsNotNone(app.screen.query_one("#pro_review_official"))
                     await press(app, pilot, "#pro_review_close")
                     self.assertEqual(1, run.call_count)
                     self.assertFalse(app.busy)
                     self.assertFalse(app.query_one("#stack_pro_step", Button).disabled)
+                    self.assertIn("Completed", str(app.query_one("#stage_pro", Static).render()))
 
     async def test_cancel_review_never_launches(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -413,8 +426,9 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     await pilot.click("#tab_pro")
                     await press(app, pilot, "#stack_pro_step")
                     await settle(app, pilot, lambda: approval_open(app))
-                    await press(app, pilot, "#pro_review_close")
+                    await pilot.press("escape")
                     await settle(app, pilot, lambda: idle(app) and not approval_open(app))
+                    self.assertIn("Ready", str(app.query_one("#stage_pro", Static).render()))
                     self.assertEqual(1, run.call_count)
                     self.assertIn("No checkout opened", str(app.query_one("#message", Static).render()))
 
@@ -478,9 +492,26 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     await pilot.click("#tab_pro")
                     await press(app, pilot, "#stack_pro_step")
                     await settle(app, pilot, lambda: idle(app) and run.call_count == 1)
-                    self.assertNotIsInstance(app.screen, Approval)
+                    self.assertNotIsInstance(app.screen, ProOfferReview)
                     self.assertEqual(1, run.call_count)
                     self.assertFalse(app.busy)
+                    self.assertIn("Completed", str(app.query_one("#stage_pro", Static).render()))
+
+    async def test_scan_failure_releases_controls(self):
+        with tempfile.TemporaryDirectory() as directory:
+            app = self.make_app(directory)
+            with (
+                patch.object(app, "_checkout_device", return_value=SERIAL),
+                patch.object(app, "_poll_connection"),
+                patch("tui.subprocess.run", return_value=SimpleNamespace(returncode=1, stdout="")) as run,
+            ):
+                async with app.run_test(size=(90, 20)) as pilot:
+                    await pilot.click("#tab_pro")
+                    await press(app, pilot, "#stack_pro_step")
+                    await settle(app, pilot, lambda: idle(app) and run.call_count == 1)
+                    self.assertNotIsInstance(app.screen, ProOfferReview)
+                    self.assertIn("Failed", str(app.query_one("#stage_pro", Static).render()))
+                    self.assertFalse(app.query_one("#stack_pro_step", Button).disabled)
 
     async def test_stack_button_is_visible_at_compact_size(self):
         with tempfile.TemporaryDirectory() as directory:

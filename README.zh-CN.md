@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
+<!-- Source README.md git-blob: 51205c7032957a21aa3198b72ce0c3f502aff0e4 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -149,6 +149,8 @@ sh run-linux.sh
 
 > [!WARNING]
 > **Antigravity 兼容性警告：** 社区报告称，15 个月 Pro 试用（`g1.2tb.ai.15months_eft`）可能限制高级 Antigravity 模型的访问。Google 尚未确认此 SKU 存在特定限制。其他试用也不保证兼容，请通过 Google 官方服务核实权益。
+
+**Review offers** 按钮提供三个仅用于查看的筛选选项：**All Offers**（默认）、**Exclude 15-Month Offer** 和 **Custom Selection**。筛选不会更改结账或决定资格。
 
 | | **Ultra** | **Pro** |
 |---|---|---|

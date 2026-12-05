@@ -14,7 +14,7 @@ from unittest.mock import MagicMock, patch
 from textual.widgets import Button, Static
 
 import pro_trial_stack as stack
-from tui import Approval, GoogleAITUI
+from tui import Approval, GoogleAITUI, ProOfferReview
 from tui_core import parse_pro_stack_scan, pro_stack_approval_message, filter_pro_offer_review
 
 SERIAL = "emulator-5554"
@@ -360,7 +360,7 @@ async def settle(app, pilot, condition, attempts=100):
 
 
 def approval_open(app):
-    return isinstance(app.screen, Approval)
+    return isinstance(app.screen, ProOfferReview)
 
 
 def idle(app):
@@ -373,57 +373,50 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
         app._selected_account = account
         return app
 
-    async def test_scan_then_explicit_approval_then_one_launch(self):
+    async def test_run_step_opens_review_with_default_all_and_no_checkout(self):
+        from textual.widgets import Select, SelectionList
         with tempfile.TemporaryDirectory() as directory:
             app = self.make_app(directory)
             with (
                 patch.object(app, "_checkout_device", return_value=SERIAL),
                 patch.object(app, "_poll_connection"),
-                patch("tui.subprocess.run", side_effect=[SCAN_OK, LAUNCH_OK]) as run,
+                patch("tui.subprocess.run", return_value=SCAN_OK) as run,
             ):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.click("#tab_pro")
                     await press(app, pilot, "#stack_pro_step")
                     await settle(app, pilot, lambda: approval_open(app))
-                    # The scan alone must not open a checkout; approval is pending and locked.
                     self.assertEqual(1, run.call_count)
                     self.assertIn("--scan", run.call_args.args[0])
-                    self.assertIsInstance(app.screen, Approval)
-                    self.assertTrue(app.busy)
-                    self.assertTrue(app.query_one("#stack_pro_step", Button).disabled)
-                    self.assertTrue(app.query_one("#quickstart", Button).disabled)
-                    await press(app, pilot, "#approve")
-                    await settle(app, pilot, lambda: idle(app) and not approval_open(app))
-                    self.assertEqual(2, run.call_count)
-                    command = run.call_args.args[0]
-                    self.assertIn("--launch", command)
-                    self.assertEqual("g1.play.2tb.ai,g1.2tb.ai.6months_eft",
-                                     command[command.index("--approved") + 1])
-                    self.assertEqual(ACCOUNT, command[command.index("--account") + 1])
-                    self.assertNotIn("--force", command)
+                    self.assertIsInstance(app.screen, ProOfferReview)
+                    mode = app.screen.query_one("#pro_review_mode", Select)
+                    choices = app.screen.query_one("#pro_review_custom", SelectionList)
+                    self.assertEqual("all", mode.value)
+                    mode.value = "custom"
+                    await pilot.pause()
+                    self.assertTrue(choices.display)
+                    self.assertIsNotNone(app.screen.query_one("#pro_review_official"))
+                    await press(app, pilot, "#pro_review_close")
+                    self.assertEqual(1, run.call_count)
                     self.assertFalse(app.busy)
                     self.assertFalse(app.query_one("#stack_pro_step", Button).disabled)
-                    message = str(app.query_one("#message", Static).render())
-                    self.assertIn("Nothing is confirmed yet", message)
 
-    async def test_cancel_never_launches(self):
+    async def test_cancel_review_never_launches(self):
         with tempfile.TemporaryDirectory() as directory:
             app = self.make_app(directory)
             with (
                 patch.object(app, "_checkout_device", return_value=SERIAL),
                 patch.object(app, "_poll_connection"),
-                patch("tui.subprocess.run", side_effect=[SCAN_OK, LAUNCH_OK]) as run,
+                patch("tui.subprocess.run", return_value=SCAN_OK) as run,
             ):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.click("#tab_pro")
                     await press(app, pilot, "#stack_pro_step")
                     await settle(app, pilot, lambda: approval_open(app))
-                    await press(app, pilot, "#cancel")
+                    await press(app, pilot, "#pro_review_close")
                     await settle(app, pilot, lambda: idle(app) and not approval_open(app))
                     self.assertEqual(1, run.call_count)
-                    self.assertFalse(app.busy)
-                    self.assertIn("No checkout was opened",
-                                  str(app.query_one("#message", Static).render()))
+                    self.assertIn("No checkout opened", str(app.query_one("#message", Static).render()))
 
     async def test_reads_active_play_account_without_prior_offer_check(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -433,7 +426,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                 patch.object(app, "_checkout_device", return_value=None),
                 patch.object(app, "_poll_connection"),
                 patch.object(app, "_account_runtime_value", return_value=profile) as lookup,
-                patch("tui.subprocess.run", side_effect=[SCAN_OK, LAUNCH_OK]) as run,
+                patch("tui.subprocess.run", return_value=SCAN_OK) as run,
             ):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.click("#tab_pro")
@@ -444,10 +437,8 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIn("--scan", command)
                     self.assertEqual(SERIAL, command[command.index("--serial") + 1])
                     self.assertEqual(ACCOUNT, command[command.index("--account") + 1])
-                    self.assertIsInstance(app.screen, Approval)
-                    await press(app, pilot, "#approve")
-                    await settle(app, pilot, lambda: idle(app) and not approval_open(app))
-                    self.assertIn("--launch", run.call_args.args[0])
+                    await press(app, pilot, "#pro_review_close")
+                    self.assertEqual(1, run.call_count)
                     self.assertFalse(app.busy)
 
     async def test_unreadable_or_mismatched_play_account_starts_nothing(self):

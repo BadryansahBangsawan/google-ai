@@ -636,6 +636,17 @@ def parse_pro_stack_scan(output: str, limit: int = 30) -> list[dict] | None:
     return None
 
 
+def filter_pro_offer_review(trials: list[dict], mode: object = "all",
+                            selected: list[int] | None = None) -> list[dict]:
+    """Filter display rows only; never modify billing or checkout inputs."""
+    if mode == "exclude15":
+        return [item for item in trials if item["product"] != "g1.2tb.ai.15months_eft"]
+    if mode == "custom":
+        indices = set(selected or [])
+        return [item for i, item in enumerate(trials) if i in indices]
+    return list(trials)
+
+
 def pro_stack_approval_message(trials: list[dict], account: str = "") -> str:
     """Plain-language approval text. Never claims eligibility or success."""
     rows = "\n".join(f"  {index}. {item['label']:<18} {item['product']}"

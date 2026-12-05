@@ -641,12 +641,21 @@ def pro_stack_approval_message(trials: list[dict], account: str = "") -> str:
     rows = "\n".join(f"  {index}. {item['label']:<18} {item['product']}"
                      for index, item in enumerate(trials, 1))
     who = f" Expected account: {mask_email(account)}." if account else ""
+    compatibility = (
+        "Antigravity warning: community reports associate the 15-month Pro trial with "
+        "restricted access to advanced Antigravity models. Google has not confirmed "
+        "a SKU-specific restriction.\n\n"
+        if any(item["product"] == "g1.2tb.ai.15months_eft" for item in trials)
+        else ""
+    )
     return (
         f"Google Play returned {len(trials)} offer(s) whose FIRST phase is zero-priced "
         f"(shortest first):\n\n{rows}\n\n"
         "Continue opens ONE Google Play checkout on Android with all of them selected. "
         "The toolkit never taps Subscribe: you must review and confirm on Android yourself."
         f"{who}\n\n"
+        f"{compatibility}"
+        "Antigravity compatibility is not guaranteed for any trial. Verify benefits in Google.\n\n"
         "Before confirming in Google Play check: the amount due today, each renewal price and "
         "date, and that the account has no active Google One subscription. Each offer renews "
         "separately; cancel the ones you do not want in Google Play before they end. Periods are "

@@ -385,6 +385,37 @@ def read_purchase_token(sku_short: str, expected_account: str = "") -> str:
             pass
 
 
+def dismiss_play_account_dialog_on_mac() -> bool:
+    """Only dismiss an explicitly identified Play Store account dialog.
+
+    A failed capture or ambiguous UI must not cause a global BACK event.
+    The caller can still bring Play Store forward using its explicit launcher.
+    """
+    try:
+        xml = _capture_ui_once()
+        root = ElementTree.fromstring(xml)
+    except (UICaptureError, OSError, subprocess.SubprocessError, ElementTree.ParseError):
+        return False
+    if root.tag != "hierarchy":
+        return False
+    # A dialog class alone is insufficient: it may be a purchase or security
+    # prompt. Require a Play Store-owned dialog with an explicit account-menu
+    # close affordance, and refuse mixed-package or ambiguous hierarchies.
+    packages = {node.get("package") for node in root.iter("node") if node.get("package")}
+    if packages != {VENDING}:
+        return False
+    for dialog in root.iter("node"):
+        if dialog.get("package") != VENDING or dialog.get("class") != "android.app.Dialog":
+            continue
+        for node in dialog.iter("node"):
+            if (node.get("package") == VENDING
+                    and node.get("content-desc", "").casefold() == "close account menu"
+                    and node.get("enabled") == "true" and node.get("clickable") == "true"):
+                sh("shell", "input keyevent 4", timeout=10)
+                return True
+    return False
+
+
 def ensure_vending(*, retry_startup: bool = False, restart: bool = False) -> bool:
     """Google Play Store must be running for BillingClient queries to complete."""
     if sh("shell", f"pidof {VENDING}"):
@@ -394,8 +425,8 @@ def ensure_vending(*, retry_startup: bool = False, restart: bool = False) -> boo
         note("Refreshing Google Play Store before checking offers.")
         if sys.platform == "darwin":
             # MuMu Pro on macOS strands the Play Store splash when the app is
-            # force-stopped just before launch; dismiss the current UI instead.
-            sh("shell", "input keyevent 4", timeout=10)
+            # force-stopped just before launch. Only dismiss a known account dialog.
+            dismiss_play_account_dialog_on_mac()
         else:
             sh("shell", f"am force-stop {VENDING}", timeout=15, check=True)
     else:
@@ -760,9 +791,9 @@ def current_play_account(*, restart: bool = False) -> str:
         note("Refreshing Google Play Store before verifying the account.")
         if sys.platform == "darwin":
             # MuMu Pro on macOS strands the Play Store splash when the app is
-            # force-stopped just before launch. Dismiss any open account sheet;
-            # the start below brings Play Store forward without killing it.
-            sh("shell", "input keyevent 4", timeout=10)
+            # force-stopped just before launch. Never send BACK to an unknown UI.
+            # The start below brings Play Store forward without killing it.
+            dismiss_play_account_dialog_on_mac()
         else:
             sh("shell", f"am force-stop {VENDING}", timeout=15, check=True)
         xml = ""

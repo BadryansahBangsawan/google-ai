@@ -10,6 +10,9 @@ on:
       - "tui.py"
       - "tui_core.py"
       - "device_diagnostics.py"
+      - "ultra0.py"
+      - "tests/test_device_diagnostics.py"
+      - "tests/test_macos_playstore_restart.py"
       - "tests/test_macos.py"
       - "docs/MACOS-PREVIEW.md"
       - ".github/workflows/macos-readonly.yml"
@@ -42,7 +45,10 @@ jobs:
           sh run-macos.sh --help
           python -m py_compile macos_runner.py tui.py tui_core.py ultra0.py device_selector.py
       - name: Mock-only tests for all six stage routes and payment guards
-        run: python -m unittest discover -s tests -p 'test_macos.py' -v
+        run: |
+          python -m unittest discover -s tests -p 'test_macos.py' -v
+          python -m unittest discover -s tests -p 'test_device_diagnostics.py' -v
+          python -m unittest discover -s tests -p 'test_macos_playstore_restart.py' -v
       - name: Package runnable macOS source bundle and SHA-256
         shell: bash
         run: |

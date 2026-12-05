@@ -82,7 +82,9 @@ jobs:
       - name: Frida compatibility tests (mocked, no Android)
         run: python -m unittest discover -s tests -p 'test_frida_compat.py' -v
       - name: Device/account diagnostic unit tests (no Android or purchases)
-        run: python -m unittest discover -s tests -p 'test_device_diagnostics.py' -v
+        run: |
+          python -m unittest discover -s tests -p 'test_device_diagnostics.py' -v
+          python -m unittest discover -s tests -p 'test_macos_playstore_restart.py' -v
       - name: Manual confirmation and timeout safety tests (offline)
         run: python -m unittest discover -s tests -p 'test_manual_verification.py' -v
       - name: Android text shell escaping and 2FA confidentiality (offline)

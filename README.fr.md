@@ -149,6 +149,9 @@ Sous Windows, **Check Device & Offers** recherche ADB et tente, si nécessaire, 
 
 Le tableau de bord comporte deux onglets de forfait. **Ultra** modifie un abonnement existant en trois étapes protégées. **Pro** n’a qu’une seule étape, qui ouvre un paiement Google Play contenant les offres Google AI Pro dont la première phase tarifaire est à zéro. Vérifiez séparément dans Google Play la disponibilité, le prix et l’activation de l’abonnement.
 
+> [!WARNING]
+> **Avertissement de compatibilité Antigravity :** Des membres de la communauté signalent que l’essai Pro de 15 mois (`g1.2tb.ai.15months_eft`) pourrait limiter l’accès aux modèles avancés d’Antigravity. Google n’a pas confirmé de restriction propre à ce SKU. La compatibilité des autres essais n’est pas garantie ; vérifiez les avantages auprès des services officiels de Google.
+
 | | **Ultra** | **Pro** |
 |---|---|---|
 | Onglet du tableau de bord | **Ultra** : trois étapes (étapes 2–4 dans la ligne de commande et l’historique) | **Pro** : une étape, **Stack free trials → checkout** |

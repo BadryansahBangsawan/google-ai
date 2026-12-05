@@ -149,6 +149,9 @@ En Windows, al ejecutar **Check Device & Offers**, la herramienta busca ADB y, s
 
 El panel tiene dos pestañas de plan. **Ultra** cambia una suscripción existente en tres pasos protegidos. **Pro** tiene un único paso que abre un pago de Google Play con las ofertas de Google AI Pro cuya primera fase de precio es de cero. Comprueba por separado en Google Play la disponibilidad, el precio y la activación de la suscripción.
 
+> [!WARNING]
+> **Advertencia de compatibilidad con Antigravity:** La comunidad ha informado de que la prueba Pro de 15 meses (`g1.2tb.ai.15months_eft`) puede restringir el acceso a modelos avanzados de Antigravity. Google no ha confirmado una restricción específica para este SKU. Tampoco se garantiza la compatibilidad de otras pruebas; comprueba las ventajas en los servicios oficiales de Google.
+
 | | **Ultra** | **Pro** |
 |---|---|---|
 | Pestaña del panel | **Ultra**: tres pasos (pasos 2–4 en la CLI y el historial) | **Pro**: un paso, **Stack free trials → checkout** |

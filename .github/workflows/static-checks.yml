@@ -141,7 +141,7 @@ jobs:
         shell: pwsh
         run: ./tests/test_report_identity.ps1
       - name: Original step mapping tests
-        if: ${{ steps.scope.outputs.runtime == 'true' }}
+        if: ${{ steps.scope.outputs.runtime == 'true' || steps.scope.outputs.docs == 'true' }}
         run: python -m unittest discover -s tests -p 'test_author_steps.py' -v
       - name: Android 15 ADB/Frida PID validation regression tests
         if: ${{ steps.scope.outputs.runtime == 'true' }}

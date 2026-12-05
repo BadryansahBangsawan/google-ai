@@ -15,7 +15,7 @@ from textual.widgets import Button, Static
 
 import pro_trial_stack as stack
 from tui import Approval, GoogleAITUI
-from tui_core import parse_pro_stack_scan, pro_stack_approval_message
+from tui_core import parse_pro_stack_scan, pro_stack_approval_message, filter_pro_offer_review
 
 SERIAL = "emulator-5554"
 ACCOUNT = "tester@example.com"
@@ -272,6 +272,17 @@ class ParsingTests(unittest.TestCase):
             self.assertIn(fragment, text)
         self.assertNotIn(ACCOUNT, text)
 
+
+    def test_pro_review_filters_are_read_only(self):
+        trials = [
+            {"product": "g1.2tb.ai.15months_eft", "label": "15 months"},
+            {"product": "g1.2tb.ai.18months_eft", "label": "18 months"},
+        ]
+        self.assertEqual(trials, filter_pro_offer_review(trials))
+        self.assertEqual(trials[1:], filter_pro_offer_review(trials, "exclude15"))
+        self.assertEqual(trials[:1], filter_pro_offer_review(trials, "custom", [0]))
+        self.assertEqual([], filter_pro_offer_review(trials, "custom", []))
+        self.assertEqual(2, len(trials))
 
     def test_antigravity_warning_for_reported_sku(self):
         text = pro_stack_approval_message(

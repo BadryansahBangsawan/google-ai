@@ -6,10 +6,11 @@ Google Play account:
 
 * ``--scan``   Query the fixed Pro product IDs and list the offers whose FIRST
                pricing phase is zero-priced. Opens no checkout.
-* ``--launch`` Query again and, only if the zero-priced set is identical to the
-               set the user approved (``--approved``), open ONE Google Play
-               checkout that contains all of them. The user still has to tap
-               Subscribe in Google Play. Nothing is purchased by this script.
+* ``--launch`` Query again and, only if the approved product IDs are a
+               non-empty subset of the currently observed zero-priced set,
+               open ONE Google Play checkout that contains exactly the
+               approved offers. The user still has to tap Subscribe in
+               Google Play. Nothing is purchased by this script.
 
 The shared Frida billing bridge is reused with account and device verification;
 this module does not reimplement any Android, Frida or billing logic. Offer
@@ -172,17 +173,21 @@ def run(serial: str, account: str, *, launch: bool = False,
                 print(SCAN_MARKER + json.dumps(public_trials(trials)))
                 return 0
             current = {item["product"] for item in trials}
-            if not trials or current != approved:
+            # Approved must be a non-empty subset of the offers just observed.
+            # This allows All Offers, Exclude 15-Month, and Custom Selection
+            # while still refusing unknown or disappeared products.
+            if not trials or not approved or not approved.issubset(current):
                 print(CHANGED_MARKER)
                 print("[!] The observed offers changed since you reviewed them. "
                       "No checkout was opened. Scan again and review the new list.")
                 return 2
-            result = bridge.launch(build_launch_message(trials)) or {}
+            selected = [item for item in trials if item["product"] in approved]
+            result = bridge.launch(build_launch_message(selected)) or {}
             if result.get("code") not in (0, "0"):
                 print("[X] Google Play did not open the checkout. No checkout was opened.")
                 return 1
             print(LAUNCHED_MARKER)
-            print(f"Checkout opened on Android with {len(trials)} stacked offers.")
+            print(f"Checkout opened on Android with {len(selected)} stacked offers.")
             return 0
     except Exception as exc:  # The engine raises StateError with user-safe text.
         name = type(exc).__name__

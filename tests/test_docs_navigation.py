@@ -5,7 +5,8 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
-LOCALIZED = ("vi", "zh-CN", "ja", "ko", "es", "fr")
+HISTORICAL_LOCALIZED = ("vi", "zh-CN", "ja", "ko", "es", "fr")
+LOCALIZED = HISTORICAL_LOCALIZED + ("id", "fil", "ru")
 TOPIC_PAGES = (
     "docs/README.md", "docs/SAFETY.md", "docs/INSTALLATION.md",
     "docs/USAGE.md", "docs/TROUBLESHOOTING.md", "docs/PROJECT.md",
@@ -35,7 +36,8 @@ class DocumentationNavigationTests(unittest.TestCase):
                 self.assertIn("## 3.", translated)
                 self.assertIn("## 4.", translated)
                 self.assertIn("(docs/README.md)", translated)
-                self.assertTrue((DOCS / "i18n" / f"README.{lang}.md").is_file())
+                if lang in HISTORICAL_LOCALIZED:
+                    self.assertTrue((DOCS / "i18n" / f"README.{lang}.md").is_file())
         self.assertGreater((DOCS / "USAGE.md").stat().st_size, 3000)
 
     def test_linux_docs_include_platform_and_adb_path(self):
@@ -86,7 +88,9 @@ class DocumentationNavigationTests(unittest.TestCase):
                 if target != "docs/README.md":
                     self.assertIn(f"({Path(target).name})", hub)
         for lang in LOCALIZED:
-            self.assertIn(f"(i18n/README.{lang}.md)", hub)
+            self.assertIn(f"(../README.{lang}.md)", hub)
+            if lang in HISTORICAL_LOCALIZED:
+                self.assertIn(f"(i18n/README.{lang}.md)", hub)
 
     def test_all_local_markdown_links_point_to_existing_files(self):
         locations = [ROOT / "README.md", ROOT / "README.en.md"]
@@ -139,7 +143,7 @@ class DocumentationNavigationTests(unittest.TestCase):
             DOCS / "MACOS-PREVIEW.md", DOCS / "LINUX.md", DOCS / "TROUBLESHOOTING.md",
         ]
         pages.extend(ROOT / f"README.{lang}.md" for lang in LOCALIZED)
-        pages.extend(DOCS / "i18n" / f"README.{lang}.md" for lang in LOCALIZED)
+        pages.extend(DOCS / "i18n" / f"README.{lang}.md" for lang in HISTORICAL_LOCALIZED)
         for page in pages:
             with self.subTest(page=str(page.relative_to(ROOT))):
                 text = page.read_text(encoding="utf-8")
@@ -179,7 +183,7 @@ class DocumentationNavigationTests(unittest.TestCase):
 
         for path in ("README.md", "README.vi.md", "README.es.md",
                      "README.fr.md", "README.ja.md", "README.ko.md",
-                     "README.zh-CN.md"):
+                     "README.zh-CN.md", "README.id.md", "README.fil.md", "README.ru.md"):
             with self.subTest(readme=path):
                 text = (ROOT / path).read_text(encoding="utf-8")
                 mac_section = text.split("## macOS", 1)[1].split("## ", 1)[0]

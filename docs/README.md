@@ -39,7 +39,13 @@ Automated checks use mocks for billing on every platform. Real Mac/MuMu checkout
 
 ## Detailed guides in other languages
 
-Detailed localized historical guides are also available alongside the full root-language READMEs:
+Start with the current full root-language READMEs:
+
+- [Vietnamese](../README.vi.md) · [Simplified Chinese](../README.zh-CN.md) · [Japanese](../README.ja.md)
+- [Korean](../README.ko.md) · [Spanish](../README.es.md) · [French](../README.fr.md)
+- [Indonesian](../README.id.md) · [Filipino](../README.fil.md) · [Russian](../README.ru.md)
+
+The following supplemental historical guides are also available:
 
 - [Vietnamese](i18n/README.vi.md) · [Simplified Chinese](i18n/README.zh-CN.md) · [Japanese](i18n/README.ja.md)
 - [Korean](i18n/README.ko.md) · [Spanish](i18n/README.es.md) · [French](i18n/README.fr.md)

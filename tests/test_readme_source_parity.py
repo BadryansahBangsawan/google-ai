@@ -5,7 +5,7 @@ import re
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCALES = ("vi", "zh-CN", "ja", "ko", "es", "fr")
+LOCALES = ("vi", "zh-CN", "ja", "ko", "es", "fr", "id", "fil", "ru")
 MARKER = re.compile(r"<!-- Source README\.md git-blob: ([0-9a-f]{40}) -->")
 TECHNICAL = (
     "Check Device & Offers",

@@ -147,7 +147,7 @@ The dashboard has two plan tabs. **Ultra** changes an existing subscription in t
 > [!WARNING]
 > **Antigravity compatibility warning:** Community reports associate the 15-month Pro trial (`g1.2tb.ai.15months_eft`) with restricted access to advanced Antigravity models. Google has not confirmed a SKU-specific restriction. Other trials are not guaranteed to work with Antigravity; verify benefits through official Google services.
 
-In **Pro**, select **Run this step** to scan offers, then use **All Offers** (default), **Exclude 15-Month Offer**, or **Custom Selection**. Filters change the review selection. Checkout with a subset is currently unsupported; displayed offers do not establish eligibility. Use **Continue** to review and subscribe to an eligible offer through Google.
+In **Pro**, select **Run this step** to scan offers, then use **All Offers** (default), **Exclude 15-Month Offer**, or **Custom Selection**. Filters change the review selection. Selection behavior is covered by offline tests, not live Android checkout tests. Displayed offers do not establish eligibility. Use **Continue** to review and subscribe to an eligible offer through Google.
 
 The status changes from **Ready** to **Scanning**, then **Review**. Continue requests a checkout on Android; a successful launch is not guaranteed. A failed scan or checkout launch shows **Failed**; an empty successful scan shows **Completed** with no offers. Press Cancel or Esc to cancel the review and return to **Ready** without starting checkout. If no rows are selected, Continue is disabled. Completed means the checkout was opened on Android, not that a subscription was activated.
 

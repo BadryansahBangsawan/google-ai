@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: 4d1c5f025131c1bf0d6ce27aa33a31c1bdf6579f -->
+<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -145,29 +145,22 @@ sh run-linux.sh
 
 ### 选择方案：Ultra 还是 Pro
 
-界面有两个方案标签页。**Ultra** 通过三个受控步骤更改现有订阅。**Pro** 扫描优惠信息供查看，并提供 Google One 官方链接。资格、价格和激活由 Google 决定。
-
-> [!WARNING]
-> **Antigravity 兼容性警告：** 社区报告称，15 个月 Pro 试用（`g1.2tb.ai.15months_eft`）可能限制高级 Antigravity 模型的访问。Google 尚未确认此 SKU 存在特定限制。其他试用也不保证兼容，请通过 Google 官方服务核实权益。
-
-在 **Pro** 中选择 **Run this step** 扫描优惠，然后选择 **All Offers**（默认）、**Exclude 15-Month Offer** 或 **Custom Selection**。筛选仅影响显示内容。通过 **Continue to Google One** 在官方服务中查看并订阅符合资格的优惠。
-
-状态从 **Ready** 变为 **Scanning**，然后是 **Review**，关闭查看窗口后为 **Completed**。扫描失败显示 **Failed**；成功但无优惠时显示 **Completed**。按 Esc 取消并返回 **Ready**。Completed 仅表示查看完成，不表示订阅已激活。
+界面有两个方案标签页。**Ultra** 通过三个受控步骤更改现有订阅；**Pro** 只有一个步骤，会打开一次 Google Play 结账，其中包含首个计费阶段价格为 0 的 Google AI Pro 优惠。请自行在 Google Play 核实可用性、价格和订阅是否生效。
 
 | | **Ultra** | **Pro** |
 |---|---|---|
-| 界面标签页 | **Ultra**：三个步骤（CLI 和历史记录中为 Step 2–4） | **Pro**：一步，**Run this step** |
-| 功能 | 从 **30 GB + Gmail Add-on** 开始，把 Gmail Add-on 换成 **Ultra**，再移除 **30 GB** | 扫描 Pro 优惠信息并显示只读列表 |
-| 所需资金 | 真实的订阅费用。文档记载的初始组合为 US$3.08，详见本 README 开头 | 价格和银行卡验证要求由 Google 决定，请查看官方结账页面 |
-| 结账之前 | 每一步都要单独批准 | 读取当前 Play 账号前可能关闭 Android 上的 Google One 和 Google Pay；扫描并显示 Google One 链接 |
-| 最终确认 | 由你在 Google Play 中确认 | 符合资格时通过官方 Google One 自行订阅；工具不会打开结账或提交购买 |
-| 账号 | 第二、第三步需要有匹配的购买记录 | 资格由 Google 决定 |
-| 续费 | 以 Google Play 为准 | 在 Google One / Google Play 查看条款 |
-| 结果 | 请在 Google Play 中核实 | 在 Google One 或 Google Play 订阅中核实；不保证符合资格 |
+| 界面标签页 | **Ultra**：三个步骤（CLI 和历史记录中为 Step 2–4） | **Pro**：一个步骤，**Stack free trials → checkout** |
+| 功能 | 从 **30 GB + Gmail Add-on** 开始，把 Gmail Add-on 换成 **Ultra**，再移除 **30 GB** | 扫描首个计费阶段价格为 0 的 Pro 优惠，并打开**一次**已全部选中的结账 |
+| 所需资金 | 真实的订阅费用。文档记载的初始组合为 US$3.08，详见本 README 开头 | 银行卡上至少需要约 **US$1** 供 Google 验证（据项目维护者报告；金额及处理方式由 Google 决定） |
+| 结账之前 | 每一步都要单独批准 | 如已打开则先关闭 Google One 和 Google Pay，读取当前 Play 账号并扫描，然后列出优惠并单独请你批准 |
+| 最终确认 | 由你在 Google Play 中确认 | 由你自己在 Google Play 中点击 **Subscribe**；工具不会代为点击 |
+| 账号 | 第二、第三步需要有匹配的购买记录 | 没有处于有效状态的 Google One 订阅（来自流程作者的说明；工具不会检查） |
+| 续费 | 以 Google Play 为准 | 每个优惠单独续费；请在到期前于 Google Play 取消不需要的优惠 |
+| 结果 | 请在 Google Play 中核实 | 请在 Google Play 中核实；试用期不可叠加，也不保证符合资格 |
 
 两个标签页都不保证符合资格、免费订阅或退款。Pro 流程尚未在真实的 Windows、macOS、Linux 设备或线上 Google Play 上验证。
 
-在 **Settings** 中检查设备和优惠，在 **Pro** 中查看优惠。**Ultra** 的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。顶部显示本地时间，右下角是 **Support** 链接。通过 **Help** 查看作者信息或重新加载工具。
+在 **Settings** 中检查设备和优惠，在 **Pro** 中把试用优惠合并到一次结账。**Ultra** 的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。顶部显示本地时间，右下角是 **Support** 链接。通过 **Help** 查看作者信息或重新加载工具。
 
 在 Windows 上，打开 **Ultra**，选择第 1、2 或 3 步（对应命令行和历史记录中的步骤 2–4），然后点击 **Run this step**。**Check Device & Offers** 为可选操作。确认窗口会显示当前 Play 账号。如需指定其他账号，请使用 **Choose account**。工具会在打开付款页面前核对设备、当前 Play 账号和优惠。
 

@@ -121,7 +121,7 @@ class ProOfficialNavigationTests(unittest.TestCase):
 
 
 class ProDashboardTests(unittest.IsolatedAsyncioTestCase):
-    async def test_pro_tab_has_single_read_only_review_step(self):
+    async def test_pro_tab_has_only_the_approval_gated_stack_step(self):
         with tempfile.TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory))
             with (

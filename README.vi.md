@@ -154,7 +154,7 @@ Giao diện có hai tab gói. **Ultra** thay đổi gói đăng ký hiện có q
 
 Trong **Pro**, chọn **Run this step** để quét ưu đãi, sau đó chọn **All Offers** (mặc định), **Exclude 15-Month Offer** hoặc **Custom Selection**. Bộ lọc chỉ thay đổi nội dung hiển thị. Chọn **Continue** để kiểm tra và đăng ký ưu đãi đủ điều kiện qua Google.
 
-Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review** và **Completed** khi Continue mở trình duyệt thành công. Quét lỗi hiển thị **Failed**; quét thành công nhưng không có ưu đãi hiển thị **Completed**. Nhấn Cancel hoặc Esc để hủy và trở về **Ready**. Continue bị vô hiệu hóa khi không chọn ưu đãi nào. Nếu không mở được trình duyệt, trạng thái là Failed và URL chính thức được hiển thị. Completed chỉ nghĩa là đã chuyển sang Google One, không phải kích hoạt đăng ký.
+Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review**. Continue mở màn hình thanh toán Google Play chính thức trên Android cho các ưu đãi đã chọn (bạn vẫn tự nhấn Subscribe). Quét hoặc mở thanh toán thất bại hiển thị **Failed**; quét thành công nhưng không có ưu đãi hiển thị **Completed**. Nhấn Cancel hoặc Esc để hủy và trở về **Ready** mà không bắt đầu thanh toán. Continue bị vô hiệu hóa khi không chọn ưu đãi nào. Completed chỉ nghĩa là đã mở thanh toán trên Android, không phải kích hoạt đăng ký.
 
 | | **Ultra** | **Pro** |
 |---|---|---|
@@ -162,7 +162,7 @@ Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review** và **
 | Chức năng | Bắt đầu từ **30 GB + Gmail Add-on**, đổi Gmail Add-on thành **Ultra**, rồi gỡ **30 GB** | Quét thông tin ưu đãi Pro và hiển thị danh sách chỉ đọc |
 | Số tiền cần có | Phí đăng ký thật. Gói ban đầu theo tài liệu là US$3.08, như nêu ở đầu README này | Google quyết định giá và yêu cầu xác minh thẻ; kiểm tra trang thanh toán chính thức |
 | Trước khi thanh toán | Mỗi bước cần được duyệt riêng | Có thể đóng Google One và Google Pay trên Android trước khi đọc tài khoản Play đang dùng; quét và hiển thị liên kết Google One |
-| Xác nhận cuối | Bạn xác nhận trong Google Play | Tự đăng ký qua Google One chính thức nếu đủ điều kiện; công cụ không mở checkout hoặc gửi giao dịch |
+| Xác nhận cuối | Bạn xác nhận trong Google Play | Continue mở màn hình thanh toán Google Play chính thức trên Android; bạn tự xác nhận Subscribe. Công cụ không bao giờ tự nhấn Subscribe |
 | Tài khoản | Cần có giao dịch khớp cho bước thứ hai và thứ ba | Google quyết định điều kiện ưu đãi |
 | Gia hạn | Theo Google Play | Kiểm tra điều khoản trên Google One / Google Play |
 | Kết quả | Kiểm tra trong Google Play | Kiểm tra trong Google One hoặc mục đăng ký Google Play; không đảm bảo đủ điều kiện |

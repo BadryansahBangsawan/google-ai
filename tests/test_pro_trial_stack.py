@@ -380,8 +380,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
             with (
                 patch.object(app, "_checkout_device", return_value=SERIAL),
                 patch.object(app, "_poll_connection"),
-                patch("tui.subprocess.run", return_value=SCAN_OK) as run,
-                patch("tui.webbrowser.open", return_value=True) as browser,
+                patch("tui.subprocess.run", side_effect=[SCAN_OK, LAUNCH_OK]) as run,
             ):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.click("#tab_pro")
@@ -410,17 +409,20 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIn("No offers selected.", str(app.screen.query_one("#pro_review_rows", Static).render()))
                     button = app.screen.query_one("#pro_review_continue", Button)
                     self.assertTrue(button.disabled)
-                    browser.assert_not_called()
+                    self.assertEqual(1, run.call_count)
                     choices.select(0)
                     await pilot.pause()
                     self.assertFalse(button.disabled)
                     await press(app, pilot, "#pro_review_continue")
-                    await settle(app, pilot, lambda: browser.called and not approval_open(app))
-                    browser.assert_called_once_with("https://one.google.com/")
-                    self.assertEqual(1, run.call_count)
+                    await settle(app, pilot, lambda: run.call_count == 2 and not approval_open(app))
+                    launch_cmd = run.call_args_list[1].args[0]
+                    self.assertIn("--launch", launch_cmd)
+                    self.assertIn("--approved", launch_cmd)
+                    self.assertIn("g1.play.2tb.ai", launch_cmd[launch_cmd.index("--approved") + 1])
                     self.assertFalse(app.busy)
                     self.assertFalse(app.query_one("#stack_pro_step", Button).disabled)
                     self.assertIn("Completed", str(app.query_one("#stage_pro", Static).render()))
+                    self.assertIn("Checkout opened on Android", str(app.query_one("#state", Static).render()))
 
     async def test_review_warning_follows_visible_offers(self):
         from textual.widgets import Select
@@ -466,7 +468,6 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     patch.object(app, "_checkout_device", return_value=SERIAL),
                     patch.object(app, "_poll_connection"),
                     patch("tui.subprocess.run", return_value=SCAN_OK) as run,
-                    patch("tui.webbrowser.open") as browser,
                 ):
                     async with app.run_test(size=(110, 35)) as pilot:
                         await pilot.click("#tab_pro")
@@ -479,22 +480,28 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                         await settle(app, pilot, lambda: idle(app) and not approval_open(app))
                         self.assertIn("Ready", str(app.query_one("#stage_pro", Static).render()))
                         self.assertEqual(1, run.call_count)
-                        browser.assert_not_called()
                         self.assertIn("No checkout opened", str(app.query_one("#message", Static).render()))
 
-    async def test_browser_open_failure_reports_failed(self):
+    async def test_launch_failure_reports_failed(self):
         with tempfile.TemporaryDirectory() as directory:
             app = self.make_app(directory)
+            fail = SimpleNamespace(returncode=1, stdout="EPLUS_ISSUE:launch_failed\n")
             with (
+                patch.object(app, "_checkout_device", return_value=SERIAL),
                 patch.object(app, "_poll_connection"),
-                patch("tui.webbrowser.open", return_value=False) as browser,
+                patch("tui.subprocess.run", side_effect=[SCAN_OK, fail]) as run,
             ):
-                async with app.run_test(size=(90, 20)):
-                    app._pro_review_finished(True)
-                    browser.assert_called_once_with("https://one.google.com/")
+                async with app.run_test(size=(110, 35)) as pilot:
+                    await pilot.click("#tab_pro")
+                    await press(app, pilot, "#stack_pro_step")
+                    await settle(app, pilot, lambda: approval_open(app))
+                    await press(app, pilot, "#pro_review_continue")
+                    await settle(app, pilot, lambda: run.call_count == 2 and not approval_open(app))
                     self.assertIn("Failed", str(app.query_one("#stage_pro", Static).render()))
+                    self.assertIn("Checkout was not opened", str(app.query_one("#state", Static).render()))
+                    self.assertFalse(app.busy)
 
-    async def test_reads_active_play_account_without_prior_offer_check(self):
+async def test_reads_active_play_account_without_prior_offer_check(self):
         with tempfile.TemporaryDirectory() as directory:
             app = self.make_app(directory, None)
             profile = json.dumps({"status": "ready", "account": ACCOUNT.upper(), "serial": SERIAL})

@@ -154,7 +154,7 @@ El panel tiene dos pestañas. **Ultra** cambia una suscripción existente en tre
 
 En **Pro**, selecciona **Run this step** para consultar ofertas y elige **All Offers** (predeterminado), **Exclude 15-Month Offer** o **Custom Selection**. Los filtros solo cambian la información visible. Usa **Continue** para consultar y contratar una oferta elegible en el servicio oficial.
 
-El estado cambia de **Ready** a **Scanning**, después a **Review** y a **Completed** al abrir correctamente el navegador con Continue. Un error muestra **Failed**; una consulta correcta sin ofertas muestra **Completed**. Pulsa Cancel o Esc para cancelar y volver a **Ready**. Continue se desactiva si no hay ofertas seleccionadas. Si no se abre el navegador, se muestra Failed y la URL oficial. Completed solo indica la transición a Google One, no la activación de una suscripción.
+El estado cambia de **Ready** a **Scanning**, luego a **Review**. Continue abre una pantalla de pago oficial de Google Play en Android para las ofertas seleccionadas (tú sigues pulsando Subscribe). Un fallo de escaneo o de apertura del pago muestra **Failed**; una consulta correcta sin ofertas muestra **Completed**. Pulsa Cancel o Esc para cancelar y volver a **Ready** sin iniciar el pago. Continue se desactiva si no hay ofertas seleccionadas. Completed solo indica que se abrió el pago en Android, no la activación de una suscripción.
 
 | | **Ultra** | **Pro** |
 |---|---|---|
@@ -162,7 +162,7 @@ El estado cambia de **Ready** a **Scanning**, después a **Review** y a **Comple
 | Qué hace | Parte de **30 GB + Gmail Add-on**, sustituye Gmail Add-on por **Ultra** y después quita **30 GB** | Consulta información de ofertas Pro y muestra una lista de solo lectura |
 | Dinero necesario | Un cargo de suscripción real. El paquete inicial documentado es de US$3.08, como se indica al principio de este README | Google determina el precio y la verificación de la tarjeta; consulta el pago oficial |
 | Antes del pago | Aprobación independiente para cada paso | Puede cerrar Google One y Google Pay en Android antes de leer la cuenta activa de Play; consulta ofertas y muestra un enlace a Google One |
-| Confirmación final | Confirmas en Google Play | Suscríbete mediante Google One oficial si cumples los requisitos; la herramienta no abre el pago ni envía compras |
+| Confirmación final | Confirmas en Google Play | Continue abre un pago oficial de Google Play en Android; tú confirmas Subscribe. La herramienta nunca pulsa Subscribe |
 | Cuenta | Requiere una compra coincidente para el segundo y el tercer paso | Google determina la elegibilidad |
 | Renovación | Según Google Play | Consulta las condiciones en Google One / Google Play |
 | Resultado | Comprueba en Google Play | Verifica en Google One o las suscripciones de Google Play; la elegibilidad no está garantizada |

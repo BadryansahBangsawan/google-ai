@@ -414,6 +414,42 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     self.assertFalse(app.query_one("#stack_pro_step", Button).disabled)
                     self.assertIn("Completed", str(app.query_one("#stage_pro", Static).render()))
 
+    async def test_review_warning_follows_visible_offers(self):
+        from textual.widgets import Select
+        from tui_core import PRO_15_MONTH_PRODUCT
+        with tempfile.TemporaryDirectory() as directory:
+            app = self.make_app(directory)
+            with patch.object(app, "_poll_connection"):
+                async with app.run_test(size=(90, 20)) as pilot:
+                    app.push_screen(ProOfferReview([
+                        {"product": PRO_15_MONTH_PRODUCT, "label": "15 months"},
+                        {"product": "example.other", "label": "Other offer"},
+                    ]))
+                    await pilot.pause()
+                    warning = app.screen.query_one("#pro_review_warning", Static)
+                    mode = app.screen.query_one("#pro_review_mode", Select)
+                    self.assertIn("Community reports", str(warning.render()))
+                    self.assertIn("not confirmed by Google", str(warning.render()))
+                    mode.value = "exclude15"
+                    await pilot.pause()
+                    self.assertNotIn("Community reports", str(warning.render()))
+                    self.assertIn("compatibility is not guaranteed", str(warning.render()))
+                    mode.value = "all"
+                    await pilot.pause()
+                    self.assertIn("Community reports", str(warning.render()))
+
+    async def test_profile_callback_does_not_leave_stale_scanning_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            app = self.make_app(directory)
+            with patch.object(app, "_poll_connection"), patch("tui.subprocess.run") as run:
+                async with app.run_test(size=(90, 20)):
+                    app._set_pro_state("Scanning")
+                    app._accounts_loading = True
+                    app._start_pro_stack_scan(active_profile=(ACCOUNT, SERIAL))
+                    self.assertIn("Ready", str(app.query_one("#stage_pro", Static).render()))
+                    run.assert_not_called()
+                    app._accounts_loading = False
+
     async def test_cancel_review_never_launches(self):
         with tempfile.TemporaryDirectory() as directory:
             app = self.make_app(directory)

@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: 50ed88a55268a684eb24886ee583d4b6cecc013d -->
+<!-- Source README.md git-blob: 4d1c5f025131c1bf0d6ce27aa33a31c1bdf6579f -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -154,16 +154,18 @@ Giao diện có hai tab gói. **Ultra** thay đổi gói đăng ký hiện có q
 
 Trong **Pro**, chọn **Run this step** để quét ưu đãi, sau đó chọn **All Offers** (mặc định), **Exclude 15-Month Offer** hoặc **Custom Selection**. Bộ lọc chỉ thay đổi nội dung hiển thị. Chọn **Continue to Google One** để kiểm tra và đăng ký ưu đãi đủ điều kiện qua Google.
 
+Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review** và **Completed** khi đóng màn hình xem. Quét lỗi hiển thị **Failed**; quét thành công nhưng không có ưu đãi hiển thị **Completed**. Nhấn Esc để hủy và trở về **Ready**. Completed chỉ nghĩa là hoàn tất xem thông tin, không phải kích hoạt đăng ký.
+
 | | **Ultra** | **Pro** |
 |---|---|---|
 | Tab trong giao diện | **Ultra** — ba bước (Step 2–4 trong CLI và lịch sử) | **Pro** — một bước, **Run this step** |
 | Chức năng | Bắt đầu từ **30 GB + Gmail Add-on**, đổi Gmail Add-on thành **Ultra**, rồi gỡ **30 GB** | Quét thông tin ưu đãi Pro và hiển thị danh sách chỉ đọc |
 | Số tiền cần có | Phí đăng ký thật. Gói ban đầu theo tài liệu là US$3.08, như nêu ở đầu README này | Google quyết định giá và yêu cầu xác minh thẻ; kiểm tra trang thanh toán chính thức |
-| Trước khi thanh toán | Mỗi bước cần được duyệt riêng | Đọc tài khoản đang dùng, quét ưu đãi và cung cấp liên kết Google One |
-| Xác nhận cuối | Bạn xác nhận trong Google Play | Bạn tự bấm **Subscribe** trong Google Play; công cụ không bao giờ bấm thay |
+| Trước khi thanh toán | Mỗi bước cần được duyệt riêng | Có thể đóng Google One và Google Pay trên Android trước khi đọc tài khoản Play đang dùng; quét và hiển thị liên kết Google One |
+| Xác nhận cuối | Bạn xác nhận trong Google Play | Tự đăng ký qua Google One chính thức nếu đủ điều kiện; công cụ không mở checkout hoặc gửi giao dịch |
 | Tài khoản | Cần có giao dịch khớp cho bước thứ hai và thứ ba | Google quyết định điều kiện ưu đãi |
-| Gia hạn | Theo Google Play | Kiểm tra điều khoản gia hạn trong Google Play |
-| Kết quả | Kiểm tra trong Google Play | Kiểm tra trong Google Play; thời gian dùng thử không cộng dồn và không đảm bảo đủ điều kiện |
+| Gia hạn | Theo Google Play | Kiểm tra điều khoản trên Google One / Google Play |
+| Kết quả | Kiểm tra trong Google Play | Kiểm tra trong Google One hoặc mục đăng ký Google Play; không đảm bảo đủ điều kiện |
 
 Không tab nào đảm bảo đủ điều kiện, đăng ký miễn phí hay hoàn tiền. Quy trình Pro chưa được kiểm chứng trên thiết bị Windows, macOS, Linux thật hay Google Play thật.
 

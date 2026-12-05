@@ -122,7 +122,7 @@ Sa Android 16 pataas, humihinto ang Linux launcher bago device setup dahil mas l
 
 ## 3. Piliin ang plan — Ultra o Pro
 
-Dalawang tab ang dashboard. Ang **Ultra** ay para sa pagbabago ng subscription sa tatlong hakbang na may kumpirmasyon. Ipinapakita ng **Pro** ang mga natukoy na alok; humihiling ng Android checkout ang Continue, walang garantiya ng tagumpay.
+Dalawang tab ang dashboard. Ang **Ultra** ay para sa pagbabago ng subscription sa tatlong hakbang na may kumpirmasyon. Ipinapakita ng **Pro** (Google AI Pro) ang mga natukoy na alok; humihiling ng Android checkout ang Continue, walang garantiya ng tagumpay.
 
 > [!WARNING]
 > May mga ulat sa komunidad na maaaring limitado ang advanced Antigravity models sa 15-buwang Pro trial (`g1.2tb.ai.15months_eft`). Hindi pa kinukumpirma ng Google ang restriction para sa SKU na iyon. Hindi rin garantisado ang Antigravity sa ibang trial; beripikahin ang benepisyo sa opisyal na serbisyo.

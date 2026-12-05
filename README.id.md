@@ -122,7 +122,7 @@ Android 16 dan lebih baru diblokir sebelum persiapan karena Frida 16.5.9 belum m
 
 ## 3. Pilih paket — Ultra atau Pro
 
-Dasbor memiliki dua tab. **Ultra** menangani perubahan langganan dalam tiga langkah dengan konfirmasi. **Pro** menampilkan penawaran yang ditemukan; Continue meminta halaman pembayaran Android tanpa menjamin keberhasilan.
+Dasbor memiliki dua tab. **Ultra** menangani perubahan langganan dalam tiga langkah dengan konfirmasi. **Pro** (Google AI Pro) menampilkan penawaran yang ditemukan; Continue meminta halaman pembayaran Android tanpa menjamin keberhasilan.
 
 > [!WARNING]
 > Laporan komunitas mengaitkan penawaran Pro 15 bulan (`g1.2tb.ai.15months_eft`) dengan pembatasan model Antigravity lanjutan. Google belum mengonfirmasi pembatasan per SKU. Penawaran lain pun tidak menjamin Antigravity; verifikasi manfaat melalui layanan resmi.

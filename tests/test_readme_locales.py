@@ -3,7 +3,9 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-LANGUAGES = ("vi", "zh-CN", "ja", "ko", "es", "fr")
+HISTORICAL_LANGUAGES = ("vi", "zh-CN", "ja", "ko", "es", "fr")
+LANGUAGES = HISTORICAL_LANGUAGES + ("id", "fil", "ru")
+HISTORICAL_OVERVIEWS = ("README.md",) + tuple(f"README.{lang}.md" for lang in HISTORICAL_LANGUAGES)
 OVERVIEWS = ("README.md",) + tuple(f"README.{lang}.md" for lang in LANGUAGES)
 NAVIGATION = ("README.md",) + tuple(f"README.{lang}.md" for lang in LANGUAGES)
 ENGLISH_GUIDES = (
@@ -35,7 +37,7 @@ class ReadmeLocalesTests(unittest.TestCase):
                     if ref != overview:
                         self.assertIn(f"({ref})", text)
                 self.assertIn("(docs/README.md)", text)
-                if overview != "README.md":
+                if overview != "README.md" and overview in HISTORICAL_OVERVIEWS:
                     self.assertIn(f"(docs/i18n/{overview})", text)
                     self.assertIn(f"(../../{overview})", detailed_content(overview))
                 self.assertEqual(text.count("```") % 2, 0)
@@ -63,7 +65,7 @@ class ReadmeLocalesTests(unittest.TestCase):
         )
         labels = ("Frida 16.5.9", "Google Play", "MuMuPlayer",
                   "Verified in Google Play", "David Nguyen (@hoangsvit)")
-        for overview in OVERVIEWS:
+        for overview in HISTORICAL_OVERVIEWS:
             with self.subTest(file=overview):
                 guide = detailed_content(overview)
                 for item in commands + labels:
@@ -73,7 +75,7 @@ class ReadmeLocalesTests(unittest.TestCase):
 
     def test_card_hold_and_release_notes_remain_in_detailed_guides(self):
         official = "https://support.google.com/googleplay/answer/6224192?hl=en"
-        for overview in OVERVIEWS:
+        for overview in HISTORICAL_OVERVIEWS:
             with self.subTest(file=overview):
                 guide = detailed_content(overview)
                 self.assertIn("> [!NOTE]", guide)
@@ -101,7 +103,7 @@ class ReadmeLocalesTests(unittest.TestCase):
     def test_support_and_muse_distinction_remains_in_detailed_guides(self):
         for overview in OVERVIEWS:
             with self.subTest(file=overview):
-                guide = detailed_content(overview)
+                guide = detailed_content(overview) if overview in HISTORICAL_OVERVIEWS else content(overview)
                 for url in (
                     "https://t.me/eplus_news/29",
                     "https://github.com/hoangsvit/google-ai/issues",

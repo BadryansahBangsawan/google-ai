@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: 4d1c5f025131c1bf0d6ce27aa33a31c1bdf6579f -->
+<!-- Source README.md git-blob: e908db2136d55897b299f066e14b03403dd45123 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
@@ -152,9 +152,9 @@ El panel tiene dos pestañas. **Ultra** cambia una suscripción existente en tre
 > [!WARNING]
 > **Advertencia de compatibilidad con Antigravity:** La comunidad ha informado de que la prueba Pro de 15 meses (`g1.2tb.ai.15months_eft`) puede restringir el acceso a modelos avanzados de Antigravity. Google no ha confirmado una restricción específica para este SKU. Tampoco se garantiza la compatibilidad de otras pruebas; comprueba las ventajas en los servicios oficiales de Google.
 
-En **Pro**, selecciona **Run this step** para consultar ofertas y elige **All Offers** (predeterminado), **Exclude 15-Month Offer** o **Custom Selection**. Los filtros solo cambian la información visible. Usa **Continue to Google One** para consultar y contratar una oferta elegible en el servicio oficial.
+En **Pro**, selecciona **Run this step** para consultar ofertas y elige **All Offers** (predeterminado), **Exclude 15-Month Offer** o **Custom Selection**. Los filtros solo cambian la información visible. Usa **Continue** para consultar y contratar una oferta elegible en el servicio oficial.
 
-El estado cambia de **Ready** a **Scanning**, después a **Review** y a **Completed** al cerrar la consulta. Un error muestra **Failed**; una consulta correcta sin ofertas muestra **Completed**. Pulsa Esc para cancelar y volver a **Ready**. Completed solo indica que terminó la consulta, no que se activó una suscripción.
+El estado cambia de **Ready** a **Scanning**, después a **Review** y a **Completed** al abrir correctamente el navegador con Continue. Un error muestra **Failed**; una consulta correcta sin ofertas muestra **Completed**. Pulsa Cancel o Esc para cancelar y volver a **Ready**. Continue se desactiva si no hay ofertas seleccionadas. Si no se abre el navegador, se muestra Failed y la URL oficial. Completed solo indica la transición a Google One, no la activación de una suscripción.
 
 | | **Ultra** | **Pro** |
 |---|---|---|

@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: fdfe41393c255ea421dbd37affe2e2985f2b70f2 -->
+<!-- Source README.md git-blob: 435c88fae532fe734443da05d285811da6a29a2d -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -150,7 +150,7 @@ sh run-linux.sh
 > [!WARNING]
 > **Antigravity 兼容性警告：** 社区报告称，15 个月 Pro 试用（`g1.2tb.ai.15months_eft`）可能限制高级 Antigravity 模型的访问。Google 尚未确认此 SKU 存在特定限制。其他试用也不保证兼容，请通过 Google 官方服务核实权益。
 
-在 **Pro** 中选择 **Run this step** 扫描优惠，然后选择 **All Offers**（默认）、**Exclude 15-Month Offer** 或 **Custom Selection**。筛选会改变查看选择。目前不支持仅选择部分优惠进行结账；显示优惠不代表符合资格。通过 **Continue** 在官方服务中查看并订阅符合资格的优惠。
+在 **Pro** 中选择 **Run this step** 扫描优惠，然后选择 **All Offers**（默认）、**Exclude 15-Month Offer** 或 **Custom Selection**。筛选会改变查看选择。选择行为已通过离线测试，尚未在真实 Android 设备上验证结账。显示优惠不代表符合资格。通过 **Continue** 在官方服务中查看并订阅符合资格的优惠。
 
 状态从 **Ready** 变为 **Scanning**，然后是 **Review**。Continue 会请求在 Android 上打开结账页面，但不保证成功。扫描或打开结账失败显示 **Failed**；成功但无优惠时显示 **Completed**。按 Cancel 或 Esc 取消并返回 **Ready**，不会开始结账。未选择任何优惠时 Continue 不可用。Completed 仅表示已在 Android 上打开结账，不表示订阅已激活。
 

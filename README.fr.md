@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: fdfe41393c255ea421dbd37affe2e2985f2b70f2 -->
+<!-- Source README.md git-blob: 435c88fae532fe734443da05d285811da6a29a2d -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
@@ -152,7 +152,7 @@ Le tableau de bord comporte deux onglets. **Ultra** modifie un abonnement exista
 > [!WARNING]
 > **Avertissement de compatibilité Antigravity :** Des membres de la communauté signalent que l’essai Pro de 15 mois (`g1.2tb.ai.15months_eft`) pourrait limiter l’accès aux modèles avancés d’Antigravity. Google n’a pas confirmé de restriction propre à ce SKU. La compatibilité des autres essais n’est pas garantie ; vérifiez les avantages auprès des services officiels de Google.
 
-Dans **Pro**, sélectionnez **Run this step** pour consulter les offres, puis **All Offers** (par défaut), **Exclude 15-Month Offer** ou **Custom Selection**. Les filtres modifient la sélection à examiner. Le paiement d’un sous-ensemble n’est actuellement pas pris en charge ; les offres affichées ne garantissent pas l’éligibilité. Utilisez **Continue** pour vérifier les offres éligibles et vous abonner via le service officiel.
+Dans **Pro**, sélectionnez **Run this step** pour consulter les offres, puis **All Offers** (par défaut), **Exclude 15-Month Offer** ou **Custom Selection**. Les filtres modifient la sélection à examiner. Le comportement de la sélection a été vérifié par des tests hors ligne, pas par des paiements sur de véritables appareils Android. Les offres affichées ne garantissent pas l’éligibilité. Utilisez **Continue** pour vérifier les offres éligibles et vous abonner via le service officiel.
 
 L’état passe de **Ready** à **Scanning**, puis à **Review**. Continue demande l’ouverture du paiement sur Android, sans garantie de réussite. Un échec d’analyse ou d’ouverture du paiement affiche **Failed** ; une consultation réussie sans offre affiche **Completed**. Appuyez sur Cancel ou Échap pour annuler et revenir à **Ready** sans démarrer de paiement. Continue est désactivé si aucune offre n’est sélectionnée. Completed indique uniquement que le paiement a été ouvert sur Android, pas l’activation de l’abonnement.
 

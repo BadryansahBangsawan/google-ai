@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: fdfe41393c255ea421dbd37affe2e2985f2b70f2 -->
+<!-- Source README.md git-blob: 435c88fae532fe734443da05d285811da6a29a2d -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -150,7 +150,7 @@ Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한
 > [!WARNING]
 > **Antigravity 호환성 경고:** 15개월 Pro 체험판(`g1.2tb.ai.15months_eft`)에서 고급 Antigravity 모델 접근이 제한될 수 있다는 커뮤니티 보고가 있습니다. Google은 이 SKU의 특정 제한을 확인하지 않았습니다. 다른 체험판도 호환성이 보장되지 않으므로 Google 공식 서비스에서 혜택을 확인하세요.
 
-**Pro**에서 **Run this step**을 선택해 검색한 뒤 **All Offers**(기본값), **Exclude 15-Month Offer**, 또는 **Custom Selection**을 선택하세요. 필터는 검토할 항목을 변경합니다. 현재 일부 혜택만 선택한 결제는 지원되지 않으며 표시된 혜택이 자격을 보장하지 않습니다. **Continue**에서 공식 서비스의 자격에 맞는 혜택을 확인하고 구독하세요.
+**Pro**에서 **Run this step**을 선택해 검색한 뒤 **All Offers**(기본값), **Exclude 15-Month Offer**, 또는 **Custom Selection**을 선택하세요. 필터는 검토할 항목을 변경합니다. 선택 동작은 오프라인 테스트에서 검증되었으며 실제 Android 결제는 검증되지 않았습니다. 표시된 혜택이 자격을 보장하지 않습니다. **Continue**에서 공식 서비스의 자격에 맞는 혜택을 확인하고 구독하세요.
 
 상태는 **Ready**에서 **Scanning**, **Review**로 바뀝니다. Continue는 Android에서 결제 화면 열기를 요청하지만 성공을 보장하지 않습니다. 검색 또는 결제 시작 실패 시 **Failed**, 성공했지만 혜택이 없으면 **Completed**가 표시됩니다. Cancel 또는 Esc를 누르면 취소하고 **Ready**로 돌아가며 결제는 시작되지 않습니다. 선택 항목이 없으면 Continue가 비활성화됩니다. Completed는 Android에서 결제 화면이 열렸음을 의미하며 구독 활성화를 뜻하지 않습니다.
 

@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: fdfe41393c255ea421dbd37affe2e2985f2b70f2 -->
+<!-- Source README.md git-blob: 435c88fae532fe734443da05d285811da6a29a2d -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -150,7 +150,7 @@ Windows で **Check Device & Offers** を実行すると ADB を探し、必要�
 > [!WARNING]
 > **Antigravity の互換性に関する警告：** 15 か月の Pro トライアル（`g1.2tb.ai.15months_eft`）では Antigravity の高度なモデルへのアクセスが制限される可能性があるとコミュニティで報告されています。Google はこの SKU 固有の制限を確認していません。他のトライアルでも互換性は保証されないため、Google の公式サービスで特典を確認してください。
 
-**Pro** で **Run this step** を選択して検索し、**All Offers**（既定）、**Exclude 15-Month Offer**、または **Custom Selection** を選びます。フィルターは確認対象を変更します。現在、一部のオファーのみの決済には対応していません。表示されたオファーは利用資格を保証しません。**Continue** から公式サービスで利用可能なオファーを確認し、契約してください。
+**Pro** で **Run this step** を選択して検索し、**All Offers**（既定）、**Exclude 15-Month Offer**、または **Custom Selection** を選びます。フィルターは確認対象を変更します。選択の動作はオフラインテストで検証されていますが、実際の Android 端末での決済は未検証です。表示されたオファーは利用資格を保証しません。**Continue** から公式サービスで利用可能なオファーを確認し、契約してください。
 
 状態は **Ready** から **Scanning**、**Review** へ移行します。Continue は Android 上で決済画面の起動を要求しますが、成功は保証されません。検索または決済起動の失敗は **Failed**、成功してもオファーがない場合は **Completed** になります。Cancel または Esc でキャンセルして **Ready** に戻り、決済は開始しません。選択が空の場合は Continue を無効にします。Completed は Android 上で決済画面が開いたことのみを示し、契約の有効化を意味しません。
 

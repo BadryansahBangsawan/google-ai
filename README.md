@@ -149,16 +149,18 @@ The dashboard has two plan tabs. **Ultra** changes an existing subscription in t
 
 In **Pro**, select **Run this step** to scan offers, then use **All Offers** (default), **Exclude 15-Month Offer**, or **Custom Selection**. Filters only change the displayed rows. Use **Continue to Google One** to review and subscribe to an eligible offer through Google.
 
+The status changes from **Ready** to **Scanning**, then **Review** and **Completed** when you close the review. A failed scan shows **Failed**; an empty successful scan shows **Completed** with no offers. Press Esc to cancel the review and return to **Ready**. Completed means review only, not subscription activation.
+
 | | **Ultra** | **Pro** |
 |---|---|---|
 | Dashboard tab | **Ultra** — three steps (CLI and history Steps 2–4) | **Pro** — one step, **Run this step** |
 | What it does | Starts from **30 GB + Gmail Add-on**, replaces Gmail Add-on with **Ultra**, then removes **30 GB** | Scans Pro offer metadata and opens a read-only review |
 | Money needed | A real subscription charge. The documented initial bundle is US$3.08, as described at the top of this README | Google determines the price and any card verification requirement; review the official checkout |
-| Before checkout | Separate approval for every step | Reads the active account and scans; shows offer information and a link to Google One |
-| Final confirmation | You confirm in Google Play | You tap **Subscribe** yourself in Google Play; the toolkit never taps it |
+| Before checkout | Separate approval for every step | May close Google One and Google Pay on Android before reading the active Play account; scans and shows a link to Google One |
+| Final confirmation | You confirm in Google Play | Subscribe yourself through official Google One if eligible; the toolkit does not open checkout or submit a purchase |
 | Account | Needs a matching purchase for the second and third steps | Eligibility is determined by Google |
-| Renewal | Per Google Play | Review the renewal terms in Google Play |
-| Result | Verify in Google Play | Verify in Google Play; trial periods are not additive and eligibility is not guaranteed |
+| Renewal | Per Google Play | Review the terms in Google One / Google Play |
+| Result | Verify in Google Play | Verify in Google One or Google Play subscriptions; eligibility is not guaranteed |
 
 Neither tab guarantees eligibility, a free subscription or a refund. The Pro flow has not been verified on real Windows, macOS or Linux devices or on live Google Play.
 

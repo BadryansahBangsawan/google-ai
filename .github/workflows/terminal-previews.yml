@@ -2,6 +2,8 @@ name: Terminal UI previews
 
 on:
   pull_request:
+    # Preview artifacts belong to development PRs, not dev-to-main promotion.
+    branches-ignore: [main]
     types: [opened, synchronize, reopened]
     paths:
       - 'device_diagnostics.py'

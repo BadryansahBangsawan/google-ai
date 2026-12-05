@@ -42,6 +42,26 @@ class StaticScopeTests(unittest.TestCase):
         with patch.dict("os.environ", {"EVENT_NAME": "push", "BASE_SHA": "0" * 40}):
             self.assertIsNone(scope.changed_paths())
 
+    def test_static_push_is_main_only_and_preview_skips_promotion(self):
+        workflows = SOURCE.parents[2] / ".github/workflows"
+        static = (workflows / "static-checks.yml").read_text(encoding="utf-8")
+        self.assertIn("push:\n    branches: [main]\n", static)
+        self.assertIn("workflow_dispatch:", static)
+        self.assertIn("workflow_call:", static)
+        preview = (workflows / "terminal-previews.yml").read_text(encoding="utf-8")
+        self.assertIn("branches-ignore: [main]", preview)
+
+    def test_platform_pr_runs_cancel_only_superseded_pr_runs(self):
+        workflows = SOURCE.parents[2] / ".github/workflows"
+        for name in ("linux-offline", "macos-readonly", "windows-release-smoke"):
+            with self.subTest(workflow=name):
+                text = (workflows / (name + ".yml")).read_text(encoding="utf-8")
+                self.assertIn(
+                    "group: " + name + "-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}",
+                    text,
+                )
+                self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", text)
+
     def test_static_concurrency_isolates_independent_runs(self):
         workflow = SOURCE.parents[2] / ".github/workflows/static-checks.yml"
         text = workflow.read_text(encoding="utf-8")

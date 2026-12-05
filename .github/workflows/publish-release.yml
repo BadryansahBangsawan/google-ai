@@ -26,6 +26,14 @@ permissions:
   contents: read
 
 jobs:
+  # Full validation is mandatory for release even when the main push was docs-only.
+  static-validation:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/static-checks.yml
+    with:
+      full_validation: true
+
   windows-smoke:
     permissions:
       contents: read
@@ -33,7 +41,7 @@ jobs:
 
   publish:
     name: Verify and publish source release
-    needs: windows-smoke
+    needs: [windows-smoke, static-validation]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -44,7 +52,7 @@ jobs:
       PRERELEASE: ${{ inputs.prerelease }}
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 

@@ -3,14 +3,44 @@ name: Windows release smoke tests
 on:
   pull_request:
     paths:
-      - ".github/workflows/windows-release-smoke.yml"
-      - ".github/workflows/publish-release.yml"
-      - "docs/releases/**"
-      - "docs/WINDOWS-SMOKE-TEST.md"
-      - "run-all.ps1"
-      - "tui.py"
-      - "tui_core.py"
-      - "tests/**"
+      - 'run-all.ps1'
+      - 'device_diagnostics.py'
+      - 'device_selector.py'
+      - 'tui.py'
+      - 'tui_core.py'
+      - 'stage_history.py'
+      - 'offer_discovery.py'
+      - 'pro_trial_stack.py'
+      - 'pro_trials.py'
+      - 'sku_check_core.py'
+      - 'sku_check_runner.py'
+      - 'requirements*.txt'
+      - 'ultra0.py'
+      - 'setup_env.py'
+      - 'query_sku.py'
+      - 'mumu_remote.py'
+      - 'multiline_ultra.py'
+      - 'plan_a_device.py'
+      - 'plan_a_launcher.py'
+      - 'scripts/runtime-lookup.py'
+      - 'scripts/user-errors.ps1'
+      - 'assets/frida/**'
+      - 'assets/modules/**'
+      - 'modules/**'
+      - 'legacy/**/*.bat'
+      - 'tools/**/*.bat'
+      - 'tests/test_windows_encoding.py'
+      - 'tests/test_runtime_lookup.py'
+      - 'tests/test_tui.py'
+      - 'tests/test_repository_layout.py'
+      - 'tests/test_report_identity.py'
+      - 'tests/test_manual_verification.py'
+      - 'tests/test_adb_text_input.py'
+      - 'tests/test_report_identity.ps1'
+      - 'tests/test_terminal_prompts.ps1'
+      - 'tests/test_user_errors.ps1'
+      - '.github/workflows/windows-release-smoke.yml'
+      - '.github/workflows/publish-release.yml'
   workflow_call:
   workflow_dispatch:
 
@@ -22,8 +52,8 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -98,7 +128,7 @@ jobs:
           Write-Host "Source ZIP checksum (SHA-256): $checksum"
 
       - name: Preserve CI-tested source ZIP and checksum for real-device validation
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: eplus-ai-toolkit-source-${{ github.sha }}
           path: |

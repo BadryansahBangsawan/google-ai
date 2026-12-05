@@ -49,7 +49,7 @@ class ReusableReleaseWorkflowTests(unittest.TestCase):
         for term in (
             "Get-FileHash",
             "-Algorithm SHA256",
-            "actions/upload-artifact@v4",
+            "actions/upload-artifact@v7",
             "eplus-ai-toolkit-source-${{ github.sha }}",
             "eplus-ai-toolkit-source.zip.sha256",
             "retention-days: 14",

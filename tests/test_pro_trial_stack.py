@@ -273,6 +273,21 @@ class ParsingTests(unittest.TestCase):
         self.assertNotIn(ACCOUNT, text)
 
 
+    def test_antigravity_warning_for_reported_sku(self):
+        text = pro_stack_approval_message(
+            [{"product": "g1.2tb.ai.15months_eft", "label": "15 months"}], ACCOUNT)
+        self.assertIn("Antigravity warning:", text)
+        self.assertIn("community reports", text)
+        self.assertIn("Google has not confirmed", text)
+        self.assertIn("compatibility is not guaranteed", text)
+
+    def test_other_trials_do_not_claim_antigravity_compatibility(self):
+        text = pro_stack_approval_message(
+            [{"product": "g1.2tb.ai.18months_eft", "label": "18 months"}], ACCOUNT)
+        self.assertNotIn("Antigravity warning:", text)
+        self.assertIn("compatibility is not guaranteed", text)
+
+
 SCAN_OK = SimpleNamespace(returncode=0, stdout="EPLUS_PRO_STACK:" + json.dumps([
     {"product": "g1.play.2tb.ai", "offer": "o", "months": 3.0, "label": "3 months"},
     {"product": "g1.2tb.ai.6months_eft", "offer": "o", "months": 6.0, "label": "6 months"}]))

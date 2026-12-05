@@ -31,7 +31,8 @@ on:
         default: true
 
 concurrency:
-  group: static-checks-${{ github.event_name }}-${{ github.ref }}
+  # Only PRs share a group; independent push, manual and reusable runs must not displace each other.
+  group: static-checks-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:

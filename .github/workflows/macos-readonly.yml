@@ -53,8 +53,8 @@ jobs:
           sh -n ePlus-AI-Toolkit.command
           sh run-macos.sh --help
           python -m py_compile macos_runner.py tui.py tui_core.py ultra0.py device_selector.py
-      - name: Mock-only tests for all six stage routes and payment guards
-        run: python -m unittest discover -s tests -p 'test_macos.py' -v
+      - name: Mock-only macOS stage, restart and safety regressions
+        run: python -m unittest discover -s tests -p 'test_macos*.py' -v
       - name: Package runnable macOS source bundle and SHA-256
         shell: bash
         run: |

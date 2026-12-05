@@ -42,6 +42,21 @@ class StaticScopeTests(unittest.TestCase):
         with patch.dict("os.environ", {"EVENT_NAME": "push", "BASE_SHA": "0" * 40}):
             self.assertIsNone(scope.changed_paths())
 
+    def test_static_concurrency_isolates_independent_runs(self):
+        workflow = SOURCE.parents[2] / ".github/workflows/static-checks.yml"
+        text = workflow.read_text(encoding="utf-8")
+        self.assertIn(
+            "group: static-checks-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}",
+            text,
+        )
+        self.assertIn("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", text)
+
+    def test_macos_discovery_matches_trigger_pattern(self):
+        workflow = SOURCE.parents[2] / ".github/workflows/macos-readonly.yml"
+        text = workflow.read_text(encoding="utf-8")
+        self.assertIn("- 'tests/test_macos*.py'", text)
+        self.assertIn("unittest discover -s tests -p 'test_macos*.py'", text)
+        self.assertNotIn("unittest discover -s tests -p 'test_macos.py'", text)
 
     def test_workflows_use_supported_action_runtimes(self):
         import re

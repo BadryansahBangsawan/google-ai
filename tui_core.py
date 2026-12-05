@@ -602,7 +602,6 @@ def offer_explorer_lines(report: dict | None, limit: int = 20) -> list[str]:
 
 
 PRO_STACK_SCAN_MARKER = "EPLUS_PRO_STACK:"
-# Legacy CLI protocol markers; the read-only TUI does not use them.
 PRO_STACK_LAUNCHED_MARKER = "EPLUS_PRO_STACK_LAUNCHED"
 PRO_STACK_CHANGED_MARKER = "EPLUS_PRO_STACK_CHANGED"
 _PRO_PRODUCT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._]{0,79}")
@@ -637,40 +636,17 @@ def parse_pro_stack_scan(output: str, limit: int = 30) -> list[dict] | None:
     return None
 
 
-PRO_15_MONTH_PRODUCT = "g1.2tb.ai.15months_eft"
-
-
-def filter_pro_offer_review(trials: list[dict], mode: object = "all",
-                            selected: list[int] | None = None) -> list[dict]:
-    """Filter display rows only; never modify billing or checkout inputs."""
-    if mode == "exclude15":
-        return [item for item in trials if item["product"] != PRO_15_MONTH_PRODUCT]
-    if mode == "custom":
-        indices = set(selected or [])
-        return [item for i, item in enumerate(trials) if i in indices]
-    return list(trials)
-
-
 def pro_stack_approval_message(trials: list[dict], account: str = "") -> str:
-    """Legacy CLI approval text; not used by the read-only Pro dashboard."""
+    """Plain-language approval text. Never claims eligibility or success."""
     rows = "\n".join(f"  {index}. {item['label']:<18} {item['product']}"
                      for index, item in enumerate(trials, 1))
     who = f" Expected account: {mask_email(account)}." if account else ""
-    compatibility = (
-        "Antigravity warning: community reports associate the 15-month Pro trial with "
-        "restricted access to advanced Antigravity models. Google has not confirmed "
-        "a SKU-specific restriction.\n\n"
-        if any(item["product"] == PRO_15_MONTH_PRODUCT for item in trials)
-        else ""
-    )
     return (
         f"Google Play returned {len(trials)} offer(s) whose FIRST phase is zero-priced "
         f"(shortest first):\n\n{rows}\n\n"
         "Continue opens ONE Google Play checkout on Android with all of them selected. "
         "The toolkit never taps Subscribe: you must review and confirm on Android yourself."
         f"{who}\n\n"
-        f"{compatibility}"
-        "Antigravity compatibility is not guaranteed for any trial. Verify benefits through official Google services.\n\n"
         "Before confirming in Google Play check: the amount due today, each renewal price and "
         "date, and that the account has no active Google One subscription. Each offer renews "
         "separately; cancel the ones you do not want in Google Play before they end. Periods are "

@@ -167,7 +167,7 @@ sh run-linux.sh
 
 两个标签页都不保证符合资格、免费订阅或退款。Pro 流程尚未在真实的 Windows、macOS、Linux 设备或线上 Google Play 上验证。
 
-在 **Settings** 中检查设备和优惠，在 **Pro** 中查看优惠。**Ultra** 的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。顶部显示本地时间，右下角是 **Support** 链接。通过 **Help** 查看作者信息或重新加载工具。
+在 **Settings** 中检查设备和优惠，在 **Pro** 中把试用优惠合并到一次结账。**Ultra** 的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。顶部显示本地时间，右下角是 **Support** 链接。通过 **Help** 查看作者信息或重新加载工具。
 
 在 Windows 上，打开 **Ultra**，选择第 1、2 或 3 步（对应命令行和历史记录中的步骤 2–4），然后点击 **Run this step**。**Check Device & Offers** 为可选操作。确认窗口会显示当前 Play 账号。如需指定其他账号，请使用 **Choose account**。工具会在打开付款页面前核对设备、当前 Play 账号和优惠。
 

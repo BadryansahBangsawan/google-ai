@@ -169,7 +169,7 @@ L’état passe de **Ready** à **Scanning**, puis à **Review**. Continue deman
 
 Aucun des deux onglets ne garantit l’éligibilité, un abonnement gratuit ou un remboursement. Le procédé Pro n’a pas été vérifié sur de vrais appareils Windows, macOS ou Linux ni sur Google Play en production.
 
-Utilisez **Settings** pour vérifier l’appareil et les offres, et **Pro** pour consulter les offres. Dans **Ultra**, la ligne de progression met en évidence l’étape en cours. La mention **Verified** s’affiche après votre confirmation dans Google Play. L’heure locale figure en haut et le lien **Support** en bas à droite. Les crédits et le rechargement de l’outil sont accessibles dans **Help**.
+Utilisez **Settings** pour vérifier l’appareil et les offres, et **Pro** pour regrouper les essais gratuits dans un seul paiement. Dans **Ultra**, la ligne de progression met en évidence l’étape en cours. La mention **Verified** s’affiche après votre confirmation dans Google Play. L’heure locale figure en haut et le lien **Support** en bas à droite. Les crédits et le rechargement de l’outil sont accessibles dans **Help**.
 
 Sous Windows, ouvrez **Ultra**, choisissez l’étape 1, 2 ou 3 (étapes 2–4 dans la ligne de commande et l’historique) et cliquez sur **Run this step**. **Check Device & Offers** est facultatif. La fenêtre de confirmation affiche le profil Play actif. Utilisez **Choose account** pour indiquer un autre profil. L’outil vérifie l’appareil, le compte Play actif et l’offre avant d’ouvrir l’écran de paiement.
 

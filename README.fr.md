@@ -1,8 +1,8 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: 15ed8e59893000c585f268843a34e1b9d7d0dfd6 -->
+<!-- Source README.md git-blob: f87d101b16555ad505749f9560d2c5d6cdefb710 -->
 
-[English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
+[English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français** · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
 **Aperçu macOS :** la [version Mac](docs/MACOS-PREVIEW.md) implémente les étapes 0–4. Les étapes 2–5 peuvent entraîner de vrais frais et exigent une confirmation distincte ; la compatibilité des paiements avec un véritable Mac/MuMu reste non vérifiée.
 

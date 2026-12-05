@@ -59,12 +59,12 @@ Documentation and terminal usability fixes are welcome. Preserve attribution to 
 ## Documentation changes
 
 - Preserve the original detailed format of all root READMEs (Windows + macOS setup, dashboard, CLI, troubleshooting, safety and a credits section linking to [CONTRIBUTORS.md](CONTRIBUTORS.md)). Keep detailed attribution in that single canonical file; preserve the upstream MIT notice in every README. Keep additional technical guidance in the [documentation hub](docs/README.md); do not require users to switch branches to install either platform.
-- Update the full English README and six root-language READMEs together. Review topic-specific docs and historical translations under `docs/i18n/` for consistency.
+- Update the full English README and nine root-language READMEs together. Review topic-specific docs and historical translations under `docs/i18n/` for consistency.
 - Always preserve billing warnings and verification requirements. Do not confuse a Google Play offer listing, submitted checkout or authorization hold with successful subscription activation.
 - Before submitting a PR, run `python -m unittest discover -s tests -p 'test_readme_locales.py' -v` and `python -m unittest discover -s tests -p 'test_docs_navigation.py' -v` to check links, classic README structure and platform installation guidance.
 
 ## Translations
 
-The root [English README](README.md) is the maintained reference. Translated guides are [Vietnamese](README.vi.md), [Simplified Chinese](README.zh-CN.md), [Japanese](README.ja.md), [Korean](README.ko.md), [Spanish](README.es.md), and [French](README.fr.md).
+The root [English README](README.md) is the maintained reference. Translated guides are [Vietnamese](README.vi.md), [Simplified Chinese](README.zh-CN.md), [Japanese](README.ja.md), [Korean](README.ko.md), [Spanish](README.es.md), [French](README.fr.md), [Indonesian](README.id.md), [Filipino](README.fil.md), and [Russian](README.ru.md).
 
 When changing the installation requirements, stage/CLI behavior, or billing/security warnings, update all localized READMEs in the same PR. Keep PowerShell commands, code identifiers, original attribution, disclaimer links and safety boundaries identical in meaning. Do not translate executable flags or UI labels that remain in English. Run `python -m unittest discover -s tests -p 'test_readme_locales.py' -v` to check links and key safety text. Other detailed documentation is maintained in English unless explicitly localized.

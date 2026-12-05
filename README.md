@@ -147,6 +147,8 @@ The dashboard has two plan tabs. **Ultra** changes an existing subscription in t
 > [!WARNING]
 > **Antigravity compatibility warning:** Community reports associate the 15-month Pro trial (`g1.2tb.ai.15months_eft`) with restricted access to advanced Antigravity models. Google has not confirmed a SKU-specific restriction. Other trials are not guaranteed to work with Antigravity; verify benefits through official Google services.
 
+The **Review offers** button provides three read-only display filters: **All Offers** (default), **Exclude 15-Month Offer**, and **Custom Selection**. Filters do not modify checkout or determine eligibility.
+
 | | **Ultra** | **Pro** |
 |---|---|---|
 | Dashboard tab | **Ultra** — three steps (CLI and history Steps 2–4) | **Pro** — one step, **Stack free trials → checkout** |

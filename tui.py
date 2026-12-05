@@ -115,7 +115,7 @@ class ProOfferReview(ModalScreen[bool]):
     CSS = """
     ProOfferReview { align: center middle; }
     #pro_review_card { width: 76; max-width: 95%; height: 95%; max-height: 28;
-                       padding: 1 2; border: round #557287; background: #15243a; }
+                       padding: 0 2; border: round #557287; background: #15243a; }
     #pro_review_scroll { height: 1fr; min-height: 2; }
     #pro_review_custom { height: 8; }
     #pro_review_warning { color: #f2bd66; height: auto; }
@@ -123,7 +123,7 @@ class ProOfferReview(ModalScreen[bool]):
     #pro_review_count { height: 1; }
     #pro_review_footer { height: auto; }
     #pro_review_close { width: 100%; }
-    #pro_review_official { width: 100%; height: 2; content-align: center middle; }
+    #pro_review_official { width: 100%; height: 1; content-align: center middle; }
     """
 
     def __init__(self, trials: list[dict]) -> None:
@@ -1518,6 +1518,11 @@ class GoogleAITUI(App[None]):
 
     def _start_pro_stack_scan(self, active_profile: tuple[str, str] | None = None) -> None:
         if self.busy or self._diagnosing or self._accounts_loading:
+            if active_profile is not None:
+                self._set_pro_state("Ready")
+                if not self.busy:
+                    self._set_status("Pro · Scan deferred")
+                    self._set_message("Another account or device check is running. Retry when it finishes.")
             return
         self._set_pro_state("Scanning")
         if active_profile is not None:

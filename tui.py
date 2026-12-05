@@ -107,7 +107,7 @@ class Approval(ModalScreen[bool]):
 
 
 class ProOfferReview(ModalScreen[list[str] | None]):
-    """Filter observed offers for informational review only."""
+    """Review observed offers and handle Continue or Cancel."""
 
     BINDINGS = [("escape", "cancel_review", "Cancel")]
 
@@ -143,7 +143,7 @@ class ProOfferReview(ModalScreen[list[str] | None]):
                                       for i, item in enumerate(self.trials)],
                                     id="pro_review_custom")
                 yield Static("", id="pro_review_rows", markup=False)
-            yield Static("Continue opens an official Google Play checkout on Android.", id="pro_review_footer")
+            yield Static("Continue requests an Android checkout; eligibility and launch are not guaranteed.", id="pro_review_footer")
             with Horizontal(id="pro_review_actions"):
                 yield Button("Cancel", id="pro_review_cancel")
                 yield Button("Continue", id="pro_review_continue", variant="primary")

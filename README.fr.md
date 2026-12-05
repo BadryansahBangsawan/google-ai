@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
+<!-- Source README.md git-blob: 51205c7032957a21aa3198b72ce0c3f502aff0e4 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
@@ -151,6 +151,8 @@ Le tableau de bord comporte deux onglets de forfait. **Ultra** modifie un abonne
 
 > [!WARNING]
 > **Avertissement de compatibilité Antigravity :** Des membres de la communauté signalent que l’essai Pro de 15 mois (`g1.2tb.ai.15months_eft`) pourrait limiter l’accès aux modèles avancés d’Antigravity. Google n’a pas confirmé de restriction propre à ce SKU. La compatibilité des autres essais n’est pas garantie ; vérifiez les avantages auprès des services officiels de Google.
+
+Le bouton **Review offers** propose trois filtres de consultation : **All Offers** (par défaut), **Exclude 15-Month Offer** et **Custom Selection**. Les filtres ne modifient pas le paiement et ne déterminent pas l’éligibilité.
 
 | | **Ultra** | **Pro** |
 |---|---|---|

@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: 4d1c5f025131c1bf0d6ce27aa33a31c1bdf6579f -->
+<!-- Source README.md git-blob: e908db2136d55897b299f066e14b03403dd45123 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -150,9 +150,9 @@ sh run-linux.sh
 > [!WARNING]
 > **Antigravity 兼容性警告：** 社区报告称，15 个月 Pro 试用（`g1.2tb.ai.15months_eft`）可能限制高级 Antigravity 模型的访问。Google 尚未确认此 SKU 存在特定限制。其他试用也不保证兼容，请通过 Google 官方服务核实权益。
 
-在 **Pro** 中选择 **Run this step** 扫描优惠，然后选择 **All Offers**（默认）、**Exclude 15-Month Offer** 或 **Custom Selection**。筛选仅影响显示内容。通过 **Continue to Google One** 在官方服务中查看并订阅符合资格的优惠。
+在 **Pro** 中选择 **Run this step** 扫描优惠，然后选择 **All Offers**（默认）、**Exclude 15-Month Offer** 或 **Custom Selection**。筛选仅影响显示内容。通过 **Continue** 在官方服务中查看并订阅符合资格的优惠。
 
-状态从 **Ready** 变为 **Scanning**，然后是 **Review**，关闭查看窗口后为 **Completed**。扫描失败显示 **Failed**；成功但无优惠时显示 **Completed**。按 Esc 取消并返回 **Ready**。Completed 仅表示查看完成，不表示订阅已激活。
+状态从 **Ready** 变为 **Scanning**，然后是 **Review**，Continue 成功打开浏览器后为 **Completed**。扫描失败显示 **Failed**；成功但无优惠时显示 **Completed**。按 Cancel 或 Esc 取消并返回 **Ready**。未选择任何优惠时 Continue 不可用。浏览器无法打开时显示 Failed 及官方网址。Completed 仅表示已转到 Google One，不表示订阅已激活。
 
 | | **Ultra** | **Pro** |
 |---|---|---|

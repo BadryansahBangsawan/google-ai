@@ -121,7 +121,7 @@ class ProOfficialNavigationTests(unittest.TestCase):
 
 
 class ProDashboardTests(unittest.IsolatedAsyncioTestCase):
-    async def test_pro_tab_has_only_the_approval_gated_stack_step(self):
+    async def test_pro_tab_has_approval_gated_step_and_read_only_review(self):
         with tempfile.TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory))
             with (
@@ -138,10 +138,14 @@ class ProDashboardTests(unittest.IsolatedAsyncioTestCase):
                     self.assertFalse(app.query_one("#welcome_panel").display)
                     pro = app.query_one("#pro_group")
                     self.assertEqual(0, len(app.query("#run_pro_step")))
-                    self.assertEqual(["stack_pro_step"], [b.id for b in pro.query(Button)])
+                    self.assertEqual(["stack_pro_step", "review_pro_offers"],
+                                     [b.id for b in pro.query(Button)])
                     button = pro.query_one("#stack_pro_step", Button)
                     self.assertTrue(pro.region.contains_region(button.region))
                     self.assertLess(app.query_one("#status_panel").region.y, 19)
+                    review = pro.query_one("#review_pro_offers", Button)
+                    self.assertTrue(review.visible)
+                    self.assertFalse(review.disabled)
                     run.assert_not_called()
 
 

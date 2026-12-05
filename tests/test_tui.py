@@ -1151,12 +1151,16 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
         for sequence in (False, True):
             with self.subTest(sequence=sequence), tempfile.TemporaryDirectory() as directory:
                 app = GoogleAITUI(repo=Path(directory), start_sequence=sequence)
-                with patch.object(app, "_confirm_stage") as confirm:
+                with patch.object(app, "_confirm_stage") as confirm, patch.object(app, "_poll_connection"):
                     async with app.run_test(size=(110, 35)) as pilot:
+                        await pilot.pause()
                         if not sequence:
-                            await pilot.click("#tab_ultra")
+                            self.assertTrue(await pilot.click("#tab_ultra"))
+                            await pilot.pause()
+                        self.assertTrue(app.query_one("#welcome_panel").display)
                         app.query_one("#step", Select).value = 3
-                        await pilot.click("#run")
+                        await self._click_ultra_run(pilot, open_tab=False)
+                        await pilot.pause()
                         confirm.assert_called_once_with(3, sequence)
 
     async def test_new_run_clears_stale_debug_and_device_account_cards(self):
@@ -1426,11 +1430,12 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(app._cancel_requested)
                     stop.assert_called_once()
 
-    async def _click_ultra_run(self, pilot):
+    async def _click_ultra_run(self, pilot, *, open_tab=True):
         from textual.widgets import Button
 
         app = pilot.app
-        self.assertTrue(await pilot.click("#tab_ultra"))
+        if open_tab:
+            self.assertTrue(await pilot.click("#tab_ultra"))
         run = app.query_one("#run", Button)
         # Wait for the layout refresh before clicking the button once.
         for _ in range(50):

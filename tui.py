@@ -26,13 +26,14 @@ from textual import on, work
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
-from textual.widgets import Button, Link, RichLog, Select, Static
+from textual.widgets import Button, Link, RichLog, Select, SelectionList, Static
 
 from offer_discovery import parse_step1, offer_details
 from tui_core import STAGES, Outcome, command_for_step, mask_email, account_picker_options, redact_diagnostic, \
     needs_setup, outcome_for_stage, read_fresh_report, cli_issue_outcome, \
     readable_issue_line, report_summary, safe_launch_diagnostic, validate_step, \
-    parse_pro_stack_scan, pro_stack_approval_message, PRO_STACK_LAUNCHED_MARKER, PRO_STACK_CHANGED_MARKER
+    parse_pro_stack_scan, pro_stack_approval_message, PRO_STACK_LAUNCHED_MARKER, PRO_STACK_CHANGED_MARKER, \
+    filter_pro_offer_review
 from device_diagnostics import (
     ConnectionDiagnosis, ConnectionStatus, inspect_connection, locate_adb, open_google_one_listing, poll_connection,
 )
@@ -105,6 +106,67 @@ class Approval(ModalScreen[bool]):
     @on(Button.Pressed, "#approval_actions Button")
     def approve(self, event: Button.Pressed) -> None:
         self.dismiss(event.button.id == "approve")
+
+
+class ProOfferReview(ModalScreen[None]):
+    """Filter observed offers for informational review only."""
+
+    CSS = """
+    ProOfferReview { align: center middle; }
+    #pro_review_card { width: 76; max-width: 95%; height: auto; max-height: 95%;
+                       padding: 1 2; border: round #557287; background: #15243a; }
+    #pro_review_scroll { height: auto; max-height: 55vh; }
+    #pro_review_custom { height: 8; }
+    #pro_review_warning { color: #f2bd66; height: auto; }
+    #pro_review_rows { height: auto; }
+    #pro_review_close { width: 100%; }
+    """
+
+    def __init__(self, trials: list[dict]) -> None:
+        super().__init__()
+        self.trials = trials
+
+    def compose(self) -> ComposeResult:
+        with Vertical(id="pro_review_card"):
+            yield Static("Offer Selection — read-only", classes="section")
+            yield Select([("All Offers (Default)", "all"),
+                          ("Exclude 15-Month Offer", "exclude15"),
+                          ("Custom Selection", "custom")],
+                         value="all", allow_blank=False, id="pro_review_mode")
+            yield Static("15-month Pro trial may restrict Antigravity access. "
+                         "Compatibility is not guaranteed for any trial.",
+                         id="pro_review_warning")
+            with VerticalScroll(id="pro_review_scroll"):
+                yield SelectionList(*[(item["product"], i, True)
+                                      for i, item in enumerate(self.trials)],
+                                    id="pro_review_custom")
+                yield Static("", id="pro_review_rows", markup=False)
+            yield Static("Filters only this review. Check eligibility and subscribe in Google Play.")
+            yield Button("Close", id="pro_review_close", variant="primary")
+
+    def on_mount(self) -> None:
+        self._refresh_review()
+
+    @on(Select.Changed, "#pro_review_mode")
+    def review_mode_changed(self) -> None:
+        self._refresh_review()
+
+    @on(SelectionList.SelectedChanged, "#pro_review_custom")
+    def review_selection_changed(self) -> None:
+        self._refresh_review()
+
+    def _refresh_review(self) -> None:
+        mode = self.query_one("#pro_review_mode", Select).value
+        choices = self.query_one("#pro_review_custom", SelectionList)
+        choices.display = mode == "custom"
+        rows = filter_pro_offer_review(self.trials, mode, choices.selected)
+        lines = [f"{len(rows)} observed offer(s) shown."]
+        lines.extend(f"{item['label']}  |  {item['product']}" for item in rows)
+        self.query_one("#pro_review_rows", Static).update("\n".join(lines))
+
+    @on(Button.Pressed, "#pro_review_close")
+    def close_review(self) -> None:
+        self.dismiss(None)
 
 
 class SetupNotice(ModalScreen[None]):
@@ -415,6 +477,7 @@ class GoogleAITUI(App[None]):
     #progress .running { background: #103b43; color: #59e2ee; text-style: bold; }
     #progress .verified { color: #a0e5ca; }
     #stack_pro_step { width: 18; margin-left: 1; }
+    #review_pro_offers { width: 100%; }
     #stack_pro_label { width: 1fr; height: 3; border: round #557287; padding: 0 1; }
     #history { display: none; }
     #history_toggle { width: auto; min-width: 0; height: 1; min-height: 1; padding: 0; border: none;
@@ -562,6 +625,7 @@ class GoogleAITUI(App[None]):
         self.advanced_visible = False
         self._last_mode = "single"
         self._offer_report: dict | None = None
+        self._pro_review_only = False
 
     def compose(self) -> ComposeResult:
         yield DashboardHeader()
@@ -623,6 +687,7 @@ class GoogleAITUI(App[None]):
                         with Horizontal(id="pro_controls"):
                             yield Static("Stack free trials → checkout (asks first)", id="stack_pro_label")
                             yield Button("Run this step", id="stack_pro_step", variant="primary")
+                        yield Button("Review offers", id="review_pro_offers")
                         yield Static("", id="stage_pro", classes="workflow-step")
                     with Vertical(id="status_panel"):
                         with Horizontal(id="status_header"):
@@ -676,6 +741,16 @@ class GoogleAITUI(App[None]):
 
     @on(Button.Pressed, "#stack_pro_step")
     def pro_stack_pressed(self) -> None:
+        if self.busy or self._diagnosing or self._accounts_loading:
+            return
+        self._pro_review_only = False
+        self._start_pro_stack_scan()
+
+    @on(Button.Pressed, "#review_pro_offers")
+    def pro_review_pressed(self) -> None:
+        if self.busy or self._diagnosing or self._accounts_loading:
+            return
+        self._pro_review_only = True
         self._start_pro_stack_scan()
 
     @on(Button.Pressed, "#nav_home")
@@ -1413,7 +1488,7 @@ class GoogleAITUI(App[None]):
         self._started_at = time.monotonic()
         self._last_activity_at = None
         controls = [self.query_one(selector) for selector in (
-            "#stack_pro_step", "#stack_pro_label", "#settings_environment",
+            "#stack_pro_step", "#stack_pro_label", "#review_pro_offers", "#settings_environment",
             "#review_step2", "#quickstart", "#choose_account", "#diagnose",
             "#run", "#refresh_offers", "#step", "#next",
         )]
@@ -1463,7 +1538,7 @@ class GoogleAITUI(App[None]):
         self.run_pro_stack(serial, account, None, previous_step, controls)
 
     _PRO_PROFILE_LOCKS = ("#choose_account", "#quickstart", "#diagnose", "#next",
-                          "#stack_pro_step", "#stack_pro_label")
+                          "#stack_pro_step", "#stack_pro_label", "#review_pro_offers")
 
     @work(thread=True, exclusive=True, group="pro-stack-profile")
     def _read_pro_stack_profile(self) -> None:
@@ -1564,6 +1639,16 @@ class GoogleAITUI(App[None]):
     def pro_stack_scanned(self, ok: bool, output: str, serial: str, account: str,
                           previous_step: int | None, controls: tuple) -> None:
         trials = parse_pro_stack_scan(output) if ok else None
+        if self._pro_review_only:
+            self._pro_review_only = False
+            if self._end_pro_action(previous_step, controls):
+                self._set_status("Pro · Review ready" if trials is not None else "Pro · Scan failed")
+                if trials is not None:
+                    self._set_message("Read-only review. No checkout opened.")
+                    self.push_screen(ProOfferReview(trials))
+                else:
+                    self._set_message(escape(self._pro_stack_failure(output, launching=False)))
+            return
         if self._exit_after_step or trials is None or not trials:
             if self._end_pro_action(previous_step, controls):
                 self._set_status("Pro · Scan failed" if trials is None else "Pro · No stackable trials")
@@ -1892,7 +1977,7 @@ class GoogleAITUI(App[None]):
             self._offer_ready_account = None
         self.query_one("#quickstart", Button).label = "Check Device & Offers"
         self.busy = True
-        for selector in ("#stack_pro_step", "#stack_pro_label", "#settings_environment"):
+        for selector in ("#stack_pro_step", "#stack_pro_label", "#review_pro_offers", "#settings_environment"):
             self.query_one(selector).disabled = True
         self.query_one("#review_step2", Button).disabled = True
         self.query_one("#reload", Button).disabled = True
@@ -2297,7 +2382,7 @@ class GoogleAITUI(App[None]):
         self._last_outcome = outcome
         self.query_one("#manual", Button).display = False
         self.query_one("#manual", Button).disabled = True
-        for selector in ("#stack_pro_step", "#stack_pro_label", "#settings_environment"):
+        for selector in ("#stack_pro_step", "#stack_pro_label", "#review_pro_offers", "#settings_environment"):
             self.query_one(selector).disabled = False
         self.query_one("#quickstart", Button).remove_class("checking")
         self.query_one("#choose_account", Button).disabled = self._accounts_loading

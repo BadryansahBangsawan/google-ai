@@ -76,7 +76,8 @@ CASES = [
     ("30-pro-review-custom", "pro_review_custom", 120, 42,
      ("Custom Selection", "1 observed offer(s) shown.", "12 months  |  g1.2tb.ai.12months_eft", "Continue to Google One", "Close")),
     ("31-pro-review-compact", "pro_review_all", 90, 20,
-     ("Offer Selection", "All Offers (Default)", "3 observed offer(s) shown.", "Continue to Google One", "Close")),
+     ("Offer Selection", "All Offers (Default)", "3 observed offer(s) shown.",
+      "12 months  |  g1.2tb.ai.12months_eft", "Continue to Google One", "Close")),
 ]
 
 

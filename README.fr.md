@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: 4d1c5f025131c1bf0d6ce27aa33a31c1bdf6579f -->
+<!-- Source README.md git-blob: e908db2136d55897b299f066e14b03403dd45123 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français**
 
@@ -152,9 +152,9 @@ Le tableau de bord comporte deux onglets. **Ultra** modifie un abonnement exista
 > [!WARNING]
 > **Avertissement de compatibilité Antigravity :** Des membres de la communauté signalent que l’essai Pro de 15 mois (`g1.2tb.ai.15months_eft`) pourrait limiter l’accès aux modèles avancés d’Antigravity. Google n’a pas confirmé de restriction propre à ce SKU. La compatibilité des autres essais n’est pas garantie ; vérifiez les avantages auprès des services officiels de Google.
 
-Dans **Pro**, sélectionnez **Run this step** pour consulter les offres, puis **All Offers** (par défaut), **Exclude 15-Month Offer** ou **Custom Selection**. Les filtres modifient uniquement l’affichage. Utilisez **Continue to Google One** pour vérifier les offres éligibles et vous abonner via le service officiel.
+Dans **Pro**, sélectionnez **Run this step** pour consulter les offres, puis **All Offers** (par défaut), **Exclude 15-Month Offer** ou **Custom Selection**. Les filtres modifient uniquement l’affichage. Utilisez **Continue** pour vérifier les offres éligibles et vous abonner via le service officiel.
 
-L’état passe de **Ready** à **Scanning**, puis à **Review** et à **Completed** à la fermeture de la consultation. Un échec affiche **Failed** ; une consultation réussie sans offre affiche **Completed**. Appuyez sur Échap pour annuler et revenir à **Ready**. Completed signifie seulement que la consultation est terminée, pas que l’abonnement est activé.
+L’état passe de **Ready** à **Scanning**, puis à **Review** et à **Completed** lorsque Continue ouvre le navigateur. Un échec affiche **Failed** ; une consultation réussie sans offre affiche **Completed**. Appuyez sur Cancel ou Échap pour annuler et revenir à **Ready**. Continue est désactivé si aucune offre n’est sélectionnée. Si le navigateur ne s’ouvre pas, Failed et l’URL officielle s’affichent. Completed indique uniquement le passage vers Google One, pas l’activation de l’abonnement.
 
 | | **Ultra** | **Pro** |
 |---|---|---|

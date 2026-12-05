@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: e908db2136d55897b299f066e14b03403dd45123 -->
+<!-- Source README.md git-blob: fdfe41393c255ea421dbd37affe2e2985f2b70f2 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
@@ -152,9 +152,9 @@ El panel tiene dos pestañas. **Ultra** cambia una suscripción existente en tre
 > [!WARNING]
 > **Advertencia de compatibilidad con Antigravity:** La comunidad ha informado de que la prueba Pro de 15 meses (`g1.2tb.ai.15months_eft`) puede restringir el acceso a modelos avanzados de Antigravity. Google no ha confirmado una restricción específica para este SKU. Tampoco se garantiza la compatibilidad de otras pruebas; comprueba las ventajas en los servicios oficiales de Google.
 
-En **Pro**, selecciona **Run this step** para consultar ofertas y elige **All Offers** (predeterminado), **Exclude 15-Month Offer** o **Custom Selection**. Los filtros solo cambian la información visible. Usa **Continue** para consultar y contratar una oferta elegible en el servicio oficial.
+En **Pro**, selecciona **Run this step** para consultar ofertas y elige **All Offers** (predeterminado), **Exclude 15-Month Offer** o **Custom Selection**. Los filtros cambian la selección de revisión. El pago de un subconjunto no está admitido actualmente; las ofertas mostradas no garantizan elegibilidad. Usa **Continue** para consultar y contratar una oferta elegible en el servicio oficial.
 
-El estado cambia de **Ready** a **Scanning**, luego a **Review**. Continue abre una pantalla de pago oficial de Google Play en Android para las ofertas seleccionadas (tú sigues pulsando Subscribe). Un fallo de escaneo o de apertura del pago muestra **Failed**; una consulta correcta sin ofertas muestra **Completed**. Pulsa Cancel o Esc para cancelar y volver a **Ready** sin iniciar el pago. Continue se desactiva si no hay ofertas seleccionadas. Completed solo indica que se abrió el pago en Android, no la activación de una suscripción.
+El estado cambia de **Ready** a **Scanning**, luego a **Review**. Continue solicita abrir el pago en Android, sin garantía de éxito. Un fallo de escaneo o de apertura del pago muestra **Failed**; una consulta correcta sin ofertas muestra **Completed**. Pulsa Cancel o Esc para cancelar y volver a **Ready** sin iniciar el pago. Continue se desactiva si no hay ofertas seleccionadas. Completed solo indica que se abrió el pago en Android, no la activación de una suscripción.
 
 | | **Ultra** | **Pro** |
 |---|---|---|

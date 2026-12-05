@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: 50ed88a55268a684eb24886ee583d4b6cecc013d -->
+<!-- Source README.md git-blob: 4d1c5f025131c1bf0d6ce27aa33a31c1bdf6579f -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md)
 
@@ -154,16 +154,18 @@ El panel tiene dos pestañas. **Ultra** cambia una suscripción existente en tre
 
 En **Pro**, selecciona **Run this step** para consultar ofertas y elige **All Offers** (predeterminado), **Exclude 15-Month Offer** o **Custom Selection**. Los filtros solo cambian la información visible. Usa **Continue to Google One** para consultar y contratar una oferta elegible en el servicio oficial.
 
+El estado cambia de **Ready** a **Scanning**, después a **Review** y a **Completed** al cerrar la consulta. Un error muestra **Failed**; una consulta correcta sin ofertas muestra **Completed**. Pulsa Esc para cancelar y volver a **Ready**. Completed solo indica que terminó la consulta, no que se activó una suscripción.
+
 | | **Ultra** | **Pro** |
 |---|---|---|
 | Pestaña del panel | **Ultra**: tres pasos (pasos 2–4 en la CLI y el historial) | **Pro**: un paso, **Run this step** |
 | Qué hace | Parte de **30 GB + Gmail Add-on**, sustituye Gmail Add-on por **Ultra** y después quita **30 GB** | Consulta información de ofertas Pro y muestra una lista de solo lectura |
 | Dinero necesario | Un cargo de suscripción real. El paquete inicial documentado es de US$3.08, como se indica al principio de este README | Google determina el precio y la verificación de la tarjeta; consulta el pago oficial |
-| Antes del pago | Aprobación independiente para cada paso | Lee la cuenta activa, consulta ofertas y muestra un enlace a Google One |
-| Confirmación final | Confirmas en Google Play | Tú mismo pulsas **Subscribe** en Google Play; la herramienta nunca lo pulsa |
+| Antes del pago | Aprobación independiente para cada paso | Puede cerrar Google One y Google Pay en Android antes de leer la cuenta activa de Play; consulta ofertas y muestra un enlace a Google One |
+| Confirmación final | Confirmas en Google Play | Suscríbete mediante Google One oficial si cumples los requisitos; la herramienta no abre el pago ni envía compras |
 | Cuenta | Requiere una compra coincidente para el segundo y el tercer paso | Google determina la elegibilidad |
-| Renovación | Según Google Play | Consulta las condiciones de renovación en Google Play |
-| Resultado | Comprueba en Google Play | Comprueba en Google Play; los periodos de prueba no se suman y la elegibilidad no está garantizada |
+| Renovación | Según Google Play | Consulta las condiciones en Google One / Google Play |
+| Resultado | Comprueba en Google Play | Verifica en Google One o las suscripciones de Google Play; la elegibilidad no está garantizada |
 
 Ninguna pestaña garantiza elegibilidad, una suscripción gratuita ni un reembolso. El flujo Pro no se ha verificado en dispositivos reales con Windows, macOS o Linux ni en Google Play real.
 

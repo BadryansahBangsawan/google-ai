@@ -65,6 +65,16 @@ CASES = [
     ("26-direct-step-picker", "direct_step_picker", 120, 64,
      ("Step 2 · Add Ultra", "Run this step", "Ultra Step 2 checks the existing 30 GB + Gmail Add-on bundle",
       "before checkout.")),
+    ("27-pro-startup", "pro_startup", 110, 35,
+     ("Pro", "Review offers", "Run this step", "Live Status")),
+    ("28-pro-review-all", "pro_review_all", 120, 42,
+     ("Offer Selection", "All Offers (Default)", "3 observed offer(s) shown.",
+      "Antigravity", "g1.2tb.ai.15months_eft", "Close")),
+    ("29-pro-review-exclude15", "pro_review_exclude15", 120, 42,
+     ("Exclude 15-Month Offer", "2 observed offer(s) shown.", "g1.2tb.ai.12months_eft",
+      "g1.2tb.ai.18months_eft", "Close")),
+    ("30-pro-review-custom", "pro_review_custom", 120, 42,
+     ("Custom Selection", "1 observed offer(s) shown.", "g1.2tb.ai.12months_eft", "Close")),
 ]
 
 
@@ -123,6 +133,8 @@ def main():
                             # Unsupported synthetic offers must not appear as purchasable steps.
                             matches = matches and "6. Ultra" not in visible
                             matches = matches and "5. Optional" not in visible
+                        if scenario == "pro_review_exclude15":
+                            matches = matches and "g1.2tb.ai.15months_eft" not in visible
                         if not matches:
                             found_at = None
                         elif found_at is None:

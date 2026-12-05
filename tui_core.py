@@ -602,6 +602,7 @@ def offer_explorer_lines(report: dict | None, limit: int = 20) -> list[str]:
 
 
 PRO_STACK_SCAN_MARKER = "EPLUS_PRO_STACK:"
+# Legacy CLI protocol markers; the read-only TUI does not use them.
 PRO_STACK_LAUNCHED_MARKER = "EPLUS_PRO_STACK_LAUNCHED"
 PRO_STACK_CHANGED_MARKER = "EPLUS_PRO_STACK_CHANGED"
 _PRO_PRODUCT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._]{0,79}")
@@ -651,7 +652,7 @@ def filter_pro_offer_review(trials: list[dict], mode: object = "all",
 
 
 def pro_stack_approval_message(trials: list[dict], account: str = "") -> str:
-    """Plain-language approval text. Never claims eligibility or success."""
+    """Legacy CLI approval text; not used by the read-only Pro dashboard."""
     rows = "\n".join(f"  {index}. {item['label']:<18} {item['product']}"
                      for index, item in enumerate(trials, 1))
     who = f" Expected account: {mask_email(account)}." if account else ""

@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: 1cbcd72778eec3b1a94f4e7fff763855fcaec699 -->
+<!-- Source README.md git-blob: 51205c7032957a21aa3198b72ce0c3f502aff0e4 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -149,6 +149,8 @@ Windows で **Check Device & Offers** を実行すると ADB を探し、必要�
 
 > [!WARNING]
 > **Antigravity の互換性に関する警告：** 15 か月の Pro トライアル（`g1.2tb.ai.15months_eft`）では Antigravity の高度なモデルへのアクセスが制限される可能性があるとコミュニティで報告されています。Google はこの SKU 固有の制限を確認していません。他のトライアルでも互換性は保証されないため、Google の公式サービスで特典を確認してください。
+
+**Review offers** ボタンには、表示専用の3つのフィルターがあります：**All Offers**（既定）、**Exclude 15-Month Offer**、**Custom Selection**。フィルターは決済や利用資格を変更しません。
 
 | | **Ultra** | **Pro** |
 |---|---|---|

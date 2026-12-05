@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: 50ed88a55268a684eb24886ee583d4b6cecc013d -->
+<!-- Source README.md git-blob: 4d1c5f025131c1bf0d6ce27aa33a31c1bdf6579f -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -152,16 +152,18 @@ Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한
 
 **Pro**에서 **Run this step**을 선택해 검색한 뒤 **All Offers**(기본값), **Exclude 15-Month Offer**, 또는 **Custom Selection**을 선택하세요. 필터는 표시만 변경합니다. **Continue to Google One**에서 공식 서비스의 자격에 맞는 혜택을 확인하고 구독하세요.
 
+상태는 **Ready**에서 **Scanning**, **Review**로 바뀌고 검토 창을 닫으면 **Completed**가 됩니다. 검색 실패 시 **Failed**, 검색에 성공했지만 혜택이 없으면 **Completed**가 표시됩니다. Esc를 누르면 취소하고 **Ready**로 돌아갑니다. Completed는 검토 완료만 의미하며 구독 활성화를 뜻하지 않습니다.
+
 | | **Ultra** | **Pro** |
 |---|---|---|
 | 대시보드 탭 | **Ultra**: 세 단계(CLI와 기록에서는 Step 2–4) | **Pro**: 한 단계, **Run this step** |
 | 기능 | **30 GB + Gmail Add-on**에서 시작해 Gmail Add-on을 **Ultra**로 바꾼 뒤 **30 GB**를 제거합니다 | Pro 혜택 정보를 검색하고 읽기 전용 목록 표시 |
 | 필요한 금액 | 실제 구독 요금이 청구됩니다. 문서에 기록된 초기 묶음은 US$3.08입니다(이 README 상단 참조) | 가격과 카드 확인 요건은 Google이 결정합니다. 공식 결제 화면을 확인하세요 |
-| 결제 전 | 단계마다 별도의 승인이 필요합니다 | 계정과 혜택을 확인하고 Google One 링크를 표시합니다 |
-| 최종 확인 | Google Play에서 직접 확인합니다 | Google Play에서 **Subscribe**를 직접 누릅니다. 도구가 대신 누르지 않습니다 |
+| 결제 전 | 단계마다 별도의 승인이 필요합니다 | 활성 Play 계정을 읽기 전에 Android의 Google One과 Google Pay를 닫을 수 있으며, 검색 후 Google One 링크를 표시합니다 |
+| 최종 확인 | Google Play에서 직접 확인합니다 | 자격이 있으면 공식 Google One에서 직접 구독하세요. 도구는 결제 화면을 열거나 구매를 제출하지 않습니다 |
 | 계정 | 두 번째와 세 번째 단계에는 일치하는 구매 내역이 필요합니다 | 자격은 Google이 결정합니다 |
-| 갱신 | Google Play 정책에 따릅니다 | Google Play에서 갱신 조건을 확인하세요 |
-| 결과 | Google Play에서 확인하세요 | Google Play에서 확인하세요. 체험 기간은 합산되지 않으며 자격이 보장되지도 않습니다 |
+| 갱신 | Google Play 정책에 따릅니다 | Google One / Google Play에서 조건을 확인하세요 |
+| 결과 | Google Play에서 확인하세요 | Google One 또는 Google Play 구독에서 확인하세요. 자격은 보장되지 않습니다 |
 
 어느 탭도 자격, 무료 구독, 환불을 보장하지 않습니다. Pro 절차는 실제 Windows·macOS·Linux 기기나 실제 Google Play에서 아직 검증되지 않았습니다.
 

@@ -69,15 +69,15 @@ CASES = [
      ("Pro", "Scan and review Pro offers", "Run this step", "Pro · Ready", "Live Status")),
     ("28-pro-review-all", "pro_review_all", 120, 42,
      ("Offer Selection", "All Offers (Default)", "3 observed offer(s) shown.",
-      "Antigravity", "g1.2tb.ai.15months_eft", "Continue to Google One", "Close")),
+      "Antigravity", "g1.2tb.ai.15months_eft", "Continue", "Cancel")),
     ("29-pro-review-exclude15", "pro_review_exclude15", 120, 42,
      ("Exclude 15-Month Offer", "2 observed offer(s) shown.", "g1.2tb.ai.12months_eft",
-      "g1.2tb.ai.18months_eft", "Continue to Google One", "Close")),
+      "g1.2tb.ai.18months_eft", "Continue", "Cancel")),
     ("30-pro-review-custom", "pro_review_custom", 120, 42,
-     ("Custom Selection", "1 observed offer(s) shown.", "12 months  |  g1.2tb.ai.12months_eft", "Continue to Google One", "Close")),
+     ("Custom Selection", "1 observed offer(s) shown.", "12 months  |  g1.2tb.ai.12months_eft", "Continue", "Cancel")),
     ("31-pro-review-compact", "pro_review_all", 90, 20,
      ("Offer Selection", "All Offers (Default)", "3 observed offer(s) shown.",
-      "12 months  |  g1.2tb.ai.12months_eft", "Continue to Google One", "Close")),
+      "12 months  |  g1.2tb.ai.12months_eft", "Continue", "Cancel")),
 ]
 
 

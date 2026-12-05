@@ -20,6 +20,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import time
+import webbrowser
 
 from rich.markup import escape
 from textual import on, work
@@ -122,8 +123,8 @@ class ProOfferReview(ModalScreen[bool]):
     #pro_review_rows { height: auto; }
     #pro_review_count { height: 1; }
     #pro_review_footer { height: auto; }
-    #pro_review_close { width: 100%; }
-    #pro_review_official { width: 100%; height: 1; content-align: center middle; }
+    #pro_review_actions { height: 3; }
+    #pro_review_actions Button { width: 1fr; }
     """
 
     def __init__(self, trials: list[dict]) -> None:
@@ -144,9 +145,10 @@ class ProOfferReview(ModalScreen[bool]):
                                       for i, item in enumerate(self.trials)],
                                     id="pro_review_custom")
                 yield Static("", id="pro_review_rows", markup=False)
-            yield Static("Read-only. Check eligibility in Google One.", id="pro_review_footer")
-            yield Link("Continue to Google One", url="https://one.google.com/", id="pro_review_official")
-            yield Button("Close", id="pro_review_close", variant="primary")
+            yield Static("Continue opens Google One to check eligibility.", id="pro_review_footer")
+            with Horizontal(id="pro_review_actions"):
+                yield Button("Cancel", id="pro_review_cancel")
+                yield Button("Continue", id="pro_review_continue", variant="primary")
 
     def on_mount(self) -> None:
         self._refresh_review()
@@ -165,6 +167,7 @@ class ProOfferReview(ModalScreen[bool]):
         choices.display = mode == "custom"
         rows = filter_pro_offer_review(self.trials, mode, choices.selected)
         self.query_one("#pro_review_count", Static).update(f"{len(rows)} observed offer(s) shown.")
+        self.query_one("#pro_review_continue", Button).disabled = not rows
         self.query_one("#pro_review_rows", Static).update("\n".join(
             f"{item['label']}  |  {item['product']}" for item in rows) or "No offers selected.")
         warning = ("Community reports possible Antigravity limits for the 15-month trial; "
@@ -172,9 +175,14 @@ class ProOfferReview(ModalScreen[bool]):
         self.query_one("#pro_review_warning", Static).update(
             warning + "Antigravity compatibility is not guaranteed.")
 
-    @on(Button.Pressed, "#pro_review_close")
-    def close_review(self) -> None:
-        self.dismiss(True)
+    @on(Button.Pressed, "#pro_review_continue")
+    def continue_review(self) -> None:
+        if not self.query_one("#pro_review_continue", Button).disabled:
+            self.dismiss(True)
+
+    @on(Button.Pressed, "#pro_review_cancel")
+    def cancel_pressed(self) -> None:
+        self.action_cancel_review()
 
     def action_cancel_review(self) -> None:
         self.dismiss(False)
@@ -1661,9 +1669,19 @@ class GoogleAITUI(App[None]):
         self.push_screen(ProOfferReview(trials), self._pro_review_finished)
 
     def _pro_review_finished(self, completed: bool | None) -> None:
-        self._set_pro_state("Completed" if completed else "Ready")
-        self._set_status("Pro · Review completed" if completed else "Pro · Review cancelled")
-        self._set_message("No checkout opened. Confirm eligibility in Google One.")
+        if not completed:
+            self._set_pro_state("Ready")
+            self._set_status("Pro · Review cancelled")
+            self._set_message("No checkout opened. Confirm eligibility in Google One.")
+            return
+        try:
+            opened = webbrowser.open("https://one.google.com/")
+        except (OSError, webbrowser.Error):
+            opened = False
+        self._set_pro_state("Completed" if opened else "Failed")
+        self._set_status("Pro · Google One opened" if opened else "Pro · Could not open browser")
+        self._set_message("Continue in official Google One: https://one.google.com/. "
+                          "No subscription was activated by the toolkit.")
 
     @on(Button.Pressed, "#quickstart")
     def quickstart_pressed(self) -> None:

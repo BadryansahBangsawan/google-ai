@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: 4d1c5f025131c1bf0d6ce27aa33a31c1bdf6579f -->
+<!-- Source README.md git-blob: e908db2136d55897b299f066e14b03403dd45123 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -150,9 +150,9 @@ Windows で **Check Device & Offers** を実行すると ADB を探し、必要�
 > [!WARNING]
 > **Antigravity の互換性に関する警告：** 15 か月の Pro トライアル（`g1.2tb.ai.15months_eft`）では Antigravity の高度なモデルへのアクセスが制限される可能性があるとコミュニティで報告されています。Google はこの SKU 固有の制限を確認していません。他のトライアルでも互換性は保証されないため、Google の公式サービスで特典を確認してください。
 
-**Pro** で **Run this step** を選択して検索し、**All Offers**（既定）、**Exclude 15-Month Offer**、または **Custom Selection** を選びます。フィルターは表示のみを変更します。**Continue to Google One** から公式サービスで利用可能なオファーを確認し、契約してください。
+**Pro** で **Run this step** を選択して検索し、**All Offers**（既定）、**Exclude 15-Month Offer**、または **Custom Selection** を選びます。フィルターは表示のみを変更します。**Continue** から公式サービスで利用可能なオファーを確認し、契約してください。
 
-状態は **Ready** から **Scanning**、**Review** へ移行し、閲覧画面を閉じると **Completed** になります。検索に失敗すると **Failed**、成功してもオファーがない場合は **Completed** になります。Esc でキャンセルして **Ready** に戻ります。Completed は閲覧完了を示すだけで、契約の有効化を意味しません。
+状態は **Ready** から **Scanning**、**Review** へ移行し、Continue でブラウザーが開くと **Completed** になります。検索に失敗すると **Failed**、成功してもオファーがない場合は **Completed** になります。Cancel または Esc でキャンセルして **Ready** に戻ります。選択が空の場合は Continue を無効にします。ブラウザーを開けない場合は Failed と公式 URL を表示します。Completed は Google One への移行のみを示し、契約の有効化を意味しません。
 
 | | **Ultra** | **Pro** |
 |---|---|---|

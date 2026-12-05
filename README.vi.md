@@ -152,6 +152,8 @@ Giao diện có hai tab gói. **Ultra** thay đổi gói đăng ký hiện có q
 > [!WARNING]
 > **Cảnh báo tương thích Antigravity:** Cộng đồng báo cáo trial Pro 15 tháng (`g1.2tb.ai.15months_eft`) có thể bị giới hạn quyền truy cập mô hình nâng cao của Antigravity. Google chưa xác nhận giới hạn riêng cho SKU này. Các trial khác cũng không được bảo đảm tương thích; hãy kiểm tra quyền lợi qua dịch vụ chính thức của Google.
 
+Nút **Review offers** cung cấp ba bộ lọc chỉ để xem thông tin: **All Offers** (mặc định), **Exclude 15-Month Offer** và **Custom Selection**. Bộ lọc không thay đổi checkout hay quyết định điều kiện ưu đãi.
+
 | | **Ultra** | **Pro** |
 |---|---|---|
 | Tab trong giao diện | **Ultra** — ba bước (Step 2–4 trong CLI và lịch sử) | **Pro** — một bước, **Stack free trials → checkout** |

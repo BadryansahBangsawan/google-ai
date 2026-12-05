@@ -35,3 +35,15 @@ class MacPlayStoreRestartTests(unittest.TestCase):
                     mod.current_play_account(restart=True),
                     "selected@example.test",
                 )
+
+    def test_darwin_offer_check_refresh_does_not_force_stop_play_store(self):
+        with (
+            patch.object(mod.sys, "platform", "darwin"),
+            patch.object(mod, "sh", side_effect=["4321", "", "", "4321"]) as adb,
+            patch.object(mod.time, "sleep"),
+        ):
+            self.assertTrue(mod.ensure_vending(retry_startup=True, restart=True))
+        commands = [invocation.args[1] for invocation in adb.call_args_list]
+        self.assertFalse(any("force-stop com.android.vending" in command
+                             for command in commands))
+        self.assertIn("input keyevent 4", commands)

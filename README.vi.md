@@ -149,6 +149,9 @@ Trên Windows, khi chạy **Check Device & Offers**, công cụ tìm ADB và th�
 
 Giao diện có hai tab gói. **Ultra** thay đổi gói đăng ký hiện có qua ba bước có kiểm soát. **Pro** chỉ có một bước, mở một màn hình thanh toán Google Play gồm các ưu đãi Google AI Pro có giai đoạn đầu giá 0. Bạn vẫn phải tự kiểm tra tình trạng khả dụng, giá và việc kích hoạt trong Google Play.
 
+> [!WARNING]
+> **Cảnh báo tương thích Antigravity:** Cộng đồng báo cáo trial Pro 15 tháng (`g1.2tb.ai.15months_eft`) có thể bị giới hạn quyền truy cập mô hình nâng cao của Antigravity. Google chưa xác nhận giới hạn riêng cho SKU này. Các trial khác cũng không được bảo đảm tương thích; hãy kiểm tra quyền lợi qua dịch vụ chính thức của Google.
+
 | | **Ultra** | **Pro** |
 |---|---|---|
 | Tab trong giao diện | **Ultra** — ba bước (Step 2–4 trong CLI và lịch sử) | **Pro** — một bước, **Stack free trials → checkout** |

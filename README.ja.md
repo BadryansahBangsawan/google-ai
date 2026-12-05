@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: 50ed88a55268a684eb24886ee583d4b6cecc013d -->
+<!-- Source README.md git-blob: 4d1c5f025131c1bf0d6ce27aa33a31c1bdf6579f -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -152,16 +152,18 @@ Windows で **Check Device & Offers** を実行すると ADB を探し、必要�
 
 **Pro** で **Run this step** を選択して検索し、**All Offers**（既定）、**Exclude 15-Month Offer**、または **Custom Selection** を選びます。フィルターは表示のみを変更します。**Continue to Google One** から公式サービスで利用可能なオファーを確認し、契約してください。
 
+状態は **Ready** から **Scanning**、**Review** へ移行し、閲覧画面を閉じると **Completed** になります。検索に失敗すると **Failed**、成功してもオファーがない場合は **Completed** になります。Esc でキャンセルして **Ready** に戻ります。Completed は閲覧完了を示すだけで、契約の有効化を意味しません。
+
 | | **Ultra** | **Pro** |
 |---|---|---|
 | ダッシュボードのタブ | **Ultra**：3 ステップ（CLI と履歴では Step 2–4） | **Pro**：1 ステップ、**Run this step** |
 | できること | **30 GB + Gmail Add-on** から始め、Gmail Add-on を **Ultra** に置き換え、その後 **30 GB** を削除します | Pro オファー情報を検索し閲覧専用の一覧を表示 |
 | 必要な金額 | 実際のサブスクリプション料金が発生します。文書上の初回バンドルは US$3.08 です（この README の冒頭を参照） | 料金やカード確認の要件は Google が決定します。公式決済画面で確認してください |
-| チェックアウトの前 | ステップごとに個別の承認が必要です | アカウントとオファーを確認し、Google One リンクを表示します |
-| 最終確認 | Google Play で確認します | Google Play で **Subscribe** を自分で押します。ツールが代わりに押すことはありません |
+| チェックアウトの前 | ステップごとに個別の承認が必要です | Play アカウントを読み取る前に Android の Google One と Google Pay を閉じる場合があります。検索後、Google One のリンクを表示します |
+| 最終確認 | Google Play で確認します | 対象の場合は公式 Google One からご自身で契約してください。ツールは決済画面を開いたり購入を送信したりしません |
 | アカウント | 2 番目と 3 番目のステップには一致する購入が必要です | 利用資格は Google が決定します |
-| 更新 | Google Play の規定に従います | Google Play で更新条件を確認してください |
-| 結果 | Google Play で確認してください | Google Play で確認してください。トライアル期間は加算されず、対象になることも保証されません |
+| 更新 | Google Play の規定に従います | Google One / Google Play で条件を確認してください |
+| 結果 | Google Play で確認してください | Google One または Google Play の定期購入で確認してください。利用資格は保証されません |
 
 どちらのタブも、利用資格、無料での登録、返金を保証するものではありません。Pro の手順は、実際の Windows・macOS・Linux 端末や本番の Google Play ではまだ検証されていません。
 

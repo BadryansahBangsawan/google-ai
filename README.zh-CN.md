@@ -147,6 +147,9 @@ sh run-linux.sh
 
 界面有两个方案标签页。**Ultra** 通过三个受控步骤更改现有订阅；**Pro** 只有一个步骤，会打开一次 Google Play 结账，其中包含首个计费阶段价格为 0 的 Google AI Pro 优惠。请自行在 Google Play 核实可用性、价格和订阅是否生效。
 
+> [!WARNING]
+> **Antigravity 兼容性警告：** 社区报告称，15 个月 Pro 试用（`g1.2tb.ai.15months_eft`）可能限制高级 Antigravity 模型的访问。Google 尚未确认此 SKU 存在特定限制。其他试用也不保证兼容，请通过 Google 官方服务核实权益。
+
 | | **Ultra** | **Pro** |
 |---|---|---|
 | 界面标签页 | **Ultra**：三个步骤（CLI 和历史记录中为 Step 2–4） | **Pro**：一个步骤，**Stack free trials → checkout** |

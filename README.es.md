@@ -169,7 +169,7 @@ El estado cambia de **Ready** a **Scanning**, luego a **Review**. Continue solic
 
 Ninguna pestaña garantiza elegibilidad, una suscripción gratuita ni un reembolso. El flujo Pro no se ha verificado en dispositivos reales con Windows, macOS o Linux ni en Google Play real.
 
-Consulta el dispositivo y las ofertas en **Settings**, y en **Pro**, reunir las pruebas gratuitas en un solo pago. La fila de progreso de **Ultra** destaca el paso en curso y muestra **Verified** cuando confirmas el resultado en Google Play. El reloj local está arriba y el enlace **Support**, abajo a la derecha. En **Help** puedes consultar los créditos o recargar la herramienta.
+Consulta el dispositivo y las ofertas en **Settings**, y consulta las ofertas en **Pro**. La fila de progreso de **Ultra** destaca el paso en curso y muestra **Verified** cuando confirmas el resultado en Google Play. El reloj local está arriba y el enlace **Support**, abajo a la derecha. En **Help** puedes consultar los créditos o recargar la herramienta.
 
 En Windows, abre **Ultra**, elige el paso 1, 2 o 3 (pasos 2–4 en la línea de comandos y el historial) y selecciona **Run this step**. **Check Device & Offers** es opcional. La ventana de confirmación muestra el perfil activo de Play. Usa **Choose account** para indicar otro perfil. La herramienta comprueba el dispositivo, la cuenta activa de Play y la oferta antes de abrir la pantalla de pago.
 

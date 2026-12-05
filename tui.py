@@ -25,7 +25,7 @@ from textual import on, work
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.screen import ModalScreen
-from textual.widgets import Button, Link, RichLog, Select, Static
+from textual.widgets import Button, Link, RichLog, Select, SelectionList, Static
 
 from offer_discovery import parse_step1, offer_details
 from tui_core import STAGES, Outcome, command_for_step, mask_email, account_picker_options, redact_diagnostic, \
@@ -499,6 +499,7 @@ class GoogleAITUI(App[None]):
     #progress .running { background: #103b43; color: #59e2ee; text-style: bold; }
     #progress .verified { color: #a0e5ca; }
     #stack_pro_step { width: 18; margin-left: 1; }
+    #stage_pro { height: 1; color: #aabfd0; }
     #stack_pro_label { width: 1fr; height: 3; border: round #557287; padding: 0 1; }
     #history { display: none; }
     #history_toggle { width: auto; min-width: 0; height: 1; min-height: 1; padding: 0; border: none;
@@ -705,9 +706,9 @@ class GoogleAITUI(App[None]):
                             yield Static("Ultra Steps 1–3 can open checkout and require confirmation.", id="read_only")
                     with Vertical(id="pro_group", classes="group_panel"):
                         with Horizontal(id="pro_controls"):
-                            yield Static("Stack free trials → checkout (asks first)", id="stack_pro_label")
+                            yield Static("Scan and review Pro offers", id="stack_pro_label")
                             yield Button("Run this step", id="stack_pro_step", variant="primary")
-                        yield Static("", id="stage_pro", classes="workflow-step")
+                        yield Static("Pro · Ready", id="stage_pro")
                     with Vertical(id="status_panel"):
                         with Horizontal(id="status_header"):
                             yield Static("Live Status", classes="section")
@@ -760,6 +761,8 @@ class GoogleAITUI(App[None]):
 
     @on(Button.Pressed, "#stack_pro_step")
     def pro_stack_pressed(self) -> None:
+        if self.busy or self._diagnosing or self._accounts_loading:
+            return
         self._start_pro_stack_scan()
 
     @on(Button.Pressed, "#nav_home")
@@ -1512,20 +1515,27 @@ class GoogleAITUI(App[None]):
         self.query_one("#live_step").display = True
         self._set_status("")
         self._sync_stop_button()
-        self.query_one("#stage_pro", Static).update("●  Pro")
+        self._set_pro_state("Scanning")
         self._set_message("")
         self._refresh_elapsed()
         self.query_one("#status_panel").scroll_home(animate=False)
         return previous_step, tuple(zip(controls, previous))
 
-    # -- Pro trial stacking -------------------------------------------------
-    # Scan (no checkout) -> separate approval showing the observed offers ->
-    # launch of ONE Google Play checkout. The toolkit never taps Subscribe and
-    # never reports a purchase as successful.
+    # -- Pro offer review ---------------------------------------------------
+    # The dashboard only scans and displays metadata; subscriptions use Google One.
+
+    def _set_pro_state(self, state: str) -> None:
+        self.query_one("#stage_pro", Static).update(f"Pro · {state}")
 
     def _start_pro_stack_scan(self, active_profile: tuple[str, str] | None = None) -> None:
         if self.busy or self._diagnosing or self._accounts_loading:
+            if active_profile is not None:
+                self._set_pro_state("Ready")
+                if not self.busy:
+                    self._set_status("Pro · Scan deferred")
+                    self._set_message("Another account or device check is running. Retry when it finishes.")
             return
+        self._set_pro_state("Scanning")
         if active_profile is not None:
             account, serial = active_profile
         else:
@@ -1574,16 +1584,19 @@ class GoogleAITUI(App[None]):
                 and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,89}", serial)):
             account = account.lower()
             if self._selected_account_device and serial != self._selected_account_device:
+                self._set_pro_state("Failed")
                 self._set_status("Android device changed")
-                self._set_message("Reconnect the selected device before stacking. No checkout started.")
+                self._set_message("Reconnect the selected device before scanning. No checkout started.")
                 return
             if self._selected_account and account != self._selected_account:
+                self._set_pro_state("Failed")
                 self._set_status("Google Play is using a different account")
                 self._set_message("Switch to the selected profile in Google Play, then retry. No checkout started.")
                 return
             self._start_pro_stack_scan(active_profile=(account, serial))
             return
         title, guidance = self._profile_failure(status if isinstance(status, str) else "")
+        self._set_pro_state("Failed")
         self._set_status(title)
         self._set_message(guidance)
         self.push_screen(SetupNotice(title, guidance))
@@ -1643,53 +1656,23 @@ class GoogleAITUI(App[None]):
         for control, disabled in controls:
             control.disabled = disabled
         self._set_activity("")
+        self.query_one("#live_step").display = False
         return True
 
     def pro_stack_scanned(self, ok: bool, output: str, serial: str, account: str,
                           previous_step: int | None, controls: tuple) -> None:
         trials = parse_pro_stack_scan(output) if ok else None
-        if self._exit_after_step or trials is None or not trials:
-            if self._end_pro_action(previous_step, controls):
-                self._set_status("Pro · Scan failed" if trials is None else "Pro · No stackable trials")
-                self.query_one("#stage_pro", Static).update("!  Pro")
-                if trials is None:
-                    self._set_message(escape(self._pro_stack_failure(output, launching=False)))
-                else:
-                    self._set_message("No zero-price first phases were observed. A missing offer does not "
-                                      "prove ineligibility. No checkout started.")
-            return
-        self._set_activity("Waiting for your approval. No checkout has been opened.")
-        self._set_status(f"Pro · {len(trials)} zero-price offer(s) observed")
-        products = [item["product"] for item in trials]
-
-        def approved(result: bool) -> None:
-            if not result or self._exit_after_step:
-                if self._end_pro_action(previous_step, controls):
-                    self._set_status("Pro · Stacking cancelled")
-                    self.query_one("#stage_pro", Static).update("✓  Pro")
-                    self._set_message("No checkout was opened.")
-                return
-            current = self._pro_device()
-            expected = self._selected_account or self._offer_ready_account
-            # The launch re-verifies account and device itself; this only catches a
-            # selection that changed while the approval dialog was open.
-            if (current and current != serial) or (expected and expected != account):
-                if self._end_pro_action(previous_step, controls):
-                    self._set_status("Pro · Account or device changed")
-                    self._set_message("The selected account or device changed. No checkout was opened. Scan again.")
-                return
-            self.query_one("#active_step", Static).update("Open Pro checkout")
-            self._set_activity("Opening one Google Play checkout. Review it on Android…")
-            self._set_status("")
-            self.run_pro_stack(serial, account, products, previous_step, controls)
-
-        self.push_screen(Approval("Open one checkout with these Pro offers?",
-                                  pro_stack_approval_message(trials, account)), approved)
-
-    def pro_stack_launched(self, ok: bool, output: str, serial: str, account: str,
-                           previous_step: int | None, controls: tuple) -> None:
-        launched = ok and PRO_STACK_LAUNCHED_MARKER in output.splitlines()
         if not self._end_pro_action(previous_step, controls):
+            return
+        if trials is None:
+            self._set_pro_state("Failed")
+            self._set_status("Pro · Scan failed")
+            self._set_message(escape(self._pro_stack_failure(output)))
+            return
+        if not trials:
+            self._set_pro_state("Completed")
+            self._set_status("Pro · No offers observed")
+            self._set_message("No zero-price first phases were observed. Eligibility remains unknown.")
             return
         self._set_pro_state("Review")
         self._set_status(f"Pro · {len(trials)} offer(s) observed")

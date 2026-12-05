@@ -501,7 +501,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIn("Checkout was not opened", str(app.query_one("#state", Static).render()))
                     self.assertFalse(app.busy)
 
-async def test_reads_active_play_account_without_prior_offer_check(self):
+    async def test_reads_active_play_account_without_prior_offer_check(self):
         with tempfile.TemporaryDirectory() as directory:
             app = self.make_app(directory, None)
             profile = json.dumps({"status": "ready", "account": ACCOUNT.upper(), "serial": SERIAL})

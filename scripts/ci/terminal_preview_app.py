@@ -72,6 +72,7 @@ class PreviewApp(GoogleAITUI):
         if scenario.startswith("pro_review_"):
             # Use the actual read-only modal with synthetic observations only.
             self._show_group("pro")
+            self._set_pro_state("Review")
             trials = [
                 {"product": "g1.2tb.ai.12months_eft", "label": "12 months"},
                 {"product": "g1.2tb.ai.15months_eft", "label": "15 months"},

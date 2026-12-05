@@ -4,19 +4,26 @@ on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
+      - 'device_diagnostics.py'
+      - 'device_selector.py'
       - 'tui.py'
       - 'tui_core.py'
+      - 'stage_history.py'
+      - 'offer_discovery.py'
+      - 'pro_trial_stack.py'
+      - 'pro_trials.py'
       - 'sku_check_core.py'
       - 'sku_check_runner.py'
-      - 'offer_discovery.py'
-      - 'tests/test_offer_discovery.py'
+      - 'requirements*.txt'
+      - 'run-all.ps1'
+      - 'macos_runner.py'
       - 'assets/frida/sku_query_readonly.js'
-      - 'tests/test_sku_check.py'
-      - 'device_diagnostics.py'
-      - 'requirements-tui.txt'
       - 'tests/test_tui*.py'
+      - 'tests/test_offer_discovery.py'
+      - 'tests/test_sku_check.py'
       - 'tests/test_pro_trial_stack.py'
-      - 'scripts/ci/**'
+      - 'scripts/ci/capture_terminal.py'
+      - 'scripts/ci/terminal_preview_app.py'
       - '.github/workflows/terminal-previews.yml'
 
 permissions:

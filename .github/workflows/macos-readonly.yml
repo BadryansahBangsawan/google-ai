@@ -4,15 +4,27 @@ on:
   pull_request:
     branches: [dev, main, feature]
     paths:
-      - "run-macos.sh"
-      - "ePlus-AI-Toolkit.command"
-      - "macos_runner.py"
-      - "tui.py"
-      - "tui_core.py"
-      - "device_diagnostics.py"
-      - "tests/test_macos.py"
-      - "docs/MACOS-PREVIEW.md"
-      - ".github/workflows/macos-readonly.yml"
+      - 'run-macos.sh'
+      - 'ePlus-AI-Toolkit.command'
+      - 'macos_runner.py'
+      - 'device_diagnostics.py'
+      - 'device_selector.py'
+      - 'tui.py'
+      - 'tui_core.py'
+      - 'stage_history.py'
+      - 'offer_discovery.py'
+      - 'pro_trial_stack.py'
+      - 'pro_trials.py'
+      - 'sku_check_core.py'
+      - 'sku_check_runner.py'
+      - 'requirements*.txt'
+      - 'ultra0.py'
+      - 'multiline_ultra.py'
+      - 'scripts/runtime-lookup.py'
+      - 'assets/frida/**'
+      - 'assets/modules/**'
+      - 'tests/test_macos*.py'
+      - '.github/workflows/macos-readonly.yml'
   workflow_dispatch:
 
 permissions:

@@ -1,8 +1,38 @@
 name: Static checks
 
 on:
+  # Keep a lightweight result on main for the exact-commit release gate.
+  # Feature branches are validated on PR, not again on every push.
   push:
+    branches: [main, dev]
   pull_request:
+    paths:
+      - '**/*.py'
+      - '**/*.ps1'
+      - '**/*.sh'
+      - '**/*.command'
+      - '**/*.bat'
+      - '**/*.js'
+      - '**/*.mjs'
+      - '**/*.md'
+      - '**/*.txt'
+      - '**/*.yml'
+      - '**/*.yaml'
+      - '.gitignore'
+      - 'assets/**'
+      - 'modules/**'
+      - 'images/**'
+      - 'research/**'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      full_validation:
+        type: boolean
+        default: true
+
+concurrency:
+  group: static-checks-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -12,100 +42,153 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Determine affected static test groups
+        id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          FORCE_FULL: ${{ inputs.full_validation || github.event_name == 'workflow_dispatch' }}
+        run: python3 scripts/ci/static_scope.py
       - uses: actions/setup-node@v4
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         with:
           node-version: '24'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: CI scope classifier regression tests
+        run: python -m unittest discover -s tests -p 'test_ci_scope.py' -v
       - name: Python syntax
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m compileall -q ultra0.py device_selector.py setup_env.py query_sku.py scripts/diagnose-activity.py
       - name: Windows Unicode output regression tests (simulated cp1252)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_windows_encoding.py' -v
       - name: Windows runtime lookup tests (simulated cp1252)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_runtime_lookup.py' -v
       - name: Runtime lookup help
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python scripts/runtime-lookup.py --help
       - name: Automatic Android device selection tests
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_device_selector.py' -v
       - name: ADB installer tests (no Android or network)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_adb_setup.py' -v
       - name: Repository layout and branch routing (offline)
+        if: ${{ steps.scope.outputs.docs == 'true' || steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_repository_layout.py' -v
       - name: Android connection guide (offline)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_connection_guide.py' -v
       - name: Gitignore regression tests
+        if: ${{ steps.scope.outputs.docs == 'true' }}
         run: python -m unittest discover -s tests -p 'test_gitignore.py' -v
       - name: Reusable release workflow regression checks (offline)
+        if: ${{ steps.scope.outputs.docs == 'true' }}
         run: python -m unittest discover -s tests -p 'test_release_workflow.py' -v
       - name: Maintainer and release documentation checks (offline)
+        if: ${{ steps.scope.outputs.docs == 'true' }}
         run: python -m unittest discover -s tests -p 'test_maintainer_docs.py' -v
       - name: Documentation hub and concise overviews (offline)
+        if: ${{ steps.scope.outputs.docs == 'true' }}
         run: python -m unittest discover -s tests -p 'test_docs_navigation.py' -v
       - name: Multilingual README links and safety text
+        if: ${{ steps.scope.outputs.docs == 'true' }}
         run: python -m unittest discover -s tests -p 'test_readme_locales.py' -v
       - name: Translated README source synchronization and section parity
+        if: ${{ steps.scope.outputs.docs == 'true' }}
         run: python -m unittest discover -s tests -p 'test_readme_source_parity.py' -v
       - name: English-only filenames and source checks
         run: python -m unittest discover -s tests -p 'test_english_only.py' -v
       - name: Bundled asset integrity tests (no Android)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_assets.py' -v
       - name: MuMu startup regressions (offline)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_mumu_remote.py' -v
       - name: Billing module permission tests (offline)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_billing_module_permissions.py' -v
       - name: SKU research metadata tests (offline)
+        if: ${{ steps.scope.outputs.research == 'true' }}
         run: python -m unittest discover -s tests -p 'test_one_sku_research.py' -v
       - name: Textual TUI tests (offline, no Android or purchases)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: |
           python -m pip install --disable-pip-version-check -r requirements-tui.txt
           python -m unittest discover -s tests -p 'test_tui.py' -v
       - name: SKU Explorer read-only safety tests (offline)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_sku_check.py' -v
       - name: Google AI Pro trial metadata tests (offline)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_pro_trials.py' -v
       - name: Step 1 dynamic offer discovery tests (offline)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_offer_discovery.py' -v
       - name: Native Mac stage and payment-guard regressions (mock only)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_macos.py' -v
       - name: Account report filename isolation (offline)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_report_identity.py' -v
       - name: Cross-language PowerShell/Python report keys
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         shell: pwsh
         run: ./tests/test_report_identity.ps1
       - name: Original step mapping tests
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_author_steps.py' -v
       - name: Android 15 ADB/Frida PID validation regression tests
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_frida_pid.py' -v
       - name: Original flow safety regression tests (mocked, no purchases)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_original_flow.py' -v
       - name: Frida compatibility tests (mocked, no Android)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_frida_compat.py' -v
       - name: Device/account diagnostic unit tests (no Android or purchases)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_device_diagnostics.py' -v
       - name: Manual confirmation and timeout safety tests (offline)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_manual_verification.py' -v
       - name: Android text shell escaping and 2FA confidentiality (offline)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_adb_text_input.py' -v
       - name: Google Play checkout text tests (no Android or purchases)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_checkout_terms.py' -v
       - name: Billing launch diagnostics tests (no Android/purchases)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_launch_diagnostics.py' -v
       - name: Multi-device configuration and Activity fallback tests
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_activity_config.py' -v
       - name: Subscription update token guard tests (no Android)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_purchase_token.py' -v
       - name: Subscription update JavaScript safety tests
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: node --test tests/test_subscription_update.test.mjs
       - name: Dependency-free Frida Activity fallback JavaScript tests
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: node --test tests/test_activity_lookup.test.mjs
       - name: PowerShell numbered prompt tests (offline)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         shell: pwsh
         run: ./tests/test_terminal_prompts.ps1
       - name: Friendly terminal errors (offline)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         shell: pwsh
         run: ./tests/test_user_errors.ps1
       - name: PowerShell end-to-end script parse and help check
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
         shell: pwsh
         run: |
           $tokens = $null

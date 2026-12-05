@@ -144,6 +144,9 @@ The `main` branch is the stable entrypoint for Linux. The launcher opens the das
 
 The dashboard has two plan tabs. **Ultra** changes an existing subscription in three guarded steps. **Pro** has a single step that opens one Google Play checkout containing the Google AI Pro offers whose first pricing phase is zero-priced. Offer discovery is optional; availability, pricing and subscription activation must be verified independently in Google Play.
 
+> [!WARNING]
+> **Antigravity compatibility warning:** Community reports associate the 15-month Pro trial (`g1.2tb.ai.15months_eft`) with restricted access to advanced Antigravity models. Google has not confirmed a SKU-specific restriction. Other trials are not guaranteed to work with Antigravity; verify benefits through official Google services.
+
 | | **Ultra** | **Pro** |
 |---|---|---|
 | Dashboard tab | **Ultra** — three steps (CLI and history Steps 2–4) | **Pro** — one step, **Stack free trials → checkout** |

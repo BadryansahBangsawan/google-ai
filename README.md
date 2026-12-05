@@ -147,9 +147,9 @@ The dashboard has two plan tabs. **Ultra** changes an existing subscription in t
 > [!WARNING]
 > **Antigravity compatibility warning:** Community reports associate the 15-month Pro trial (`g1.2tb.ai.15months_eft`) with restricted access to advanced Antigravity models. Google has not confirmed a SKU-specific restriction. Other trials are not guaranteed to work with Antigravity; verify benefits through official Google services.
 
-In **Pro**, select **Run this step** to scan offers, then use **All Offers** (default), **Exclude 15-Month Offer**, or **Custom Selection**. Filters only change the displayed rows. Use **Continue to Google One** to review and subscribe to an eligible offer through Google.
+In **Pro**, select **Run this step** to scan offers, then use **All Offers** (default), **Exclude 15-Month Offer**, or **Custom Selection**. Filters only change the displayed rows. Use **Continue** to review and subscribe to an eligible offer through Google.
 
-The status changes from **Ready** to **Scanning**, then **Review** and **Completed** when you close the review. A failed scan shows **Failed**; an empty successful scan shows **Completed** with no offers. Press Esc to cancel the review and return to **Ready**. Completed means review only, not subscription activation.
+The status changes from **Ready** to **Scanning**, then **Review** and **Completed** when Continue successfully opens the browser. A failed scan shows **Failed**; an empty successful scan shows **Completed** with no offers. Press Cancel or Esc to cancel the review and return to **Ready**. If no rows are selected, Continue is disabled. If the browser cannot open, the state is Failed and the official URL is shown. Completed means handoff only, not subscription activation.
 
 | | **Ultra** | **Pro** |
 |---|---|---|

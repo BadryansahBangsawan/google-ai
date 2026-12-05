@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: 4d1c5f025131c1bf0d6ce27aa33a31c1bdf6579f -->
+<!-- Source README.md git-blob: 435c88fae532fe734443da05d285811da6a29a2d -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -152,9 +152,9 @@ Giao diện có hai tab gói. **Ultra** thay đổi gói đăng ký hiện có q
 > [!WARNING]
 > **Cảnh báo tương thích Antigravity:** Cộng đồng báo cáo trial Pro 15 tháng (`g1.2tb.ai.15months_eft`) có thể bị giới hạn quyền truy cập mô hình nâng cao của Antigravity. Google chưa xác nhận giới hạn riêng cho SKU này. Các trial khác cũng không được bảo đảm tương thích; hãy kiểm tra quyền lợi qua dịch vụ chính thức của Google.
 
-Trong **Pro**, chọn **Run this step** để quét ưu đãi, sau đó chọn **All Offers** (mặc định), **Exclude 15-Month Offer** hoặc **Custom Selection**. Bộ lọc chỉ thay đổi nội dung hiển thị. Chọn **Continue to Google One** để kiểm tra và đăng ký ưu đãi đủ điều kiện qua Google.
+Trong **Pro**, chọn **Run this step** để quét ưu đãi, sau đó chọn **All Offers** (mặc định), **Exclude 15-Month Offer** hoặc **Custom Selection**. Bộ lọc thay đổi lựa chọn xem xét. Hành vi lựa chọn đã được kiểm tra bằng test offline, chưa kiểm thử checkout trên Android thực tế. Ưu đãi hiển thị không chứng minh đủ điều kiện. Chọn **Continue** để kiểm tra và đăng ký ưu đãi đủ điều kiện qua Google.
 
-Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review** và **Completed** khi đóng màn hình xem. Quét lỗi hiển thị **Failed**; quét thành công nhưng không có ưu đãi hiển thị **Completed**. Nhấn Esc để hủy và trở về **Ready**. Completed chỉ nghĩa là hoàn tất xem thông tin, không phải kích hoạt đăng ký.
+Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review**. Continue yêu cầu mở thanh toán trên Android; không bảo đảm mở thành công. Quét hoặc mở thanh toán thất bại hiển thị **Failed**; quét thành công nhưng không có ưu đãi hiển thị **Completed**. Nhấn Cancel hoặc Esc để hủy và trở về **Ready** mà không bắt đầu thanh toán. Continue bị vô hiệu hóa khi không chọn ưu đãi nào. Completed chỉ nghĩa là đã mở thanh toán trên Android, không phải kích hoạt đăng ký.
 
 | | **Ultra** | **Pro** |
 |---|---|---|
@@ -162,7 +162,7 @@ Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review** và **
 | Chức năng | Bắt đầu từ **30 GB + Gmail Add-on**, đổi Gmail Add-on thành **Ultra**, rồi gỡ **30 GB** | Quét thông tin ưu đãi Pro và hiển thị danh sách chỉ đọc |
 | Số tiền cần có | Phí đăng ký thật. Gói ban đầu theo tài liệu là US$3.08, như nêu ở đầu README này | Google quyết định giá và yêu cầu xác minh thẻ; kiểm tra trang thanh toán chính thức |
 | Trước khi thanh toán | Mỗi bước cần được duyệt riêng | Có thể đóng Google One và Google Pay trên Android trước khi đọc tài khoản Play đang dùng; quét và hiển thị liên kết Google One |
-| Xác nhận cuối | Bạn xác nhận trong Google Play | Tự đăng ký qua Google One chính thức nếu đủ điều kiện; công cụ không mở checkout hoặc gửi giao dịch |
+| Xác nhận cuối | Bạn xác nhận trong Google Play | Continue mở màn hình thanh toán Google Play chính thức trên Android; bạn tự xác nhận Subscribe. Công cụ không bao giờ tự nhấn Subscribe |
 | Tài khoản | Cần có giao dịch khớp cho bước thứ hai và thứ ba | Google quyết định điều kiện ưu đãi |
 | Gia hạn | Theo Google Play | Kiểm tra điều khoản trên Google One / Google Play |
 | Kết quả | Kiểm tra trong Google Play | Kiểm tra trong Google One hoặc mục đăng ký Google Play; không đảm bảo đủ điều kiện |

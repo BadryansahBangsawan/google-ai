@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: 4d1c5f025131c1bf0d6ce27aa33a31c1bdf6579f -->
+<!-- Source README.md git-blob: 435c88fae532fe734443da05d285811da6a29a2d -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -150,9 +150,9 @@ Windows で **Check Device & Offers** を実行すると ADB を探し、必要�
 > [!WARNING]
 > **Antigravity の互換性に関する警告：** 15 か月の Pro トライアル（`g1.2tb.ai.15months_eft`）では Antigravity の高度なモデルへのアクセスが制限される可能性があるとコミュニティで報告されています。Google はこの SKU 固有の制限を確認していません。他のトライアルでも互換性は保証されないため、Google の公式サービスで特典を確認してください。
 
-**Pro** で **Run this step** を選択して検索し、**All Offers**（既定）、**Exclude 15-Month Offer**、または **Custom Selection** を選びます。フィルターは表示のみを変更します。**Continue to Google One** から公式サービスで利用可能なオファーを確認し、契約してください。
+**Pro** で **Run this step** を選択して検索し、**All Offers**（既定）、**Exclude 15-Month Offer**、または **Custom Selection** を選びます。フィルターは確認対象を変更します。選択の動作はオフラインテストで検証されていますが、実際の Android 端末での決済は未検証です。表示されたオファーは利用資格を保証しません。**Continue** から公式サービスで利用可能なオファーを確認し、契約してください。
 
-状態は **Ready** から **Scanning**、**Review** へ移行し、閲覧画面を閉じると **Completed** になります。検索に失敗すると **Failed**、成功してもオファーがない場合は **Completed** になります。Esc でキャンセルして **Ready** に戻ります。Completed は閲覧完了を示すだけで、契約の有効化を意味しません。
+状態は **Ready** から **Scanning**、**Review** へ移行します。Continue は Android 上で決済画面の起動を要求しますが、成功は保証されません。検索または決済起動の失敗は **Failed**、成功してもオファーがない場合は **Completed** になります。Cancel または Esc でキャンセルして **Ready** に戻り、決済は開始しません。選択が空の場合は Continue を無効にします。Completed は Android 上で決済画面が開いたことのみを示し、契約の有効化を意味しません。
 
 | | **Ultra** | **Pro** |
 |---|---|---|
@@ -160,7 +160,7 @@ Windows で **Check Device & Offers** を実行すると ADB を探し、必要�
 | できること | **30 GB + Gmail Add-on** から始め、Gmail Add-on を **Ultra** に置き換え、その後 **30 GB** を削除します | Pro オファー情報を検索し閲覧専用の一覧を表示 |
 | 必要な金額 | 実際のサブスクリプション料金が発生します。文書上の初回バンドルは US$3.08 です（この README の冒頭を参照） | 料金やカード確認の要件は Google が決定します。公式決済画面で確認してください |
 | チェックアウトの前 | ステップごとに個別の承認が必要です | Play アカウントを読み取る前に Android の Google One と Google Pay を閉じる場合があります。検索後、Google One のリンクを表示します |
-| 最終確認 | Google Play で確認します | 対象の場合は公式 Google One からご自身で契約してください。ツールは決済画面を開いたり購入を送信したりしません |
+| 最終確認 | Google Play で確認します | Continue は Android 上で公式 Google Play の決済画面を開きます。Subscribe はご自身で確認してください。ツールが Subscribe を自動で押すことはありません |
 | アカウント | 2 番目と 3 番目のステップには一致する購入が必要です | 利用資格は Google が決定します |
 | 更新 | Google Play の規定に従います | Google One / Google Play で条件を確認してください |
 | 結果 | Google Play で確認してください | Google One または Google Play の定期購入で確認してください。利用資格は保証されません |

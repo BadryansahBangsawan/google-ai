@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: 4d1c5f025131c1bf0d6ce27aa33a31c1bdf6579f -->
+<!-- Source README.md git-blob: 435c88fae532fe734443da05d285811da6a29a2d -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md)
 
@@ -150,9 +150,9 @@ Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한
 > [!WARNING]
 > **Antigravity 호환성 경고:** 15개월 Pro 체험판(`g1.2tb.ai.15months_eft`)에서 고급 Antigravity 모델 접근이 제한될 수 있다는 커뮤니티 보고가 있습니다. Google은 이 SKU의 특정 제한을 확인하지 않았습니다. 다른 체험판도 호환성이 보장되지 않으므로 Google 공식 서비스에서 혜택을 확인하세요.
 
-**Pro**에서 **Run this step**을 선택해 검색한 뒤 **All Offers**(기본값), **Exclude 15-Month Offer**, 또는 **Custom Selection**을 선택하세요. 필터는 표시만 변경합니다. **Continue to Google One**에서 공식 서비스의 자격에 맞는 혜택을 확인하고 구독하세요.
+**Pro**에서 **Run this step**을 선택해 검색한 뒤 **All Offers**(기본값), **Exclude 15-Month Offer**, 또는 **Custom Selection**을 선택하세요. 필터는 검토할 항목을 변경합니다. 선택 동작은 오프라인 테스트에서 검증되었으며 실제 Android 결제는 검증되지 않았습니다. 표시된 혜택이 자격을 보장하지 않습니다. **Continue**에서 공식 서비스의 자격에 맞는 혜택을 확인하고 구독하세요.
 
-상태는 **Ready**에서 **Scanning**, **Review**로 바뀌고 검토 창을 닫으면 **Completed**가 됩니다. 검색 실패 시 **Failed**, 검색에 성공했지만 혜택이 없으면 **Completed**가 표시됩니다. Esc를 누르면 취소하고 **Ready**로 돌아갑니다. Completed는 검토 완료만 의미하며 구독 활성화를 뜻하지 않습니다.
+상태는 **Ready**에서 **Scanning**, **Review**로 바뀝니다. Continue는 Android에서 결제 화면 열기를 요청하지만 성공을 보장하지 않습니다. 검색 또는 결제 시작 실패 시 **Failed**, 성공했지만 혜택이 없으면 **Completed**가 표시됩니다. Cancel 또는 Esc를 누르면 취소하고 **Ready**로 돌아가며 결제는 시작되지 않습니다. 선택 항목이 없으면 Continue가 비활성화됩니다. Completed는 Android에서 결제 화면이 열렸음을 의미하며 구독 활성화를 뜻하지 않습니다.
 
 | | **Ultra** | **Pro** |
 |---|---|---|
@@ -160,7 +160,7 @@ Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한
 | 기능 | **30 GB + Gmail Add-on**에서 시작해 Gmail Add-on을 **Ultra**로 바꾼 뒤 **30 GB**를 제거합니다 | Pro 혜택 정보를 검색하고 읽기 전용 목록 표시 |
 | 필요한 금액 | 실제 구독 요금이 청구됩니다. 문서에 기록된 초기 묶음은 US$3.08입니다(이 README 상단 참조) | 가격과 카드 확인 요건은 Google이 결정합니다. 공식 결제 화면을 확인하세요 |
 | 결제 전 | 단계마다 별도의 승인이 필요합니다 | 활성 Play 계정을 읽기 전에 Android의 Google One과 Google Pay를 닫을 수 있으며, 검색 후 Google One 링크를 표시합니다 |
-| 최종 확인 | Google Play에서 직접 확인합니다 | 자격이 있으면 공식 Google One에서 직접 구독하세요. 도구는 결제 화면을 열거나 구매를 제출하지 않습니다 |
+| 최종 확인 | Google Play에서 직접 확인합니다 | Continue는 Android에서 공식 Google Play 결제 화면을 엽니다. Subscribe는 직접 확인하세요. 도구는 Subscribe를 자동으로 누르지 않습니다 |
 | 계정 | 두 번째와 세 번째 단계에는 일치하는 구매 내역이 필요합니다 | 자격은 Google이 결정합니다 |
 | 갱신 | Google Play 정책에 따릅니다 | Google One / Google Play에서 조건을 확인하세요 |
 | 결과 | Google Play에서 확인하세요 | Google One 또는 Google Play 구독에서 확인하세요. 자격은 보장되지 않습니다 |

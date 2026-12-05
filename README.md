@@ -142,14 +142,14 @@ The `main` branch is the stable entrypoint for Linux. The launcher opens the das
 
 ## Choose a plan — Ultra or Pro
 
-The dashboard has two plan tabs. **Ultra** changes an existing subscription in three guarded steps. **Pro** scans offer metadata for informational review and provides a link to official Google One. Availability, pricing, eligibility and activation are determined by Google.
+The dashboard has two plan tabs. **Ultra** changes an existing subscription in three guarded steps. **Pro** scans offer metadata, lets you select offers, then opens an official Google Play checkout on Android for the selected ones. Availability, pricing, eligibility and activation are determined by Google.
 
 > [!WARNING]
 > **Antigravity compatibility warning:** Community reports associate the 15-month Pro trial (`g1.2tb.ai.15months_eft`) with restricted access to advanced Antigravity models. Google has not confirmed a SKU-specific restriction. Other trials are not guaranteed to work with Antigravity; verify benefits through official Google services.
 
-In **Pro**, select **Run this step** to scan offers, then use **All Offers** (default), **Exclude 15-Month Offer**, or **Custom Selection**. Filters only change the displayed rows. Use **Continue to Google One** to review and subscribe to an eligible offer through Google.
+In **Pro**, select **Run this step** to scan offers, then use **All Offers** (default), **Exclude 15-Month Offer**, or **Custom Selection**. Filters change the review selection. Selection behavior is covered by offline tests, not live Android checkout tests. Displayed offers do not establish eligibility. Use **Continue** to review and subscribe to an eligible offer through Google.
 
-The status changes from **Ready** to **Scanning**, then **Review** and **Completed** when you close the review. A failed scan shows **Failed**; an empty successful scan shows **Completed** with no offers. Press Esc to cancel the review and return to **Ready**. Completed means review only, not subscription activation.
+The status changes from **Ready** to **Scanning**, then **Review**. Continue requests a checkout on Android; a successful launch is not guaranteed. A failed scan or checkout launch shows **Failed**; an empty successful scan shows **Completed** with no offers. Press Cancel or Esc to cancel the review and return to **Ready** without starting checkout. If no rows are selected, Continue is disabled. Completed means the checkout was opened on Android, not that a subscription was activated.
 
 | | **Ultra** | **Pro** |
 |---|---|---|
@@ -157,7 +157,7 @@ The status changes from **Ready** to **Scanning**, then **Review** and **Complet
 | What it does | Starts from **30 GB + Gmail Add-on**, replaces Gmail Add-on with **Ultra**, then removes **30 GB** | Scans Pro offer metadata and opens a read-only review |
 | Money needed | A real subscription charge. The documented initial bundle is US$3.08, as described at the top of this README | Google determines the price and any card verification requirement; review the official checkout |
 | Before checkout | Separate approval for every step | May close Google One and Google Pay on Android before reading the active Play account; scans and shows a link to Google One |
-| Final confirmation | You confirm in Google Play | Subscribe yourself through official Google One if eligible; the toolkit does not open checkout or submit a purchase |
+| Final confirmation | You confirm in Google Play | Continue opens an official Google Play checkout on Android; you confirm Subscribe yourself. The toolkit never taps Subscribe |
 | Account | Needs a matching purchase for the second and third steps | Eligibility is determined by Google |
 | Renewal | Per Google Play | Review the terms in Google One / Google Play |
 | Result | Verify in Google Play | Verify in Google One or Google Play subscriptions; eligibility is not guaranteed |

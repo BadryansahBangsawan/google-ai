@@ -87,7 +87,7 @@ jobs:
           unzip -q "$zip" -d "$extract_dir"
           (
             cd "$extract_dir"
-            python -c "from sku_catalog import CATALOG; import macos_runner, tui_core, ultra0; assert macos_runner.CHECKOUT_PRODUCT == CATALOG.checkout_product; assert ultra0.build_js(plan=CATALOG.checkout_plans[0], list_only=True)"
+            python -c "from sku_catalog import CATALOG; import macos_runner, tui_core, ultra0; assert not hasattr(macos_runner, 'STAGES'); assert '--list' in macos_runner.stage_command(1, 'fixture-device'); assert tui_core.PRO_15_MONTH_PRODUCT == CATALOG.pro_15_month_product"
           )
           (cd "$RUNNER_TEMP" && shasum -a 256 "$name.zip" > "$name.zip.sha256")
       - name: Upload tested macOS bundle (not a signed app)

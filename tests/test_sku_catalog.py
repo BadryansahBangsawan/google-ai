@@ -96,9 +96,8 @@ class ModulesUseCatalogTests(unittest.TestCase):
         self.assertEqual(pro_trial_stack.PRO_PRODUCTS, CATALOG.pro_trial_products)
         self.assertEqual(pro_trial_stack.MAX_TRIALS, len(CATALOG.pro_trial_products))
         self.assertEqual(pro_trials.PRO_PRODUCT, CATALOG.checkout_product)
-        self.assertEqual(macos_runner.CHECKOUT_PRODUCT, CATALOG.checkout_product)
-        self.assertEqual(macos_runner.STAGES, {
-            s.step: (s.plan, s.offer_id, s.stack) for s in CATALOG.checkout_stages})
+        self.assertFalse(hasattr(macos_runner, "STAGES"))
+        self.assertFalse(hasattr(macos_runner, "CHECKOUT_PRODUCT"))
         self.assertEqual(offer_discovery._FIXED_IDS, CATALOG.fixed_offer_ids)
         self.assertEqual(offer_discovery._OPTIONAL_IDS, CATALOG.optional_offer_ids)
         self.assertEqual((multiline_ultra.BASE_SKU, multiline_ultra.GMAIL_SKU, multiline_ultra.ULTRA_SKU),

@@ -1,9 +1,9 @@
 // Frida billing hook: query products, select the best available introductory offer, and optionally open checkout.
 var dexLoader=null, ctxRef=null, clientRef=null;
-var PRODUCTS=["g1.play.20tb","g1.play.ai.pro","g1.30tb"];   // 5x / 20x introductory offer / alternate 20x
+var PRODUCTS=[];       // ultra0.py injects the selected catalog product list before execution.
 var PREFER="";        // Empty selects the longest introductory period; can prefer an offer ID such as "eft-12month".
 var PLAN_A_CATALOG=false;
-var STACK_PRODUCT="g1.2tb.ai.subs_variant"; // Existing Pro purchase to update; ultra0.py injects pro_checkout.product from sku_catalog.json
+var STACK_PRODUCT="";  // Inert template value; ultra0.py injects pro_checkout.product from sku_catalog.json.
 var ACTIVITY_METHOD="auto"; // auto=choose then ActivityThread; choose/thread force one
 function L(v){ Java.classFactory.loader=v; }
 function S(o){ send(o); }

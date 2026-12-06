@@ -27,7 +27,8 @@ SCHEMA_VERSION = 1
 # tui_core.parse_pro_stack_scan accepts at most 30 rows.
 MAX_SCAN_PRODUCTS = 30
 CHECKOUT_STEPS = (2, 3, 4, 5)
-# ultra0.py treats every "pro*" plan as a Pro checkout plan.
+# These names are part of the public CLI contract and must remain step-specific.
+CHECKOUT_PLANS = ("pro12", "pro6", "pro6b", "pro6c")
 PLAN_RE = re.compile(r"^pro[a-z0-9]{1,16}$")
 NAME_RE = re.compile(r"^[A-Za-z0-9 +\-]{1,60}$")
 MARKER_RE = re.compile(r"^[a-z0-9._-]{1,16}$")
@@ -148,6 +149,11 @@ def _stages(section: dict) -> tuple[CheckoutStage, ...]:
         stages.append(CheckoutStage(step, plan, offer, stack, months, optional, name))
     if tuple(stage.step for stage in stages) != CHECKOUT_STEPS:
         raise CatalogError("pro_checkout.stages must define Steps 2, 3, 4 and 5 in order")
+    for stage, expected_plan in zip(stages, CHECKOUT_PLANS):
+        if stage.plan != expected_plan:
+            raise CatalogError(
+                f"pro_checkout Step {stage.step}.plan must remain {expected_plan!r}"
+            )
     for attribute in ("plan", "offer_id"):
         values = [getattr(stage, attribute) for stage in stages]
         if len(set(values)) != len(values):

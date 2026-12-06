@@ -1436,7 +1436,7 @@ def process(email, password="", totp_secret="", add=True, card=None, plan="auto"
         return rec
     if stack and not old_token:
         note("Reading the existing subscription purchase token...")
-        old_token = read_purchase_token("subs_variant", expected_account=email)
+        old_token = read_purchase_token(SKUS.checkout_product, expected_account=email)
         if old_token:
             ok(f"Read existing purchase token ({old_token[:16]}...); attempting subscription update")
         else:

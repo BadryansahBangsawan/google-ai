@@ -76,10 +76,19 @@ jobs:
             tui.py tui_core.py stage_history.py ultra0.py multiline_ultra.py device_selector.py device_diagnostics.py \
             requirements.txt requirements-tui.txt \
             scripts/runtime-lookup.py \
+            sku_catalog.py sku_check_core.py \
+            assets/catalog/sku_catalog.json \
             assets/frida/billing.js assets/modules/module_521.b64 \
             README.md docs/MACOS-PREVIEW.md \
             DISCLAIMER.md SECURITY.md THIRD_PARTY_NOTICES.md
           test -s "$zip"
+          extract_dir="$RUNNER_TEMP/$name-extracted"
+          mkdir -p "$extract_dir"
+          unzip -q "$zip" -d "$extract_dir"
+          (
+            cd "$extract_dir"
+            python -c "from sku_catalog import CATALOG; import macos_runner, tui_core, ultra0; assert macos_runner.CHECKOUT_PRODUCT == CATALOG.checkout_product; assert ultra0.build_js(plan=CATALOG.checkout_plans[0], list_only=True)"
+          )
           (cd "$RUNNER_TEMP" && shasum -a 256 "$name.zip" > "$name.zip.sha256")
       - name: Upload tested macOS bundle (not a signed app)
         uses: actions/upload-artifact@v7

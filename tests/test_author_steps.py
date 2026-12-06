@@ -16,14 +16,15 @@ class OriginalProStageTests(unittest.TestCase):
         self.assertIn("Number = [int]$entry.step;", ps)
         self.assertIn("Offer = [string]$entry.offer_id;", ps)
         catalog = json.loads((ROOT / "assets/catalog/sku_catalog.json").read_text(encoding="utf-8"))
-        stages = [(row["step"], row["plan"], row["offer_id"])
-                  for row in catalog["pro_checkout"]["stages"]]
-        self.assertEqual(stages, [
-            (2, "pro12", "12months-eft"),
-            (3, "pro6", "6months-eft"),
-            (4, "pro6b", "6months-eft-2"),
-            (5, "pro6c", "6months-eft-ss-2026"),
-        ])
+        stages = catalog["pro_checkout"]["stages"]
+        self.assertEqual([row["step"] for row in stages], [2, 3, 4, 5])
+        self.assertEqual([row["plan"] for row in stages], ["pro12", "pro6", "pro6b", "pro6c"])
+        self.assertEqual([row["stack"] for row in stages], [False, True, True, True])
+        self.assertEqual([row["months"] for row in stages], [12, 6, 6, 6])
+        self.assertEqual([row["optional"] for row in stages], [False, False, False, True])
+        offer_ids = [row["offer_id"] for row in stages]
+        self.assertTrue(all(isinstance(value, str) and value for value in offer_ids))
+        self.assertEqual(len(offer_ids), len(set(offer_ids)))
 
     def test_single_step_five_requires_explicit_cli_approval(self):
         ps = (ROOT / "run-all.ps1").read_text(encoding="utf-8")

@@ -31,22 +31,23 @@ def js_var(script, name):
 
 class CatalogContentTests(unittest.TestCase):
     def test_paid_stage_contract_is_unchanged(self):
-        self.assertEqual(CATALOG.checkout_product, "g1.2tb.ai.subs_variant")
+        self.assertEqual([s.step for s in CATALOG.checkout_stages], [2, 3, 4, 5])
+        self.assertEqual([s.plan for s in CATALOG.checkout_stages],
+                         ["pro12", "pro6", "pro6b", "pro6c"])
         self.assertEqual(
-            [(s.step, s.plan, s.offer_id, s.stack, s.optional, s.months) for s in CATALOG.checkout_stages],
-            [(2, "pro12", "12months-eft", False, False, 12),
-             (3, "pro6", "6months-eft", True, False, 6),
-             (4, "pro6b", "6months-eft-2", True, False, 6),
-             (5, "pro6c", "6months-eft-ss-2026", True, True, 6)])
+            [(s.stack, s.optional, s.months) for s in CATALOG.checkout_stages],
+            [(False, False, 12), (True, False, 6),
+             (True, False, 6), (True, True, 6)])
+        offer_ids = [s.offer_id for s in CATALOG.checkout_stages]
+        self.assertEqual(len(offer_ids), len(set(offer_ids)))
 
-    def test_plan_a_and_legacy_products_are_unchanged(self):
-        self.assertEqual((CATALOG.plan_a_base, CATALOG.plan_a_gmail_addon, CATALOG.plan_a_ultra),
-                         ("g1.30gb", "g1.workspace_addon", "g1.ai.pro"))
-        self.assertEqual(dict(CATALOG.legacy_queries), {
-            "auto": ("g1.play.20tb", "g1.play.ai.pro", "g1.30tb"),
-            "20x": ("g1.play.ai.pro", "g1.ai.pro", "g1.30tb"),
-            "5x": ("g1.play.20tb",),
-        })
+    def test_plan_a_and_legacy_catalog_entries_are_valid(self):
+        self.assertEqual(len({CATALOG.plan_a_base, CATALOG.plan_a_gmail_addon,
+                              CATALOG.plan_a_ultra}), 3)
+        self.assertEqual(set(CATALOG.legacy_queries), {"auto", "20x", "5x"})
+        for products in CATALOG.legacy_queries.values():
+            self.assertTrue(products)
+            self.assertEqual(len(products), len(set(products)))
 
     def test_scan_list_is_valid_and_includes_checkout_product(self):
         products = CATALOG.pro_trial_products
@@ -78,18 +79,18 @@ class ModulesUseCatalogTests(unittest.TestCase):
         self.assertEqual(macos_runner.CHECKOUT_PRODUCT, CATALOG.checkout_product)
         self.assertEqual(macos_runner.STAGES, {
             s.step: (s.plan, s.offer_id, s.stack) for s in CATALOG.checkout_stages})
-        self.assertEqual(offer_discovery._FIXED_IDS, {"12months-eft", "6months-eft", "6months-eft-2"})
-        self.assertEqual(offer_discovery._OPTIONAL_IDS, {"6months-eft-ss-2026"})
+        self.assertEqual(offer_discovery._FIXED_IDS, CATALOG.fixed_offer_ids)
+        self.assertEqual(offer_discovery._OPTIONAL_IDS, CATALOG.optional_offer_ids)
         self.assertEqual((multiline_ultra.BASE_SKU, multiline_ultra.GMAIL_SKU, multiline_ultra.ULTRA_SKU),
                          (CATALOG.plan_a_base, CATALOG.plan_a_gmail_addon, CATALOG.plan_a_ultra))
         self.assertEqual(tui_core.PRO_15_MONTH_PRODUCT, CATALOG.pro_15_month_product)
 
-    def test_frida_hook_defaults_match_catalog(self):
+    def test_frida_hook_is_inert_until_catalog_values_are_injected(self):
         hook = (ROOT / "assets/frida/billing.js").read_text(encoding="utf-8")
-        self.assertEqual(js_var(hook, "PRODUCTS"), list(CATALOG.legacy_queries["auto"]))
-        self.assertEqual(js_var(hook, "STACK_PRODUCT"), CATALOG.checkout_product)
+        self.assertEqual(js_var(hook, "PRODUCTS"), [])
+        self.assertEqual(js_var(hook, "STACK_PRODUCT"), "")
         self.assertIn("contains(STACK_PRODUCT)", hook)
-        self.assertNotIn('contains("g1.', hook)
+        self.assertNotIn('"g1.', hook)
 
     def test_build_js_uses_catalog_for_each_checkout_plan(self):
         for stage in CATALOG.checkout_stages:
@@ -149,11 +150,20 @@ class CatalogValidationTests(unittest.TestCase):
         self.assertEqual(catalog.checkout_stages, CATALOG.checkout_stages)
         self.assertEqual(catalog.checkout_product, CATALOG.checkout_product)
 
-    def test_changing_an_offer_id_updates_every_consumer_view(self):
+    def test_catalog_only_product_and_offer_changes_reach_generated_script(self):
         data = raw_catalog()
+        data["pro_checkout"]["product"] = "g1.2tb.ai.checkout_2027"
         data["pro_checkout"]["stages"][3]["offer_id"] = "6months-eft-ss-2027"
         catalog = parse_catalog(data)
-        self.assertEqual(catalog.offer_for_plan("pro6c"), "6months-eft-ss-2027")
+        original_catalog = ultra0.SKUS
+        try:
+            ultra0.SKUS = catalog
+            script = ultra0.build_js(plan="pro6c", list_only=True)
+        finally:
+            ultra0.SKUS = original_catalog
+        self.assertEqual(js_var(script, "PRODUCTS"), [catalog.checkout_product])
+        self.assertEqual(js_var(script, "PREFER"), catalog.offer_for_plan("pro6c"))
+        self.assertEqual(js_var(script, "STACK_PRODUCT"), catalog.checkout_product)
         self.assertEqual(catalog.optional_offer_ids, {"6months-eft-ss-2027"})
 
     def test_invalid_product_ids_are_rejected(self):
@@ -178,6 +188,10 @@ class CatalogValidationTests(unittest.TestCase):
         self.assertRejected(lambda d: stages(d)[1].__setitem__("offer_id", stages(d)[0]["offer_id"]))
         self.assertRejected(lambda d: stages(d)[1].__setitem__("plan", "pro12"))
         self.assertRejected(lambda d: stages(d)[0].__setitem__("plan", "auto"))
+        for index in range(4):
+            self.assertRejected(
+                lambda d, i=index: stages(d)[i].__setitem__("plan", "pro99")
+            )
         self.assertRejected(lambda d: stages(d)[0].__setitem__("offer_id", "bad offer"))
         self.assertRejected(lambda d: stages(d)[0].__setitem__("step", "2"))
         self.assertRejected(lambda d: stages(d)[0].__setitem__("months", 0))

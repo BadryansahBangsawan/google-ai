@@ -6,6 +6,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class OriginalProStageTests(unittest.TestCase):
+    def test_direct_paid_cli_is_retired_before_preflight(self):
+        ps = (ROOT / "run-all.ps1").read_text(encoding="utf-8")
+        guard = ps.index('if ($AllStages -or $Step -ge 2) {')
+        self.assertLess(ps.index('if ($useTui) {'), guard)
+        self.assertLess(guard, ps.index('$startedAt = Get-Date'))
+        self.assertIn('Legacy Pro checkout has been retired', ps[guard:guard + 300])
+
     def test_original_stage_numbers_and_offer_ids(self):
         import json
         ps = (ROOT / "run-all.ps1").read_text(encoding="utf-8")

@@ -267,7 +267,8 @@ function queryProducts(products) {
                   micros: String(phase.getPriceAmountMicros()),
                   period: String(phase.getBillingPeriod()),
                   cycles: phase.getBillingCycleCount(),
-                  formatted: String(phase.getFormattedPrice())
+                  formatted: String(phase.getFormattedPrice()),
+                  currency: String(phase.getPriceCurrencyCode())
                 });
               }
               rows.push({

@@ -389,14 +389,13 @@ class OriginalFlowGuardrails(unittest.TestCase):
         """An ambiguous legacy ownership ID must not authorize a subscription change."""
         with patch.object(mod, "current_play_account", return_value="test@example.com"), \
              patch.object(mod, "launch_app", return_value=123), \
-             patch.object(mod, "read_purchase_token") as private_db, \
              patch.object(mod, "run_trial", return_value={
                  "offers": [], "chosen_offer": None, "launched": None,
                  "purchase": None, "errors": []}) as billing, \
              patch.object(mod, "confirm_zero") as confirm:
             report = mod.process("test@example.com", add=False, no_switch=True,
                                  plan="pro6", stack=True)
-        private_db.assert_not_called()
+        self.assertFalse(hasattr(mod, "read_purchase_token"))
         billing.assert_called_once()
         self.assertTrue(billing.call_args.kwargs["stack"])
         self.assertEqual(billing.call_args.kwargs["old_token"], "")

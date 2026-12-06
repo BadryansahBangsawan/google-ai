@@ -186,6 +186,25 @@ class CatalogValidationTests(unittest.TestCase):
         self.assertEqual(js_var(script, "STACK_PRODUCT"), catalog.checkout_product)
         self.assertEqual(catalog.optional_offer_ids, {"6months-eft-ss-2027"})
 
+    def test_identifier_format_boundaries(self):
+        for product in ("g1.abc", "g1.a" + "b" * 127):
+            data = raw_catalog()
+            data["pro_trials"]["products"].append(product)
+            self.assertIn(product, parse_catalog(data).pro_trial_products)
+        for product in ("g1.a", "g1.ab", "g1.-ab", "g1.a" + "b" * 128):
+            with self.subTest(product=product):
+                self.assertRejected(
+                    lambda d, p=product: d["pro_trials"]["products"].append(p)
+                )
+        for offer in ("A", "a" * 128):
+            data = raw_catalog()
+            data["pro_checkout"]["stages"][0]["offer_id"] = offer
+            self.assertEqual(parse_catalog(data).stage(2).offer_id, offer)
+        for offer in ("", "a" * 129):
+            self.assertRejected(
+                lambda d, o=offer: d["pro_checkout"]["stages"][0].__setitem__("offer_id", o)
+            )
+
     def test_invalid_product_ids_are_rejected(self):
         self.assertRejected(lambda d: d["pro_trials"]["products"].append("com.example.sku"))
         self.assertRejected(lambda d: d["pro_trials"]["products"].append("g1.UPPER"))

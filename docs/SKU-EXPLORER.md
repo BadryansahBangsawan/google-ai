@@ -28,7 +28,7 @@ All Google Play product IDs (SKUs) and offer IDs live in one file: [`assets/cata
 
 Rules enforced by `sku_catalog.py` (an invalid catalog stops every tool before any query or checkout):
 
-- Product IDs must match the shared SKU format: `g1.` followed by lowercase letters, digits, `.`, `_` or `-` (maximum 131 characters total); offer IDs use letters, digits, `.`, `_` or `-`. No duplicates.
+- Product IDs must start with `g1.`, followed by 3–128 characters (6–131 characters total). The first character after `g1.` must be a lowercase letter or digit; the remaining characters may also include `.`, `_` or `-`. Offer IDs contain 1–128 letters (upper or lowercase), digits, `.`, `_` or `-`. No duplicates within a product list or checkout offer list.
 - `pro_checkout.stages` always defines exactly Steps 2, 3, 4 and 5 in order. Only Step 2 has `"stack": false`; only Step 5 is `"optional": true`. Plan names (`pro12`, `pro6`, …) are CLI identifiers; keep them stable.
 - Checkout durations are fixed by step: Step 2 = 12 months; Steps 3–5 = 6 months. The catalog rejects any other mapping because checkout-text verification supports only these durations.
 The same product-ID pattern from `sku_check_core.py` is used by catalog loading, Pro scan parsing and approved-launch validation.

@@ -23,6 +23,19 @@ class MacStageAdapterTests(unittest.TestCase):
         platform_patcher.start()
         self.addCleanup(platform_patcher.stop)
 
+    def test_legacy_cli_is_retired_before_device_preflight(self):
+        for platform in ("darwin", "linux"):
+            for step in range(2, 6):
+                with self.subTest(platform=platform, step=step), \
+                     patch("macos_runner.sys.platform", platform), \
+                     patch("macos_runner.preflight") as preflight, \
+                     patch("macos_runner.run_engine") as engine, \
+                     contextlib.redirect_stderr(io.StringIO()) as errors:
+                    self.assertEqual(macos_runner.main(["--step", str(step), "--confirmed", "--active-confirmed"]), 1)
+                    self.assertIn("Legacy Pro checkout has been retired", errors.getvalue())
+                    preflight.assert_not_called()
+                    engine.assert_not_called()
+
     def test_android_details_query_uses_selected_device(self):
         result = subprocess.CompletedProcess([], 0, "14\n34\narm64-v8a\n", "")
         with patch("macos_runner.subprocess.run", return_value=result) as run:

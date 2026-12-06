@@ -385,6 +385,24 @@ class OriginalFlowGuardrails(unittest.TestCase):
         check.assert_not_called()
         verify.assert_not_called()
 
+    def test_automatic_stack_uses_existing_billing_lookup_not_private_db(self):
+        """An ambiguous legacy ownership ID must not authorize a subscription change."""
+        with patch.object(mod, "current_play_account", return_value="test@example.com"), \
+             patch.object(mod, "launch_app", return_value=123), \
+             patch.object(mod, "read_purchase_token") as private_db, \
+             patch.object(mod, "run_trial", return_value={
+                 "offers": [], "chosen_offer": None, "launched": None,
+                 "purchase": None, "errors": []}) as billing, \
+             patch.object(mod, "confirm_zero") as confirm:
+            report = mod.process("test@example.com", add=False, no_switch=True,
+                                 plan="pro6", stack=True)
+        private_db.assert_not_called()
+        billing.assert_called_once()
+        self.assertTrue(billing.call_args.kwargs["stack"])
+        self.assertEqual(billing.call_args.kwargs["old_token"], "")
+        self.assertEqual(report["status"], "offer_not_available")
+        confirm.assert_not_called()
+
     def test_wrong_or_missing_selected_offer_stops_before_subscribe(self):
         for chosen in (None, {"id": "12months-eft"}, {"id": "other"}):
             with self.subTest(chosen=chosen):

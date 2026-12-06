@@ -1435,12 +1435,10 @@ def process(email, password="", totp_secret="", add=True, card=None, plan="auto"
         rec["status"] = "play_account_switch_failed"
         return rec
     if stack and not old_token:
-        note("Reading the existing subscription purchase token...")
-        old_token = read_purchase_token(SKUS.checkout_product, expected_account=email)
-        if old_token:
-            ok(f"Read existing purchase token ({old_token[:16]}...); attempting subscription update")
-        else:
-            warn("No purchase token found; falling back to queryPurchases (may fail)")
+        # A private ownership row may use an ambiguous legacy identifier.
+        # Let the existing BillingClient queryPurchases path verify the exact
+        # catalog product instead of guessing from a database key.
+        note("Checking the existing subscription through Google Play Billing.")
 
     pid = launch_app()
     if not pid and list_only:

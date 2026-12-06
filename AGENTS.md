@@ -83,6 +83,14 @@ The UI is for everyday users, not just developers:
 6. Update `README.md` and relevant docs when commands, labels, run modes, safety behavior, prerequisites or screenshots change. Avoid shipping code and outdated documentation together.
 7. Open a focused **Draft PR targeting `dev`** with: problem, affected files, behavioral changes, tests/results, any unverified Windows/MuMu assumptions, and billing-risk implications. Do not merge or push directly to `main` without explicit authorization. A green CI run is not proof of real-device compatibility.
 
+## Refactoring and compatibility
+
+- Refactors must preserve existing observable behavior and public interfaces. Compare the current target branch and the released baseline before moving identifiers, configuration, subprocess arguments, or shared logic.
+- Add characterization tests for the existing behavior before changing it; add regression tests for legacy formats, malformed inputs, missing data, account and product isolation, and changed configuration. Do not weaken existing assertions merely to make CI pass.
+- Distinguish product IDs, offer IDs, internal plan names, and storage identifiers. Never assume these are interchangeable or derive a storage identity from an unverified suffix.
+- For billing-sensitive changes, prefer verified product/account information from the existing billing interface. Do not treat an ambiguous private storage identifier as purchase authorization, expose tokens, or relax approval, eligibility, or price checks.
+- Document any intentional safety-related behavior change and unresolved real-device compatibility separately from the refactor. Keep the PR unmerged until the relevant offline tests, review findings, and applicable manual validation gates are satisfied. Never run live purchases in CI.
+
 ## Change-specific checklists
 
 **TUI / responsive UI**

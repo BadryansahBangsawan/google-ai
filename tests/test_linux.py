@@ -178,56 +178,13 @@ class LinuxAdapterTests(unittest.TestCase):
                  [], 0, "35\n", "")):
             self.assertEqual(adapter.preflight(), ("/example/adb", "mock-device"))
 
-    def test_paid_guards_and_result_matching_for_each_linux_stage(self):
-        account = "verified@example.test"
-        for step, (plan, offer_id, stack) in adapter.STAGES.items():
-            product = adapter.CHECKOUT_PRODUCT
-            for detected, looked_up, listed_product, offer, micros, passes in (
-                (account, account, product, offer_id, 0, True),
-                (account, account, product, "other-offer", 0, False),
-                (account, account, "g1.play.2tb.ai", offer_id, 0, False),
-                (account, account, product, offer_id, 1000, False),
-                (account, "other@example.test", product, offer_id, 0, False),
-                (account, "", product, offer_id, 0, False),
-                ("", account, product, offer_id, 0, False),
-            ):
-                with self.subTest(step=step, detected=detected, looked_up=looked_up,
-                                  product=listed_product, offer=offer, micros=micros), tempfile.TemporaryDirectory() as tmp:
-                    env = {adapter.LINUX_WORKDIR: tmp}
-                    report = {"status": "listed", "detected_play_account": detected,
-                              "offers": [{"product": listed_product, "id": offer, "micros": micros}]}
-
-                    def engine(command, environment):
-                        if "--check" not in command:
-                            directory = Path(tmp) / "ultra0-report"
-                            directory.mkdir()
-                            (directory / "account-mock.json").write_text(json.dumps({
-                                "status": "checkout_requested", "email": account,
-                                "offerToken": "never-print-me",
-                            }))
-                            self.assertIn(plan, command)
-                            self.assertEqual("--stack" in command, stack)
-                        return 0
-
-                    result = Path(tmp) / "result.json"
-                    with patch.object(adapter, "run_engine", side_effect=engine) as invoke, \
-                         patch.object(adapter, "list_offers", return_value=report), \
-                         patch.object(adapter, "read_play_account", return_value=looked_up), \
-                         redirect_stdout(StringIO()) as output:
-                        with self.assertRaisesRegex(RuntimeError, "confirmations"):
-                            adapter.run_stage(step, "private-serial", env)
-                        invoke.assert_not_called()
-                        if passes:
-                            self.assertEqual(adapter.run_stage(step, "private-serial", env, True, True, result), 0)
-                            self.assertEqual(json.loads(result.read_text()), {"status": "checkout_requested"})
-                            self.assertEqual(invoke.call_count, 2)
-                            self.assertNotIn(account, output.getvalue())
-                        else:
-                            with self.assertRaises(RuntimeError):
-                                adapter.run_stage(step, "private-serial", env, True, True, result)
-                            self.assertEqual(invoke.call_count, 1)
-                            self.assertFalse(result.exists())
-
+    def test_retired_native_stage_never_runs_engine(self):
+        for step in range(2, 6):
+            with self.subTest(step=step), patch.object(adapter, "run_engine") as invoke:
+                with self.assertRaisesRegex(RuntimeError, "retired"):
+                    adapter.run_stage(step, "private-serial", {adapter.LINUX_WORKDIR: "/private"},
+                                      True, True)
+                invoke.assert_not_called()
     def test_listing_refuses_stale_previous_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             env = {adapter.LINUX_WORKDIR: tmp}
@@ -239,19 +196,6 @@ class LinuxAdapterTests(unittest.TestCase):
             with patch.object(adapter, "run_engine", return_value=0):
                 with self.assertRaisesRegex(RuntimeError, "older invocation"):
                     adapter.list_offers("device-mock", env)
-
-    def test_account_change_after_offer_validation_blocks_checkout(self):
-        report = {"status": "listed", "detected_play_account": "verified@example.test",
-                  "offers": [{"product": adapter.CHECKOUT_PRODUCT, "id": "12months-eft", "micros": 0}]}
-        with patch.object(adapter, "run_engine", return_value=0) as invoke, \
-             patch.object(adapter, "list_offers", return_value=report), \
-             patch.object(adapter, "read_play_account",
-                          side_effect=["verified@example.test", "changed@example.test"]), \
-             redirect_stdout(StringIO()):
-            with self.assertRaisesRegex(RuntimeError, "account changed"):
-                adapter.run_stage(2, "device-mock", {adapter.LINUX_WORKDIR: "/private"}, True)
-        invoke.assert_called_once()
-        self.assertIn("--check", invoke.call_args.args[0])
 
     def test_linux_listing_publishes_only_fresh_public_offer_fields(self):
         with tempfile.TemporaryDirectory() as tmp:

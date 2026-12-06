@@ -10,8 +10,10 @@ from sku_catalog import CATALOG
 from pro_trial_stack import _open_bridge, _close_blocking_apps
 
 ULTRA = CATALOG.plan_a_ultra
+ULTRA_LABELS = {sku: label for label, sku in CATALOG.ultra_monthly_products.items()}
 WARNING = ("EXPERIMENTAL · PAID Ultra (not free). Google Play may reject offers or charge "
-           "the full local price; review each item and renewal. Use only offers you are eligible for.")
+           "the full local price. Refunds are not guaranteed; review price and renewal. "
+           "Use only offers you are eligible for.")
 SCAN = "EPLUS_ULTRA_SCAN:"
 LAUNCHED = "EPLUS_ULTRA_LAUNCHED"
 CHANGED = "EPLUS_ULTRA_CHANGED"
@@ -39,13 +41,13 @@ def phases(row):
     return result
 
 
-def select_offers(rows):
+def select_offers(rows, product=ULTRA):
     """Only observed offers; Ultra must be a unique regular paid monthly offer."""
-    if not isinstance(rows, list):
+    if product not in ULTRA_LABELS or not isinstance(rows, list):
         raise ValueError("Invalid catalog")
     safe = []
     for row in rows:
-        if not isinstance(row, dict) or row.get("product") != ULTRA:
+        if not isinstance(row, dict) or row.get("product") != product:
             continue
         if not isinstance(row.get("token"), str) or not row["token"]:
             continue
@@ -57,7 +59,7 @@ def select_offers(rows):
         if not isinstance(offer, str) or len(offer) > 80 or any(ord(c) < 32 for c in offer):
             continue
         safe.append({**row, "id": offer, "phases": price})
-    ultras = [r for r in safe if r["product"] == ULTRA and len(r["phases"]) == 1
+    ultras = [r for r in safe if r["product"] == product and len(r["phases"]) == 1
               and r["phases"][0]["period"] == "P1M" and r["phases"][0]["micros"] > 0]
     if len(ultras) != 1:
         raise ValueError("No unambiguous paid Ultra monthly offer")
@@ -83,12 +85,12 @@ def parse_scan(output):
                 if not isinstance(data, list) or len(data) != 1:
                     return None
                 row = data[0]
-                if row.get("product") != ULTRA or not isinstance(row.get("offer"), str):
+                if row.get("product") not in ULTRA_LABELS or not isinstance(row.get("offer"), str):
                     return None
                 price = phases(row)
                 if len(price) != 1 or price[0]["period"] != "P1M" or price[0]["micros"] <= 0:
                     return None
-                return [{"product": ULTRA, "offer": row["offer"], "phases": price}]
+                return [{"product": row["product"], "offer": row["offer"], "phases": price}]
             except (ValueError, TypeError, AttributeError):
                 return None
     return None
@@ -96,20 +98,21 @@ def parse_scan(output):
 
 def review_text(rows, account):
     price = rows[0]["phases"][0]
-    return (f"{WARNING}\n\nAccount: {account}\nUltra 30 TB: "
+    label = ULTRA_LABELS[rows[0]["product"]]
+    return (f"{WARNING}\n\nAccount: {account}\nUltra {label}: "
             f"{price['formatted']} ({price['currency']}) per month.\n"
             "The Play checkout is authoritative for today's charge and renewal date. "
             "Continue only opens checkout; you must confirm in Google Play yourself.")
 
 
-def run(serial, account, *, approved=None, bridge_factory=_open_bridge, prepare=None):
-    if not SERIAL.fullmatch(serial) or not ACCOUNT.fullmatch(account):
+def run(serial, account, *, product=ULTRA, approved=None, bridge_factory=_open_bridge, prepare=None):
+    if product not in ULTRA_LABELS or not SERIAL.fullmatch(serial) or not ACCOUNT.fullmatch(account):
         return 1
     try:
         if prepare:
             prepare(serial)
         with bridge_factory(serial, account) as bridge:
-            rows = select_offers(bridge.query([ULTRA]))
+            rows = select_offers(bridge.query([product]), product)
             public = public_rows(rows)
             if approved is None:
                 print(SCAN + json.dumps(public, ensure_ascii=True))
@@ -119,9 +122,9 @@ def run(serial, account, *, approved=None, bridge_factory=_open_bridge, prepare=
                 return 2
             row = rows[0]
             result = bridge.launch({"action": "launch", "stage": "ultra-single-checkout",
-                                    "oldToken": "", "items": [{"product": ULTRA,
+                                    "oldToken": "", "items": [{"product": product,
                                     "offerToken": row["token"], "keep": False}],
-                                    "expectedProducts": [ULTRA]}) or {}
+                                    "expectedProducts": [product]}) or {}
             if type(result.get("code")) not in (int, str) or result["code"] not in (0, "0"):
                 return 1
             print(LAUNCHED)
@@ -136,13 +139,14 @@ def main():
     parser = argparse.ArgumentParser(description=WARNING)
     parser.add_argument("--serial", required=True)
     parser.add_argument("--account", required=True)
+    parser.add_argument("--product", choices=tuple(ULTRA_LABELS), default=ULTRA)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--scan", action="store_true")
     mode.add_argument("--approve", metavar="REVIEW_DIGEST")
     args = parser.parse_args()
     if args.approve is not None and not re.fullmatch(r"[0-9a-f]{64}", args.approve):
         parser.error("Invalid review digest")
-    return run(args.serial, args.account, approved=args.approve, prepare=_close_blocking_apps)
+    return run(args.serial, args.account, product=args.product, approved=args.approve, prepare=_close_blocking_apps)
 
 
 if __name__ == "__main__":

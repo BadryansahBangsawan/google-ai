@@ -2,21 +2,25 @@
 import io
 import unittest
 from contextlib import redirect_stdout
-from ultra_checkout import ULTRA, run, parse_scan, approval_digest, LAUNCHED, CHANGED
+from ultra_checkout import ULTRA, ULTRA_LABELS, run, parse_scan, approval_digest, LAUNCHED, CHANGED, review_text
+from sku_catalog import CATALOG
 
-def offer(micros=199990000, token="PRIVATE", currency="USD"):
-    return {"product": ULTRA, "id": "monthly", "token": token,
+ULTRA20 = CATALOG.ultra_monthly_products['20 TB']
+
+def offer(micros=199990000, token="PRIVATE", currency="USD", product=ULTRA):
+    return {"product": product, "id": "monthly", "token": token,
             "phases": [{"micros": micros, "formatted": "$199.99", "currency": currency, "period": "P1M"}]}
 
 class Bridge:
     def __init__(self, rows, code=0):
         self.rows, self.code, self.launched = rows, code, []
+        self.queried = []
     def __enter__(self):
         return self
     def __exit__(self, *args):
         return False
     def query(self, products):
-        assert products == [ULTRA]
+        self.queried.append(products)
         return self.rows
     def launch(self, message):
         self.launched.append(message)
@@ -61,3 +65,29 @@ class UltraCheckoutTests(unittest.TestCase):
         code, output = invoke(bridge, approved=approval_digest(parse_scan(output)))
         self.assertEqual(code, 1)
         self.assertNotIn(LAUNCHED, output)
+
+    def test_20tb_scan_review_and_separate_checkout(self):
+        self.assertEqual(ULTRA_LABELS[ULTRA20], "20 TB")
+        bridge = Bridge([offer(product=ULTRA), offer(product=ULTRA20, micros=99990000)])
+        code, output = invoke(bridge, product=ULTRA20)
+        self.assertEqual(code, 0)
+        rows = parse_scan(output)
+        self.assertEqual(rows[0]["product"], ULTRA20)
+        self.assertIn("Ultra 20 TB", review_text(rows, "masked"))
+        code, output = invoke(bridge, product=ULTRA20, approved=approval_digest(rows))
+        self.assertEqual(code, 0)
+        self.assertEqual(bridge.queried, [[ULTRA20], [ULTRA20]])
+        self.assertEqual(bridge.launched[0]["expectedProducts"], [ULTRA20])
+        self.assertEqual(len(bridge.launched[0]["items"]), 1)
+
+    def test_approval_for_other_sku_is_rejected(self):
+        _, output = invoke(Bridge([offer()]))
+        bridge = Bridge([offer(product=ULTRA20)])
+        code, _ = invoke(bridge, product=ULTRA20, approved=approval_digest(parse_scan(output)))
+        self.assertEqual(code, 2)
+        self.assertEqual(bridge.launched, [])
+
+    def test_unknown_product_is_rejected(self):
+        bridge = Bridge([offer()])
+        self.assertEqual(invoke(bridge, product="g1.unknown")[0], 1)
+        self.assertEqual(bridge.queried, [])

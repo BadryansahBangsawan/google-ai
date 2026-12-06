@@ -6,13 +6,13 @@ Instructions for coding agents working in this repository. Read this file, `READ
 
 - Maintained checkout uses the dashboard Pro and Ultra paths. Do not re-enable the retired direct Pro Steps 2–5, legacy paid Windows shortcuts, or private Play database reader.
 - Native and Windows direct CLI paths are for setup and read-only diagnostics; dashboard step selection is separate from the retired CLI numbering.
-- Preserve the maintained dashboard account/device binding, per-checkout approvals and offline regression coverage. Historical compatibility helpers and catalog entries may remain until a dependency audit permits their deletion.
+- Preserve the maintained dashboard account/device binding, per-checkout approvals and offline regression coverage. The retired checkout engine and its catalog stages are removed; preserve only read-only diagnostics and historical report interpretation.
 
 ## macOS full-stage port constraints
 
-- `run-macos.sh` launches the shared Textual dashboard with Steps 0–5. `macos_runner.py` is the macOS-native adapter to the **unchanged** Android engine; do not invoke Windows-only `setup_env.py` on Mac.
+- `run-macos.sh` launches the shared Textual dashboard. `macos_runner.py` is the native setup/read-only adapter; do not invoke Windows-only `setup_env.py` on Mac.
 - Do not bypass stage confirmation, current Google Play account lookup, exact offer ID or zero-price introductory phase validation. The Mac adapter intentionally does **not** support `--force` or automatic account switching.
-- Steps 2–5 may initiate real charges. Every stage requires a separate TUI approval, and continuing a sequence requires user verification of the subscription and renewal date in Google Play. The native CLI requires explicit authorization flags.
+- Dashboard checkout may initiate real charges. Every paid stage requires separate TUI approval, and continuing a sequence requires user verification of the subscription and renewal date in Google Play. The native CLI is diagnostic-only.
 - macOS CI is restricted to unit and integration mocks; never run a real checkout in CI, and never claim that a successful host run verifies actual Mac/MuMu billing.
 - Follow the existing dev-first PR workflow, but treat real Mac/Android hardware validation and publication as separate release gates. Preserve Windows behavior.
 
@@ -22,23 +22,23 @@ Instructions for coding agents working in this repository. Read this file, `READ
 **ePlus AI Toolkit** is a Windows and macOS Python toolkit for inspecting Google AI Pro offers on Android. Windows uses PowerShell (`run-all.ps1`) and its setup helper; macOS uses Terminal/zsh/bash (`run-macos.sh` and `macos_runner.py`) and must never be instructed to run the Windows `.ps1` or `.bat` setup tools. The Textual UI must remain an interface to the existing engine, not a second implementation of Android, Frida, account, offer, or Google Play Billing logic.
 
 - **`run-macos.sh` / `macos_runner.py`** — macOS-only POSIX launcher and native stage adapter; no PowerShell or Windows `setup_env.py` on Macs.
-- **`run-all.ps1`** — Windows entrypoint. No parameters launches the Textual dashboard; explicit `-Step N`, `-Cli`, or `-AllStages` use the CLI path. Read the real parameter and approval logic before changing an option.
+- **`run-all.ps1`** — Windows entrypoint. No parameters launches the Textual dashboard; explicit `-Step 0`, `-Step 1` or `-Cli` use the diagnostic CLI path. Dashboard selection and sequences require `-Tui`. Direct legacy paid commands are rejected.
 - **`tui.py`** — Textual dashboard, user confirmations, subprocess orchestration, live output and safe Stop/Exit handling.
 - **`tui_core.py`** — stage mapping, command construction, setup requirements, fresh-report validation and outcome interpretation.
-- **`ultra0.py`** — upstream-derived Android/Frida/Google Play integration; treat changes here as high risk.
-- **`setup_env.py`**, `scripts/`, `tools/windows/setup-environment.bat` — environment detection, setup and compatibility. Historical `legacy/windows/*.bat` shortcuts are not the supported entrypoint; preserve their relative paths and explicitly flag their `--force` risk.
+- **`ultra0.py`** — shared Android setup, device/account inspection and read-only product queries; do not restore checkout.
+- **`setup_env.py`**, `scripts/`, `tools/windows/setup-environment.bat` — environment detection, setup and compatibility. Historical `legacy/windows/*.bat` shortcuts are not the supported entrypoint; paid shortcuts must stop with a migration notice; preserve their relative paths.
 - **`tests/`** — offline regression checks. Test with mocks instead of connecting to real Google accounts or buying subscriptions.
 - **`README.md`**, `docs/`, `SECURITY.md`, `THIRD_PARTY_NOTICES.md` — public guidance, provenance and safety constraints.
 
-The current stage contract is **0: Environment**, **1: Available offers**, **2: Pro 12 months**, **3: Pro +6 months**, **4: second Pro +6 months**, **5: optional +6 months**. Keep these numeric meanings and report formats compatible.
+The current Ultra internal stage contract is **0: Environment**, **1: Available offers**, **2: Initial**, **3: Add Ultra**, **4: Strip base**. Pro has its own tab. Keep the maintained dashboard stage meanings and report formats compatible.
 
 ## Non-negotiable safety rules
 
 1. **Step 1 is the default quick-check action, not the no-argument CLI default.** Running `run-all.ps1` without arguments opens the Textual dashboard; the visible **Check Device & Offers** action invokes Step 1 and must not initiate checkout. Step 0 may still modify local/emulator setup (ADB/Frida/proxy), so do not characterize Step 0 as entirely side-effect-free.
-2. **Steps 2–5 may charge money.** They can open Google Play checkout or press Subscribe through upstream code. Never automatically trigger those stages at startup, silently approve them, or run a real checkout in CI.
-3. Every checkout stage in the TUI requires a **separate, explicit approval**. Guided sequences must require the user to check Google Play subscriptions/charges/renewal terms before offering **Verified in Google Play → Next**. `checkout_requested` remains a **current internal status** assigned by `ultra0.py` when the Subscribe tap is reported; it is **not** activation, success, or proof of eligibility. Do not remove or rename it in code or fixtures based solely on a UI change. Prefer plain-language descriptions in end-user docs.
+2. **Paid dashboard stages may charge money.** They can open Google Play checkout. Never automatically trigger those stages at startup, silently approve them, or run a real checkout in CI.
+3. Every checkout stage in the TUI requires a **separate, explicit approval**. Guided sequences must require the user to check Google Play subscriptions/charges/renewal terms before offering **Verified in Google Play → Next**. `checkout_requested` is a report status, not activation, success, or proof of eligibility. Preserve interpretation of historical reports. Prefer plain-language descriptions in end-user docs.
 4. Preserve account/device checks; never default to `--force` or `-Force`, bypass payment/security eligibility, or imply that a zero-priced first phase guarantees a free subscription.
-5. Preserve **Stop/Exit distinctions**: read-only steps 0–1 can request termination of their own subprocess tree; checkout steps 2–5 are **not** force-killed mid-transaction because their remote outcome could be unknown. Exit during checkout waits for the current step and must not start another. Avoid orphaned processes and killing unrelated processes.
+5. Preserve **Stop/Exit distinctions**: read-only steps 0–1 can request termination of their own subprocess tree; paid dashboard stages are **not** force-killed mid-transaction because their remote outcome could be unknown. Exit during checkout waits for the current step and must not start another. Avoid orphaned processes and killing unrelated processes.
 6. Do not print, commit, or expose Google emails, passwords, card details, billing/offer/purchase tokens, local device identifiers, or unredacted reports. Keep `logs/`, `ultra0-report/`, `accounts.txt` and local configuration out of commits. Mask or sanitize samples and screenshots.
 7. Keep attribution to upstream **[gylive/google-ultra](https://github.com/gylive/google-ultra)** and maintainer **[@hoangsvit](https://github.com/hoangsvit)**. Preserve the detailed credits in `CONTRIBUTORS.md` and link to it from every root README. Preserve the upstream MIT notice in `THIRD_PARTY_NOTICES.md`; do not assume that notice automatically licenses unrelated contributions.
 
@@ -47,7 +47,7 @@ The current stage contract is **0: Environment**, **1: Available offers**, **2: 
 The UI is for everyday users, not just developers:
 
 - Default screen: clear **ePlus AI Toolkit** branding, one visible **Check Device & Offers** button and an immediately visible **Live Status** area.
-- **Advanced: Run by step** is opt-in. Its modes must mean exactly: **One step only** (selected 0–5), **From selected step** (guided 2–5), **All: Steps 2–5** (guided from Step 2). The CLI's `-AllStages` is not necessarily identical to the TUI sequence.
+- **Advanced: Run by step** is opt-in. Its modes must mean exactly: single-stage and guided Ultra sequences follow the maintained 0–4 internal stage mapping, with separate approval for each paid stage. The direct Legacy `-AllStages` CLI is retired.
 - Place workflow configuration in a **wide content area**, not the narrow sidebar. Do not cram long hint text, dropdowns, or a tall primary button into the step list. Use readable labels, clear spacing and scroll containment.
 - During an active step, disable **all ways to start another step** (including keyboard actions, selectors, and quick start). Keep Help and technical log access usable; show Stop/Next only when meaningful.
 - Show real state and elapsed time. **Do not invent percentages**, mark a step as successful without verified output, or present an inactive account/device as connected.

@@ -76,7 +76,7 @@ jobs:
             tui.py tui_core.py stage_history.py ultra0.py multiline_ultra.py device_selector.py device_diagnostics.py \
             requirements.txt requirements-tui.txt \
             scripts/runtime-lookup.py \
-            sku_catalog.py sku_check_core.py \
+            offer_discovery.py sku_catalog.py sku_check_core.py \
             assets/catalog/sku_catalog.json \
             assets/frida/billing.js assets/modules/module_521.b64 \
             README.md docs/MACOS-PREVIEW.md \
@@ -87,6 +87,7 @@ jobs:
           unzip -q "$zip" -d "$extract_dir"
           (
             cd "$extract_dir"
+            python tui.py --help
             python -c "from sku_catalog import CATALOG; import macos_runner, tui_core, ultra0; assert not hasattr(macos_runner, 'STAGES'); assert '--list' in macos_runner.stage_command(1, 'fixture-device'); assert tui_core.PRO_15_MONTH_PRODUCT == CATALOG.pro_15_month_product"
           )
           (cd "$RUNNER_TEMP" && shasum -a 256 "$name.zip" > "$name.zip.sha256")

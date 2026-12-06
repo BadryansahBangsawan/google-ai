@@ -1,8 +1,8 @@
 {
   "schema_version": 1,
   "description": "Single source of truth for Google Play product IDs (SKUs) and offer IDs. Loaded and strictly validated by sku_catalog.py; run-all.ps1 reads pro_checkout. See docs/SKU-EXPLORER.md#adding-a-new-sku before editing.",
-  "pro_trial_scan": {
-    "description": "Read-only metadata scan (pro_trials.py / pro_trial_stack.py). Adding a product here never enables a checkout step. Maximum 30 entries.",
+  "pro_trials": {
+    "description": "Google AI Pro trial products. pro_trials.py scans them read-only; the dashboard Pro tab (pro_trial_stack.py --launch) can open ONE Google Play checkout with the zero-priced offers you approve, which may lead to real charges. The user taps Subscribe in Google Play. Maximum 30 entries.",
     "products": [
       "g1.2tb.ai.18months_eft",
       "g1.2tb.ai.15months_eft",

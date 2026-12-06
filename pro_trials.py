@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Read-only inspection of Google AI Pro trial metadata.
 
-Queries the product IDs listed under ``pro_trial_scan`` in
+Queries the product IDs listed under ``pro_trials`` in
 assets/catalog/sku_catalog.json (see sku_catalog.py) for metadata only.
+The same list feeds the approved checkout in pro_trial_stack.py.
 """
 from __future__ import annotations
 

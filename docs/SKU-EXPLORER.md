@@ -20,7 +20,7 @@ All Google Play product IDs (SKUs) and offer IDs live in one file: [`assets/cata
 
 | Goal | Edit in `sku_catalog.json` |
 | --- | --- |
-| Scan another Pro trial product (read-only) | Append the ID to `pro_trial_scan.products` (maximum 30). |
+| Offer a new Pro trial product in the **Pro** tab (scan, then approved checkout) | Append the ID to `pro_trials.products` (maximum 30). |
 | Google changes the offer ID of a paid step | Change `offer_id` (and `name` if needed) of that step in `pro_checkout.stages`. |
 | Google changes the Pro checkout product | Change `pro_checkout.product`. |
 | Plan A products change | Change `plan_a.base`, `plan_a.gmail_addon` or `plan_a.ultra`. |
@@ -32,7 +32,7 @@ Rules enforced by `sku_catalog.py` (an invalid catalog stops every tool before a
 - `pro_checkout.stages` always defines exactly Steps 2, 3, 4 and 5 in order. Only Step 2 has `"stack": false`; only Step 5 is `"optional": true`. Plan names (`pro12`, `pro6`, …) are CLI identifiers; keep them stable.
 - `months` must be a duration that `ultra0.py` can recognise on the checkout sheet (currently 12 or 6). Any other value keeps the automatic Subscribe tap blocked.
 
-> **Billing safety:** adding a product to `pro_trial_scan` only widens the read-only metadata scan. It never creates a new paid step. Paid Steps 2–5 still require separate approval, the current Google Play account check, the exact offer ID and a zero-priced first phase. None of this proves eligibility or a free subscription.
+> **Billing safety:** a product in `pro_trials` is scanned read-only by `pro_trials.py`, and the dashboard **Pro** tab (`pro_trial_stack.py --launch`) can open ONE Google Play checkout containing the zero-priced offers you approve. That checkout can lead to real charges after the free phase. The toolkit re-queries before launching, refuses products that are not in the catalog or no longer show a zero-priced first phase, verifies the selected device and Play account, and never taps Subscribe. You must review and confirm in Google Play yourself. Adding a product never creates a new numbered Step; paid Steps 2–5 still require separate approval, the current Google Play account check, the exact offer ID and a zero-priced first phase. None of this proves eligibility or a free subscription.
 
 After editing, run `python -m unittest tests.test_sku_catalog -v` (or the full test suite) before opening a Draft PR targeting `dev`.
 

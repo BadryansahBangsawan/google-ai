@@ -5,7 +5,9 @@ and strictly validates it; it never touches Android, Frida, billing or
 accounts. An invalid catalog raises :class:`CatalogError` at import time so
 that callers fail closed instead of querying or buying the wrong product.
 
-Adding a product to ``pro_trial_scan`` only widens the read-only scan. Paid
+Products in ``pro_trials`` are scanned by ``pro_trials.py`` (read-only) and
+can be bought through the dashboard Pro tab (``pro_trial_stack.py --launch``)
+after explicit approval of a fresh zero-priced observation. Paid
 Steps 2-5 keep their fixed numeric contract and every existing account,
 offer ID and zero-price check in the engine still applies.
 """
@@ -160,7 +162,7 @@ def parse_catalog(data: object) -> SkuCatalog:
     if data.get("schema_version") != SCHEMA_VERSION:
         raise CatalogError(f"Unsupported schema_version; expected {SCHEMA_VERSION}")
 
-    scan = _section(data, "pro_trial_scan")
+    scan = _section(data, "pro_trials")
     checkout = _section(data, "pro_checkout")
     plan_a = _section(data, "plan_a")
     legacy = _section(data, "legacy_queries")
@@ -176,7 +178,7 @@ def parse_catalog(data: object) -> SkuCatalog:
         raise CatalogError("display.ultra_product_markers must be a list of short lowercase strings")
 
     return SkuCatalog(
-        pro_trial_products=_sku_list(scan.get("products"), "pro_trial_scan.products", MAX_SCAN_PRODUCTS),
+        pro_trial_products=_sku_list(scan.get("products"), "pro_trials.products", MAX_SCAN_PRODUCTS),
         checkout_product=_sku(checkout.get("product"), "pro_checkout.product"),
         checkout_stages=_stages(checkout),
         plan_a_base=plan_a_skus[0],

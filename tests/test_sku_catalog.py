@@ -66,10 +66,14 @@ class ModulesUseCatalogTests(unittest.TestCase):
         import macos_runner
         import multiline_ultra
         import offer_discovery
+        import pro_trial_stack
         import pro_trials
         import tui_core
 
         self.assertEqual(pro_trials.PRO_PRODUCTS, CATALOG.pro_trial_products)
+        # The Pro tab's approved checkout accepts exactly the catalog's trial products.
+        self.assertEqual(pro_trial_stack.PRO_PRODUCTS, CATALOG.pro_trial_products)
+        self.assertEqual(pro_trial_stack.MAX_TRIALS, len(CATALOG.pro_trial_products))
         self.assertEqual(pro_trials.PRO_PRODUCT, CATALOG.checkout_product)
         self.assertEqual(macos_runner.CHECKOUT_PRODUCT, CATALOG.checkout_product)
         self.assertEqual(macos_runner.STAGES, {
@@ -137,9 +141,9 @@ class CatalogValidationTests(unittest.TestCase):
         with self.assertRaises(CatalogError):
             parse_catalog(data)
 
-    def test_adding_scan_product_only_changes_read_only_scan(self):
+    def test_adding_trial_product_reaches_scan_and_stack_checkout_lists(self):
         data = raw_catalog()
-        data["pro_trial_scan"]["products"].append("g1.2tb.ai.24months_eft")
+        data["pro_trials"]["products"].append("g1.2tb.ai.24months_eft")
         catalog = parse_catalog(data)
         self.assertEqual(catalog.pro_trial_products[-1], "g1.2tb.ai.24months_eft")
         self.assertEqual(catalog.checkout_stages, CATALOG.checkout_stages)
@@ -153,11 +157,11 @@ class CatalogValidationTests(unittest.TestCase):
         self.assertEqual(catalog.optional_offer_ids, {"6months-eft-ss-2027"})
 
     def test_invalid_product_ids_are_rejected(self):
-        self.assertRejected(lambda d: d["pro_trial_scan"]["products"].append("com.example.sku"))
-        self.assertRejected(lambda d: d["pro_trial_scan"]["products"].append("g1.UPPER"))
-        self.assertRejected(lambda d: d["pro_trial_scan"]["products"].append(d["pro_trial_scan"]["products"][0]))
-        self.assertRejected(lambda d: d["pro_trial_scan"].__setitem__("products", []))
-        self.assertRejected(lambda d: d["pro_trial_scan"].__setitem__(
+        self.assertRejected(lambda d: d["pro_trials"]["products"].append("com.example.sku"))
+        self.assertRejected(lambda d: d["pro_trials"]["products"].append("g1.UPPER"))
+        self.assertRejected(lambda d: d["pro_trials"]["products"].append(d["pro_trials"]["products"][0]))
+        self.assertRejected(lambda d: d["pro_trials"].__setitem__("products", []))
+        self.assertRejected(lambda d: d["pro_trials"].__setitem__(
             "products", ["g1.example.%d" % i for i in range(31)]))
         self.assertRejected(lambda d: d["pro_checkout"].__setitem__("product", "g1"))
         self.assertRejected(lambda d: d["plan_a"].__setitem__("ultra", d["plan_a"]["base"]))

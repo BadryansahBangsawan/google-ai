@@ -1,17 +1,11 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Single-entry Windows/MuMu setup, diagnostics, offer listing and optional guided stages.
+  Launch the maintained toolkit dashboard or run setup and read-only diagnostics.
 .DESCRIPTION
-  Defaults to the interactive Textual dashboard. Use -Cli or -Step 0..5 for the
-  original command-line interface. Original Steps 2-5 require explicit selection.
-  -AllStages runs original Steps 2-5, with approval for each billable stage.
-  -StartStep 3 with -AllStages skips Step 2 when a subscription is already active.
-  Individual -Step 2..4 commands do not require typed confirmations; CLI Step 5 does.
-  -AllStages retains verification prompts between potentially billable steps.
-  Step 5 is the author's optional additional offer and can be skipped.
-  The original ultra0.py may automatically click Subscribe during a live stage.
-  Always verify the account, current charge, renewal terms and subscription in Google Play.
+  Use the dashboard Pro and Ultra tabs for checkout, with their separate approvals.
+  Direct CLI Steps 2-5 and -AllStages no longer run the legacy Pro checkout.
+  Step 0 prepares the environment; Step 1 lists offers without checkout.
 .EXAMPLE
   .\run-all.ps1                       # Textual dashboard, installs UI dependency if missing
 .EXAMPLE
@@ -21,15 +15,7 @@
 .EXAMPLE
   .\run-all.ps1 -Step 1               # Original read-only offer list (default)
 .EXAMPLE
-  .\run-all.ps1 -Step 2 -Email account@example.com  # No typed confirmation; may purchase
-.EXAMPLE
-  .\run-all.ps1 -Step 5 -Email account@example.com
-.EXAMPLE
-  .\run-all.ps1 -AllStages                       # Original steps 2-5, with confirmation
-.EXAMPLE
-  .\run-all.ps1 -AllStages -Force                # Legacy flag; rejected for paid stages
-.EXAMPLE
-  .\run-all.ps1 -AllStages -StartStep 3         # Resume without replaying Step 2
+  .\run-all.ps1 -Tui -Step 2          # Open the Ultra dashboard step; no automatic checkout
 .EXAMPLE
   .\run-all.ps1 -ManageAndroidAccounts -Serial emulator-5554
 #>

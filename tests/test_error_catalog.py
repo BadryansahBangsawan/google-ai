@@ -15,7 +15,7 @@ class ErrorCatalogTests(unittest.TestCase):
         # The ternary checkout outcome is included explicitly below.
         statuses.update(("checkout_requested", "checkout_not_confirmed"))
         diagnostics = SOURCE.split("def diagnose_launch_failure(", 1)[1].split(
-            "def handle_verify(", 1
+            "def process(", 1
         )[0]
         statuses.update(re.findall(r'return \("([a-z_]+)"', diagnostics))
         known_success = {"listed", "checkout_requested", "unknown"}

@@ -25,7 +25,7 @@ class RetiredCheckoutTests(unittest.TestCase):
                 with self.assertRaises(SystemExit) as exc:
                     script.main()
                 self.assertEqual(exc.exception.code, 2)
-                self.assertIn("Legacy checkout has been retired", errors.getvalue())
+                self.assertTrue("Legacy checkout has been retired" in errors.getvalue() or "invalid choice" in errors.getvalue())
                 adb.assert_not_called()
 
 

@@ -500,7 +500,7 @@ class GoogleAITUI(App[None]):
     #progress .running { background: #103b43; color: #59e2ee; text-style: bold; }
     #progress .verified { color: #a0e5ca; }
     #stack_pro_step { width: 18; margin-left: 1; }
-    #stage_pro { height: 1; color: #aabfd0; }
+    #stage_pro, #stage_ultra_direct { height: 1; color: #aabfd0; }
     #stack_pro_label { width: 1fr; height: 3; border: round #557287; padding: 0 1; }
     #history { display: none; }
     #history_toggle { width: auto; min-width: 0; height: 1; min-height: 1; padding: 0; border: none;
@@ -523,7 +523,7 @@ class GoogleAITUI(App[None]):
     }
     #advanced_toggle { display: block; width: 100%; }
     #ultra_direct_row { height: auto; }
-    #ultra_checkout { width: 22; min-width: 0; height: 3; margin-left: 1; }
+    #ultra_checkout { width: 18; min-width: 0; height: 3; margin-left: 1; }
     #ultra_product { width: 1fr; }
     #ultra_warning { height: auto; color: #f4c775; }
     #advanced_toggle { height: 1; min-height: 1; border: none; padding: 0; }
@@ -696,7 +696,8 @@ class GoogleAITUI(App[None]):
                         with Horizontal(id="ultra_direct_row"):
                             yield Select([(f"Ultra {label} · {sku}", sku) for sku, label in ULTRA_LABELS.items()],
                                          value=ULTRA, allow_blank=False, id="ultra_product")
-                            yield Button("Open Ultra Checkout", id="ultra_checkout", variant="primary")
+                            yield Button("Run this step", id="ultra_checkout", variant="primary")
+                        yield Static("Ultra · Ready", id="stage_ultra_direct")
                         with Horizontal(id="progress"):
                             for stage in STAGES[2:]:
                                 yield Static(f"○  {stage.number - 1} · Pending", id=f"stage_{stage.number}")
@@ -1221,6 +1222,7 @@ class GoogleAITUI(App[None]):
         self.advanced_visible = not self.advanced_visible
         self.query_one("#ultra_direct_row").display = not self.advanced_visible
         self.query_one("#ultra_warning").display = not self.advanced_visible
+        self.query_one("#stage_ultra_direct").display = not self.advanced_visible
         panel = self.query_one("#workflow_actions", Vertical)
         panel.display = self.advanced_visible
         self.query_one("#progress").display = self.advanced_visible
@@ -1736,6 +1738,9 @@ class GoogleAITUI(App[None]):
             self._set_status("Pro · Checkout was not opened" if refused else "Pro · Checkout outcome unknown")
             self._set_message(escape(self._pro_stack_failure(output, launching=True)))
 
+    def _set_ultra_state(self, state: str) -> None:
+        self.query_one("#stage_ultra_direct", Static).update(f"Ultra · {state}")
+
     @on(Button.Pressed, "#ultra_checkout")
     def ultra_checkout_pressed(self) -> None:
         if self.busy or self._diagnosing or self._accounts_loading:
@@ -1743,6 +1748,7 @@ class GoogleAITUI(App[None]):
         product = self.query_one("#ultra_product", Select).value
         if product not in ULTRA_LABELS:
             return
+        self._set_ultra_state("Scanning")
         previous, controls = self._lock_pro_controls("Prepare Ultra checkout", "Checking active Play account and price. No checkout opened.", ultra=True)
         self.run_ultra_checkout(None, None, None, previous, controls, product)
 
@@ -1775,23 +1781,29 @@ class GoogleAITUI(App[None]):
             return
         if approved:
             if ok and LAUNCHED in output.splitlines():
+                self._set_ultra_state("Completed")
                 self._set_status("Ultra · Checkout opened")
                 self._set_message("Review every item, total due today and renewal in Google Play. Nothing has been confirmed.")
             elif CHANGED in output.splitlines():
+                self._set_ultra_state("Failed")
                 self._set_status("Ultra · Offers changed")
-                self._set_message("No checkout opened. Scan and review the new prices.")
+                self._set_message("No checkout opened. Run this step again and review the new price.")
             else:
+                self._set_ultra_state("Failed")
                 self._set_status("Ultra · Checkout not confirmed")
                 self._set_message("Check Google Play before retrying; checkout outcome is unknown.")
             return
         rows = parse_scan(output) if ok else None
         if not rows or rows[0]["product"] != product:
+            self._set_ultra_state("Failed")
             self._set_status("Ultra · No verified offer")
             self._set_message("No checkout opened. Check account, device and availability in Google One.")
             return
+        self._set_ultra_state("Review")
         self._set_status("Ultra · Review prices")
         def confirmed(accepted: bool) -> None:
             if not accepted or self.busy or self._exit_after_step:
+                self._set_ultra_state("Ready")
                 self._set_message("Review cancelled. No checkout opened.")
                 return
             step, locks = self._lock_pro_controls("Open Ultra checkout", "Rechecking reviewed offers before opening checkout.", ultra=True)

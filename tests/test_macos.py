@@ -44,29 +44,11 @@ class MacStageAdapterTests(unittest.TestCase):
         self.assertEqual(run.call_args.args[0][:4], ["/tools/adb", "-s", "emulator-5554", "shell"])
         output.assert_called_once_with("Android 14 (SDK 34), ABI arm64-v8a", flush=True)
 
-    def test_six_stage_mapping_and_no_force(self):
-        offers = {
-            2: ("pro12", "12months-eft", False),
-            3: ("pro6", "6months-eft", True),
-            4: ("pro6b", "6months-eft-2", True),
-            5: ("pro6c", "6months-eft-ss-2026", True),
-        }
-        for step, (plan, expected, stacking) in offers.items():
-            with self.subTest(step=step):
-                cmd = macos_runner.stage_command(step, "emulator-5554", "alice@example.com", "python")
-                self.assertEqual(cmd[cmd.index("--plan") + 1], plan)
-                self.assertEqual(macos_runner.STAGES[step][1], expected)
-                self.assertEqual("--stack" in cmd, stacking)
-                self.assertIn("--no-switch", cmd)
-                self.assertIn("--no-add", cmd)
-                self.assertNotIn("--force", cmd)
-        for step in (-1, 6, True, "2"):
-            with self.assertRaises(ValueError):
-                macos_runner.stage_command(step, "emulator-5554")
-        for step in (2, 3, 4, 5):
-            with self.assertRaises(ValueError):
-                macos_runner.stage_command(step, "emulator-5554", "current@device")
-
+    def test_only_diagnostic_stage_commands_are_supported(self):
+        for step in (-1, 2, 3, 4, 5, 6, True, "2"):
+            with self.subTest(step=step), self.assertRaises(ValueError):
+                macos_runner.stage_command(step, "emulator-5554", "alice@example.com")
+        self.assertIn("--check", macos_runner.stage_command(0, "emulator-5554"))
     def test_list_never_opens_checkout(self):
         cmd = macos_runner.stage_command(1, "emulator-5554")
         for flag in ("--list", "--no-add", "--no-switch"):
@@ -84,52 +66,13 @@ class MacStageAdapterTests(unittest.TestCase):
             self.assertIn("play-account", invoke.call_args.args[0])
             self.assertEqual(invoke.call_args.args[0][-2:], ["--serial", "device-1"])
 
-    def test_paid_stage_rejects_wrong_verified_device(self):
-        with patch("macos_runner.run_engine") as engine:
-            with self.assertRaisesRegex(RuntimeError, "device changed"):
-                macos_runner.run_stage(3, "device-b", {}, confirmed=True,
-                                       active_confirmed=True, expected_device="device-a")
-        engine.assert_not_called()
-
-    def test_paid_stage_refuses_unconfirmed_or_wrong_account(self):
-        report = {"status": "listed", "offers": [{"product": "g1.2tb.ai.subs_variant", "id": "12months-eft", "micros": "0"}],
-                  "detected_play_account": "alice@example.com"}
-        with self.assertRaisesRegex(RuntimeError, "confirmations"):
-            macos_runner.run_stage(2, "device-1", {})
-        with patch("macos_runner.run_engine", return_value=0):
-            with patch("macos_runner.list_offers", return_value=report):
-                with patch("macos_runner.read_play_account", return_value="bob@example.com"):
-                    with self.assertRaisesRegex(RuntimeError, "changed"):
-                        macos_runner.run_stage(2, "device-1", {}, confirmed=True)
-
-    def test_paid_stage_rejects_nonzero_offer(self):
-        report = {"status": "listed", "offers": [{"product": "g1.2tb.ai.subs_variant", "id": "12months-eft", "micros": "3000000"}],
-                  "detected_play_account": "alice@example.com"}
-        with patch("macos_runner.run_engine", return_value=0) as send:
-            with patch("macos_runner.list_offers", return_value=report):
-                with patch("macos_runner.read_play_account", return_value="alice@example.com"):
-                    with self.assertRaisesRegex(RuntimeError, "zero-priced"):
-                        macos_runner.run_stage(2, "device-1", {}, confirmed=True)
-            self.assertEqual(send.call_count, 1)  # environment only; no checkout
-
-    def test_paid_stage_invokes_original_engine_only_after_checks(self):
-        report = {"status": "listed", "offers": [{"product": "g1.2tb.ai.subs_variant", "id": "6months-eft", "micros": 0}],
-                  "detected_play_account": "alice@example.com"}
-        with patch("macos_runner.run_engine", return_value=0) as send:
-            with patch("macos_runner.list_offers", return_value=report):
-                with patch("macos_runner.read_play_account", return_value="alice@example.com"):
-                    self.assertEqual(
-                        macos_runner.run_stage(3, "device-1", {}, confirmed=True,
-                                               active_confirmed=True), 0
-                    )
-            self.assertEqual(send.call_count, 2)  # environment check then paid engine
-            paid = send.call_args.args[0]
-            self.assertIn("--stack", paid)
-            self.assertNotIn("--force", paid)
-            self.assertEqual(paid[paid.index("--account") + 1], "alice@example.com")
-            with self.assertRaisesRegex(RuntimeError, "confirmations"):
-                macos_runner.run_stage(3, "device-1", {}, confirmed=True)
-
+    def test_retired_internal_stage_cannot_reach_engine(self):
+        for step in range(2, 6):
+            with self.subTest(step=step), patch("macos_runner.run_engine") as engine:
+                with self.assertRaisesRegex(RuntimeError, "retired"):
+                    macos_runner.run_stage(step, "device-b", {}, confirmed=True,
+                                           active_confirmed=True, expected_device="device-a")
+                engine.assert_not_called()
     def test_tui_core_mac_passes_verified_device(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

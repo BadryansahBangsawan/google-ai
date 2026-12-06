@@ -6,7 +6,7 @@
 
 The header clock shows the local time and current UTC offset. The **Support** link is at the bottom right.
 
-The **Ultra** progress row highlights the running step. Ultra Steps **1–3** in the dashboard correspond to CLI and history Steps **2–4**. **Verified** appears after you confirm the step in Google Play. **Live Status** shows the step name, current activity, and elapsed time. Open **Activity history** to see previous runs.
+The **Ultra** progress row highlights the running step. Ultra Steps **1–3** in the dashboard correspond to internal and history Steps **2–4**. **Verified** appears after you confirm the step in Google Play. **Live Status** shows the step name, current activity, and elapsed time. Open **Activity history** to see previous runs.
 
 Choose **Play subscriptions** at the top of the dashboard to open Google Play subscriptions in your browser.
 
@@ -31,7 +31,7 @@ On Windows, running the check locates ADB or attempts to download official Andro
 
 Windows users can explicitly choose **Start MuMu** in the disconnected-device popup. CLI users can run `run-all.ps1 -Step 1 -StartMumu` to start a unique existing instance or `run-all.ps1 -Step 1 -MumuInstance 2` to select instance 2. Startup is opt-in; `-NoStartMumu` rejects conflicting startup flags. No VM is created. See [Troubleshooting](TROUBLESHOOTING.md).
 
-The sidebar lists the six stages. Android Device / Google Account cards update from observed output; account identifiers are masked. Original-author and maintainer credits link to their GitHub profiles in supported terminals.
+The sidebar lists the maintained stages. Android Device / Google Account cards update from observed output; account identifiers are masked. Original-author and maintainer credits link to their GitHub profiles in supported terminals.
 
 **Choose account** appears next to the Account card from startup. It reads the signed-in Android account candidates when clicked. During a stage it is disabled. Choose the matching profile in Google Play and run **Check Device & Offers** to verify the selection.
 
@@ -48,7 +48,7 @@ From PowerShell, close the dashboard after the current stage finishes. Find the 
 **Recent history** shows the last six saved events for the selected or verified account, newest first. It records stage starts, results and the user's **Verified in Google Play → Next** action. Private history stays under `logs/stage-history/`, with hashed account filenames. Each paid step verifies the device and account when it runs.
 Startup displays the most recently saved history even before account selection. The sidebar uses **↺** for previously attempted steps. Select an account to view its own history. A fresh current-session check is still required. Attempts made before account detection are saved as account unverified.
 
-Before automatically tapping Subscribe, the toolkit requires the checkout screen to show exactly the expected email address. If the checkout account is missing, different or ambiguous, inspect the account in the Google Play checkout screen and repeat the device and offer check.
+Before approving checkout, verify that Google Play shows exactly the expected email address. If the checkout account is missing, different or ambiguous, inspect the account in the Google Play checkout screen and repeat the device and offer check.
 For devices with multiple signed-in accounts, the Play Store account button can identify the active profile when its accessibility label includes an explicit email. An expanded account list with no active-profile indicator requires manual selection. A checkout-account error refers to the billing screen, and includes instructions to check Play Store and Google One before running Step 1 again.
 
 After **Check Device & Offers** reads the Android device, the **Device** card shows the Android version, SDK level and CPU ABI when available. The ADB serial stays internal for device verification.

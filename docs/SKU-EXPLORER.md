@@ -21,8 +21,7 @@ All Google Play product IDs (SKUs) and offer IDs live in one file: [`assets/cata
 | Goal | Edit in `sku_catalog.json` |
 | --- | --- |
 | Offer a new Pro trial product in the **Pro** tab (scan, then approved checkout) | Append the ID to `pro_trials.products` (maximum 30). |
-| Google changes the offer ID of a paid step | Change `offer_id` (and `name` if needed) of that step in `pro_checkout.stages`. |
-| Google changes the Pro checkout product | Change `pro_checkout.product`. |
+| Historical Pro checkout configuration | `pro_checkout` is retained temporarily for internal compatibility and offline tests only; direct legacy checkout is retired. Do not use it to add a new supported paid stage. |
 | Plan A products change | Change `plan_a.base`, `plan_a.gmail_addon` or `plan_a.ultra`. |
 | Mark a different product with the 15-month Antigravity warning | Change `display.pro_15_month_product`. |
 
@@ -35,9 +34,9 @@ Rules enforced by `sku_catalog.py` (an invalid catalog stops every tool before a
 
 The same product-ID pattern from `sku_check_core.py` is used by catalog loading, Pro scan parsing and approved-launch validation.
 
-For automatic subscription updates, the existing BillingClient purchase query checks the exact configured product. A private ownership-row identifier (including a legacy abbreviated identifier) is not treated as proof of that product. If the billing query cannot identify the matching subscription, the update must stop. This is an intentional safety change from the older private-database lookup; it is not a behavior-preserving refactor of the `main` payment flow. Offline tests establish neither real-device compatibility nor successful billing. Before merging this change into a release branch, verify the existing-subscription lookup on a supported device and the correct account using a non-charging test environment. If the matching subscription cannot be verified, stop rather than retrying with an ambiguous identifier.
+The private purchase-token database reader has been deleted. Legacy checkout entrypoints reject paid commands before ADB or billing begins. The old catalog fields and internal fixture-tested helpers are retained temporarily; they are not the maintained Pro or Ultra dashboard routes.
 
-> **Billing safety:** a product in `pro_trials` is scanned read-only by `pro_trials.py`, and the dashboard **Pro** tab (`pro_trial_stack.py --launch`) can open ONE Google Play checkout containing the zero-priced offers you approve. That checkout can lead to real charges after the free phase. The toolkit re-queries before launching, refuses products that are not in the catalog or no longer show a zero-priced first phase, verifies the selected device and Play account, and never taps Subscribe. You must review and confirm in Google Play yourself. Adding a product never creates a new numbered Step; paid Steps 2–5 still require separate approval, the current Google Play account check, the exact offer ID and a zero-priced first phase. None of this proves eligibility or a free subscription.
+> **Billing safety:** a product in `pro_trials` is scanned read-only by `pro_trials.py`, and the dashboard **Pro** tab (`pro_trial_stack.py --launch`) can open ONE Google Play checkout containing the zero-priced offers you approve. That checkout can lead to real charges after the free phase. The toolkit re-queries before launching, refuses products that are not in the catalog or no longer show a zero-priced first phase, verifies the selected device and Play account, and never taps Subscribe. You must review and confirm in Google Play yourself. Adding a product never creates a new numbered Step. The maintained Ultra flow continues to require separate approval and current account/device verification. None of this proves eligibility or a free subscription.
 
 After editing, run `python -m unittest tests.test_sku_catalog -v` (or the full test suite) before opening a Draft PR targeting `dev`.
 

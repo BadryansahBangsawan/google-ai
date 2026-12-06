@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_FILE = ROOT / "assets" / "catalog" / "sku_catalog.json"
@@ -55,6 +56,25 @@ class CatalogContentTests(unittest.TestCase):
         self.assertEqual(len(products), len(set(products)))
         self.assertIn(CATALOG.checkout_product, products)
         self.assertIn(CATALOG.pro_15_month_product, products)
+
+    def test_pro_trial_sku_format_is_shared_by_catalog_scan_and_approval(self):
+        product = "g1." + ("a" * 78) + "-" + ("b" * 15)
+        data = raw_catalog()
+        data["pro_trials"]["products"].append(product)
+        catalog = parse_catalog(data)
+        self.assertIn(product, catalog.pro_trial_products)
+
+        from tui_core import parse_pro_stack_scan
+        import pro_trial_stack
+
+        payload = "EPLUS_PRO_STACK:" + json.dumps([
+            {"product": product, "offer": "trial", "label": "97 months"}
+        ])
+        parsed = parse_pro_stack_scan(payload)
+        self.assertEqual([product], [item["product"] for item in parsed])
+        with patch.object(pro_trial_stack, "PRO_PRODUCTS", catalog.pro_trial_products), \
+             patch.object(pro_trial_stack, "MAX_TRIALS", len(catalog.pro_trial_products)):
+            self.assertEqual({product}, pro_trial_stack._parse_approved(product))
 
     def test_every_checkout_duration_has_a_checkout_sheet_pattern(self):
         for stage in CATALOG.checkout_stages:
@@ -195,6 +215,11 @@ class CatalogValidationTests(unittest.TestCase):
         self.assertRejected(lambda d: stages(d)[0].__setitem__("offer_id", "bad offer"))
         self.assertRejected(lambda d: stages(d)[0].__setitem__("step", "2"))
         self.assertRejected(lambda d: stages(d)[0].__setitem__("months", 0))
+        self.assertRejected(lambda d: stages(d)[0].__setitem__("months", 24))
+        for index, wrong_months in enumerate((6, 12, 12, 12)):
+            self.assertRejected(
+                lambda d, i=index, m=wrong_months: stages(d)[i].__setitem__("months", m)
+            )
         self.assertRejected(lambda d: d.__setitem__("schema_version", 2))
 
     def test_missing_or_corrupt_file_fails_closed(self):

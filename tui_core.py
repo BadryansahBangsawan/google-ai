@@ -14,6 +14,7 @@ import shutil
 import sys
 import time
 
+from sku_check_core import SKU_RE
 from sku_catalog import CATALOG
 
 
@@ -607,7 +608,7 @@ PRO_STACK_SCAN_MARKER = "EPLUS_PRO_STACK:"
 # Legacy CLI protocol markers; the read-only TUI does not use them.
 PRO_STACK_LAUNCHED_MARKER = "EPLUS_PRO_STACK_LAUNCHED"
 PRO_STACK_CHANGED_MARKER = "EPLUS_PRO_STACK_CHANGED"
-_PRO_PRODUCT_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._]{0,79}")
+_PRO_PRODUCT_ID = SKU_RE
 
 
 def parse_pro_stack_scan(output: str, limit: int = 30) -> list[dict] | None:

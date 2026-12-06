@@ -28,6 +28,7 @@ ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from sku_check_core import SKU_RE  # noqa: E402
 from pro_trials import PRO_PRODUCTS  # noqa: E402
 
 SCAN_MARKER = "EPLUS_PRO_STACK:"
@@ -36,7 +37,7 @@ CHANGED_MARKER = "EPLUS_PRO_STACK_CHANGED"
 MAX_TRIALS = len(PRO_PRODUCTS)
 
 _PERIOD_RE = re.compile(r"P(?:(\d+)Y)?(?:(\d+)M)?(?:(\d+)W)?(?:(\d+)D)?")
-_PRODUCT_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._]{0,79}")
+_PRODUCT_RE = SKU_RE
 _ACCOUNT_RE = re.compile(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}")
 _SERIAL_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,89}")
 

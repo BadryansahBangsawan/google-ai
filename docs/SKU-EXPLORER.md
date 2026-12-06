@@ -28,9 +28,9 @@ All Google Play product IDs (SKUs) and offer IDs live in one file: [`assets/cata
 
 Rules enforced by `sku_catalog.py` (an invalid catalog stops every tool before any query or checkout):
 
-- Product IDs must match `g1.` followed by lowercase letters, digits, `.`, `_` or `-`; offer IDs use letters, digits, `.`, `_` or `-`. No duplicates.
+- Product IDs must match the shared SKU format: `g1.` followed by lowercase letters, digits, `.`, `_` or `-` (maximum 131 characters total); offer IDs use letters, digits, `.`, `_` or `-`. No duplicates.
 - `pro_checkout.stages` always defines exactly Steps 2, 3, 4 and 5 in order. Only Step 2 has `"stack": false`; only Step 5 is `"optional": true`. Plan names (`pro12`, `pro6`, …) are CLI identifiers; keep them stable.
-- `months` must be a duration that `ultra0.py` can recognise on the checkout sheet (currently 12 or 6). Any other value keeps the automatic Subscribe tap blocked.
+- Checkout durations are fixed by step: Step 2 = 12 months; Steps 3–5 = 6 months. The catalog rejects any other mapping because checkout-text verification supports only these durations.
 
 > **Billing safety:** a product in `pro_trials` is scanned read-only by `pro_trials.py`, and the dashboard **Pro** tab (`pro_trial_stack.py --launch`) can open ONE Google Play checkout containing the zero-priced offers you approve. That checkout can lead to real charges after the free phase. The toolkit re-queries before launching, refuses products that are not in the catalog or no longer show a zero-priced first phase, verifies the selected device and Play account, and never taps Subscribe. You must review and confirm in Google Play yourself. Adding a product never creates a new numbered Step; paid Steps 2–5 still require separate approval, the current Google Play account check, the exact offer ID and a zero-priced first phase. None of this proves eligibility or a free subscription.
 

@@ -360,6 +360,9 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--expected-device", default="",
                         help="ADB serial verified by the Step 1 offer check")
     args = parser.parse_args(argv)
+    if args.step >= 2:
+        print("Legacy Pro checkout has been retired. Open the toolkit dashboard and choose Pro or Ultra. No checkout started.", file=sys.stderr)
+        return 1
     if args.result_file is not None and not linux:
         parser.error("--result-file is reserved for the Linux dashboard")
     if args.step >= 2 and not args.confirmed:

@@ -1589,6 +1589,8 @@ def main():
     ap.add_argument("--plan", choices=["auto", "5x", "20x", *SKUS.checkout_plans, "direct-ultra", "plana"],
                     help="Defaults to Plan A in list mode; 5x=Ultra 20TB; 20x=Ultra 30TB")
     a = ap.parse_args()
+    if not (a.check or a.list or a.catalog_only):
+        ap.error("Legacy checkout has been retired. Open the toolkit dashboard and choose Pro or Ultra. No checkout started.")
     if a.result_file is not None and not a.catalog_only:
         ap.error("--result-file requires --catalog-only")
     if a.catalog_only and (a.check or a.account or a.accounts or a.force or a.stack

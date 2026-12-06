@@ -68,7 +68,8 @@ def parse_catalog(data: object) -> SkuCatalog:
     """Validate decoded JSON and return an immutable catalog."""
     if not isinstance(data, dict):
         raise CatalogError("Catalog root must be an object")
-    if data.get("schema_version") != SCHEMA_VERSION:
+    version = data.get("schema_version")
+    if type(version) is not int or version != SCHEMA_VERSION:
         raise CatalogError(f"Unsupported schema_version; expected {SCHEMA_VERSION}")
 
     scan = _section(data, "pro_trials")

@@ -312,6 +312,9 @@ if ($useTui) {
     & $pythonPath @tuiArgs
     exit $LASTEXITCODE
 }
+if ($AllStages -or $Step -ge 2) {
+    Stop-Workflow "Legacy Pro checkout has been retired. Open the toolkit dashboard and choose Pro or Ultra. No checkout started."
+}
 $startedAt = Get-Date
 Push-Location $PSScriptRoot
 try {

@@ -37,7 +37,7 @@ class DeviceSelectionTests(unittest.TestCase):
 
 class ActivityMethodTests(unittest.TestCase):
     def test_default_auto(self):
-        js = app.build_js(plan="pro12", list_only=True)
+        js = app.build_js(plan="pro", list_only=True)
         self.assertIn('var ACTIVITY_METHOD="auto";', js)
         self.assertIn('if (ACTIVITY_METHOD !== "choose")', js)
         self.assertIn('current.mActivities.value', js)

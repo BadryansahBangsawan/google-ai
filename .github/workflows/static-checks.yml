@@ -131,6 +131,9 @@ jobs:
       - name: Step 1 dynamic offer discovery tests (offline)
         if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_offer_discovery.py' -v
+      - name: Shared SKU catalog validation and consumers (offline)
+        if: ${{ steps.scope.outputs.runtime == 'true' }}
+        run: python -m unittest discover -s tests -p 'test_sku_catalog.py' -v
       - name: Native Mac stage and payment-guard regressions (mock only)
         if: ${{ steps.scope.outputs.runtime == 'true' }}
         run: python -m unittest discover -s tests -p 'test_macos.py' -v

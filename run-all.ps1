@@ -1,17 +1,11 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Single-entry Windows/MuMu setup, diagnostics, offer listing and optional guided stages.
+  Launch the maintained toolkit dashboard or run setup and read-only diagnostics.
 .DESCRIPTION
-  Defaults to the interactive Textual dashboard. Use -Cli or -Step 0..5 for the
-  original command-line interface. Original Steps 2-5 require explicit selection.
-  -AllStages runs original Steps 2-5, with approval for each billable stage.
-  -StartStep 3 with -AllStages skips Step 2 when a subscription is already active.
-  Individual -Step 2..4 commands do not require typed confirmations; CLI Step 5 does.
-  -AllStages retains verification prompts between potentially billable steps.
-  Step 5 is the author's optional additional offer and can be skipped.
-  The original ultra0.py may automatically click Subscribe during a live stage.
-  Always verify the account, current charge, renewal terms and subscription in Google Play.
+  Use the dashboard Pro and Ultra tabs for checkout, with their separate approvals.
+  Direct CLI Steps 2-5 and -AllStages no longer run the legacy Pro checkout.
+  Step 0 prepares the environment; Step 1 lists offers without checkout.
 .EXAMPLE
   .\run-all.ps1                       # Textual dashboard, installs UI dependency if missing
 .EXAMPLE
@@ -21,15 +15,7 @@
 .EXAMPLE
   .\run-all.ps1 -Step 1               # Original read-only offer list (default)
 .EXAMPLE
-  .\run-all.ps1 -Step 2 -Email account@example.com  # No typed confirmation; may purchase
-.EXAMPLE
-  .\run-all.ps1 -Step 5 -Email account@example.com
-.EXAMPLE
-  .\run-all.ps1 -AllStages                       # Original steps 2-5, with confirmation
-.EXAMPLE
-  .\run-all.ps1 -AllStages -Force                # Legacy flag; rejected for paid stages
-.EXAMPLE
-  .\run-all.ps1 -AllStages -StartStep 3         # Resume without replaying Step 2
+  .\run-all.ps1 -Tui -Step 2          # Open the Ultra dashboard step; no automatic checkout
 .EXAMPLE
   .\run-all.ps1 -ManageAndroidAccounts -Serial emulator-5554
 #>
@@ -196,22 +182,6 @@ function Read-PythonReport([string]$AccountKey) {
     }
     return (Get-Content -LiteralPath $reportFile -Raw -Encoding UTF8 | ConvertFrom-Json)
 }
-function Confirm-Exact([string]$Prompt, [string]$Phrase) {
-    # All approvals are numeric; 2 ends the run rather than skipping to a later paid stage.
-    Write-Host ""
-    Write-Host ("  ?  {0}" -f $Prompt) -ForegroundColor Yellow
-    Write-Host "     [1] Continue" -ForegroundColor Green
-    Write-Host "     [2] Skip / End run" -ForegroundColor Yellow
-    Write-Host "     [0] Stop" -ForegroundColor DarkGray
-    $answer = Read-Host "     Choose 1/2/0"
-    if ($null -eq $answer) { return $false }
-    if ($answer.Trim() -eq "1") { return $true }
-    if ($answer.Trim() -notin @("0", "2")) {
-        Write-Host "     Invalid choice; stopping safely." -ForegroundColor Yellow
-    }
-    return $false
-}
-
 if ($Help) {
     Get-Help $MyInvocation.MyCommand.Path -Detailed
     exit 0
@@ -250,7 +220,7 @@ if ($PSBoundParameters.ContainsKey("StartStep") -and -not $AllStages) {
 }
 
 # The no-argument entrypoint is the interactive dashboard. Explicit -Step,
-# -AllStages and -Cli preserve the original command-line behavior.
+# -AllStages is a dashboard sequence option; direct CLI is diagnostic-only.
 if ($Tui -and $Cli) {
     Stop-Workflow "Choose -Tui or -Cli, not both."
 }
@@ -283,6 +253,12 @@ if ($useTui) {
     if ($ShowDebug) { $tuiArgs += "--debug" }
     & $pythonPath @tuiArgs
     exit $LASTEXITCODE
+}
+if ($AllStages -or $Step -ge 2) {
+    Stop-Workflow "Legacy Pro checkout has been retired. Open the toolkit dashboard and choose Pro or Ultra. No checkout started."
+}
+if ($Force) {
+    Stop-Workflow "-Force is retired. Select and verify the intended Google Play account."
 }
 $startedAt = Get-Date
 Push-Location $PSScriptRoot
@@ -415,20 +391,8 @@ try {
     }
 
     $playAccount = ""
-    if ($catalogOnly) {
-        Stage "Step 1: List Plan A monthly plans"
-        Run-Command $Python @("ultra0.py", "--catalog-only", "--serial", $Serial)
-    } else {
-        Stage "Preflight: Read active Google Play account"
-        $playAccount = (Get-RuntimeValue -LookupArgs @("play-account", "--serial", $Serial)).Trim().ToLowerInvariant()
-        if ($playAccount) { Show-Status "Account" $playAccount }
-        else { Note "Play account lookup incomplete; retrying through the offer listing." }
-
-        Stage "Original Step 1: List Google AI Pro offers"
-        Run-Command $Python @("ultra0.py", "--account", "current@device", "--no-add",
-                                "--list", "--plan", "pro12", "--serial", $Serial,
-                                "--activity-method", $ActivityMethod)
-    }
+    Stage "Step 1: List Plan A monthly plans"
+    Run-Command $Python @("ultra0.py", "--catalog-only", "--serial", $Serial)
     $offerReport = Read-PythonReport "current"
     if ($offerReport.status -ne "listed") {
         Stop-Workflow ("Offer query did not complete: {0}" -f $offerReport.status)
@@ -454,7 +418,7 @@ try {
     if ($ShowDebug -or ($Step -eq 1 -and -not $AllStages)) {
         foreach ($offer in @($offerReport.offers)) {
             $firstPhase = if ([string]$offer.micros -eq "0") { "0 (first phase)" } else { "Paid (first phase)" }
-            $label = if ($catalogOnly) { [string]$offer.product } else { [string]$offer.id }
+            $label = [string]$offer.product
             Write-Host ("    {0,-25} {1,-6} {2}" -f $label, [string]$offer.period, $firstPhase) -ForegroundColor Gray
         }
     }
@@ -474,145 +438,6 @@ try {
     if ($ListOnly -or ($Step -eq 1 -and -not $AllStages)) {
         Note "Original Step 1 complete. No checkout or purchase requested."
         return
-    }
-
-    Stage "Optional original Pro subscription steps (2-5)"
-    Note "CAUTION: ultra0.py is not a harmless preview. It can automatically press Subscribe."
-    Note "An offer with micros=0 may still have later paid phases, and stacking 12+6+6 months is UNVERIFIED."
-    if ($AllStages) {
-        Note "Choose: 1 = Continue | 2 = Skip | 0 = Stop."
-    } else {
-        Note "Single-step mode: the selected step may open Google Play checkout. Step 5 requires separate approval."
-    }
-
-    # Reuse the selected Play account. No repeated email input is required.
-    if (-not $Email -and $playAccount) {
-        $Email = $playAccount
-        Note "Using detected Google Play account."
-    }
-    if (-not $Email) {
-        if (-not $AllStages) {
-            Stop-Workflow "Cannot identify the active Google Play account. Rerun with -Email <account-email>; no checkout started."
-        }
-        $Email = Read-Host "Google Play email (Enter to stop)"
-    }
-    $Email = $Email.Trim().ToLowerInvariant()
-    if ($Email -ne "current@device" -and $Email -notmatch '^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$') {
-        Note "No valid email supplied; stopping before live billing."
-        return
-    }
-    if (-not $playAccount) {
-        Stop-Workflow "Cannot identify the active Google Play account. Select the intended account, then repeat Step 1."
-    }
-    if ($playAccount -cne $Email) {
-        Stop-Workflow "Play account mismatch. Select the correct Play Store account and repeat Step 1."
-    }
-    if ($Force) {
-        Stop-Workflow "-Force is not supported for paid stages. Remove it and verify the active account."
-    }
-
-    # Keep the original author's Pro 5 TB stage numbering and plan IDs.
-    # Step 5 is the author's optional additional offer and requires explicit approval.
-    $stages = @(
-        [pscustomobject]@{ Number = 2; Name = "Pro 12-month offer"; Plan = "pro12"; Offer = "12months-eft"; Stack = $false },
-        [pscustomobject]@{ Number = 3; Name = "Pro additional 6 months"; Plan = "pro6"; Offer = "6months-eft"; Stack = $true },
-        [pscustomobject]@{ Number = 4; Name = "Pro second additional 6 months"; Plan = "pro6b"; Offer = "6months-eft-2"; Stack = $true },
-        [pscustomobject]@{ Number = 5; Name = "Pro optional alternative 6 months"; Plan = "pro6c"; Offer = "6months-eft-ss-2026"; Stack = $true }
-    )
-    $selectedStages = @(
-        if ($AllStages) {
-            $stages | Where-Object { $_.Number -ge $StartStep -and $_.Number -le 5 }
-        } else {
-            $stages | Where-Object { $_.Number -eq $Step }
-        }
-    )
-    if ($AllStages) {
-        Note ("The original sequence will start at Step {0} and may initiate real Google Play transactions." -f $StartStep)
-        if ($StartStep -gt 2) {
-            Note ("Skipping Steps 2-{0}; previous subscription extensions cannot be verified automatically." -f ($StartStep - 1))
-            if (-not (Confirm-Exact "Confirm Google Play shows an ACTIVE Google AI Pro subscription and review its next charge date" "ACTIVE")) {
-                return
-            }
-        }
-        if (-not (Confirm-Exact ("Run original stages starting at Step {0}, including optional Step 5?" -f $StartStep) "RUN ALL")) {
-            return
-        }
-    }
-    $key = Get-AccountReportKey $Email
-    foreach ($stage in $selectedStages) {
-        Stage ("Original Step {0}: {1}" -f $stage.Number, $stage.Name)
-        Show-Status "Offer" $stage.Offer "Cyan"
-
-        # Recheck offer metadata before each transaction, not just once at
-        # the beginning of a potentially long multi-step workflow.
-        if ($stage.Number -ne 2 -or $AllStages) {
-            Run-Command $Python @("ultra0.py", "--account", "current@device", "--no-add",
-                                  "--list", "--plan", $stage.Plan, "--serial", $Serial,
-                                  "--activity-method", $ActivityMethod)
-            $offerReport = Read-PythonReport "current"
-            if ($offerReport.status -ne "listed") {
-                Stop-Workflow ("Could not refresh the offer list for Step {0}: {1}" -f $stage.Number, $offerReport.status)
-            }
-        }
-        $available = @($offerReport.offers | Where-Object { $_.id -eq $stage.Offer -and [string]$_.micros -eq "0" })
-        if ($available.Count -eq 0) {
-            Show-UserIssue -Code "offer_not_available" -Details ("Step {0}, offer {1}" -f $stage.Number, $stage.Offer) -DebugMode $ShowDebug
-            break
-        }
-
-        if ($stage.Stack) {
-            Note "The original author requires an existing ACTIVE subscription for an update."
-            Note "Do not proceed if the prior subscription was cancelled, expired or not verified."
-        } else {
-            Note "Step 2 is ONLY for accounts with no active Google One subscription."
-            if ($AllStages) {
-                if (-not (Confirm-Exact "Confirm Google Play shows NO ACTIVE Google One subscription for this account" "NO ACTIVE")) {
-                    Note "Skipping Step 2. For an existing plan, resume with -AllStages -StartStep 3 only after checking Google Play."
-                    break
-                }
-            } else {
-                Note "Single-step mode: you selected Step 2 explicitly. Google Play must reject duplicate or ineligible subscriptions."
-            }
-        }
-        Note "Inspect today's checkout price, all future pricing phases and the next charge date."
-        Note "A 0-price first phase is NOT proof of free-trial eligibility or stacking."
-        # Step 5 requires an explicit CLI confirmation or the dashboard approval.
-        if ($stage.Number -eq 5 -and ($AllStages -or $env:EPLUS_TUI -ne "1")) {
-            if (-not (Confirm-Exact "Run this optional original live stage?" "RUN 5")) { break }
-        }
-
-        $args = @("ultra0.py", "--account", $Email, "--no-add", "--no-switch",
-                  "--plan", $stage.Plan, "--serial", $Serial, "--activity-method", $ActivityMethod)
-        if ($stage.Stack) { $args += "--stack" }
-        Run-Command $Python $args
-
-        $report = Read-PythonReport $key
-        $reason = ""
-        if ($report.PSObject.Properties.Name -contains "sheet" -and $null -ne $report.sheet) {
-            if ($report.sheet.PSObject.Properties.Name -contains "reason") {
-                $reason = [string]$report.sheet.reason
-            }
-        }
-        if ($report.status -eq "checkout_requested") {
-            Show-Status "Checkout" "Submitted; check Google Play" "Yellow"
-        } else {
-            $issueCode = if ($reason) { $reason } else { [string]$report.status }
-            $issueDetails = ""
-            if ($report.PSObject.Properties.Name -contains "error") {
-                $issueDetails = [string]$report.error
-            }
-            Show-UserIssue -Code $issueCode -Details $issueDetails -DebugMode $ShowDebug
-            break
-        }
-
-        Write-Host "  Check the actual renewal date in Google Play." -ForegroundColor Yellow
-        if ($AllStages) {
-            if (-not (Confirm-Exact "Only if you verified the active plan, renewal date and future price in Google Play, continue?" "VERIFIED")) {
-                break
-            }
-        } else {
-            Note "Single step finished. Review the actual subscription and renewal date in Google Play."
-        }
     }
 
     if ($ShowDebug) { Note ("Local diagnostics: {0}" -f $script:RunLog) }

@@ -19,7 +19,7 @@ class EmbeddedAssetsTests(unittest.TestCase):
         expected = (ROOT / "assets/frida/billing.js").read_text(encoding="utf-8")
         self.assertEqual(app.FRIDA_JS, expected)
         self.assertIn("function getActivity()", app.FRIDA_JS)
-        self.assertIn("function launch(", app.FRIDA_JS)
+        self.assertNotIn("function launch(", app.FRIDA_JS)
         self.assertIn('var ACTIVITY_METHOD="auto";', app.FRIDA_JS)
 
     def test_dex_archive_decodes(self):
@@ -36,9 +36,9 @@ class EmbeddedAssetsTests(unittest.TestCase):
 
     def test_cli_generation_works_after_extraction(self):
         for activity_method in ("auto", "choose", "thread"):
-            script = app.build_js(plan="pro12", list_only=True, activity_method=activity_method)
+            script = app.build_js(plan="pro", list_only=True, activity_method=activity_method)
             self.assertIn('var ACTIVITY_METHOD="%s";' % activity_method, script)
-            self.assertIn("12months-eft", script)
+            self.assertIn("var LIST_ONLY=true;", script)
 
     def test_plan_a_listing_uses_only_plan_a_products(self):
         script = app.build_js(plan="plana", list_only=True)

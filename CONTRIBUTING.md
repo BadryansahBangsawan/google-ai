@@ -25,6 +25,8 @@ The [Linux launcher](docs/LINUX.md) shares the native stage adapter with macOS. 
 
 Open a [pull request](https://github.com/hoangsvit/google-ai/pulls) targeting `dev` with one focused improvement. Keep the original step mappings intact, explain any behavior change, and add mock tests for fixes. Do not run live subscription checkout in CI.
 
+To add or change a Google Play product ID (SKU) or offer ID, edit only [`assets/catalog/sku_catalog.json`](assets/catalog/sku_catalog.json) and follow [Adding a new SKU](docs/SKU-EXPLORER.md#adding-a-new-sku). Do not hard-code product IDs in Python, PowerShell or JavaScript sources.
+
 Before opening the PR, prepare the **test-only Textual dependency** and run the Python suite (no Android device or purchase required). Use the shell appropriate for your OS:
 
 **Windows PowerShell:**

@@ -6,7 +6,7 @@
 
 The header clock shows the local time and current UTC offset. The **Support** link is at the bottom right.
 
-The **Ultra** progress row highlights the running step. Ultra Steps **1–3** in the dashboard correspond to CLI and history Steps **2–4**. **Verified** appears after you confirm the step in Google Play. **Live Status** shows the step name, current activity, and elapsed time. Open **Activity history** to see previous runs.
+The **Ultra** progress row highlights the running step. Ultra Steps **1–3** in the dashboard correspond to internal and history Steps **2–4**. **Verified** appears after you confirm the step in Google Play. **Live Status** shows the step name, current activity, and elapsed time. Open **Activity history** to see previous runs.
 
 Choose **Play subscriptions** at the top of the dashboard to open Google Play subscriptions in your browser.
 
@@ -31,7 +31,7 @@ On Windows, running the check locates ADB or attempts to download official Andro
 
 Windows users can explicitly choose **Start MuMu** in the disconnected-device popup. CLI users can run `run-all.ps1 -Step 1 -StartMumu` to start a unique existing instance or `run-all.ps1 -Step 1 -MumuInstance 2` to select instance 2. Startup is opt-in; `-NoStartMumu` rejects conflicting startup flags. No VM is created. See [Troubleshooting](TROUBLESHOOTING.md).
 
-The sidebar lists the six stages. Android Device / Google Account cards update from observed output; account identifiers are masked. Original-author and maintainer credits link to their GitHub profiles in supported terminals.
+The sidebar lists the maintained stages. Android Device / Google Account cards update from observed output; account identifiers are masked. Original-author and maintainer credits link to their GitHub profiles in supported terminals.
 
 **Choose account** appears next to the Account card from startup. It reads the signed-in Android account candidates when clicked. During a stage it is disabled. Choose the matching profile in Google Play and run **Check Device & Offers** to verify the selection.
 
@@ -48,7 +48,7 @@ From PowerShell, close the dashboard after the current stage finishes. Find the 
 **Recent history** shows the last six saved events for the selected or verified account, newest first. It records stage starts, results and the user's **Verified in Google Play → Next** action. Private history stays under `logs/stage-history/`, with hashed account filenames. Each paid step verifies the device and account when it runs.
 Startup displays the most recently saved history even before account selection. The sidebar uses **↺** for previously attempted steps. Select an account to view its own history. A fresh current-session check is still required. Attempts made before account detection are saved as account unverified.
 
-Before automatically tapping Subscribe, the toolkit requires the checkout screen to show exactly the expected email address. If the checkout account is missing, different or ambiguous, inspect the account in the Google Play checkout screen and repeat the device and offer check.
+Before approving checkout, verify that Google Play shows exactly the expected email address. If the checkout account is missing, different or ambiguous, inspect the account in the Google Play checkout screen and repeat the device and offer check.
 For devices with multiple signed-in accounts, the Play Store account button can identify the active profile when its accessibility label includes an explicit email. An expanded account list with no active-profile indicator requires manual selection. A checkout-account error refers to the billing screen, and includes instructions to check Play Store and Google One before running Step 1 again.
 
 After **Check Device & Offers** reads the Android device, the **Device** card shows the Android version, SDK level and CPU ABI when available. The ADB serial stays internal for device verification.
@@ -90,7 +90,7 @@ Linux users can open the advanced controls with `sh run-linux.sh --step N` for S
 
 ## PowerShell CLI (advanced)
 
-The dashboard and the CLI reuse the same PowerShell/Python engine. Explicit command arguments bypass the TUI.
+The direct CLI is limited to setup and read-only diagnostics. Checkout is available through the maintained dashboard.
 
 ### Safe offer check and diagnostics
 
@@ -105,31 +105,8 @@ Local technical logs are stored under `logs/`, while fresh offer and stage repor
 
 The standalone `setup_env.py` and [`tools/windows/setup-environment.bat`](../tools/windows/setup-environment.bat) remain troubleshooting/repair tools, not mandatory steps before launching the dashboard.
 
-### Checkout commands — may charge money
+### Checkout through the maintained dashboard
 
-```powershell
-.\run-all.ps1 -Step 2
-.\run-all.ps1 -Step 3
-.\run-all.ps1 -Step 4
-.\run-all.ps1 -Step 5
-```
+The original direct Pro checkout commands (Steps 2–5 and `-AllStages`) have been retired. Start the toolkit normally and select the Pro or Ultra tab. Review the device, account, current charge and renewal terms before each explicit approval. On Windows, `-Tui -Step 2` opens the corresponding Ultra step without automatically starting checkout.
 
-**Unlike the TUI, explicitly selected CLI Steps 2–4 do not require a second typed PowerShell approval. CLI Step 5 requires separate numbered confirmation.** The original Python engine may automatically press Subscribe after checking the Google Play screen. Do not execute these commands unless you intend to initiate a potentially billable operation and have reviewed its terms.
-
-To use the original **CLI** guided sequence:
-
-```powershell
-.\run-all.ps1 -AllStages
-.\run-all.ps1 -AllStages -StartStep 3
-```
-
-The CLI performs its environment/offer checks and then proceeds through the original subscription stages, requesting numbered approvals between potentially billable operations (**1 = Continue, 2 = End run, 0 = Stop**). This differs from **Start at Step 2** on the TUI, which begins its guided sequence at Step 2. Starting the CLI sequence at Step 3 must only follow independent verification of an existing plan; it does not prove any prior extension succeeded.
-
-Optional parameters:
-
-```powershell
-.\run-all.ps1 -Step 1 -Serial emulator-5554
-.\run-all.ps1 -AllStages -Email "account@gmail.com"
-```
-
-Only use a `-Serial` observed through ADB. `-Email` constrains the account expected by the checks. `-Force` is retained as a legacy flag but is rejected for paid stages. A verified matching Play account is required. Direct CLI Step 5 also requires a separate confirmation.
+For read-only diagnostics, use `-Step 1` and optionally `-Serial` with an exact observed ADB device. Historical commands are not supported as a way to obtain or extend a subscription.

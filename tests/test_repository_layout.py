@@ -29,7 +29,7 @@ class RepositoryLayoutTests(unittest.TestCase):
 
     def test_relocated_batch_shortcuts_resolve_repo_root(self):
         files = [ROOT / "tools/windows/setup-environment.bat"]
-        files += [ROOT / "legacy/windows" / path for path in LEGACY]
+        files += [ROOT / "legacy/windows" / path for path in LEGACY[:2]]
         for path in files:
             with self.subTest(file=path):
                 self.assertTrue(path.is_file())
@@ -40,6 +40,15 @@ class RepositoryLayoutTests(unittest.TestCase):
                     else "python ultra0.py",
                     content,
                 )
+
+    def test_retired_checkout_shortcuts_do_not_start_python(self):
+        for name in LEGACY[2:]:
+            with self.subTest(file=name):
+                content = (ROOT / "legacy/windows" / name).read_text(encoding="utf-8")
+                self.assertIn("Legacy Pro checkout has been retired", content)
+                self.assertNotIn("python ", content.lower())
+                self.assertNotIn("--force", content)
+                self.assertIn("exit /b 1", content)
 
     def test_new_docs_explain_historical_checkout_risks(self):
         root_readme = (ROOT / "README.md").read_text(encoding="utf-8")

@@ -7,9 +7,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 import re
 
-_PRO = "g1.2tb.ai.subs_variant"
-_FIXED_IDS = {"12months-eft", "6months-eft", "6months-eft-2"}
-_OPTIONAL_ID = "6months-eft-ss-2026"
+from sku_catalog import CATALOG
+
+# Product and offer IDs come from assets/catalog/sku_catalog.json.
+_ULTRA_MARKERS = CATALOG.ultra_product_markers
 _SAFE = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 MAX_EXTRA_OFFERS = 12
 
@@ -23,11 +24,6 @@ class ExtraOffer:
     price_micros: str = ""
     currency: str = ""
     source: str = "step1"
-
-    @property
-    def legacy_checkout_supported(self) -> bool:
-        # Only the repository's pre-existing Step 5 is explicitly implemented.
-        return self.product == _PRO and self.offer_id == _OPTIONAL_ID
 
     @property
     def key(self) -> tuple[str, str, str]:
@@ -55,8 +51,6 @@ def parse_step1(report: dict | None, *, include_fixed: bool = False) -> list[Ext
         base_plan = _safe(raw.get("base_plan"))
         if not product or (not offer_id and (not base_plan or raw.get("id") not in (None, ""))):
             continue
-        if not include_fixed and product == _PRO and offer_id in _FIXED_IDS:
-            continue
         entries.append(ExtraOffer(
             product=product, offer_id=offer_id, base_plan=base_plan,
             period=_safe(raw.get("period")), price_micros=_micros(raw.get("micros")),
@@ -78,7 +72,7 @@ def parse_sku_check(result: dict | None) -> list[ExtraOffer]:
         product = _safe(row.get("sku"))
         offer_id = _safe(row.get("offer_id"))
         base = _safe(row.get("base_plan_id"))
-        if not product or not base or (product == _PRO and offer_id in _FIXED_IDS):
+        if not product or not base:
             continue
         if row.get("offer_id") not in ("", None) and not offer_id:
             continue
@@ -92,7 +86,7 @@ def parse_sku_check(result: dict | None) -> list[ExtraOffer]:
 
 
 def merge_extra_offers(*groups: list[ExtraOffer]) -> list[ExtraOffer]:
-    """Deduplicate and allocate stable positions. Prefer the known optional offer at Step 5."""
+    """Deduplicate read-only metadata and allocate stable positions."""
     by_key: dict[tuple[str, str, str], ExtraOffer] = {}
     for group in groups:
         for item in group:
@@ -107,16 +101,13 @@ def merge_extra_offers(*groups: list[ExtraOffer]) -> list[ExtraOffer]:
     return sorted(
         (x for x in by_key.values()
          if x.base_plan or (x.product, x.offer_id) not in concrete),
-        key=lambda x: (0 if x.legacy_checkout_supported else 1,
-                       x.product, x.offer_id, x.base_plan)
+        key=lambda x: (x.product, x.offer_id, x.base_plan)
     )[:MAX_EXTRA_OFFERS]
 
 
 def offer_step_label(step: int, offer: ExtraOffer) -> str:
     """Compact label safe for narrow TUI sidebar."""
-    if offer.legacy_checkout_supported:
-        return f"{step}. Optional +6 months"
-    kind = "Ultra" if ("20tb" in offer.product or "30tb" in offer.product) else "Offer"
+    kind = "Ultra" if any(marker in offer.product for marker in _ULTRA_MARKERS) else "Offer"
     label = offer.offer_id or f"base-plan-{offer.base_plan}"
     return f"{step}. {kind}: {label[:17]} (view)"
 

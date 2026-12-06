@@ -16,15 +16,18 @@ import time
 from pathlib import Path
 from uuid import uuid4
 
+from sku_catalog import CATALOG
+
 STAGE_INITIAL = "initial"
 STAGE_ADD_ULTRA = "add-ultra"
 STAGE_STRIP_BASE = "strip-base"
 STAGE_AUTO = "auto"
 STAGE_INSPECT = "inspect"
 
-BASE_SKU = "g1.30gb"
-GMAIL_SKU = "g1.workspace_addon"
-ULTRA_SKU = "g1.ai.pro"
+# Plan A product IDs come from assets/catalog/sku_catalog.json.
+BASE_SKU = CATALOG.plan_a_base
+GMAIL_SKU = CATALOG.plan_a_gmail_addon
+ULTRA_SKU = CATALOG.plan_a_ultra
 BUNDLES_TO_CHANGE = {
     STAGE_ADD_ULTRA: {BASE_SKU, GMAIL_SKU},
     STAGE_STRIP_BASE: {BASE_SKU, ULTRA_SKU},

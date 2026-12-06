@@ -10,26 +10,20 @@ from offer_discovery import (
 
 
 class OfferDiscoveryTests(unittest.TestCase):
-    def test_fixed_steps_2_to_4_not_duplicated(self):
+    def test_historical_offers_are_metadata_only(self):
         report = {"offers": [
-            {"product": "g1.2tb.ai.subs_variant", "id": "12months-eft", "micros": "0"},
-            {"product": "g1.2tb.ai.subs_variant", "id": "6months-eft", "micros": "0"},
-            {"product": "g1.2tb.ai.subs_variant", "id": "6months-eft-2", "micros": "0"},
-            {"product": "g1.2tb.ai.subs_variant", "id": "6months-eft-ss-2026", "micros": "0"},
-            {"product": "g1.play.20tb", "id": "promo-2026", "micros": "19990000", "period": "P1M"},
-            {"product": "g1.play.20tb", "id": "promo-2026", "micros": "19990000", "period": "P1M"},
+            {"product": "g1.2tb.ai.subs_variant", "id": "12months-eft"},
+            {"product": "g1.2tb.ai.subs_variant", "id": "6months-eft-ss-2026"},
+            {"product": "g1.2tb.ai.subs_variant", "id": "12months-eft"},
         ]}
         offers = merge_extra_offers(parse_step1(report))
         self.assertEqual(len(offers), 2)
-        self.assertTrue(offers[0].legacy_checkout_supported)
-        self.assertEqual(offer_step_label(5, offers[0]), "5. Optional +6 months")
-        self.assertIn("Ultra", offer_step_label(6, offers[1]))
-        self.assertFalse(offers[1].legacy_checkout_supported)
+        for item in offers:
+            self.assertIn("(view)", offer_step_label(5, item))
+            self.assertIn("no automatic checkout", offer_details(item))
 
-    def test_no_extra_offers_does_not_create_step_five(self):
-        self.assertEqual(merge_extra_offers(parse_step1({"offers": [
-            {"product": "g1.2tb.ai.subs_variant", "id": "12months-eft"}
-        ]})), [])
+    def test_empty_report_has_no_offer_positions(self):
+        self.assertEqual(merge_extra_offers(parse_step1({"offers": []})), [])
 
     def test_custom_sku_merge_is_deterministic_and_token_free(self):
         sku_result = {"status": "observed", "items": [{
@@ -68,9 +62,8 @@ class OfferDiscoveryTests(unittest.TestCase):
         self.assertEqual({row.offer_id for row in rows}, {"", "base-plan-monthly"})
         self.assertEqual(len(rows), 2)
 
-    def test_cannot_treat_an_arbitrary_offer_as_legacy_checkout(self):
-        self.assertFalse(ExtraOffer("g1.play.20tb", "6months-eft-ss-2026").legacy_checkout_supported)
-        self.assertFalse(ExtraOffer("g1.2tb.ai.subs_variant", "new-offer").legacy_checkout_supported)
+    def test_offer_model_has_no_checkout_capability(self):
+        self.assertFalse(hasattr(ExtraOffer("g1.example", "offer"), "legacy_checkout_supported"))
 
     def test_bounded_sanitized_and_no_observation_on_error(self):
         items = [{"product": "g1.play.20tb", "id": "o" + str(i)}

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "description": "Single source of truth for Google Play product IDs (SKUs) and offer IDs. Loaded and strictly validated by sku_catalog.py; run-all.ps1 reads pro_checkout. See docs/SKU-EXPLORER.md#adding-a-new-sku before editing.",
+  "description": "Shared product catalog for the maintained dashboard and read-only diagnostics.",
   "pro_trials": {
     "description": "Google AI Pro trial products. pro_trials.py scans them read-only; the dashboard Pro tab (pro_trial_stack.py --launch) can open ONE Google Play checkout with the zero-priced offers you approve, which may lead to real charges. The user taps Subscribe in Google Play. Maximum 30 entries.",
     "products": [
@@ -23,17 +23,8 @@
       "g1.ai.2tb.12months_eft",
       "g1.ai.5tb.12months_eft",
       "g1.gemini.2tb.12months_eft"
-    ]
-  },
-  "pro_checkout": {
-    "description": "Paid Steps 2-5 (may charge money). Step numbers, plan names and stack flags are a fixed contract; normally only offer_id or name changes here.",
-    "product": "g1.2tb.ai.subs_variant",
-    "stages": [
-      {"step": 2, "plan": "pro12", "offer_id": "12months-eft", "stack": false, "months": 12, "optional": false, "name": "Pro 12-month offer"},
-      {"step": 3, "plan": "pro6", "offer_id": "6months-eft", "stack": true, "months": 6, "optional": false, "name": "Pro additional 6 months"},
-      {"step": 4, "plan": "pro6b", "offer_id": "6months-eft-2", "stack": true, "months": 6, "optional": false, "name": "Pro second additional 6 months"},
-      {"step": 5, "plan": "pro6c", "offer_id": "6months-eft-ss-2026", "stack": true, "months": 6, "optional": true, "name": "Pro optional alternative 6 months"}
-    ]
+    ],
+    "reference_product": "g1.2tb.ai.subs_variant"
   },
   "plan_a": {
     "description": "Plan A monthly bundle used by multiline_ultra.py.",
@@ -42,14 +33,27 @@
     "ultra": "g1.ai.pro"
   },
   "legacy_queries": {
-    "description": "Product lists queried by ultra0.py --plan auto / 20x / 5x (direct-ultra uses 5x).",
-    "auto": ["g1.play.20tb", "g1.play.ai.pro", "g1.30tb"],
-    "20x": ["g1.play.ai.pro", "g1.ai.pro", "g1.30tb"],
-    "5x": ["g1.play.20tb"]
+    "description": "Historical product lists for read-only metadata diagnostics; no checkout support.",
+    "auto": [
+      "g1.play.20tb",
+      "g1.play.ai.pro",
+      "g1.30tb"
+    ],
+    "20x": [
+      "g1.play.ai.pro",
+      "g1.ai.pro",
+      "g1.30tb"
+    ],
+    "5x": [
+      "g1.play.20tb"
+    ]
   },
   "display": {
     "description": "Display-only hints; they never change billing behaviour.",
-    "ultra_product_markers": ["20tb", "30tb"],
+    "ultra_product_markers": [
+      "20tb",
+      "30tb"
+    ],
     "pro_15_month_product": "g1.2tb.ai.15months_eft"
   }
 }

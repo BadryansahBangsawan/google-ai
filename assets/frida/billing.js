@@ -1,9 +1,8 @@
-// Frida billing hook: query products, select the best available introductory offer, and optionally open checkout.
+// Read-only product metadata hook. No checkout or subscription update.
 var dexLoader=null, ctxRef=null, clientRef=null;
 var PRODUCTS=[];       // ultra0.py injects the selected catalog product list before execution.
-var PREFER="";        // Empty selects the longest introductory period; can prefer an offer ID such as "eft-12month".
+var LIST_ONLY=true;
 var PLAN_A_CATALOG=false;
-var STACK_PRODUCT="";  // Inert template value; ultra0.py injects pro_checkout.product from sku_catalog.json.
 var ACTIVITY_METHOD="auto"; // auto=choose then ActivityThread; choose/thread force one
 function L(v){ Java.classFactory.loader=v; }
 function S(o){ send(o); }
@@ -112,7 +111,6 @@ function query(){
       var PD=Java.use("com.android.billingclient.api.ProductDetails");
       var SOD=Java.use("com.android.billingclient.api.ProductDetails$SubscriptionOfferDetails");
       var PP=Java.use("com.android.billingclient.api.ProductDetails$PricingPhase");
-      var best=null;
       for(var i=0;i<list.size();i++){
         var pd=Java.cast(list.get(i), PD);
         var pid=String(pd.getProductId());
@@ -136,32 +134,11 @@ function query(){
             continue;
           }
           var oid=String(o.getOfferId());
-          var tok=String(o.getOfferToken());
-          S({ev:"offer", product:pid, id:oid, micros:micros, period:period, token:tok, title:String(pd.getTitle()), name:String(pd.getName())});
-          if(micros!=="0") continue;
-          var rank=periodRank(period);
-          if(!best || rank>best.rank || (PREFER && oid===PREFER)){
-            if(PREFER && oid!==PREFER) continue;
-            best={pd:pd, offer:o, product:pid, id:oid, rank:rank, period:period, token:tok};
-          }
+          S({ev:"offer", product:pid, id:oid, micros:micros, period:period});
         }
       }
       if(PLAN_A_CATALOG){ S({ev:"plan_a_catalog_done"}); return; }
-      if(!best){ S({ev:"no_trial"}); return; }
-      S({ev:"chosen", product:best.product, id:best.id, period:best.period});
-      if (typeof LIST_ONLY !== "undefined" && LIST_ONLY) {
-        S({ev:"list_only", product:best.product, id:best.id, period:best.period, token:best.token});
-        return;
-      }
-      if (typeof OLD_TOKEN !== "undefined" && OLD_TOKEN) {
-        S({ev:"stack_start", product:best.product, id:best.id, src:"provided_token"});
-        launch(best.pd, best.offer, OLD_TOKEN);
-      } else if (typeof STACK !== "undefined" && STACK) {
-        S({ev:"stack_start", product:best.product, id:best.id, src:"query"});
-        launchWithStack(best.pd, best.offer);
-      } else {
-        launch(best.pd, best.offer);
-      }
+      S({ev:"list_only"});
     }}});
   var arr=Java.use("java.util.ArrayList").$new();
   for(var k=0;k<PRODUCTS.length;k++){
@@ -171,83 +148,6 @@ function query(){
   clientRef.queryProductDetailsAsync(Params.newBuilder().setProductList(arr).build(), PL.$new());
   S({ev:"query_sent"});
  }catch(e){ S({ev:"query_err", m:String(e).slice(0,200)}); }
-}
-function launchWithStack(pd, offer){
- try{
-  L(dexLoader);
-  var QP=Java.use("com.android.billingclient.api.QueryPurchasesParams");
-  var PRL=Java.use("com.android.billingclient.api.PurchasesResponseListener");
-  var cls=Java.registerClass({name:"rc.P"+Date.now(), implements:[PRL], methods:{
-    onQueryPurchasesResponse:function(br, purchases){
-      try{
-        var list=Java.cast(purchases, Java.use("java.util.List"));
-        S({ev:"purchases", n:list.size(), code:String(br.getResponseCode())});
-        if(br.getResponseCode()!==0 || list.size()===0){ S({ev:"no_purchase"}); return; }
-        var Purchase=Java.use("com.android.billingclient.api.Purchase");
-        var matching=null;
-        for(var p=0;p<list.size();p++){
-          var purchase=Java.cast(list.get(p), Purchase);
-          if(purchase.getProducts().contains(STACK_PRODUCT)){
-            matching=purchase; break;
-          }
-        }
-        if(!matching){ S({ev:"no_matching_purchase"}); return; }
-        var tok=String(matching.getPurchaseToken());
-        S({ev:"old_purchase", head:tok.slice(0,16), products:String(matching.getProducts())});
-        launch(pd, offer, tok);
-      }catch(e){ S({ev:"stack_query_err", m:String(e).slice(0,200)}); return; }
-    }}});
-  var qp=QP.newBuilder().setProductType("subs").build();
-  clientRef.queryPurchasesAsync(qp, cls.$new());
- }catch(e){ S({ev:"stack_outer_err", m:String(e).slice(0,200)}); return; }
-}
-
-function launch(pd, offer, oldTok){
- try{
-  L(dexLoader);
-  var PDP=Java.use("com.android.billingclient.api.BillingFlowParams$ProductDetailsParams");
-  var BFP=Java.use("com.android.billingclient.api.BillingFlowParams");
-  var pdp=PDP.newBuilder().setProductDetails(pd).setOfferToken(String(offer.getOfferToken())).build();
-  var l=Java.use("java.util.ArrayList").$new(); l.add(pdp);
-  var b=BFP.newBuilder().setProductDetailsParamsList(l);
-  if(oldTok){
-    // Subscription replacement: existing purchaseToken with replacement mode CHARGE_FULL_PRICE (5).
-    // The original author expected trial proration; the actual date and billing are decided by Google Play.
-    try{
-      var SUP=Java.use("com.android.billingclient.api.BillingFlowParams$SubscriptionUpdateParams");
-      var md = (typeof STACK_MODE !== "undefined" && STACK_MODE) ? STACK_MODE : 5;
-      var sb=SUP.newBuilder();
-      // This Billing API build uses setReplaceProrationMode (formerly setReplaceSkusProrationMode).
-      var mode_set=false;
-      try{ sb=sb.setReplaceProrationMode(md); mode_set=true; }
-      catch(e1){
-        try{ sb=sb.setReplaceSkusProrationMode(md); mode_set=true; }
-        catch(e2){ S({ev:"mode_err", m:String(e2).slice(0,120)}); }
-      }
-      S({ev:"mode_applied", mode:md, ok:mode_set});
-      if(!mode_set){ S({ev:"stack_param_err", m:"Subscription replacement mode unavailable"}); return; }
-      var sup=sb.setOldPurchaseToken(String(oldTok)).build();
-      b=b.setSubscriptionUpdateParams(sup);
-      S({ev:"stack_mode", mode:md, old: String(oldTok).slice(0,16)});
-    }catch(e){ S({ev:"stack_param_err", m:String(e).slice(0,160)}); return; }
-  }
-  var params=b.build();
-  var act=getActivity();
-  S({ev:"activity", a: act? String(act.getClass().getName()) : "null"});
-  if(!act){ S({ev:"no_activity"}); return; }
-  L(null);
-  var Handler=Java.use("android.os.Handler"); var Looper=Java.use("android.os.Looper");
-  var R=Java.registerClass({name:"rc.R"+Date.now(), implements:[Java.use("java.lang.Runnable")], methods:{
-    run:function(){
-      try{
-        L(dexLoader);
-        var Activity=Java.use("android.app.Activity");
-        var r2=clientRef.launchBillingFlow(Java.cast(act, Activity), params);
-        S({ev:"launched", code:r2.getResponseCode(), msg:String(r2.getDebugMessage()||"")});
-      }catch(e){ S({ev:"launch_err", m:String(e).slice(0,200)}); }
-    }}});
-  Handler.$new(Looper.getMainLooper()).post(R.$new());
- }catch(e){ S({ev:"launch_outer_err", m:String(e).slice(0,200)}); }
 }
 var __tries=0;
 var iv=setInterval(function(){

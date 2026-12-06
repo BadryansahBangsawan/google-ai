@@ -3,19 +3,16 @@
 """Google AI subscription offer inspection and Android diagnostic CLI.
 
 Usage:
-        python ultra0.py --check            # Check Android, ADB, root and Frida
-        python ultra0.py accounts.txt       # Legacy batch-account mode
-        python ultra0.py --account address@example.com --no-add --no-switch
-
-The legacy accounts.txt format uses four hyphens as a field separator:
-    email----password----recovery----totp
+        python ultra0.py --check
+        python ultra0.py --list --serial SERIAL
+        python ultra0.py --catalog-only --serial SERIAL
 
 Requirements:
         - A rooted Android device/emulator with ADB debugging
         - Google Play Store and Google One with the intended account
         - Python 3 and a compatible Frida client and server
 
-WARNING: non-list mode can open Google Play checkout and tap Subscribe.
+Legacy checkout has been retired. This CLI provides diagnostics only.
 Offer metadata does not prove eligibility or subscription activation.
 """
 import argparse, base64, hashlib, hmac, json, os, re, struct, subprocess, sys, threading, time
@@ -584,125 +581,6 @@ def available_google_accounts() -> list[str]:
     return sorted(found)
 
 
-def add_account(email, password, totp_secret="") -> bool:
-    """Add a Google account on Android, pausing for manual verification when needed."""
-    step(f"Adding account to Android: {email}")
-    before = len(accounts_on_device())
-    sh("shell", "am start -a android.settings.ADD_ACCOUNT_SETTINGS")
-    time.sleep(3)
-    tap_text("Google", exact=True) or tap_text("Google")
-    time.sleep(5)
-
-    pos = find_edit()
-    if pos:
-        for _ in range(3):                      # Verify the typed email to catch missing characters.
-            tap(*pos); time.sleep(0.8)
-            sh("shell", "input keyevent 123")   # Move cursor to end.
-            for _ in range(60):
-                sh("shell", "input keyevent 67")  # Backspace to clear the field.
-            type_text(email); time.sleep(1)
-            cur = " ".join(n["text"] for n in nodes(ui_xml()) if "@" in n["text"])
-            if email.lower() in cur.lower():
-                break
-            warn(f"Email input was incomplete; retrying (current: {cur[:40]})")
-        else:
-            warn("Could not enter the complete email after several attempts")
-        tap_text("\u4e0b\u4e00\u6b65", "Next"); time.sleep(6)
-
-    if find_edit():
-        tap(*find_edit()); time.sleep(1)
-        type_text(password); time.sleep(1)
-        tap_text("\u4e0b\u4e00\u6b65", "Next"); time.sleep(7)
-
-    # Advance through recognized screens; ask the user to handle unknown screens.
-    unknown_rounds = 0
-    for _ in range(90):
-        if len(accounts_on_device()) > before:
-            ok("Google account added to Android")
-            return True
-        xml = ui_xml()
-        text = " ".join(n["text"] for n in nodes(xml) if n["text"])
-
-        if "\u6b64\u8d26\u53f7\u5df2\u5728\u60a8\u7684\u8bbe\u5907\u4e0a" in text or "already on your device" in text.lower():
-            ok("This Google account is already on the device")
-            return True
-        if "\u627e\u4e0d\u5230\u6b64\u8d26\u53f7" in text or "Couldn't find your Google Account" in text:
-            warn("Google could not find this account; check the email address")
-            return False
-        if "\u5bc6\u7801\u4e0d\u6b63\u786e" in text or "Wrong password" in text:
-            warn("Google account password was rejected")
-            return False
-
-        if ("\u4e24\u6b65\u9a8c\u8bc1" in text or "2-Step" in text or "\u8f93\u5165\u9a8c\u8bc1\u7801" in text):
-            if totp_secret and find_edit():
-                code = totp(totp_secret)
-                note("Submitting the two-factor code without printing it")
-                tap(*find_edit()); type_text(code); time.sleep(1)
-                tap_text("\u4e0b\u4e00\u6b65", "Next"); time.sleep(8)
-                continue
-            if not wait_human("Two-step verification required; complete the check on Android.", 300):
-                return False
-            continue
-
-        if tap_text("\u4ee5\u540e\u518d\u8bf4", "Not now"):
-            time.sleep(3); continue
-        if tap_text("\u6211\u540c\u610f", "I agree"):
-            time.sleep(5); continue
-        if tap_text("\u53d6\u6d88", "Skip", "\u8df3\u8fc7"):
-            time.sleep(2); continue
-
-        if any(k in text for k in ("\u8bc1\u660e\u60a8\u4e0d\u662f\u81ea\u52a8\u7a0b\u5e8f", "\u9a8c\u8bc1\u8eab\u4efd", "\u8bf7\u8f93\u5165\u7535\u8bdd\u53f7\u7801", "\u65e0\u6cd5\u9a8c\u8bc1", "\u786e\u8ba4\u662f\u60a8\u672c\u4eba")):
-            if not wait_human("Complete the CAPTCHA or identity verification on Android.", 300):
-                return False
-            continue
-
-        unknown_rounds += 1
-        if unknown_rounds >= 8:
-            if not wait_human("Unrecognized Android screen; finish account setup manually.", 300):
-                return False
-            unknown_rounds = 0
-        time.sleep(2)
-
-    if len(accounts_on_device()) > before:
-        ok("Google account added to Android")
-        return True
-    warn("Timed out adding the Google account")
-    return False
-
-
-def add_card(card: dict) -> bool:
-    """Add a payment card through the original Google Pay UI workflow."""
-    if not card:
-        return True
-    step(f"Adding a payment method ending in {card['number'][-4:]}")
-    sh("shell", "am start -a android.intent.action.VIEW "
-                "-d 'https://pay.google.com/gp/w/u/0/home/paymentmethods'")
-    time.sleep(10)
-    if not tap_text("Add a payment method", "\u6dfb\u52a0\u4ed8\u6b3e\u65b9\u5f0f", "\u6dfb\u52a0\u4fe1\u7528\u5361", "Add card"):
-        warn("Could not find the add-card entry; enter the payment method manually")
-        return False
-    time.sleep(9)
-    # Fill only supplied card information. Never invent a billing address or
-    # cardholder name: a real address must be entered and reviewed on Android.
-    mm = re.sub(r"\D", "", card["exp"])[:2] or "01"
-    yy = re.sub(r"\D", "", card["exp"])[2:][-2:] or "30"
-    seq = [card["number"], mm, yy, card["cvc"]]
-    if card.get("holder"):
-        seq.append(card["holder"])
-    for i, val in enumerate(seq):
-        edits = [n for n in nodes(ui_xml()) if "EditText" in n["cls"]]
-        if i >= len(edits):
-            break
-        tap(edits[i]["x"], edits[i]["y"]); time.sleep(0.6)
-        type_text(val); time.sleep(0.5)
-    note("Review and complete the actual cardholder/billing address on Android.")
-    if not wait_human("Enter your real billing details, save the card on Android, then press Enter.", 240):
-        warn("Payment method could not be confirmed")
-        return False
-    ok("Manual payment-method step acknowledged (not independently verified)")
-    return True
-
-
 ACCOUNT_SETTINGS_LABELS = (
     "Account and settings",
     "\u8d26\u53f7\u548c\u8bbe\u7f6e",
@@ -788,35 +666,6 @@ def current_play_account(*, restart: bool = False) -> str:
     return next(iter(emails))
 
 
-def switch_play(email) -> bool:
-    """Switch Play Store account, but fail closed when the active account cannot be verified."""
-    step(f"Switching to Play Store account: {email}")
-    want = email.lower()
-    sh("shell", f"am force-stop {VENDING}")
-    sh("shell", f"am force-stop {PKG}")
-    sh("shell", f"am start -n {VENDING}/com.google.android.finsky.activities.MainActivity "
-                f"--es authAccount {email}")
-    time.sleep(9)
-    if current_play_account() == want:
-        ok("Google Play account verified"); return True
-    for n in nodes(ui_xml()):
-        if is_account_settings(n["desc"]):
-            tap(n["x"], n["y"]); time.sleep(3); break
-    for n in nodes(ui_xml()):
-        if "\u5c55\u5f00\u8d26\u53f7\u5217\u8868" in n["desc"]:
-            tap(n["x"], n["y"]); time.sleep(3); break
-    for n in nodes(ui_xml()):
-        if want in (n["text"] + " " + n["desc"]).lower():
-            tap(n["x"], n["y"]); time.sleep(6); break
-    sh("shell", "input keyevent 4")
-    got = current_play_account()
-    if got == want:
-        ok("Google Play account verified"); return True
-    warn(f"Google Play account did not switch (current: {got or 'unknown'}). Aborting to avoid the wrong account.")
-    return False
-
-
-# ---------- Frida ----------
 def launch_app() -> int:
     """Start Google One and wait for a real PID; report launch failures clearly."""
     if not sh("shell", f"pm path {PKG}", timeout=15).strip():
@@ -842,43 +691,29 @@ def launch_app() -> int:
     return 0
 
 
-def build_js(plan: str = "auto", list_only: bool = False, stack: bool = False, old_token: str = "", stack_mode=None, activity_method="auto") -> str:
-    """Build the product query for the requested Google Play plan."""
+def build_js(plan: str = "auto", list_only: bool = True, stack: bool = False,
+             old_token: str = "", stack_mode=None, activity_method="auto") -> str:
+    """Build only a read-only product metadata query."""
+    if not list_only or stack or old_token or stack_mode is not None:
+        raise ValueError("Legacy checkout has been retired")
     if activity_method not in ("auto", "choose", "thread"):
         raise ValueError(f"Unsupported activity method: {activity_method}")
     js = FRIDA_JS.replace('var ACTIVITY_METHOD="auto";',
                           f'var ACTIVITY_METHOD="{activity_method}";', 1)
-    js = _set_stack_product(js, SKUS.checkout_product)
-    if list_only:
-        js = js.replace('var PREFER="";', 'var PREFER=""; var LIST_ONLY=true;', 1)
-    if stack:
-        js = js.replace('var PREFER="";', 'var PREFER=""; var STACK=true;', 1)
-    if old_token:
-        js = js.replace('var PREFER="";', 'var PREFER=""; var OLD_TOKEN="%s";' % old_token, 1)
-    if stack_mode is not None:
-        js = js.replace('var PREFER="";', 'var PREFER=""; var STACK_MODE=%d;' % stack_mode, 1)
     if plan in ("plana", "inspect"):
         from multiline_ultra import STAGE_INSPECT, products_for_query
-
         js = set_products(js, products_for_query(STAGE_INSPECT))
-        if list_only:
-            js = js.replace("var PLAN_A_CATALOG=false;", "var PLAN_A_CATALOG=true;", 1)
-    elif plan == "20x":
-        js = set_products(js, SKUS.legacy_queries["20x"])
-    elif plan == "5x" or plan == "direct-ultra":
-        js = set_products(js, SKUS.legacy_queries["5x"])
-    elif plan.startswith("pro"):
-        # Google AI Pro checkout product and per-step offer IDs (Steps 2-5).
-        prefer = SKUS.offer_for_plan(plan) or SKUS.stage(2).offer_id
-        js = set_products(js, [SKUS.checkout_product])
-        js = js.replace('var PREFER="";', 'var PREFER="%s";' % prefer, 1)
-    else:
-        js = set_products(js, SKUS.legacy_queries["auto"])
-    return js
+        return js.replace("var PLAN_A_CATALOG=false;", "var PLAN_A_CATALOG=true;", 1)
+    if plan == "pro":
+        return set_products(js, [SKUS.pro_reference_product])
+    if plan == "direct-ultra":
+        plan = "5x"
+    if plan not in SKUS.legacy_queries:
+        raise ValueError("Unsupported read-only diagnostic plan")
+    return set_products(js, SKUS.legacy_queries[plan])
 
 
 _PRODUCTS_DECLARATION = re.compile(r'var PRODUCTS=\[[^\]\r\n]*\];')
-_STACK_PRODUCT_DECLARATION = re.compile(r'var STACK_PRODUCT="[^"\r\n]*";')
 
 
 def set_products(js: str, products) -> str:
@@ -887,14 +722,6 @@ def set_products(js: str, products) -> str:
     js, count = _PRODUCTS_DECLARATION.subn(lambda _match: declaration, js, count=1)
     if count != 1:
         raise RuntimeError("Frida hook product declaration not found.")
-    return js
-
-
-def _set_stack_product(js: str, product: str) -> str:
-    declaration = 'var STACK_PRODUCT=%s;' % json.dumps(product)
-    js, count = _STACK_PRODUCT_DECLARATION.subn(lambda _match: declaration, js, count=1)
-    if count != 1:
-        raise RuntimeError("Frida hook stack product declaration not found.")
     return js
 
 
@@ -973,7 +800,9 @@ def get_target_frida_device(pid: int, serial: str):
 
 
 def run_trial(pid: int, wait=90, plan="auto", list_only=False, stack=False, old_token="", stack_mode=None, activity_method="auto", post_launch=None) -> dict:
-    plan_a_catalog = list_only and plan in ("plana", "inspect")
+    if not list_only or stack or old_token or stack_mode is not None or post_launch is not None:
+        raise ValueError("Legacy checkout has been retired")
+    plan_a_catalog = plan in ("plana", "inspect")
     catalog_done = threading.Event() if plan_a_catalog else None
     step("Checking Plan A monthly plans" if plan_a_catalog
          else "Injecting billing module to inspect introductory offers")
@@ -1003,17 +832,6 @@ def run_trial(pid: int, wait=90, plan="auto", list_only=False, stack=False, old_
             res["offers"].append({key: p.get(key) for key in fields})
         elif ev == "plan_a_catalog_done" and catalog_done is not None:
             catalog_done.set()
-        elif ev == "chosen":
-            res["chosen_offer"] = {key: p.get(key) for key in ("product", "id", "period")}
-            note(f"Selected Google Play offer ID: {p.get('id')}")
-        elif ev == "activity_selected":
-            res["activity"] = {"method": p.get("method"), "class": p.get("name")}
-            note(f"Activity found via {p.get('method')}: {p.get('name')}")
-        elif ev == "launched":
-            res["launched"] = p
-            ok(f"Google Play billing flow response: {p}")
-        elif ev == "purchase_cb":
-            res["purchase"] = p
         elif ev and ("err" in ev or ev.startswith("no_")):
             res["errors"].append(p)
 
@@ -1026,17 +844,6 @@ def run_trial(pid: int, wait=90, plan="auto", list_only=False, stack=False, old_
         elif not catalog_done.wait(wait):
             res["offers"].clear()
             warn("Plan A monthly plan query timed out.")
-        # Keep Frida attached through the Subscribe tap and bounded UI observation,
-        # allowing delayed purchase_cb failures to reach on_msg before cleanup.
-        # Never tap for an unverified offer or a failed billing callback.
-        if post_launch is not None and not list_only and (
-                isinstance(res.get("launched"), dict) and res["launched"].get("code") == 0):
-            expected = SKUS.offer_for_plan(plan)
-            chosen = res.get("chosen_offer")
-            callback = res.get("purchase")
-            rejected = isinstance(callback, dict) and str(callback.get("code")) not in ("0", "None")
-            if expected and isinstance(chosen, dict) and chosen.get("id") == expected and not rejected:
-                res["sheet"] = post_launch()
     finally:
         try:
             sess.detach()
@@ -1130,316 +937,30 @@ def diagnose_launch_failure(fr: dict) -> tuple:
             "Inspect the report's errors field; do not infer subscription success.")
 
 
-def handle_verify(password="") -> bool:
-    """Handle optional Google Play identity verification and Play Points prompts."""
-    changed = False
-    for _ in range(12):
-        blob = " ".join(n["text"] for n in nodes(ui_xml()) if n["text"])
-        if "\u4ee5\u540e\u518d\u8bf4" in blob or "Play \u79ef\u5206" in blob:
-            tap_text("\u4ee5\u540e\u518d\u8bf4", "Not now"); time.sleep(2); changed = True; continue
-        if ("\u9a8c\u8bc1" in blob or "Verify" in blob) and password:
-            es = [n for n in nodes(ui_xml()) if "EditText" in n["cls"]]
-            if es:
-                tap(es[0]["x"], es[0]["y"]); time.sleep(0.8)
-                slow_type(password, 0.1); time.sleep(0.8)
-                tap_text("\u9a8c\u8bc1", "Verify"); time.sleep(6); changed = True; continue
-        break
-    return changed
-
-
-# Checkout-sheet wording for each supported introductory duration (months),
-# matched against the catalog's per-step "months" value. Unknown durations
-# never match, so the Subscribe tap stays blocked.
-_DURATION_PATTERNS = {
-    12: r"(?:12\s*[- ]?\s*months?|1\s*[- ]?\s*year|one year|365\s*days|12\s*\u4e2a\s*\u6708|\u4e00\u5e74|12\s*\u304b\u6708)",
-    6: r"(?:6\s*[- ]?\s*months?|6\s*\u4e2a\s*\u6708|\u534a\u5e74|6\s*\u304b\u6708)",
-}
-
-
-def assess_checkout_terms(text: str, expected_plan: str = "auto") -> dict:
-    """Do not mistake a renewal price for the amount due today."""
-    clean = " ".join(text.split())
-    low = clean.lower()
-    result = {"reason": "checkout_not_visible", "today_price": None, "text": clean[:400]}
-    # A payment security refusal overrides any $0/trial wording that may
-    # still be visible in the background behind Google's error dialog.
-    if "or-reh-04" in low or (
-            "your transaction can't be completed" in low and
-            "secure your account" in low):
-        result["reason"] = "payment_security_blocked"
-        result["error_code"] = "OR-REH-04" if "or-reh-04" in low else None
-        return result
-    if any(x in low for x in ("backup payment methods", "\u5907\u7528\u4ed8\u6b3e\u65b9\u5f0f",
-                               "phương thức thanh toán dự phòng")):
-        result["reason"] = "backup_payment_methods_prompt"
-        return result
-    if any(x in low for x in ("you're already subscribed", "you are already subscribed",
-                               "already subscribed to", "\u5df2\u8ba2\u9605", "đã đăng ký gói")):
-        result["reason"] = "already_subscribed"
-        return result
-    if any(x in low for x in ("not eligible", "ineligible", "\u4e0d\u7b26\u5408\u514d\u8d39\u8bd5\u7528\u6761\u4ef6",
-                               "không đủ điều kiện dùng thử")):
-        result["reason"] = "ineligible"
-        return result
-    if "the item you requested is not available for purchase" in low:
-        result["reason"] = "purchase_unavailable"
-        return result
-    if "processing" in low and "subscribe" not in low:
-        result["reason"] = "processing"
-        return result
-    if not (any(x in low for x in ("subscribe", "\u8ba2\u9605", "đăng ký")) and
-            any(x in low for x in ("google ai", "google one", "ultra", "pro"))):
-        return result
-    currency = r"(?:US\$|HK\$|NT\$|CA\$|AU\$|JP¥|¥|￥|\$|€|£|₫|VND\s*)"
-    zero = currency + r"\s*0(?:[.,]0{1,2})?(?![\d.,])"
-    today = r"(?:today|due today|pay today|total today|charged today|\u4eca\u5929|\u4eca\u65e5|\u672c\u65e5|hôm nay)"
-    zero_today = bool(re.search(today + r"\s*[:：–-]?\s*" + zero, clean, re.I) or
-                      re.search(zero + r"\s*(?:due\s*)?" + today, clean, re.I))
-    result["prices"] = re.findall(currency + r"\s*\d[\d,.]*", clean, re.I)[:8]
-    if not zero_today:
-        result["reason"] = "today_price_unverified"
-        return result
-    result["today_price"] = "0"
-    patterns = {
-        stage.plan: _DURATION_PATTERNS.get(stage.months, r"(?!x)x")
-        for stage in SKUS.checkout_stages
-    }
-    if not re.search(patterns.get(expected_plan, r"(?!x)x"), clean, re.I):
-        result["reason"] = "trial_duration_unverified"
-        return result
-    result["reason"] = "zero_today_and_duration_verified"
-    return result
-
-
-def confirm_zero(wait=40, password="", expected_plan="auto", expected_account="") -> dict:
-    step("Checking today's Google Play checkout total and trial duration")
-    out = {"price": None, "confirmed": False, "ineligible": False,
-           "text": "", "reason": "checkout_not_visible"}
-    for _ in range(max(1, wait // 2)):
-        visible = " ".join(n["text"] or n["desc"] for n in nodes(ui_xml())
-                           if n["text"] or n["desc"])
-        assessment = assess_checkout_terms(visible, expected_plan)
-        reason = assessment["reason"]
-        out.update({"reason": reason, "price": assessment["today_price"],
-                    "text": assessment["text"]})
-        if reason in ("ineligible", "purchase_unavailable"):
-            out["ineligible"] = True
-            warn("Google Play reports that this item or offer is unavailable; no Subscribe tap.")
-            return out
-        if reason == "payment_security_blocked":
-            out["error_code"] = assessment.get("error_code")
-            warn("Google Play blocked this payment pending account security checks "
-                 "(OR-REH-04). This is NOT a trial-duration issue. "
-                 "Do not retry checkout or use --force; check Google Account "
-                 "and Google Payments notices. Leaving the error dialog open.")
-            return out
-        if reason == "already_subscribed":
-            warn("Google Play reports this plan is already subscribed. "
-                 "No extension was verified; leaving the dialog open.")
-            return out
-        if reason == "backup_payment_methods_prompt":
-            warn("Google Play backup-payment prompt needs manual review; not enabling it automatically.")
-            return out
-        if reason == "zero_today_and_duration_verified":
-            if expected_account:
-                accounts = {email.lower() for email in re.findall(
-                    r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}", visible)}
-                if accounts != {expected_account.strip().lower()}:
-                    out["reason"] = "checkout_account_mismatch" if accounts else "checkout_account_unverified"
-                    warn("Checkout account could not be matched to the selected account. "
-                         "Review the account on the Google Play checkout screen before retrying.")
-                    return out
-                # An email anywhere on the screen is NOT evidence of the payer.
-                # Require the checkout itself to explicitly identify the payer,
-                # otherwise leave the sheet open for manual confirmation.
-                payer_label = (
-                    r"(?:paying\s+(?:with|as)|billed\s+to|purchase\s+account|"
-                    r"google\s+play\s+account)\s*[:：\-]?\s*" +
-                    re.escape(expected_account.strip().lower())
-                )
-                if not re.search(payer_label, visible, re.I):
-                    out["reason"] = "checkout_account_unverified"
-                    warn("Google Play does not explicitly identify the purchase payer. "
-                         "No automatic Subscribe tap; verify manually in Google Play.")
-                    return out
-            if tap_text("\u8ba2\u9605", "Subscribe", "Đăng ký"):
-                out["confirmed"] = True
-                ok("Tapped Subscribe after verifying today's zero total and expected trial period.")
-                # A tap is not a purchase. Play can reject it *after* the button
-                # was pressed. Inspect the real Play UI before navigating away.
-                for _ in range(4):
-                    time.sleep(1)
-                    after = " ".join(n["text"] or n["desc"] for n in nodes(ui_xml())
-                                     if n["text"] or n["desc"])
-                    observed = assess_checkout_terms(after, expected_plan)
-                    if observed["reason"] in (
-                            "purchase_unavailable", "ineligible", "already_subscribed",
-                            "payment_security_blocked", "processing",
-                            "backup_payment_methods_prompt",
-                            "today_price_unverified", "trial_duration_unverified"):
-                        out["confirmed"] = False
-                        out["reason"] = observed["reason"]
-                        out["text"] = observed["text"]
-                        out["ineligible"] = observed["reason"] in ("purchase_unavailable", "ineligible")
-                        warn("Google Play rejected or held checkout after the tap; "
-                             "no subscription or renewal was verified.")
-                        return out
-            else:
-                out["reason"] = "subscribe_button_not_found"
-                warn("Subscribe control not found; no transaction confirmed.")
-            return out
-        if reason in ("today_price_unverified", "trial_duration_unverified"):
-            warn("Checkout does not explicitly verify BOTH today's $0 total and the expected duration. "
-                 "A nonzero amount could be the future renewal price. Leaving Google Play open.")
-            return out
-        time.sleep(2)
-    warn(f"Checkout was not confirmed ({out['reason']}); leaving Google Play open.")
-    return out
-
-
-def verify() -> str:
-    step("Checking the Google Play subscription page")
-    sh("shell", f"am start -a android.intent.action.VIEW "
-                f"-d 'https://play.google.com/store/account/subscriptions'")
-    time.sleep(9)
-    text = " | ".join(n["text"] for n in nodes(ui_xml()) if n["text"])
-    if "Ultra" in text:
-        ok("Subscription page mentions Ultra; this does not prove activation")
-    return text[:500]
-
-
-# ---------- Per-account workflow ----------
-def process(email, password="", totp_secret="", add=True, card=None, plan="auto", no_switch=False, list_only=False, stack=False, old_token="", stack_mode=None, activity_method="auto") -> dict:
-    print("\n" + "=" * 56)
-    print(f"  Processing account: {email}")
-    print("=" * 56)
+def process(email, password="", totp_secret="", add=False, card=None,
+            plan="auto", no_switch=False, list_only=False, stack=False,
+            old_token="", stack_mode=None, activity_method="auto") -> dict:
+    """Read metadata for the current Play profile; never mutate accounts or bill."""
+    if not list_only or add or card or password or totp_secret or stack or old_token or stack_mode is not None:
+        raise ValueError("Legacy checkout has been retired")
     rec = {"email": email, "at": time.strftime("%Y-%m-%dT%H:%M:%S"), "status": "unknown"}
-    if add:
-        try:
-            if not add_account(email, password, totp_secret):
-                rec["status"] = "add_account_failed"
-                return rec
-        except UICaptureError:
-            raise
-        except Exception as e:
-            warn(f"Could not add Google account: {e}")
-            rec["status"] = "add_account_error"
-            return rec
-    if card:
-        try:
-            if not add_card(card):
-                rec["status"] = "payment_method_not_confirmed"
-                return rec
-        except UICaptureError:
-            raise
-        except Exception as e:
-            warn(f"Could not add payment card: {type(e).__name__}")
-            rec["status"] = "payment_method_not_confirmed"
-            return rec
-    if globals().get("SKIP_ACCOUNT_CHECK"):
-        ok("WARNING: Play Store account check bypassed (--force)")
-    elif list_only:
-        cur = current_play_account()
-        # Persist the verified identity in the read-only report. PowerShell
-        # might have tried account discovery before Play Store finished loading.
-        # This value is rechecked before any purchase in the live stage.
-        rec["detected_play_account"] = cur or ""
-        ok(f"List-only: current Play Store account is {cur or 'unknown'} (no checkout)")
-    elif no_switch:
-        cur = current_play_account()
-        if not cur:
-            warn("Play Store account could not be verified; aborting without checkout.")
-            rec["status"] = "account_unverified"
-            rec["error"] = "Play Store profile email was not readable; check the foreground Play Store UI"
-            return rec
-        if cur != email.lower():
-            warn(f"Current Play Store account is {cur}, not {email}; aborting")
-            rec["status"] = "wrong_account"
-            return rec
-        ok("Google Play account verified (manual selection)")
-    elif not switch_play(email):
-        rec["status"] = "play_account_switch_failed"
+    cur = current_play_account()
+    rec["detected_play_account"] = cur or ""
+    if email.lower() != "current@device" and (not cur or cur.lower() != email.lower()):
+        rec["status"] = "wrong_account" if cur else "account_unverified"
         return rec
-    if stack and not old_token:
-        # A private ownership row may use an ambiguous legacy identifier.
-        # Let the existing BillingClient queryPurchases path verify the exact
-        # catalog product instead of guessing from a database key.
-        note("Checking the existing subscription through Google Play Billing.")
-
     pid = launch_app()
-    if not pid and list_only:
+    if not pid:
         warn("Google One did not start during the offer check; restarting it once.")
         pid = launch_app()
     if not pid:
         rec["status"] = "app_not_started"
         return rec
-    options = dict(plan=plan, stack=stack, old_token=old_token,
-                   stack_mode=stack_mode, activity_method=activity_method)
-    fr = (query_offers_with_recovery(pid, **options) if list_only else
-          run_trial(pid, list_only=False, **options,
-                    post_launch=lambda: confirm_zero(
-                        password=password, expected_plan=plan, expected_account=email)))
+    fr = query_offers_with_recovery(pid, plan=plan, activity_method=activity_method)
     rec.update(fr)
-    if not list_only and plan in SKUS.checkout_plans:
-        expected = SKUS.offer_for_plan(plan)
-        chosen = fr.get("chosen_offer")
-        if not isinstance(chosen, dict) or chosen.get("id") != expected:
-            rec["status"] = "offer_not_available"
-            rec["error"] = "The requested Google Play offer could not be verified in the billing response."
-            warn("The selected offer did not match the requested step. No Subscribe tap was attempted.")
-            return rec
-    if list_only:
-        rec["status"] = "listed" if fr.get("offers") else "offer_query_failed"
-        if not fr.get("offers"):
-            rec["error"] = "No offer data returned; inspect BillingClient and Frida errors."
-        return rec
-    if fr["launched"] and fr["launched"].get("code") == 0:
-        # A rejection callback takes precedence over an OK launch response.
-        callback = fr.get("purchase")
-        if isinstance(callback, dict):
-            try:
-                purchase_code = int(callback.get("code"))
-            except (TypeError, ValueError):
-                purchase_code = None
-            if purchase_code not in (None, 0):
-                rec["status"] = "purchase_unavailable" if purchase_code == 4 else "billing_flow_error"
-                rec["error"] = ("Google Play rejected the purchase (ITEM_UNAVAILABLE)."
-                                if purchase_code == 4 else
-                                f"Google Play purchase callback returned code {purchase_code}.")
-                return rec
-        # Production observes the post-tap screen while Frida remains attached.
-        # Fallback supports existing test doubles that only return launch events.
-        rec["sheet"] = (fr["sheet"] if isinstance(fr.get("sheet"), dict) else
-                        confirm_zero(password=password, expected_plan=plan, expected_account=email))
-        # Preserve the original checkout screen if amount or offer terms
-        # are ambiguous; never navigate away before the user can inspect it.
-        if rec["sheet"].get("confirmed"):
-            # Do not navigate away automatically: Play can still display a
-            # delayed payment rejection or need additional user confirmation.
-            note("Subscribe was tapped, but the purchase is unverified. "
-                 "Leave Google Play open for manual review of its final status.")
-        else:
-            note("Checkout not confirmed; Google Play remains open for inspection.")
-        # launchBillingFlow code 0 and seeing a product name on the Play page
-        # DO NOT prove the subscription is active or a free trial is applied.
-        reason = rec["sheet"].get("reason")
-        if reason == "payment_security_blocked":
-            rec["status"] = "checkout_security_blocked"
-        elif rec["sheet"].get("confirmed"):
-            # Button tap means submitted, not paid or subscription activated.
-            rec["status"] = "checkout_requested"
-        elif reason in (
-                "purchase_unavailable", "ineligible", "already_subscribed",
-                "processing", "backup_payment_methods_prompt",
-                "today_price_unverified", "trial_duration_unverified",
-                "subscribe_button_not_found", "checkout_not_visible",
-                "checkout_account_mismatch", "checkout_account_unverified"):
-            rec["status"] = reason
-        else:
-            rec["status"] = "checkout_not_confirmed"
-    else:
-        rec["status"], rec["error"] = diagnose_launch_failure(fr)
-        warn(f"Checkout not opened: {rec['status']}: {rec['error']}")
+    rec["status"] = "listed" if fr.get("offers") else "offer_query_failed"
+    if not fr.get("offers"):
+        rec["error"] = "No offer data returned; inspect BillingClient and Frida errors."
     return rec
 
 
@@ -1463,59 +984,30 @@ def do_check(serial=None):
     return 0
 
 
-def parse_accounts(path: Path):
-    """Legacy account row: email----password----recovery----totp----card----expiry----CVC----holder----postal code."""
-    rows = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
-            continue
-        parts = [p.strip() for p in line.split("----")]
-        while len(parts) < 9:
-            parts.append("")
-        rows.append(parts[:9])
-    return rows
-
-
-def parse_card(parts) -> dict | None:
-    """Parse optional card details in columns 5-9 of a legacy account row."""
-    if len(parts) < 5 or not parts[4]:
-        return None
-    return {
-        "number": re.sub(r"\s+", "", parts[4]),
-        "exp": parts[5] or "",
-        "cvc": parts[6] or "",
-        "holder": parts[7] or "",
-        "zip": parts[8] or "97201",
-    }
-
-
 def main():
     global ADB, SERIAL
     ap = argparse.ArgumentParser(description="Google AI Android offer diagnostics (legacy checkout retired)")
-    ap.add_argument("accounts", nargs="?", help="Legacy accounts file: email----password----recovery----totp")
-    ap.add_argument("--account", help="Account: email[:password[:totp]]")
+    ap.add_argument("accounts", nargs="?", help=argparse.SUPPRESS)
+    ap.add_argument("--account", help="Expected active Play profile email")
     ap.add_argument("--check", action="store_true", help="Check the Android, ADB and Frida environment")
     ap.add_argument("--list", action="store_true", help="List offer metadata without opening checkout")
     ap.add_argument("--catalog-only", action="store_true", help="List the Plan A catalog through BillingClient 9.1.0")
     ap.add_argument("--result-file", type=Path, help="Write the Plan A catalog to a new local JSON file")
-    ap.add_argument("--force", action="store_true", help="UNSAFE: bypass Play Store account verification")
-    ap.add_argument("--mode", type=int, default=None,
-                    help="Subscription replacement mode: 1=TIME_PRORATION 2=CHARGE_PRORATED_PRICE 3=WITHOUT_PRORATION 4=DEFERRED 5=CHARGE_FULL_PRICE")
-    ap.add_argument("--old-token", default="",
-                    help="Existing subscription purchase token (used with --stack)")
-    ap.add_argument("--stack", action="store_true",
-                    help="Legacy subscription update using old purchase token; actual renewal terms are set by Google Play")
+    ap.add_argument("--force", action="store_true", help=argparse.SUPPRESS)
+    ap.add_argument("--mode", type=int, default=None, help=argparse.SUPPRESS)
+    ap.add_argument("--old-token", default="", help=argparse.SUPPRESS)
+    ap.add_argument("--stack", action="store_true", help=argparse.SUPPRESS)
     ap.add_argument("--serial", default=None, help="ADB serial; required if multiple devices are online")
     ap.add_argument("--activity-method", choices=["auto", "choose", "thread"], default="auto",
                     help="Android Activity lookup: auto=Java.choose then ActivityThread fallback")
     ap.add_argument("--no-add", action="store_true", help="Do not add the account to Android")
     ap.add_argument("--no-switch", action="store_true",
                     help="Verify the current Google Play account without switching automatically")
-    ap.add_argument("--plan", choices=["auto", "5x", "20x", *SKUS.checkout_plans, "direct-ultra", "plana"],
+    ap.add_argument("--plan", choices=["auto", "5x", "20x", "pro", "direct-ultra", "plana"],
                     help="Defaults to Plan A in list mode; 5x=Ultra 20TB; 20x=Ultra 30TB")
     a = ap.parse_args()
-    if not (a.check or a.list or a.catalog_only):
+    if (not (a.check or a.list or a.catalog_only) or a.accounts or a.force or a.stack
+            or a.old_token or a.mode is not None or (a.account and ":" in a.account)):
         ap.error("Legacy checkout has been retired. Open the toolkit dashboard and choose Pro or Ultra. No checkout started.")
     if a.result_file is not None and not a.catalog_only:
         ap.error("--result-file requires --catalog-only")
@@ -1526,7 +1018,6 @@ def main():
         a.plan = "plana" if a.list else "auto"
 
     ADB = find_adb()
-    globals()["SKIP_ACCOUNT_CHECK"] = bool(a.force)
     if a.check:
         return do_check(serial=a.serial)
 
@@ -1549,54 +1040,26 @@ def main():
     play_started = ensure_vending(retry_startup=a.list)
 
     REPORT_DIR.mkdir(exist_ok=True)
-    rows = []
-    if a.list and not a.account and not a.accounts:
-        a.account = "current@device"
-    if a.account:
-        parts = a.account.split(":")
-        rows = [[parts[0], parts[1] if len(parts) > 1 else "", "", parts[2] if len(parts) > 2 else ""]]
-    elif a.accounts:
-        rows = parse_accounts(Path(a.accounts))
-    else:
-        ap.print_help()
-        return 1
-
-    print(f"\nStarting workflow for {len(rows)} account(s)\n")
-    results = []
-    for i, row in enumerate(rows, 1):
-        email, pw, _rec, sec = row[0], row[1], row[2], row[3]
-        card = parse_card(row)
-        print(f"\n---- Progress {i}/{len(rows)} ----")
-        try:
-            if a.list and not play_started:
-                rec = {"email": email, "status": "play_store_not_started"}
-            else:
-                rec = process(email, pw, sec, add=(not a.no_add and not a.list), card=card, plan=a.plan,
-                              no_switch=a.no_switch, list_only=a.list, stack=a.stack, old_token=a.old_token,
-                              stack_mode=a.mode, activity_method=a.activity_method)
-        except UICaptureError:
-            # Stop the whole invocation, including multi-account runs. No
-            # automatic checkout retry or account substitution is permitted.
-            rec = {"email": email, "status": "ui_capture_failed"}
-            (REPORT_DIR / report_filename(email)).write_text(
-                json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
-            warn("Android UI capture failed. Restart the Android device, then repeat Step 1. Check Google Play payment history before retrying any paid step.")
-            return 23
-        except Exception as e:
-            warn(f"{type(e).__name__}: {str(e)[:320]}")
-            rec = {"email": email, "status": "exception", "error": str(e)[:320],
-                   "exception_type": type(e).__name__}
-        results.append(rec)
+    email = a.account or "current@device"
+    try:
+        if not play_started:
+            rec = {"email": email, "status": "play_store_not_started"}
+        else:
+            rec = process(email, add=False, plan=a.plan, no_switch=True,
+                          list_only=True, activity_method=a.activity_method)
+    except UICaptureError:
+        rec = {"email": email, "status": "ui_capture_failed"}
         (REPORT_DIR / report_filename(email)).write_text(
             json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
-        print(f"   Result: {rec.get('status')}")
-
-    print("\n" + "=" * 56)
-    print("  Summary")
-    print("=" * 56)
-    for r in results:
-        print(f"  {r['email']:<42} {r.get('status')}")
-    print(f"\nDetails saved to {REPORT_DIR.resolve()}")
+        warn("Android UI capture failed. Restart the Android device and repeat the read-only check.")
+        return 23
+    except Exception as e:
+        warn(f"{type(e).__name__}: {str(e)[:320]}")
+        rec = {"email": email, "status": "exception", "error": str(e)[:320],
+               "exception_type": type(e).__name__}
+    (REPORT_DIR / report_filename(email)).write_text(
+        json.dumps(rec, ensure_ascii=False, indent=2), encoding="utf-8")
+    print(f"   Result: {rec.get('status')}")
     return 0
 
 

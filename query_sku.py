@@ -1,6 +1,6 @@
 """Query offer metadata for explicit Google Play product IDs.
 
-Usage: python query_sku.py [SKU ...]  (default: pro_checkout.product in
+Usage: python query_sku.py [SKU ...]  (default: pro_trials.reference_product in
 assets/catalog/sku_catalog.json)
 """
 import sys
@@ -14,7 +14,7 @@ from sku_catalog import CATALOG
 
 
 def main():
-    skus = sys.argv[1:] or [CATALOG.checkout_product]
+    skus = sys.argv[1:] or [CATALOG.pro_reference_product]
     dev = frida.get_device_manager().add_remote_device("127.0.0.1:27042")
     pid = 0
     for p in dev.enumerate_processes():
@@ -51,8 +51,6 @@ def main():
         micros = str(o.get("micros"))
         price = "Free introductory phase" if micros == "0" else f"${int(micros)/1_000_000:.2f}"
         print(f"  offerId={str(o.get('id')):22s} {price:>9s}  {o.get('period')}   [{o.get('title') or o.get('name') or ''}]")
-        if micros == "0":
-            print(f"      token={o.get('token')}")
     try:
         sess.detach()
     except Exception:

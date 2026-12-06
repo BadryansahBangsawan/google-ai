@@ -18,7 +18,7 @@ from sku_check_core import MAX_OFFERS, MAX_SKUS, render_result, sanitize_offers
 from sku_check_runner import check_skus
 from sku_catalog import CATALOG
 
-PRO_PRODUCT = CATALOG.checkout_product
+PRO_PRODUCT = CATALOG.pro_reference_product
 # Product IDs from the Pro trial archive. The scanner uses its own read-only runner.
 # Add new IDs to assets/catalog/sku_catalog.json, not here.
 PRO_PRODUCTS = CATALOG.pro_trial_products

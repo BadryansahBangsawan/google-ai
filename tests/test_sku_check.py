@@ -260,6 +260,8 @@ class StepOneSKUUITests(unittest.IsolatedAsyncioTestCase):
                         self.assertFalse(app.query_one("#refresh_offers", Button).display)
                     await pilot.click("#tab_ultra")
                     await pilot.pause()
+                    app.advanced_pressed()
+                    await pilot.pause()
                     app.query_one("#step", Select).value = 3
                     app.action_run_selected()
                     await app.workers.wait_for_complete()

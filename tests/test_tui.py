@@ -424,6 +424,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
             with patch.object(app, "_poll_connection"), patch.object(app, "run_stage") as worker:
                 async with app.run_test(size=(90, 20)) as pilot:
                     await pilot.click("#tab_ultra")
+                    await pilot.pause()
+                    if not app.advanced_visible:
+                        app.advanced_pressed()
+                    await pilot.pause()
                     app._start(3, False, active_profile=("test@example.invalid", "emulator-5554"))
                     await pilot.pause()
                     self.assertTrue(app.query_one("#stage_3").has_class("running"))
@@ -836,6 +840,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 with patch.object(GoogleAITUI, "_confirm_stage") as confirm:
                     async with app.run_test(size=size) as pilot:
                         await pilot.click("#tab_ultra")
+                        await pilot.pause()
+                        if not app.advanced_visible:
+                            app.advanced_pressed()
+                        await pilot.pause()
                         # Windows runners can need several refreshes for the
                         # deferred scroll and layout to settle.
                         for _ in range(30):
@@ -864,6 +872,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 with patch.object(GoogleAITUI, "_confirm_stage"):
                     async with app.run_test(size=size) as pilot:
                         await pilot.click("#tab_ultra")
+                        await pilot.pause()
+                        if not app.advanced_visible:
+                            app.advanced_pressed()
+                        await pilot.pause()
                         for _ in range(30):
                             await pilot.pause(0.1)
                             viewport = app.query_one("#results").region
@@ -1125,6 +1137,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.pause()
                     await pilot.click("#tab_ultra")
+                    await pilot.pause()
+                    if not app.advanced_visible:
+                        app.advanced_pressed()
+                    await pilot.pause()
                     area = app.query_one("#welcome_panel").region
                     for selector in ("#step", "#run"):
                         widget = app.query_one(selector)
@@ -1156,6 +1172,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         await pilot.pause()
                         if not sequence:
                             self.assertTrue(await pilot.click("#tab_ultra"))
+                            await pilot.pause()
+                            if not app.advanced_visible:
+                                app.advanced_pressed()
+                            await pilot.pause()
                             await pilot.pause()
                         self.assertTrue(app.query_one("#welcome_panel").display)
                         app.query_one("#step", Select).value = 3
@@ -1448,6 +1468,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
         app = pilot.app
         if open_tab:
             self.assertTrue(await pilot.click("#tab_ultra"))
+            await pilot.pause()
+            if not app.advanced_visible:
+                app.advanced_pressed()
+            await pilot.pause()
         run = app.query_one("#run", Button)
         # Wait for the layout refresh before clicking the button once.
         for _ in range(50):
@@ -1567,7 +1591,12 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 self.assertFalse(app.query_one("#workflow_actions").display)
                 await pilot.click("#tab_ultra")
                 await pilot.pause()
+                self.assertFalse(app.query_one("#workflow_actions").display)
+                self.assertTrue(app.query_one("#ultra_direct_row").display)
+                self.assertTrue(await pilot.click("#advanced_toggle"))
+                await pilot.pause()
                 self.assertTrue(app.query_one("#workflow_actions").display)
+                self.assertFalse(app.query_one("#ultra_direct_row").display)
                 app.advanced_pressed()
                 self.assertFalse(app.query_one("#workflow_actions").display)
 
@@ -1796,7 +1825,8 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertGreater(status.region.height, welcome.region.height)
                     await pilot.click("#tab_ultra")
                     self.assertGreaterEqual(status.region.height, 5)
-                    self.assertTrue(app.query_one("#workflow_actions").display)
+                    self.assertFalse(app.query_one("#workflow_actions").display)
+                    self.assertTrue(app.query_one("#ultra_direct_row").display)
 
     async def test_live_status_shows_latest_activity_above_other_details(self):
         from textual.widgets import Static
@@ -1929,6 +1959,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     app._update_run_mode()
                     await pilot.click("#tab_ultra")
                     await pilot.pause()
+                    if not app.advanced_visible:
+                        app.advanced_pressed()
+                    await pilot.pause()
+                    await pilot.pause()
                     await pilot.click("#run")
                     await pilot.pause()
                     self.assertIsInstance(app.screen, Approval)
@@ -1967,6 +2001,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     self.assertFalse(app.busy)
                     run.assert_not_called()
                     await pilot.click("#tab_ultra")
+                    await pilot.pause()
+                    if not app.advanced_visible:
+                        app.advanced_pressed()
+                    await pilot.pause()
                     await pilot.pause()
                     app.action_run_selected()
                     await app.workers.wait_for_complete()

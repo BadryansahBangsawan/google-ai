@@ -13,6 +13,8 @@ on:
       - 'stage_history.py'
       - 'offer_discovery.py'
       - 'pro_trial_stack.py'
+      - 'ultra_checkout.py'
+      - 'tests/test_ultra_checkout.py'
       - 'pro_trials.py'
       - 'sku_check_core.py'
       - 'sku_check_runner.py'
@@ -63,6 +65,7 @@ jobs:
           python -m unittest discover -s tests -p 'test_sku_check.py' -v
           python -m unittest discover -s tests -p 'test_offer_discovery.py' -v
           python -m unittest discover -s tests -p 'test_pro_trial_stack.py' -v
+          python -m unittest discover -s tests -p 'test_ultra_checkout.py' -v
       - name: Capture running terminal (synthetic states only)
         env:
           XTERM_DIST: ${{ runner.temp }}/terminal-xterm/node_modules/@xterm/xterm

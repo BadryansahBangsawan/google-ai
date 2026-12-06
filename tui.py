@@ -36,7 +36,7 @@ from device_diagnostics import (
     ConnectionDiagnosis, ConnectionStatus, inspect_connection, locate_adb, open_google_one_listing, poll_connection,
 )
 from stage_history import latest_history, read_history, record_history
-from ultra_checkout import parse_scan, approval_digest, review_text, WARNING, LAUNCHED, CHANGED, ULTRA, ULTRA_LABELS
+from ultra_checkout import parse_scan, approval_digest, review_text, LAUNCHED, CHANGED, ULTRA, ULTRA_LABELS
 
 STEP_TITLES = ("Environment", "Available offers", "30 GB + Gmail Add-on", "Add Ultra", "Remove 30 GB")
 
@@ -522,9 +522,11 @@ class GoogleAITUI(App[None]):
         text-opacity: 1; opacity: 1;
     }
     #advanced_toggle { display: block; width: 100%; }
-    #ultra_checkout { width: 100%; height: 3; }
-    #ultra_product { width: 100%; }
+    #ultra_direct_row { height: auto; }
+    #ultra_checkout { width: 22; min-width: 0; height: 3; margin-left: 1; }
+    #ultra_product { width: 1fr; }
     #ultra_warning { height: auto; color: #f4c775; }
+    #advanced_toggle { height: 1; min-height: 1; border: none; padding: 0; }
     #progress { display: none; }
     #refresh_offers { display: none; width: 100%; height: 3; }
     #workflow_actions { display: none; height: auto; }
@@ -580,7 +582,7 @@ class GoogleAITUI(App[None]):
     Screen.compact #settings_group .workflow-step { display: none; }
     Screen.compact #welcome_panel .workflow-step { display: none; }
     Screen.compact #welcome, Screen.compact #review_step2,
-    Screen.compact #advanced_toggle, Screen.compact #mode_hint { display: none; }
+    Screen.compact #mode_hint { display: none; }
     Screen.compact .group_panel { max-height: 9; overflow-y: auto; }
     Screen.compact #settings_group .action_row Button {
         height: 1; min-height: 1; border: none; padding: 0;
@@ -595,7 +597,9 @@ class GoogleAITUI(App[None]):
     Screen.compact #advanced_label { margin-bottom: 0; }
     Screen.compact #group_tabs Button { height: 2; min-height: 2; }
     Screen.compact #mode_hint { padding: 0; }
-    Screen.compact #quickstart, Screen.compact #advanced_toggle { height: 3; }
+    Screen.compact #quickstart { height: 3; }
+    Screen.compact #advanced_toggle { height: 1; min-height: 1; }
+    Screen.tiny #ultra_checkout { width: 17; }
     Screen.narrow #form_row { layout: vertical; }
     Screen.tiny #local_clock { margin-right: 1; }
     Screen.tiny #dashboard_title { width: 1fr; min-width: 8; text-wrap: nowrap; }
@@ -687,15 +691,16 @@ class GoogleAITUI(App[None]):
                     with Vertical(id="welcome_panel", classes="group_panel"):
                         yield Static("ULTRA", id="welcome")
                         yield Static("Choose a step to manage Ultra on the selected Play account.", id="quick_hint")
-                        yield Static(WARNING, id="ultra_warning", markup=False)
-                        yield Select([(f"Ultra {label} · {sku}", sku) for sku, label in ULTRA_LABELS.items()],
-                                     value=ULTRA, allow_blank=False, id="ultra_product")
-                        yield Button("Scan Ultra offers", id="ultra_checkout", variant="primary")
+                        yield Button("Legacy steps  +", id="advanced_toggle")
+                        yield Static("Paid Ultra · Full price may be charged. Refunds are not guaranteed.", id="ultra_warning", markup=False)
+                        with Horizontal(id="ultra_direct_row"):
+                            yield Select([(f"Ultra {label} · {sku}", sku) for sku, label in ULTRA_LABELS.items()],
+                                         value=ULTRA, allow_blank=False, id="ultra_product")
+                            yield Button("Open Ultra Checkout", id="ultra_checkout", variant="primary")
                         with Horizontal(id="progress"):
                             for stage in STAGES[2:]:
                                 yield Static(f"○  {stage.number - 1} · Pending", id=f"stage_{stage.number}")
                         yield Button("Run Ultra Step 1", id="review_step2", variant="primary")
-                        yield Button("Legacy steps  +", id="advanced_toggle")
                         with Vertical(id="workflow_actions"):
                             yield Button("Check Device & Offers — Step 1", id="refresh_offers", variant="success")
                             with Horizontal(id="step_controls"):
@@ -1211,7 +1216,11 @@ class GoogleAITUI(App[None]):
 
     @on(Button.Pressed, "#advanced_toggle")
     def advanced_pressed(self) -> None:
+        if self.busy or self._diagnosing or self._accounts_loading:
+            return
         self.advanced_visible = not self.advanced_visible
+        self.query_one("#ultra_direct_row").display = not self.advanced_visible
+        self.query_one("#ultra_warning").display = not self.advanced_visible
         panel = self.query_one("#workflow_actions", Vertical)
         panel.display = self.advanced_visible
         self.query_one("#progress").display = self.advanced_visible
@@ -1219,7 +1228,7 @@ class GoogleAITUI(App[None]):
             "Hide legacy steps  −" if self.advanced_visible
             else "Legacy steps  +"
         )
-        target = "#mode_hint" if self.advanced_visible else "#advanced_toggle"
+        target = "#run" if self.advanced_visible else "#advanced_toggle"
         self.call_after_refresh(
             lambda: self._reveal_step_control(target)
         )
@@ -1239,6 +1248,7 @@ class GoogleAITUI(App[None]):
             disabled = self.busy or self._diagnosing or self._accounts_loading
             self.query_one("#ultra_checkout", Button).disabled = disabled
             self.query_one("#ultra_product", Select).disabled = disabled
+            self.query_one("#advanced_toggle", Button).disabled = disabled
         if len(self.query("#review_step2")):
             self.query_one("#review_step2", Button).disabled = (
                 self.busy or self._diagnosing or self._accounts_loading
@@ -1514,7 +1524,7 @@ class GoogleAITUI(App[None]):
         self._started_at = time.monotonic()
         self._last_activity_at = None
         controls = [self.query_one(selector) for selector in (
-            "#stack_pro_step", "#stack_pro_label", "#settings_environment", "#ultra_checkout", "#ultra_product",
+            "#stack_pro_step", "#stack_pro_label", "#settings_environment", "#ultra_checkout", "#ultra_product", "#advanced_toggle",
             "#review_step2", "#quickstart", "#choose_account", "#diagnose",
             "#run", "#refresh_offers", "#step", "#next",
         )]
@@ -1733,7 +1743,7 @@ class GoogleAITUI(App[None]):
         product = self.query_one("#ultra_product", Select).value
         if product not in ULTRA_LABELS:
             return
-        previous, controls = self._lock_pro_controls("Scan Ultra offers", "Checking active Play account and offers. No checkout opened.", ultra=True)
+        previous, controls = self._lock_pro_controls("Prepare Ultra checkout", "Checking active Play account and price. No checkout opened.", ultra=True)
         self.run_ultra_checkout(None, None, None, previous, controls, product)
 
     @work(thread=True, exclusive=True, group="ultra-single-checkout")
@@ -1912,7 +1922,7 @@ class GoogleAITUI(App[None]):
         self.query_one("#run", Button).display = not active
         self.query_one("#run_row").set_class(active, "stopping")
         self.screen.set_class(active, "ultra-running")
-        ultra_visible = active and self.query_one("#welcome_panel").display
+        ultra_visible = active and self.query_one("#welcome_panel").display and self.advanced_visible
         stop.display = self.busy and self.current_step is not None and not ultra_visible
 
     def _queue_checkout_stop(self) -> None:

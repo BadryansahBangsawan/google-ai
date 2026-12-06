@@ -43,6 +43,14 @@ class PreviewApp(GoogleAITUI):
     def run_pro_stack(self, *args, **kwargs):
         raise RuntimeError("Real Pro operations are disabled in terminal previews")
 
+    def run_ultra_checkout(self, *args, **kwargs):
+        raise RuntimeError("Real Ultra checkout is disabled in terminal previews")
+
+    def _legacy_ultra(self):
+        self._show_group("ultra")
+        if not self.advanced_visible:
+            self.advanced_pressed()
+
     def _save_history(self, account, step, status):
         pass  # Do not persist fixture accounts or history.
 
@@ -50,7 +58,7 @@ class PreviewApp(GoogleAITUI):
         raise RuntimeError("Real account lookups are disabled in terminal previews")
 
     def _preview_ready(self):
-        self._show_group("ultra")
+        self._legacy_ultra()
         self._checked_device = "emulator-5554"
         self._connection_state = ConnectionStatus("connected", ("emulator-5554",))
         self._selected_account = self._verified_account = "preview.one@example.invalid"
@@ -144,7 +152,7 @@ class PreviewApp(GoogleAITUI):
             return
         if scenario == "direct_step_picker":
             # Direct step selection without a prior catalogue scan.
-            self._show_group("ultra")
+            self._legacy_ultra()
             self.query_one("#step", Select).value = 3
             self._update_run_mode()
             # Display the step hint in the same screenshot as Run.
@@ -183,7 +191,7 @@ class PreviewApp(GoogleAITUI):
             self._preview_ready()
             self._confirm_stage(2, True)
         elif scenario == "review":
-            self._show_group("ultra")
+            self._legacy_ultra()
             self._offer_check_ready = True
             self.sequence = True
             self.current_step = 2

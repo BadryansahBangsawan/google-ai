@@ -1,35 +1,29 @@
 #Requires -Version 5.1
-# Offline functional regression tests for the numbered confirmation menu.
+# Offline structural regression: retired CLI cannot reach the paid engine.
 $ErrorActionPreference = "Stop"
 $scriptFile = Join-Path $PSScriptRoot "../run-all.ps1"
 $tokens = $null
 $parseErrors = $null
 $ast = [System.Management.Automation.Language.Parser]::ParseFile($scriptFile, [ref]$tokens, [ref]$parseErrors)
 if ($parseErrors.Count -gt 0) { throw "PowerShell syntax error" }
-$fn = $ast.Find({
+$legacy = $ast.Find({
     param($node)
     ($node -is [System.Management.Automation.Language.FunctionDefinitionAst]) -and
-    ($node.Name -eq "Confirm-Exact")
+    ($node.Name -in @("Confirm-Exact", "Get-ProCheckoutStages"))
 }, $true)
-if ($null -eq $fn) { throw "Numeric confirmation function missing" }
-Invoke-Expression $fn.Extent.Text
-function Read-Host {
-    param([string]$Prompt)
-    return $script:TestInput
+if ($null -ne $legacy) { throw "Retired CLI checkout helper is still present" }
+$guard = $ast.Find({
+    param($node)
+    ($node -is [System.Management.Automation.Language.IfStatementAst]) -and
+    ($node.Clauses[0].Item1.Extent.Text -eq '$AllStages -or $Step -ge 2')
+}, $true)
+if ($null -eq $guard) { throw "Retired checkout guard missing" }
+if ($guard.Extent.Text -notmatch 'Stop-Workflow "Legacy Pro checkout has been retired') {
+    throw "Retired checkout guard must fail closed"
 }
-foreach ($row in @(
-    @{ Value = "1"; Expected = $true },
-    @{ Value = "2"; Expected = $false },
-    @{ Value = "0"; Expected = $false },
-    @{ Value = ""; Expected = $false },
-    @{ Value = "VERIFIED"; Expected = $false },
-    @{ Value = "RUN ALL"; Expected = $false },
-    @{ Value = "bad"; Expected = $false }
-)) {
-    $script:TestInput = $row.Value
-    $actual = Confirm-Exact -Prompt "Test prompt (no Google Play)" -Phrase "VERIFIED"
-    if ($actual -ne $row.Expected) {
-        throw ("Menu input '{0}' returned {1}, expected {2}" -f $row.Value, $actual, $row.Expected)
-    }
+$source = $ast.Extent.Text
+if ($guard.Extent.StartOffset -ge $source.IndexOf('$startedAt = Get-Date')) {
+    throw "Retired checkout guard must precede preflight"
 }
-Write-Host "Numbered confirmation menu tests: PASS" -ForegroundColor Green
+if ($source.Contains('$args += "--stack"')) { throw "Retired checkout dispatch found" }
+Write-Host "Retired CLI guard checks: PASS" -ForegroundColor Green

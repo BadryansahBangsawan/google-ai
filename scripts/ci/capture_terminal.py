@@ -25,13 +25,14 @@ CASES = [
      ("Settings", "Ultra", "Pro", "Check Device & Offers", "Auto-detect", "Not checked", "Live Status")),
     ("02-disconnected", "disconnected", 110, 35, ("Android is not connected", "Got it")),
     ("03-offer-found", "offer_found", 110, 35, ("Review the offer check", "Got it")),
-    ("04-step-picker-compact", "step_picker", 90, 20, ("30 GB + Gmail Add-on", "Run this step", "Live Status")),
+    ("04-step-picker-compact", "step_picker", 90, 20,
+     ("Ultra 30 TB · g1.ai.pro", "Run this step", "Ultra · Ready", "Refunds are not guaranteed.", "Live Status")),
     ("05-approval-compact", "approval", 90, 20, ("Review the 30 GB plan and Gmail add-on?", "Cancel", "Continue")),
     ("06-play-review", "review", 110, 35, ("Verified in Google Play",)),
     ("07-linux-startup", "linux_startup", 110, 35,
      ("Settings", "Check Device & Offers", "Diagnose Android", "Live Status", "Ready")),
     ("08-linux-step-picker", "linux_step_picker", 110, 35,
-     ("Step 1 · 30 GB + Gmail Add-on", "Run this step", "Live Status")),
+     ("Ultra 30 TB · g1.ai.pro", "Run this step", "Ultra · Ready", "Refunds are not guaranteed.", "Live Status")),
     ("09-step1-sku-offers", "sku_offers", 120, 55,
      ("OBSERVED OFFERS (READ-ONLY)", "g1.30gb", "Currency: USD", "Check Device & Offers")),
     ("10-step1-sku-missing", "sku_missing", 120, 55,
@@ -78,6 +79,10 @@ CASES = [
     ("31-pro-review-compact", "pro_review_all", 90, 20,
      ("Offer Selection", "All Offers (Default)", "3 observed offer(s) shown.",
       "12 months  |  g1.2tb.ai.12months_eft", "Continue", "Cancel")),
+    ("32-ultra-20tb", "ultra_20tb", 110, 35,
+     ("Ultra 20 TB · g1.20tb.v2", "Run this step", "Ultra · Ready", "Refunds are not guaranteed.", "Live Status")),
+    ("33-ultra-review", "ultra_review", 120, 42,
+     ("Review Ultra checkout (paid)", "Refunds are not guaranteed", "Ultra 30 TB:", "$199.99", "Continue", "Cancel")),
 ]
 
 

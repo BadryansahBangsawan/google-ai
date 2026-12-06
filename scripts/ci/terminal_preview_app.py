@@ -6,7 +6,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tui import GoogleAITUI, ProOfferReview  # noqa: E402
+from tui import GoogleAITUI, ProOfferReview, Approval  # noqa: E402
+from ultra_checkout import ULTRA, ULTRA_LABELS, review_text  # noqa: E402
+from rich.markup import escape  # noqa: E402
 from tui_core import Outcome  # noqa: E402
 from device_diagnostics import ConnectionStatus  # noqa: E402
 from textual.widgets import Button, Select, SelectionList, Static  # noqa: E402
@@ -15,7 +17,8 @@ SCENARIOS = {"startup", "disconnected", "offer_found", "step_picker", "approval"
              "linux_startup", "linux_step_picker", "sku_offers", "sku_missing",
              "sku_extra_steps",
              "environment_ready", "adb_missing", "account_picker", "offer_error", "offer_running", "approval_3", "approval_4", "review_3", "review_4", "retry_3", "account_unverified", "approval_2", "direct_step_picker",
-             "pro_startup", "pro_review_all", "pro_review_exclude15", "pro_review_custom"}
+             "pro_startup", "pro_review_all", "pro_review_exclude15", "pro_review_custom",
+             "ultra_20tb", "ultra_review"}
 scenario = os.environ.get("PREVIEW_SCENARIO", "")
 if scenario not in SCENARIOS:
     raise SystemExit("Invalid preview scenario")
@@ -76,6 +79,18 @@ class PreviewApp(GoogleAITUI):
 
     def prepare_scenario(self):
         if scenario in {"startup", "linux_startup", "pro_startup"}:
+            return
+        if scenario in {"ultra_20tb", "ultra_review"}:
+            self._show_group("ultra")
+            if scenario == "ultra_20tb":
+                sku = next(sku for sku, label in ULTRA_LABELS.items() if label == "20 TB")
+                self.query_one("#ultra_product", Select).value = sku
+            else:
+                self._set_ultra_state("Review")
+                rows = [{"product": ULTRA, "offer": "fixture-monthly", "phases": [
+                    {"micros": 199990000, "formatted": "$199.99", "currency": "USD", "period": "P1M"}]}]
+                self.push_screen(Approval("Review Ultra checkout (paid)",
+                                          escape(review_text(rows, "p***@example.invalid"))))
             return
         if scenario.startswith("pro_review_"):
             # Use the actual read-only modal with synthetic observations only.

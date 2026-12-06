@@ -115,11 +115,11 @@ jobs:
               "01-startup.png": "Start",
               "02-disconnected.png": "Disconnected",
               "03-offer-found.png": "Offers found",
-              "04-step-picker-compact.png": "Choose a step (90×20)",
+              "04-step-picker-compact.png": "Ultra dashboard (90×20)",
               "05-approval-compact.png": "Step 2 confirmation (90×20)",
               "06-play-review.png": "Review in Google Play",
               "07-linux-startup.png": "Linux dashboard (110×35)",
-              "08-linux-step-picker.png": "Linux step picker (110×35)",
+              "08-linux-step-picker.png": "Linux Ultra dashboard (110×35)",
               "09-step1-sku-offers.png": "Step 1 — observed offer list (synthetic)",
               "10-step1-sku-missing.png": "Step 1 — no observed offers (synthetic)",
               "11-step1-discovered-offers.png": "Step 1 — observed offers (read-only, synthetic)",
@@ -141,6 +141,8 @@ jobs:
               "29-pro-review-exclude15.png": "Pro review — exclude 15-month offer",
               "30-pro-review-custom.png": "Pro review — custom selection",
               "31-pro-review-compact.png": "Pro review — compact terminal (90×20)",
+              "32-ultra-20tb.png": "Ultra dashboard — 20 TB selected (synthetic)",
+              "33-ultra-review.png": "Ultra price review — synthetic paid offer",
           }
           expected = sorted(previews)
           paths = sorted(p.name for p in Path('images').iterdir())

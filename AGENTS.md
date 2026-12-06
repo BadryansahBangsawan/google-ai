@@ -2,6 +2,12 @@
 
 Instructions for coding agents working in this repository. Read this file, `README.md`, `CONTRIBUTING.md`, and `SECURITY.md` before changing code. Prefer the implementation on the current target branch over old PR descriptions, screenshots, or previous task summaries.
 
+## Current checkout routing (supersedes historical compatibility notes below)
+
+- Maintained checkout uses the dashboard Pro and Ultra paths. Do not re-enable the retired direct Pro Steps 2–5, legacy paid Windows shortcuts, or private Play database reader.
+- Native and Windows direct CLI paths are for setup and read-only diagnostics; dashboard step selection is separate from the retired CLI numbering.
+- Preserve the maintained dashboard account/device binding, per-checkout approvals and offline regression coverage. Historical compatibility helpers and catalog entries may remain until a dependency audit permits their deletion.
+
 ## macOS full-stage port constraints
 
 - `run-macos.sh` launches the shared Textual dashboard with Steps 0–5. `macos_runner.py` is the macOS-native adapter to the **unchanged** Android engine; do not invoke Windows-only `setup_env.py` on Mac.

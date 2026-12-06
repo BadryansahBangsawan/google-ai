@@ -29,7 +29,8 @@ class ReportIdentityTests(unittest.TestCase):
 
     def test_powershell_uses_full_identity_not_local_part(self):
         ps = (ROOT / "run-all.ps1").read_text(encoding="utf-8")
-        self.assertIn("$key = Get-AccountReportKey $Email", ps)
+        self.assertIn("function Get-AccountReportKey", ps)
+        self.assertIn("SHA256]::Create()", ps)
         self.assertNotIn("$Email.Split('@')[0]", ps)
 
 

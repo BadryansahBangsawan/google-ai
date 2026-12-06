@@ -1,5 +1,4 @@
 """Do not let user-entered text escape Android's adb shell command."""
-import inspect
 import shlex
 import unittest
 from unittest.mock import patch
@@ -24,11 +23,8 @@ class AndroidTextInputTests(unittest.TestCase):
                 parsed = shlex.split(shell.call_args.args[1])
                 self.assertEqual(parsed, ["input", "text", original.replace(" ", "%s")])
 
-    def test_totp_secret_must_not_be_written_to_debug_log(self):
-        # We do not need real Google credentials or Android for this guard.
-        source = inspect.getsource(ultra0.add_account)
-        self.assertNotIn("Two-factor verification code: {code}", source)
-        self.assertIn("type_text(code)", source)
+    def test_legacy_credential_automation_is_removed(self):
+        self.assertFalse(hasattr(ultra0, "add_account"))
 
 
 if __name__ == "__main__":

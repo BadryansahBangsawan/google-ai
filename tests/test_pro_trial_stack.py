@@ -86,6 +86,26 @@ class SelectionTests(unittest.TestCase):
                            "label": "3 months"}], public)
         self.assertNotIn("SECRET_TOKEN", json.dumps(public))
 
+    def test_catalog_valid_hyphenated_long_sku_survives_scan_and_approval(self):
+        product = "g1." + ("a" * 78) + "-" + ("b" * 15)
+        with patch.object(stack, "PRO_PRODUCTS", (product,)), \
+             patch.object(stack, "MAX_TRIALS", 1):
+            scan_bridge = FakeBridge([row(product)])
+            scan_code, scan_text, _ = run_stack(scan_bridge)
+            self.assertEqual(0, scan_code)
+            parsed = parse_pro_stack_scan(scan_text)
+            self.assertEqual([product], [item["product"] for item in parsed])
+
+            approved = stack._parse_approved(product)
+            launch_bridge = FakeBridge([row(product)])
+            launch_code, launch_text, _ = run_stack(
+                launch_bridge, launch=True, approved=approved
+            )
+            self.assertEqual(0, launch_code)
+            self.assertEqual(1, len(launch_bridge.launched))
+            self.assertEqual([product], launch_bridge.launched[0]["expectedProducts"])
+            self.assertIn(stack.LAUNCHED_MARKER, launch_text)
+
     def test_malformed_input_is_empty(self):
         for value in (None, {}, "x", [None, 1]):
             self.assertEqual([], stack.select_free_trials(value))

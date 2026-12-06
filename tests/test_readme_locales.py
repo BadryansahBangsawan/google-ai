@@ -58,11 +58,8 @@ class ReadmeLocalesTests(unittest.TestCase):
                 self.assertIn("(docs/SAFETY.md)", text)
                 self.assertIn("(DISCLAIMER.md)", text)
 
-    def test_original_commands_and_account_checks_remain_in_full_guides(self):
-        commands = (
-            ".\\run-all.ps1", "-Step 1", "-Step 2", "-Step 3",
-            "-Step 4", "-Step 5", "-AllStages", "-StartStep 3",
-        )
+    def test_diagnostic_commands_and_account_checks_remain_in_full_guides(self):
+        commands = (".\\run-all.ps1", "-Step 1")
         labels = ("Frida 16.5.9", "Google Play", "MuMuPlayer",
                   "Verified in Google Play", "David Nguyen (@hoangsvit)")
         for overview in HISTORICAL_OVERVIEWS:
@@ -90,7 +87,8 @@ class ReadmeLocalesTests(unittest.TestCase):
         troubleshooting = content("docs/TROUBLESHOOTING.md")
         for label in ("Start MuMu", "-MumuInstance", "MUMU_DIR", "Retry never starts a VM"):
             self.assertIn(label, troubleshooting)
-        self.assertIn("CLI Step 5 requires separate numbered confirmation.", usage)
+        self.assertIn("original direct Pro checkout commands (Steps 2–5 and `-AllStages`) have been retired", usage)
+        self.assertIn("Checkout is available through the maintained dashboard.", usage)
         for label in ("-StartMumu", "-NoStartMumu", "-MumuInstance", "No VM is created"):
             self.assertIn(label, usage)
 

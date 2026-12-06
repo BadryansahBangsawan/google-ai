@@ -140,14 +140,14 @@ class DeviceDiagnosticsTests(unittest.TestCase):
     def test_unknown_account_fails_closed_without_launching(self):
         with patch.object(mod, "current_play_account", return_value=""), \
              patch.object(mod, "launch_app") as launch:
-            result = mod.process("example@example.com", add=False, no_switch=True)
+            result = mod.process("example@example.com", add=False, no_switch=True, list_only=True)
             self.assertEqual(result["status"], "account_unverified")
             launch.assert_not_called()
 
     def test_account_mismatch_is_separate_from_unknown(self):
         with patch.object(mod, "current_play_account", return_value="another@example.com"), \
              patch.object(mod, "launch_app") as launch:
-            result = mod.process("example@example.com", add=False, no_switch=True)
+            result = mod.process("example@example.com", add=False, no_switch=True, list_only=True)
             self.assertEqual(result["status"], "wrong_account")
             launch.assert_not_called()
 

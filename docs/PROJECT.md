@@ -14,7 +14,7 @@ Keep the active platform launchers and imported Python modules at the repository
 | `macos_runner.py` | Shared native stage adapter for macOS and Linux (Steps 0–5) |
 | `tui.py`, `tui_core.py`, `ultra0.py`, `setup_env.py`, `device_selector.py`, `query_sku.py` | Active Python runtime and supporting tools; kept in place for compatibility |
 | [`tools/windows/`](../tools/windows/README.md) | Optional manual Windows setup shortcut; not required for normal launch |
-| [`legacy/windows/`](../legacy/windows/README.md) | Historical batch shortcuts; some bypass account checks with `--force` and may initiate a **real charge**. Use the maintained launcher instead |
+| [`legacy/windows/`](../legacy/windows/README.md) | Historical batch shortcuts; paid shortcuts are retired and only display a migration notice. Use the maintained launcher instead |
 | `scripts/`, `assets/` | Runtime helpers and bundled Android/Frida assets |
 | `tests/`, `.github/workflows/`, `docs/` | Offline regression tests, CI and reference documentation |
 

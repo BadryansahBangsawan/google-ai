@@ -90,7 +90,7 @@ Linux users can open the advanced controls with `sh run-linux.sh --step N` for S
 
 ## PowerShell CLI (advanced)
 
-The dashboard and the CLI reuse the same PowerShell/Python engine. Explicit command arguments bypass the TUI.
+The direct CLI is limited to setup and read-only diagnostics. Checkout is available through the maintained dashboard.
 
 ### Safe offer check and diagnostics
 
@@ -105,31 +105,8 @@ Local technical logs are stored under `logs/`, while fresh offer and stage repor
 
 The standalone `setup_env.py` and [`tools/windows/setup-environment.bat`](../tools/windows/setup-environment.bat) remain troubleshooting/repair tools, not mandatory steps before launching the dashboard.
 
-### Checkout commands — may charge money
+### Checkout through the maintained dashboard
 
-```powershell
-.\run-all.ps1 -Step 2
-.\run-all.ps1 -Step 3
-.\run-all.ps1 -Step 4
-.\run-all.ps1 -Step 5
-```
+The original direct Pro checkout commands (Steps 2–5 and `-AllStages`) have been retired. Start the toolkit normally and select the Pro or Ultra tab. Review the device, account, current charge and renewal terms before each explicit approval. On Windows, `-Tui -Step 2` opens the corresponding Ultra step without automatically starting checkout.
 
-**Unlike the TUI, explicitly selected CLI Steps 2–4 do not require a second typed PowerShell approval. CLI Step 5 requires separate numbered confirmation.** The original Python engine may automatically press Subscribe after checking the Google Play screen. Do not execute these commands unless you intend to initiate a potentially billable operation and have reviewed its terms.
-
-To use the original **CLI** guided sequence:
-
-```powershell
-.\run-all.ps1 -AllStages
-.\run-all.ps1 -AllStages -StartStep 3
-```
-
-The CLI performs its environment/offer checks and then proceeds through the original subscription stages, requesting numbered approvals between potentially billable operations (**1 = Continue, 2 = End run, 0 = Stop**). This differs from **Start at Step 2** on the TUI, which begins its guided sequence at Step 2. Starting the CLI sequence at Step 3 must only follow independent verification of an existing plan; it does not prove any prior extension succeeded.
-
-Optional parameters:
-
-```powershell
-.\run-all.ps1 -Step 1 -Serial emulator-5554
-.\run-all.ps1 -AllStages -Email "account@gmail.com"
-```
-
-Only use a `-Serial` observed through ADB. `-Email` constrains the account expected by the checks. `-Force` is retained as a legacy flag but is rejected for paid stages. A verified matching Play account is required. Direct CLI Step 5 also requires a separate confirmation.
+For read-only diagnostics, use `-Step 1` and optionally `-Serial` with an exact observed ADB device. Historical commands are not supported as a way to obtain or extend a subscription.

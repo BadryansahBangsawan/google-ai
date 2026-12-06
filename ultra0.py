@@ -315,80 +315,6 @@ def ensure_frida_server():
     raise RuntimeError(f"frida-server {FRIDA_REQUIRED} could not start")
 
 
-def read_purchase_token(sku_short: str, expected_account: str = "") -> str:
-    """Read a valid matching-account purchase token without retaining Play DB copies."""
-    import sqlite3
-    import json as _json
-
-    # Never leave a world-readable copy of the Play Store database on Android.
-    # Unique paths prevent concurrent lookups from touching each other's files.
-    remote = f"/data/local/tmp/lib_read_{os.getpid()}_{time.time_ns()}.db"
-    try:
-        sh("shell", f"cp /data/data/{VENDING}/databases/library.db {remote} 2>/dev/null && chmod 666 {remote}",
-           timeout=30)
-        with tempfile.TemporaryDirectory(prefix="google-ai-play-db-") as folder:
-            local = Path(folder) / "library.db"
-            try:
-                sh("pull", remote, str(local), timeout=60)
-            except Exception as error:
-                warn(f"Failed to retrieve Google Play database: {type(error).__name__}")
-                return ""
-            if not local.is_file():
-                return ""
-
-            now_ms = int(time.time() * 1000)
-            picked = None
-            try:
-                # The sqlite3 context manager commits but does not close its
-                # handle; on Windows this prevents deletion of the temp Play DB.
-                con = sqlite3.connect(str(local))
-                try:
-                    rows = con.execute(
-                        "select account, subs_valid_until_time, inapp_purchase_data "
-                        "from ownership where doc_id like ?",
-                        (f"%{sku_short}%",),
-                    ).fetchall()
-                finally:
-                    con.close()
-                for account, valid, data in rows:
-                    if not data:
-                        continue
-                    if expected_account and str(account).strip().lower() != expected_account.lower():
-                        continue
-                    try:
-                        record = _json.loads(data)
-                    except (TypeError, ValueError):
-                        continue
-                    token = record.get("purchaseToken")
-                    if not token:
-                        continue
-                    try:
-                        expiry = int(valid)
-                    except (ValueError, TypeError):
-                        continue
-                    if expiry <= now_ms:
-                        continue
-                    if picked is None or expiry > picked[2]:
-                        picked = (token, account, expiry)
-                if picked:
-                    note("Found an active purchase token for the verified Google Play account.")
-                    return picked[0]
-            except (sqlite3.Error, OSError, ValueError) as error:
-                warn(f"Failed to inspect Google Play database: {type(error).__name__}")
-            return ""
-    except Exception as error:
-        # ADB may be unavailable during diagnostics; fail closed and still clean up.
-        warn(f"Could not read Google Play purchase token: {type(error).__name__}")
-        return ""
-    finally:
-        # Cleanup must run even if the copy, pull, query or token validation fails.
-        # Never print token values or account identifiers in this path.
-        try:
-            sh("shell", f"rm -f {remote}", timeout=15)
-        except Exception:
-            pass
-
-
 def dismiss_play_account_dialog_on_mac() -> bool:
     """Only dismiss an explicitly identified Play Store account dialog.
 
@@ -1566,7 +1492,7 @@ def parse_card(parts) -> dict | None:
 
 def main():
     global ADB, SERIAL
-    ap = argparse.ArgumentParser(description="Google AI Android offer diagnostics and optional billing CLI")
+    ap = argparse.ArgumentParser(description="Google AI Android offer diagnostics (legacy checkout retired)")
     ap.add_argument("accounts", nargs="?", help="Legacy accounts file: email----password----recovery----totp")
     ap.add_argument("--account", help="Account: email[:password[:totp]]")
     ap.add_argument("--check", action="store_true", help="Check the Android, ADB and Frida environment")

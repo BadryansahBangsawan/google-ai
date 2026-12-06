@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Read-only inspection of Google AI Pro trial metadata.
 
-Uses a fixed list of product IDs for metadata queries only.
+Queries the product IDs listed under ``pro_trial_scan`` in
+assets/catalog/sku_catalog.json (see sku_catalog.py) for metadata only.
 """
 from __future__ import annotations
 
@@ -14,30 +15,12 @@ from device_selector import online_serials
 
 from sku_check_core import MAX_OFFERS, MAX_SKUS, render_result, sanitize_offers
 from sku_check_runner import check_skus
+from sku_catalog import CATALOG
 
-PRO_PRODUCT = "g1.2tb.ai.subs_variant"
+PRO_PRODUCT = CATALOG.checkout_product
 # Product IDs from the Pro trial archive. The scanner uses its own read-only runner.
-PRO_PRODUCTS = (
-    "g1.2tb.ai.18months_eft",
-    "g1.2tb.ai.15months_eft",
-    "g1.2tb.ai.12months_eft",
-    "g1.2tb.ai.9months_eft",
-    "g1.2tb.ai.6months_eft",
-    "g1.2tb.ai.4months_eft",
-    "g1.2tb.ai.3months_eft",
-    "g1.2tb.ai.2months_eft",
-    "g1.2tb.ai.1month_eft",
-    PRO_PRODUCT,
-    "g1.5tb.ai.12months_eft",
-    "g1.5tb.ai.6months_eft",
-    "g1.30tb.ai.12months_eft",
-    "g1.play.2tb.ai",
-    "g1.play.2tb.ai.student",
-    "g1.play.ai",
-    "g1.ai.2tb.12months_eft",
-    "g1.ai.5tb.12months_eft",
-    "g1.gemini.2tb.12months_eft",
-)
+# Add new IDs to assets/catalog/sku_catalog.json, not here.
+PRO_PRODUCTS = CATALOG.pro_trial_products
 OBSERVATION_STATUSES = {"observed", "no_offers", "not_returned", "unusable_metadata"}
 ERROR_STATUSES = {"device_not_ready", "billing_unavailable", "timeout", "query_error", "cancelled"}
 PERIOD_PARTS = re.compile(r"(\d+)([YMWD])")

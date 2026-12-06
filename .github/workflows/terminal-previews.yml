@@ -16,6 +16,8 @@ on:
       - 'pro_trials.py'
       - 'sku_check_core.py'
       - 'sku_check_runner.py'
+      - 'sku_catalog.py'
+      - 'assets/catalog/**'
       - 'requirements*.txt'
       - 'run-all.ps1'
       - 'macos_runner.py'

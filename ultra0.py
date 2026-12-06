@@ -25,6 +25,10 @@ import tempfile
 from uuid import uuid4
 from xml.etree import ElementTree
 
+# Product and offer IDs live in assets/catalog/sku_catalog.json. An invalid
+# catalog raises at import time so no query or checkout can start.
+from sku_catalog import CATALOG as SKUS
+
 # Standalone launches may use a Windows legacy console code page that cannot
 # encode status symbols. Preserve the console's encoding, but escape unsupported
 # characters rather than aborting ADB/device checks with UnicodeEncodeError.
@@ -918,6 +922,7 @@ def build_js(plan: str = "auto", list_only: bool = False, stack: bool = False, o
         raise ValueError(f"Unsupported activity method: {activity_method}")
     js = FRIDA_JS.replace('var ACTIVITY_METHOD="auto";',
                           f'var ACTIVITY_METHOD="{activity_method}";', 1)
+    js = _set_stack_product(js, SKUS.checkout_product)
     if list_only:
         js = js.replace('var PREFER="";', 'var PREFER=""; var LIST_ONLY=true;', 1)
     if stack:
@@ -929,23 +934,41 @@ def build_js(plan: str = "auto", list_only: bool = False, stack: bool = False, o
     if plan in ("plana", "inspect"):
         from multiline_ultra import STAGE_INSPECT, products_for_query
 
-        js = js.replace('var PRODUCTS=["g1.play.20tb","g1.play.ai.pro","g1.30tb"];',
-                        f'var PRODUCTS={json.dumps(products_for_query(STAGE_INSPECT))};')
+        js = set_products(js, products_for_query(STAGE_INSPECT))
         if list_only:
             js = js.replace("var PLAN_A_CATALOG=false;", "var PLAN_A_CATALOG=true;", 1)
     elif plan == "20x":
-        js = js.replace('var PRODUCTS=["g1.play.20tb","g1.play.ai.pro","g1.30tb"];',
-                        'var PRODUCTS=["g1.play.ai.pro","g1.ai.pro","g1.30tb"];')
+        js = set_products(js, SKUS.legacy_queries["20x"])
     elif plan == "5x" or plan == "direct-ultra":
-        js = js.replace('var PRODUCTS=["g1.play.20tb","g1.play.ai.pro","g1.30tb"];',
-                        'var PRODUCTS=["g1.play.20tb"];')
+        js = set_products(js, SKUS.legacy_queries["5x"])
     elif plan.startswith("pro"):
-        # Google AI Pro 5TB（g1.2tb.ai.subs_variant）：12months-eft / 6months-eft / 6months-eft-2 / 6months-eft-ss-2026
-        prefer = {"pro12": "12months-eft", "pro6": "6months-eft",
-                  "pro6b": "6months-eft-2", "pro6c": "6months-eft-ss-2026"}.get(plan, "12months-eft")
-        js = js.replace('var PRODUCTS=["g1.play.20tb","g1.play.ai.pro","g1.30tb"];',
-                        'var PRODUCTS=["g1.2tb.ai.subs_variant"];')
+        # Google AI Pro checkout product and per-step offer IDs (Steps 2-5).
+        prefer = SKUS.offer_for_plan(plan) or SKUS.stage(2).offer_id
+        js = set_products(js, [SKUS.checkout_product])
         js = js.replace('var PREFER="";', 'var PREFER="%s";' % prefer, 1)
+    else:
+        js = set_products(js, SKUS.legacy_queries["auto"])
+    return js
+
+
+_PRODUCTS_DECLARATION = re.compile(r'var PRODUCTS=\[[^\]\r\n]*\];')
+_STACK_PRODUCT_DECLARATION = re.compile(r'var STACK_PRODUCT="[^"\r\n]*";')
+
+
+def set_products(js: str, products) -> str:
+    """Replace the Frida hook's product list; fail closed if the hook changed."""
+    declaration = 'var PRODUCTS=%s;' % json.dumps(list(products), separators=(",", ":"))
+    js, count = _PRODUCTS_DECLARATION.subn(lambda _match: declaration, js, count=1)
+    if count != 1:
+        raise RuntimeError("Frida hook product declaration not found.")
+    return js
+
+
+def _set_stack_product(js: str, product: str) -> str:
+    declaration = 'var STACK_PRODUCT=%s;' % json.dumps(product)
+    js, count = _STACK_PRODUCT_DECLARATION.subn(lambda _match: declaration, js, count=1)
+    if count != 1:
+        raise RuntimeError("Frida hook stack product declaration not found.")
     return js
 
 
@@ -1082,8 +1105,7 @@ def run_trial(pid: int, wait=90, plan="auto", list_only=False, stack=False, old_
         # Never tap for an unverified offer or a failed billing callback.
         if post_launch is not None and not list_only and (
                 isinstance(res.get("launched"), dict) and res["launched"].get("code") == 0):
-            expected = {"pro12": "12months-eft", "pro6": "6months-eft",
-                        "pro6b": "6months-eft-2", "pro6c": "6months-eft-ss-2026"}.get(plan)
+            expected = SKUS.offer_for_plan(plan)
             chosen = res.get("chosen_offer")
             callback = res.get("purchase")
             rejected = isinstance(callback, dict) and str(callback.get("code")) not in ("0", "None")
@@ -1199,6 +1221,15 @@ def handle_verify(password="") -> bool:
     return changed
 
 
+# Checkout-sheet wording for each supported introductory duration (months),
+# matched against the catalog's per-step "months" value. Unknown durations
+# never match, so the Subscribe tap stays blocked.
+_DURATION_PATTERNS = {
+    12: r"(?:12\s*[- ]?\s*months?|1\s*[- ]?\s*year|one year|365\s*days|12\s*\u4e2a\s*\u6708|\u4e00\u5e74|12\s*\u304b\u6708)",
+    6: r"(?:6\s*[- ]?\s*months?|6\s*\u4e2a\s*\u6708|\u534a\u5e74|6\s*\u304b\u6708)",
+}
+
+
 def assess_checkout_terms(text: str, expected_plan: str = "auto") -> dict:
     """Do not mistake a renewal price for the amount due today."""
     clean = " ".join(text.split())
@@ -1244,10 +1275,8 @@ def assess_checkout_terms(text: str, expected_plan: str = "auto") -> dict:
         return result
     result["today_price"] = "0"
     patterns = {
-        "pro12": r"(?:12\s*[- ]?\s*months?|1\s*[- ]?\s*year|one year|365\s*days|12\s*\u4e2a\s*\u6708|\u4e00\u5e74|12\s*\u304b\u6708)",
-        "pro6": r"(?:6\s*[- ]?\s*months?|6\s*\u4e2a\s*\u6708|\u534a\u5e74|6\s*\u304b\u6708)",
-        "pro6b": r"(?:6\s*[- ]?\s*months?|6\s*\u4e2a\s*\u6708|\u534a\u5e74|6\s*\u304b\u6708)",
-        "pro6c": r"(?:6\s*[- ]?\s*months?|6\s*\u4e2a\s*\u6708|\u534a\u5e74|6\s*\u304b\u6708)",
+        stage.plan: _DURATION_PATTERNS.get(stage.months, r"(?!x)x")
+        for stage in SKUS.checkout_stages
     }
     if not re.search(patterns.get(expected_plan, r"(?!x)x"), clean, re.I):
         result["reason"] = "trial_duration_unverified"
@@ -1427,9 +1456,8 @@ def process(email, password="", totp_secret="", add=True, card=None, plan="auto"
                     post_launch=lambda: confirm_zero(
                         password=password, expected_plan=plan, expected_account=email)))
     rec.update(fr)
-    if not list_only and plan in ("pro12", "pro6", "pro6b", "pro6c"):
-        expected = {"pro12": "12months-eft", "pro6": "6months-eft",
-                    "pro6b": "6months-eft-2", "pro6c": "6months-eft-ss-2026"}[plan]
+    if not list_only and plan in SKUS.checkout_plans:
+        expected = SKUS.offer_for_plan(plan)
         chosen = fr.get("chosen_offer")
         if not isinstance(chosen, dict) or chosen.get("id") != expected:
             rec["status"] = "offer_not_available"
@@ -1560,7 +1588,7 @@ def main():
     ap.add_argument("--no-add", action="store_true", help="Do not add the account to Android")
     ap.add_argument("--no-switch", action="store_true",
                     help="Verify the current Google Play account without switching automatically")
-    ap.add_argument("--plan", choices=["auto", "5x", "20x", "pro12", "pro6", "pro6b", "pro6c", "direct-ultra", "plana"],
+    ap.add_argument("--plan", choices=["auto", "5x", "20x", *SKUS.checkout_plans, "direct-ultra", "plana"],
                     help="Defaults to Plan A in list mode; 5x=Ultra 20TB; 20x=Ultra 30TB")
     a = ap.parse_args()
     if a.result_file is not None and not a.catalog_only:

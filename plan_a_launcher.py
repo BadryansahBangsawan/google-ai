@@ -23,6 +23,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+from sku_catalog import CATALOG
+
 BASE = Path(__file__).resolve().parent
 REPORT = BASE / "multiline-ultra-report"
 MAIN = BASE / "multiline_ultra.py"
@@ -258,7 +260,7 @@ STAGE_TEXT = {
     "initial": {
         "title": "04 第一步：下 30GB + Gmail Add On",
         "lines": [
-            "收银台会带上：g1.30gb + g1.workspace_addon",
+            "收银台会带上：%s + %s" % (CATALOG.plan_a_base, CATALOG.plan_a_gmail_addon),
             "核对要点：30GB 与 Gmail Add On 各自的今日应付、优惠、后续总价",
             "确认并购买后回到窗口输入 y，脚本才回查订单并写状态",
             "只在「全新账号、还没有任何 Google One 订阅」时用这一步",
@@ -268,7 +270,8 @@ STAGE_TEXT = {
     "add-ultra": {
         "title": "05 第二步：保留 30GB，把 Gmail 换成 AI Ultra",
         "lines": [
-            "收银台会带上：保留 g1.30gb + 用 g1.ai.pro 替换 g1.workspace_addon",
+            "收银台会带上：保留 %s + 用 %s 替换 %s" % (
+                CATALOG.plan_a_base, CATALOG.plan_a_ultra, CATALOG.plan_a_gmail_addon),
             "替换模式 WITHOUT_PRORATION（Item 级替换，不按比例折算）",
             "核对要点：30GB 仍在、Gmail 被替换、Ultra 生效时间、今日合计、后续总价",
             "前提：同一个别名已经跑完 04，状态里有 30GB+Gmail 的 purchaseToken",
@@ -278,7 +281,7 @@ STAGE_TEXT = {
     "strip-base": {
         "title": "06 第三步：移除 30GB，最终只留 AI Ultra",
         "lines": [
-            "收银台只带 g1.ai.pro（旧 30GB 按 WITHOUT_PRORATION 移除）",
+            "收银台只带 %s（旧 30GB 按 WITHOUT_PRORATION 移除）" % CATALOG.plan_a_ultra,
             "核对要点：30GB 被移除、今日合计、后续价格、生效日期",
             "完成后到 Play 订阅页确认「下次付款金额只包含 Ultra」",
             "前提：同一个别名已经跑完 05，状态里是 30GB+Ultra",

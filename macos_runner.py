@@ -25,19 +25,16 @@ import time
 from device_diagnostics import inspect_connection, linux_frida_compatibility_issue, locate_adb
 from device_selector import auto_select_device, online_serials
 from tui_core import MESSAGES, offer_explorer_lines, read_fresh_report
+from sku_catalog import CATALOG
 
 ROOT = Path(__file__).resolve().parent
 FRIDA_REQUIRED = "16.5.9"
 REPORT_DIR = ROOT / "ultra0-report"
 LINUX_WORKDIR = "EPLUS_LINUX_STAGE_WORKDIR"
-CHECKOUT_PRODUCT = "g1.2tb.ai.subs_variant"
+CHECKOUT_PRODUCT = CATALOG.checkout_product
 EMAIL = re.compile(r"^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$")
-STAGES = {
-    2: ("pro12", "12months-eft", False),
-    3: ("pro6", "6months-eft", True),
-    4: ("pro6b", "6months-eft-2", True),
-    5: ("pro6c", "6months-eft-ss-2026", True),
-}
+# step -> (ultra0 plan, exact offer ID, stack); see assets/catalog/sku_catalog.json.
+STAGES = {stage.step: (stage.plan, stage.offer_id, stage.stack) for stage in CATALOG.checkout_stages}
 
 
 def stage_command(step: int, serial: str, account: str = "",

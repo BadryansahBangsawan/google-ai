@@ -18,6 +18,7 @@ function simulate({ products = [], error = false, responseCode = 0 } = {}) {
   }));
   const context = {
     dexLoader: {},
+    STACK_PRODUCT: 'g1.2tb.ai.subs_variant',
     S: event => events.push(event),
     L: () => {},
     Java: {

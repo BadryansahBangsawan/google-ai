@@ -3,6 +3,7 @@ var dexLoader=null, ctxRef=null, clientRef=null;
 var PRODUCTS=["g1.play.20tb","g1.play.ai.pro","g1.30tb"];   // 5x / 20x introductory offer / alternate 20x
 var PREFER="";        // Empty selects the longest introductory period; can prefer an offer ID such as "eft-12month".
 var PLAN_A_CATALOG=false;
+var STACK_PRODUCT="g1.2tb.ai.subs_variant"; // Existing Pro purchase to update; ultra0.py injects pro_checkout.product from sku_catalog.json
 var ACTIVITY_METHOD="auto"; // auto=choose then ActivityThread; choose/thread force one
 function L(v){ Java.classFactory.loader=v; }
 function S(o){ send(o); }
@@ -186,7 +187,7 @@ function launchWithStack(pd, offer){
         var matching=null;
         for(var p=0;p<list.size();p++){
           var purchase=Java.cast(list.get(p), Purchase);
-          if(purchase.getProducts().contains("g1.2tb.ai.subs_variant")){
+          if(purchase.getProducts().contains(STACK_PRODUCT)){
             matching=purchase; break;
           }
         }

@@ -14,6 +14,8 @@ import shutil
 import sys
 import time
 
+from sku_catalog import CATALOG
+
 
 @dataclass(frozen=True)
 class Stage:
@@ -637,7 +639,7 @@ def parse_pro_stack_scan(output: str, limit: int = 30) -> list[dict] | None:
     return None
 
 
-PRO_15_MONTH_PRODUCT = "g1.2tb.ai.15months_eft"
+PRO_15_MONTH_PRODUCT = CATALOG.pro_15_month_product
 
 
 def filter_pro_offer_review(trials: list[dict], mode: object = "all",

@@ -1,8 +1,8 @@
 """Query offer metadata for explicit Google Play product IDs.
 
-Usage: python query_sku.py g1.2tb.ai.subs_variant [OTHER_SKUS...]
+Usage: python query_sku.py [SKU ...]  (default: pro_checkout.product in
+assets/catalog/sku_catalog.json)
 """
-import json
 import sys
 import threading
 import time
@@ -10,10 +10,11 @@ import time
 import frida
 
 import ultra0
+from sku_catalog import CATALOG
 
 
 def main():
-    skus = sys.argv[1:] or ["g1.2tb.ai.subs_variant"]
+    skus = sys.argv[1:] or [CATALOG.checkout_product]
     dev = frida.get_device_manager().add_remote_device("127.0.0.1:27042")
     pid = 0
     for p in dev.enumerate_processes():
@@ -23,8 +24,7 @@ def main():
     if not pid:
         raise SystemExit("Google One process was not found")
 
-    js = ultra0.build_js("5x", True)
-    js = js.replace('var PRODUCTS=["g1.play.20tb"];', 'var PRODUCTS=' + json.dumps(skus) + ';', 1)
+    js = ultra0.set_products(ultra0.build_js("5x", True), skus)
 
     sess = dev.attach(pid)
     done = threading.Event()

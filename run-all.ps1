@@ -196,6 +196,34 @@ function Read-PythonReport([string]$AccountKey) {
     }
     return (Get-Content -LiteralPath $reportFile -Raw -Encoding UTF8 | ConvertFrom-Json)
 }
+function Get-ProCheckoutStages {
+    # Paid Steps 2-5 come from the shared SKU catalog (validated in full by
+    # sku_catalog.py when ultra0.py starts). Fail closed on any mismatch.
+    $catalogFile = Join-Path $PSScriptRoot "assets/catalog/sku_catalog.json"
+    if (-not (Test-Path -LiteralPath $catalogFile)) {
+        Stop-Workflow "SKU catalog missing: assets/catalog/sku_catalog.json. Restore the repository files."
+    }
+    try {
+        $catalog = Get-Content -LiteralPath $catalogFile -Raw -Encoding UTF8 | ConvertFrom-Json
+    } catch {
+        Stop-Workflow "SKU catalog is not valid JSON: assets/catalog/sku_catalog.json"
+    }
+    $stages = @(
+        foreach ($entry in @($catalog.pro_checkout.stages)) {
+            [pscustomobject]@{ Number = [int]$entry.step; Name = [string]$entry.name; Plan = [string]$entry.plan; Offer = [string]$entry.offer_id; Stack = [bool]$entry.stack }
+        }
+    )
+    $numbers = ($stages | ForEach-Object { $_.Number }) -join ","
+    if ($numbers -ne "2,3,4,5") {
+        Stop-Workflow "SKU catalog must define paid Steps 2, 3, 4 and 5 in order."
+    }
+    foreach ($stage in $stages) {
+        if ($stage.Plan -cnotmatch '^pro[a-z0-9]{1,16}$' -or $stage.Offer -cnotmatch '^[A-Za-z0-9._-]{1,128}$' -or $stage.Stack -ne ($stage.Number -ne 2)) {
+            Stop-Workflow ("SKU catalog entry for Step {0} is invalid." -f $stage.Number)
+        }
+    }
+    return $stages
+}
 function Confirm-Exact([string]$Prompt, [string]$Phrase) {
     # All approvals are numeric; 2 ends the run rather than skipping to a later paid stage.
     Write-Host ""
@@ -425,8 +453,9 @@ try {
         else { Note "Play account lookup incomplete; retrying through the offer listing." }
 
         Stage "Original Step 1: List Google AI Pro offers"
+        $listPlan = (Get-ProCheckoutStages)[0].Plan
         Run-Command $Python @("ultra0.py", "--account", "current@device", "--no-add",
-                                "--list", "--plan", "pro12", "--serial", $Serial,
+                                "--list", "--plan", $listPlan, "--serial", $Serial,
                                 "--activity-method", $ActivityMethod)
     }
     $offerReport = Read-PythonReport "current"
@@ -513,12 +542,8 @@ try {
 
     # Keep the original author's Pro 5 TB stage numbering and plan IDs.
     # Step 5 is the author's optional additional offer and requires explicit approval.
-    $stages = @(
-        [pscustomobject]@{ Number = 2; Name = "Pro 12-month offer"; Plan = "pro12"; Offer = "12months-eft"; Stack = $false },
-        [pscustomobject]@{ Number = 3; Name = "Pro additional 6 months"; Plan = "pro6"; Offer = "6months-eft"; Stack = $true },
-        [pscustomobject]@{ Number = 4; Name = "Pro second additional 6 months"; Plan = "pro6b"; Offer = "6months-eft-2"; Stack = $true },
-        [pscustomobject]@{ Number = 5; Name = "Pro optional alternative 6 months"; Plan = "pro6c"; Offer = "6months-eft-ss-2026"; Stack = $true }
-    )
+    # Plan and offer IDs are defined in assets/catalog/sku_catalog.json.
+    $stages = Get-ProCheckoutStages
     $selectedStages = @(
         if ($AllStages) {
             $stages | Where-Object { $_.Number -ge $StartStep -and $_.Number -le 5 }

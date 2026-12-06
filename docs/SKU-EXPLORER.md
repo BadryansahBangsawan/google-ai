@@ -14,6 +14,28 @@ Use **Stop check** or Exit to request cancellation. Device and account changes i
 
 On Windows, Step 1 uses the Plan A BillingClient 9.1.0 catalog and waits for its query result. You can select Steps 2–4 directly. The approval dialog shows the active or explicitly selected Play profile. Each paid step verifies that profile before opening checkout. The catalog itself only reads product details. The standalone `sku_check_runner.py` remains a diagnostic for explicit SKU queries.
 
+## Adding a new SKU
+
+All Google Play product IDs (SKUs) and offer IDs live in one file: [`assets/catalog/sku_catalog.json`](../assets/catalog/sku_catalog.json). `sku_catalog.py` loads and strictly validates it; `ultra0.py`, `multiline_ultra.py`, `pro_trials.py`, `pro_trial_stack.py`, `offer_discovery.py`, `macos_runner.py`, `tui_core.py`, `query_sku.py`, `run-all.ps1` and the Frida hook all read their IDs from it. Do not add product IDs to the Python, PowerShell or JavaScript sources.
+
+| Goal | Edit in `sku_catalog.json` |
+| --- | --- |
+| Scan another Pro trial product (read-only) | Append the ID to `pro_trial_scan.products` (maximum 30). |
+| Google changes the offer ID of a paid step | Change `offer_id` (and `name` if needed) of that step in `pro_checkout.stages`. |
+| Google changes the Pro checkout product | Change `pro_checkout.product`. |
+| Plan A products change | Change `plan_a.base`, `plan_a.gmail_addon` or `plan_a.ultra`. |
+| Mark a different product with the 15-month Antigravity warning | Change `display.pro_15_month_product`. |
+
+Rules enforced by `sku_catalog.py` (an invalid catalog stops every tool before any query or checkout):
+
+- Product IDs must match `g1.` followed by lowercase letters, digits, `.`, `_` or `-`; offer IDs use letters, digits, `.`, `_` or `-`. No duplicates.
+- `pro_checkout.stages` always defines exactly Steps 2, 3, 4 and 5 in order. Only Step 2 has `"stack": false`; only Step 5 is `"optional": true`. Plan names (`pro12`, `pro6`, …) are CLI identifiers; keep them stable.
+- `months` must be a duration that `ultra0.py` can recognise on the checkout sheet (currently 12 or 6). Any other value keeps the automatic Subscribe tap blocked.
+
+> **Billing safety:** adding a product to `pro_trial_scan` only widens the read-only metadata scan. It never creates a new paid step. Paid Steps 2–5 still require separate approval, the current Google Play account check, the exact offer ID and a zero-priced first phase. None of this proves eligibility or a free subscription.
+
+After editing, run `python -m unittest tests.test_sku_catalog -v` (or the full test suite) before opening a Draft PR targeting `dev`.
+
 ## Historical CI screenshots and tests
 
 See [PR #85](https://github.com/hoangsvit/google-ai/pull/85), the **Terminal UI previews** comment. GitHub Actions captures the actual running Textual dashboard with synthetic data and posts the images directly:

@@ -7,9 +7,13 @@ from __future__ import annotations
 from dataclasses import dataclass
 import re
 
-_PRO = "g1.2tb.ai.subs_variant"
-_FIXED_IDS = {"12months-eft", "6months-eft", "6months-eft-2"}
-_OPTIONAL_ID = "6months-eft-ss-2026"
+from sku_catalog import CATALOG
+
+# Product and offer IDs come from assets/catalog/sku_catalog.json.
+_PRO = CATALOG.checkout_product
+_FIXED_IDS = CATALOG.fixed_offer_ids
+_OPTIONAL_IDS = CATALOG.optional_offer_ids
+_ULTRA_MARKERS = CATALOG.ultra_product_markers
 _SAFE = re.compile(r"^[A-Za-z0-9._-]{1,128}$")
 MAX_EXTRA_OFFERS = 12
 
@@ -27,7 +31,7 @@ class ExtraOffer:
     @property
     def legacy_checkout_supported(self) -> bool:
         # Only the repository's pre-existing Step 5 is explicitly implemented.
-        return self.product == _PRO and self.offer_id == _OPTIONAL_ID
+        return self.product == _PRO and self.offer_id in _OPTIONAL_IDS
 
     @property
     def key(self) -> tuple[str, str, str]:
@@ -116,7 +120,7 @@ def offer_step_label(step: int, offer: ExtraOffer) -> str:
     """Compact label safe for narrow TUI sidebar."""
     if offer.legacy_checkout_supported:
         return f"{step}. Optional +6 months"
-    kind = "Ultra" if ("20tb" in offer.product or "30tb" in offer.product) else "Offer"
+    kind = "Ultra" if any(marker in offer.product for marker in _ULTRA_MARKERS) else "Offer"
     label = offer.offer_id or f"base-plan-{offer.base_plan}"
     return f"{step}. {kind}: {label[:17]} (view)"
 

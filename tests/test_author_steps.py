@@ -7,15 +7,23 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class OriginalProStageTests(unittest.TestCase):
     def test_original_stage_numbers_and_offer_ids(self):
+        import json
         ps = (ROOT / "run-all.ps1").read_text(encoding="utf-8")
-        for step, plan, offer in (
+        # run-all.ps1 reads the paid stage table from the shared SKU catalog.
+        self.assertIn('Join-Path $PSScriptRoot "assets/catalog/sku_catalog.json"', ps)
+        self.assertIn("$stages = Get-ProCheckoutStages", ps)
+        self.assertIn('if ($numbers -ne "2,3,4,5")', ps)
+        self.assertIn("Number = [int]$entry.step;", ps)
+        self.assertIn("Offer = [string]$entry.offer_id;", ps)
+        catalog = json.loads((ROOT / "assets/catalog/sku_catalog.json").read_text(encoding="utf-8"))
+        stages = [(row["step"], row["plan"], row["offer_id"])
+                  for row in catalog["pro_checkout"]["stages"]]
+        self.assertEqual(stages, [
             (2, "pro12", "12months-eft"),
             (3, "pro6", "6months-eft"),
             (4, "pro6b", "6months-eft-2"),
             (5, "pro6c", "6months-eft-ss-2026"),
-        ):
-            self.assertIn('Number = %d;' % step, ps)
-            self.assertIn('Plan = "%s"; Offer = "%s"' % (plan, offer), ps)
+        ])
 
     def test_single_step_five_requires_explicit_cli_approval(self):
         ps = (ROOT / "run-all.ps1").read_text(encoding="utf-8")

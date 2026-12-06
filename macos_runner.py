@@ -23,17 +23,13 @@ import time
 
 from device_diagnostics import inspect_connection, linux_frida_compatibility_issue, locate_adb
 from device_selector import auto_select_device, online_serials
-from tui_core import MESSAGES, offer_explorer_lines, read_fresh_report
-from sku_catalog import CATALOG
+from tui_core import MESSAGES, offer_explorer_lines
 
 ROOT = Path(__file__).resolve().parent
 FRIDA_REQUIRED = "16.5.9"
 REPORT_DIR = ROOT / "ultra0-report"
 LINUX_WORKDIR = "EPLUS_LINUX_STAGE_WORKDIR"
-CHECKOUT_PRODUCT = CATALOG.checkout_product
 EMAIL = re.compile(r"^[a-z0-9._%+\-]+@[a-z0-9.\-]+\.[a-z]{2,}$")
-# step -> (ultra0 plan, exact offer ID, stack); see assets/catalog/sku_catalog.json.
-STAGES = {stage.step: (stage.plan, stage.offer_id, stage.stack) for stage in CATALOG.checkout_stages}
 
 
 def stage_command(step: int, serial: str, account: str = "",
@@ -48,14 +44,7 @@ def stage_command(step: int, serial: str, account: str = "",
     if step == 1:
         return base + ["--list", "--no-add", "--no-switch", "--plan", "plana",
                        "--account", "current@device", "--serial", serial]
-    if not EMAIL.fullmatch(account):
-        raise ValueError("A verified Google Play email is required before checkout")
-    plan, _offer, stack = STAGES[step]
-    result = base + ["--account", account, "--no-add", "--no-switch",
-                     "--plan", plan, "--serial", serial]
-    if stack:
-        result.append("--stack")
-    return result
+    raise ValueError("Legacy Pro checkout has been retired; use the dashboard.")
 
 
 def preflight(expected_serial: str = "") -> tuple[str, str]:
@@ -230,18 +219,6 @@ def verified_account(serial: str, env: dict[str, str], report: dict,
     return account
 
 
-def check_offer(report: dict, step: int) -> None:
-    _plan, expected, _stack = STAGES[step]
-    matches = [offer for offer in report["offers"] if isinstance(offer, dict) and
-               offer.get("product") == CHECKOUT_PRODUCT and offer.get("id") == expected and
-               str(offer.get("micros")) == "0"]
-    if not matches:
-        raise RuntimeError(
-            f"Step {step} offer {expected} on {CHECKOUT_PRODUCT} has no verified zero-priced first phase. "
-            "No checkout started."
-        )
-
-
 def engine_report_dir(env: dict[str, str]) -> Path:
     workdir = env.get(LINUX_WORKDIR)
     return Path(workdir) / "ultra0-report" if workdir else REPORT_DIR
@@ -276,8 +253,8 @@ def run_stage(step: int, serial: str, env: dict[str, str],
               result_file: Path | None = None,
               expected_account: str = "", expected_device: str = "") -> int:
     linux = LINUX_WORKDIR in env
-    if step >= 2 and expected_device and serial != expected_device:
-        raise RuntimeError("Android device changed since Step 1; no checkout started")
+    if type(step) is not int or step not in (0, 1):
+        raise RuntimeError("Legacy Pro checkout has been retired; no checkout started.")
     if step == 0:
         return run_engine(stage_command(0, serial), env)
     if step == 1:
@@ -307,42 +284,7 @@ def run_stage(step: int, serial: str, env: dict[str, str],
             for line in offer_explorer_lines(report):
                 print(line, flush=True)
         return 0
-    if not confirmed or (step >= 3 and not active_confirmed):
-        raise RuntimeError("Explicit checkout and existing-plan confirmations required")
-    print("Checking Android environment before paid stage...", flush=True)
-    if run_engine(stage_command(0, serial), env):
-        raise RuntimeError("Android environment checks failed; no checkout started")
-    if not linux:
-        print("EPLUS_STAGE_DONE:0", flush=True)
-    plan, _offer, _stack = STAGES[step]
-    report = list_offers(serial, env, plan)
-    account = verified_account(serial, env, report, require_lookup=linux)
-    if expected_account and account != expected_account.lower():
-        raise RuntimeError("Selected Google Play account does not match the current account; no checkout started")
-    check_offer(report, step)
-    # Verify the account once again immediately before entering checkout.
-    if read_play_account(serial, env) != account:
-        raise RuntimeError("Google Play account changed; no checkout started")
-    print("Google Play account verified." if linux else f"Account {account}", flush=True)
-    print(f"Step {step} offer inspected; first phase zero-priced.", flush=True)
-    print("CAUTION: Checkout may incur charges. Verify all terms in Google Play.", flush=True)
-    directory = engine_report_dir(env)
-    if linux and any(path.name != "current.json" for path in directory.glob("*.json")):
-        raise RuntimeError("An earlier checkout report is present. No checkout started.")
-    code = run_engine(stage_command(step, serial, account), env)
-    if code == 23:
-        raise RuntimeError("Android UI capture failed")
-    if linux and code == 0:
-        # The legacy adapter's paid-step numbering is separate from the dashboard.
-        # The report reader only distinguishes catalogue from paid reports here.
-        report = read_fresh_report(directory, 2, 0, expected_account=account)
-        if report is None:
-            raise RuntimeError("No fresh result for the verified account. Review Google Play before retrying.")
-        if result_file is not None:
-            publish_result(result_file, report)
-        else:
-            print(MESSAGES.get(report["status"], ("Review Google Play for the result.", ""))[0], flush=True)
-    return code
+    raise ValueError("Unsupported diagnostic step")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -350,9 +292,9 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="ePlus AI Toolkit native stage adapter")
     parser.add_argument("--step", type=int, required=True, choices=range(6))
     parser.add_argument("--confirmed", action="store_true",
-                        help="Explicitly authorize the selected checkout stage")
+                        help=argparse.SUPPRESS)
     parser.add_argument("--active-confirmed", action="store_true",
-                        help="Confirm existing active plan for Steps 3–5")
+                        help=argparse.SUPPRESS)
     parser.add_argument("--result-file", type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--expected-account", default="",
                         help="Expected Google Play account selected in the toolkit")
@@ -364,14 +306,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if args.result_file is not None and not linux:
         parser.error("--result-file is reserved for the Linux dashboard")
-    if args.step >= 2 and not args.confirmed:
-        parser.error("Steps 2–5 require explicit --confirmed; may initiate real charges")
-    if args.step >= 3 and not args.active_confirmed:
-        parser.error("Steps 3–5 also require --active-confirmed")
     if args.expected_account and not EMAIL.fullmatch(args.expected_account.lower()):
         parser.error("Expected Google Play account is invalid")
     try:
-        adb, serial = preflight(args.expected_device if args.step >= 2 else "")
+        adb, serial = preflight()
         env = os.environ.copy()
         env["ADB_PATH"] = adb
         env["PYTHONIOENCODING"] = "utf-8:backslashreplace"

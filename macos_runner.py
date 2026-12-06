@@ -1,10 +1,9 @@
 #!/usr/bin/env python3
 """Native macOS and Linux stage adapter; reuse ultra0.py without Windows setup.
 
-Steps 2–5 can request real Google Play charges. The adapter checks the
-selected device, current Play account, offer ID and today's introductory
-price before invoking the unchanged upstream billing flow. It never uses
---force or account switching. A checkout request is not activation proof.
+The command-line adapter supports environment checks and read-only offer
+listing. Direct legacy checkout stages are retired; the dashboard uses
+its maintained Pro and Ultra paths and separate checkout approvals.
 """
 from __future__ import annotations
 

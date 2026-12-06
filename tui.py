@@ -36,6 +36,7 @@ from device_diagnostics import (
     ConnectionDiagnosis, ConnectionStatus, inspect_connection, locate_adb, open_google_one_listing, poll_connection,
 )
 from stage_history import latest_history, read_history, record_history
+from ultra_checkout import parse_scan, approval_digest, review_text, WARNING, LAUNCHED, CHANGED
 
 STEP_TITLES = ("Environment", "Available offers", "30 GB + Gmail Add-on", "Add Ultra", "Remove 30 GB")
 
@@ -520,7 +521,10 @@ class GoogleAITUI(App[None]):
         background: #123b31; color: #e5fff2; text-style: bold;
         text-opacity: 1; opacity: 1;
     }
-    #advanced_toggle { display: none; }
+    #advanced_toggle { display: block; width: 100%; }
+    #ultra_checkout { width: 100%; height: 3; }
+    #ultra_warning { height: auto; color: #f4c775; }
+    #progress { display: none; }
     #refresh_offers { display: none; width: 100%; height: 3; }
     #workflow_actions { display: none; height: auto; }
     #status_panel { min-height: 8; overflow-y: auto; scrollbar-size: 1 1; }
@@ -682,11 +686,13 @@ class GoogleAITUI(App[None]):
                     with Vertical(id="welcome_panel", classes="group_panel"):
                         yield Static("ULTRA", id="welcome")
                         yield Static("Choose a step to manage Ultra on the selected Play account.", id="quick_hint")
+                        yield Static(WARNING, id="ultra_warning", markup=False)
+                        yield Button("Scan Ultra offers", id="ultra_checkout", variant="primary")
                         with Horizontal(id="progress"):
                             for stage in STAGES[2:]:
                                 yield Static(f"○  {stage.number - 1} · Pending", id=f"stage_{stage.number}")
                         yield Button("Run Ultra Step 1", id="review_step2", variant="primary")
-                        yield Button("Choose another step  +", id="advanced_toggle")
+                        yield Button("Legacy steps  +", id="advanced_toggle")
                         with Vertical(id="workflow_actions"):
                             yield Button("Check Device & Offers — Step 1", id="refresh_offers", variant="success")
                             with Horizontal(id="step_controls"):
@@ -750,7 +756,7 @@ class GoogleAITUI(App[None]):
         for name, panel in (("settings", "settings_group"), ("ultra", "welcome_panel"), ("pro", "pro_group")):
             self.query_one(f"#{panel}").display = group == name
             self.query_one(f"#tab_{name}", Button).set_class(group == name, "active-tab")
-        if group == "ultra" and not self.advanced_visible:
+        if group == "ultra" and (self.show_advanced or self.start_sequence) and not self.advanced_visible:
             self.advanced_pressed()
         self._sync_stop_button()
         self.query_one("#results").scroll_home(animate=False)
@@ -1205,9 +1211,10 @@ class GoogleAITUI(App[None]):
         self.advanced_visible = not self.advanced_visible
         panel = self.query_one("#workflow_actions", Vertical)
         panel.display = self.advanced_visible
+        self.query_one("#progress").display = self.advanced_visible
         self.query_one("#advanced_toggle", Button).label = (
-            "Hide step selection  −" if self.advanced_visible
-            else "Choose another step  +"
+            "Hide legacy steps  −" if self.advanced_visible
+            else "Legacy steps  +"
         )
         target = "#mode_hint" if self.advanced_visible else "#advanced_toggle"
         self.call_after_refresh(
@@ -1225,6 +1232,8 @@ class GoogleAITUI(App[None]):
         self._update_run_mode()
 
     def _update_run_mode(self) -> None:
+        if len(self.query("#ultra_checkout")):
+            self.query_one("#ultra_checkout", Button).disabled = self.busy or self._diagnosing or self._accounts_loading
         if len(self.query("#review_step2")):
             self.query_one("#review_step2", Button).disabled = (
                 self.busy or self._diagnosing or self._accounts_loading
@@ -1490,7 +1499,7 @@ class GoogleAITUI(App[None]):
             serial = connection.devices[0]
         return serial
 
-    def _lock_pro_controls(self, title: str, activity: str) -> tuple[int | None, tuple]:
+    def _lock_pro_controls(self, title: str, activity: str, *, ultra: bool = False) -> tuple[int | None, tuple]:
         """Mark a Pro action busy and disable every way to start another step."""
         self.busy = True
         previous_step = self.current_step
@@ -1500,7 +1509,7 @@ class GoogleAITUI(App[None]):
         self._started_at = time.monotonic()
         self._last_activity_at = None
         controls = [self.query_one(selector) for selector in (
-            "#stack_pro_step", "#stack_pro_label", "#settings_environment",
+            "#stack_pro_step", "#stack_pro_label", "#settings_environment", "#ultra_checkout",
             "#review_step2", "#quickstart", "#choose_account", "#diagnose",
             "#run", "#refresh_offers", "#step", "#next",
         )]
@@ -1515,7 +1524,8 @@ class GoogleAITUI(App[None]):
         self.query_one("#live_step").display = True
         self._set_status("")
         self._sync_stop_button()
-        self._set_pro_state("Scanning")
+        if not ultra:
+            self._set_pro_state("Scanning")
         self._set_message("")
         self._refresh_elapsed()
         self.query_one("#status_panel").scroll_home(animate=False)
@@ -1710,6 +1720,65 @@ class GoogleAITUI(App[None]):
             refused = output == "START_FAILED" or PRO_STACK_CHANGED_MARKER in output.splitlines()
             self._set_status("Pro · Checkout was not opened" if refused else "Pro · Checkout outcome unknown")
             self._set_message(escape(self._pro_stack_failure(output, launching=True)))
+
+    @on(Button.Pressed, "#ultra_checkout")
+    def ultra_checkout_pressed(self) -> None:
+        if self.busy or self._diagnosing or self._accounts_loading:
+            return
+        previous, controls = self._lock_pro_controls("Scan Ultra offers", "Checking active Play account and offers. No checkout opened.", ultra=True)
+        self.run_ultra_checkout(None, None, None, previous, controls)
+
+    @work(thread=True, exclusive=True, group="ultra-single-checkout")
+    def run_ultra_checkout(self, serial, account, approved, previous, controls) -> None:
+        ok, output = False, "Could not verify the active Play profile."
+        try:
+            if approved is None:
+                profile = json.loads(self._account_runtime_value("active-play-profile", close_apps=True))
+                if profile.get("status") != "ready":
+                    raise ValueError("profile not ready")
+                serial, account = profile.get("serial"), profile.get("account")
+                if not isinstance(serial, str) or not isinstance(account, str):
+                    raise ValueError("invalid profile")
+                account = account.lower()
+                if (self._selected_account_device and serial != self._selected_account_device) or (self._selected_account and account != self._selected_account.lower()):
+                    raise ValueError("profile mismatch")
+            command = [sys.executable, str(self.repo / "ultra_checkout.py"), "--serial", serial, "--account", account]
+            command += ["--approve", approved] if approved else ["--scan"]
+            result = subprocess.run(command, cwd=self.repo, capture_output=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"}, timeout=240, check=False, stdin=subprocess.DEVNULL)
+            ok, output = result.returncode == 0, result.stdout or ""
+        except subprocess.TimeoutExpired:
+            output = "Timed out; check Google Play before retrying." if approved else "Scan timed out. No checkout opened."
+        except (OSError, RuntimeError, ValueError, TypeError, AttributeError):
+            pass
+        self.call_from_thread(self.ultra_checkout_finished, ok, output, serial, account, approved, previous, controls)
+
+    def ultra_checkout_finished(self, ok, output, serial, account, approved, previous, controls) -> None:
+        if not self._end_pro_action(previous, controls):
+            return
+        if approved:
+            if ok and LAUNCHED in output.splitlines():
+                self._set_status("Ultra · Checkout opened")
+                self._set_message("Review every item, total due today and renewal in Google Play. Nothing has been confirmed.")
+            elif CHANGED in output.splitlines():
+                self._set_status("Ultra · Offers changed")
+                self._set_message("No checkout opened. Scan and review the new prices.")
+            else:
+                self._set_status("Ultra · Checkout not confirmed")
+                self._set_message("Check Google Play before retrying; checkout outcome is unknown.")
+            return
+        rows = parse_scan(output) if ok else None
+        if not rows:
+            self._set_status("Ultra · No verified offer")
+            self._set_message("No checkout opened. Check account, device and availability in Google One.")
+            return
+        self._set_status("Ultra · Review prices")
+        def confirmed(accepted: bool) -> None:
+            if not accepted or self.busy or self._exit_after_step:
+                self._set_message("Review cancelled. No checkout opened.")
+                return
+            step, locks = self._lock_pro_controls("Open Ultra checkout", "Rechecking reviewed offers before opening checkout.", ultra=True)
+            self.run_ultra_checkout(serial, account, approval_digest(rows), step, locks)
+        self.push_screen(Approval("Review Ultra checkout (paid)", escape(review_text(rows, mask_email(account)))), confirmed)
 
     @on(Button.Pressed, "#quickstart")
     def quickstart_pressed(self) -> None:
@@ -1929,6 +1998,8 @@ class GoogleAITUI(App[None]):
     def action_run_selected(self) -> None:
         if self.query_one("#settings_group").display:
             self.quickstart_pressed()
+        elif self.query_one("#welcome_panel").display and not self.advanced_visible:
+            self.ultra_checkout_pressed()
         else:
             self.selected_pressed()
 
@@ -1938,7 +2009,7 @@ class GoogleAITUI(App[None]):
             return
         self._exit_after_step = True
         if self.current_step is None:
-            self._set_message("Waiting for the Pro check to finish before exiting.")
+            self._set_message("Waiting for the current offer check to finish before exiting.")
             return
         if self.current_step in (0, 1):
             self._cancel_readonly()

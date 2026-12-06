@@ -171,7 +171,11 @@ class CatalogValidationTests(unittest.TestCase):
 
     def test_catalog_rejects_retired_checkout_configuration(self):
         self.assertRejected(lambda d: d.__setitem__("pro_checkout", {}))
-        self.assertRejected(lambda d: d.__setitem__("schema_version", 2))
+
+    def test_schema_version_requires_the_supported_integer(self):
+        for version in (True, 1.0, "1", 2):
+            with self.subTest(version=version):
+                self.assertRejected(lambda d: d.__setitem__("schema_version", version))
 
     def test_missing_or_corrupt_file_fails_closed(self):
         with tempfile.TemporaryDirectory() as directory:

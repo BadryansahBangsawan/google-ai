@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: 6cc8b035550e9d33a3a424431e1208539fe2ce33 -->
+<!-- Source README.md git-blob: 91f0148c4818d682442d9e6af5a15a3815f7f3a6 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -167,7 +167,7 @@ sh run-linux.sh
 
 两个标签页都不保证符合资格、免费订阅或退款。Pro 流程尚未在真实的 Windows、macOS、Linux 设备或线上 Google Play 上验证。
 
-在 **Settings** 中检查设备和优惠，在 **Pro** 中查看优惠。**Ultra** 的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。顶部显示本地日期、时间和 UTC 偏移。底栏集中显示 **Debug**、**Run**、**Help**、**Support** 和 **Quit**。通过 **Help** 查看作者信息或重新加载工具。
+在 **Settings** 中检查设备和优惠，在 **Pro** 中查看优惠。**Ultra** 的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。顶部显示本地日期、时间和 UTC 偏移。底栏左侧有 **Debug**、**Run**、**Help** 和 **Quit**。右侧的 **Support** 提供两个 Telegram 链接：**Announcements** 用于查看公告，**Chat** 用于加入交流群。通过 **Help** 查看作者信息或重新加载工具。
 
 在 Windows 上，打开 **Ultra**，选择第 1、2 或 3 步（对应命令行和历史记录中的步骤 2–4），然后点击 **Run this step**。**Check Device & Offers** 为可选操作。确认窗口会显示当前 Play 账号。如需指定其他账号，请使用 **Choose account**。工具会在打开付款页面前核对设备、当前 Play 账号和优惠。
 

@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: 6cc8b035550e9d33a3a424431e1208539fe2ce33 -->
+<!-- Source README.md git-blob: 91f0148c4818d682442d9e6af5a15a3815f7f3a6 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français** · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -169,7 +169,7 @@ L’état passe de **Ready** à **Scanning**, puis à **Review**. Continue deman
 
 Aucun des deux onglets ne garantit l’éligibilité, un abonnement gratuit ou un remboursement. Le procédé Pro n’a pas été vérifié sur de vrais appareils Windows, macOS ou Linux ni sur Google Play en production.
 
-Utilisez **Settings** pour vérifier l’appareil et les offres, et **Pro** pour consulter les offres. Dans **Ultra**, la ligne de progression met en évidence l’étape en cours. La mention **Verified** s’affiche après votre confirmation dans Google Play. L’en-tête affiche la date, l’heure locale et le décalage UTC. La barre inférieure regroupe **Debug**, **Run**, **Help**, **Support** et **Quit**. Les crédits et le rechargement de l’outil sont accessibles dans **Help**.
+Utilisez **Settings** pour vérifier l’appareil et les offres, et **Pro** pour consulter les offres. Dans **Ultra**, la ligne de progression met en évidence l’étape en cours. La mention **Verified** s’affiche après votre confirmation dans Google Play. L’en-tête affiche la date, l’heure locale et le décalage UTC. Dans la barre inférieure, **Debug**, **Run**, **Help** et **Quit** sont à gauche. À droite, **Support** propose deux liens Telegram, **Announcements** pour les annonces et **Chat** pour le groupe de discussion. Les crédits et le rechargement de l’outil sont accessibles dans **Help**.
 
 Sous Windows, ouvrez **Ultra**, choisissez l’étape 1, 2 ou 3 (étapes 2–4 dans la ligne de commande et l’historique) et cliquez sur **Run this step**. **Check Device & Offers** est facultatif. La fenêtre de confirmation affiche le profil Play actif. Utilisez **Choose account** pour indiquer un autre profil. L’outil vérifie l’appareil, le compte Play actif et l’offre avant d’ouvrir l’écran de paiement.
 

@@ -468,14 +468,18 @@ class GoogleAITUI(App[None]):
     #dashboard_info { width: 1fr; height: 1; }
     #dashboard_title { width: 1fr; text-style: bold; }
     #local_clock { width: auto; color: #b5c6d4; margin-right: 2; text-wrap: nowrap; }
-    #play_subscriptions, #support_link { width: auto; color: #59e2ee; text-style: underline; }
-    #dashboard_footer { dock: bottom; padding-right: 0; }
+    #play_subscriptions, #footer_support Link { width: auto; color: #59e2ee; text-style: underline; }
+    #dashboard_footer { dock: bottom; }
+    #footer_actions { width: 1fr; height: 1; }
+    #footer_support { width: auto; height: 1; align-horizontal: right; }
+    #footer_support Static { width: auto; }
+    #footer_support Static, #announcements_link { margin-right: 1; }
+    #chat_link { margin-right: 0; }
     #dashboard_footer Button {
         width: auto; min-width: 0; height: 1; min-height: 1; margin-right: 1;
         border: none; background: #10222f; color: #d6e5f0;
     }
     #dashboard_footer #exit { margin-right: 0; }
-    #dashboard_footer #support_link { margin-right: 1; }
     #dashboard_footer Button:focus, #dashboard_footer Button:hover { color: #59e2ee; }
     #screen { height: 1fr; min-height: 0; padding: 0 1; }
     #screen .group_panel Button, #choose_account { border: round #557287; background: #10222f; }
@@ -615,6 +619,8 @@ class GoogleAITUI(App[None]):
     Screen.stacked-header DashboardHeader { layout: vertical; height: 2; align: right top; }
     Screen.stacked-header #dashboard_info { width: 100%; }
     Screen.stacked-header #local_clock { margin-right: 0; }
+    Screen.stacked-header #dashboard_footer { layout: vertical; height: 2; }
+    Screen.stacked-header #footer_actions, Screen.stacked-header #footer_support { width: 100%; }
     Screen.tiny #dashboard_title { width: 1fr; min-width: 8; text-wrap: nowrap; }
     Screen.narrow #mode_hint { padding: 1 0 0 0; }
     """
@@ -757,12 +763,17 @@ class GoogleAITUI(App[None]):
                         yield Static("Review Google Play pricing and renewal terms "
                                      "before each checkout.", id="hint")
         with Horizontal(id="dashboard_footer"):
-            yield Button("D Debug", id="debug", tooltip="Show or hide the execution log")
-            yield Button("R Run", id="footer_run")
-            yield Button("? Help", id="nav_help")
-            yield Link("Support", url="https://t.me/eplus_news",
-                       tooltip="Telegram support channel · t.me/eplus_news", id="support_link")
-            yield Button("Q Quit", id="exit")
+            with Horizontal(id="footer_actions"):
+                yield Button("D Debug", id="debug", tooltip="Show or hide the execution log")
+                yield Button("R Run", id="footer_run")
+                yield Button("? Help", id="nav_help")
+                yield Button("Q Quit", id="exit")
+            with Horizontal(id="footer_support"):
+                yield Static("Support:")
+                yield Link("Announcements", url="https://t.me/eplus_news",
+                           tooltip="ePlus announcements on Telegram", id="announcements_link")
+                yield Link("Chat", url="https://t.me/+Qhyc6jQvh0xlYjI1",
+                           tooltip="ePlus community chat on Telegram", id="chat_link")
 
     def on_resize(self, event) -> None:
         self.screen.set_class(event.size.height < 27, "compact")

@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: 6cc8b035550e9d33a3a424431e1208539fe2ce33 -->
+<!-- Source README.md git-blob: 91f0148c4818d682442d9e6af5a15a3815f7f3a6 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -169,7 +169,7 @@ El estado cambia de **Ready** a **Scanning**, luego a **Review**. Continue solic
 
 Ninguna pestaña garantiza elegibilidad, una suscripción gratuita ni un reembolso. El flujo Pro no se ha verificado en dispositivos reales con Windows, macOS o Linux ni en Google Play real.
 
-Consulta el dispositivo y las ofertas en **Settings**, y consulta las ofertas en **Pro**. La fila de progreso de **Ultra** destaca el paso en curso y muestra **Verified** cuando confirmas el resultado en Google Play. La cabecera muestra la fecha y la hora locales y el desfase UTC. En la barra inferior están **Debug**, **Run**, **Help**, **Support** y **Quit**. En **Help** puedes consultar los créditos o recargar la herramienta.
+Consulta el dispositivo y las ofertas en **Settings**, y consulta las ofertas en **Pro**. La fila de progreso de **Ultra** destaca el paso en curso y muestra **Verified** cuando confirmas el resultado en Google Play. La cabecera muestra la fecha y la hora locales y el desfase UTC. En la parte izquierda de la barra inferior están **Debug**, **Run**, **Help** y **Quit**. A la derecha, **Support** ofrece dos enlaces de Telegram: **Announcements** para los avisos y **Chat** para el grupo de conversación. En **Help** puedes consultar los créditos o recargar la herramienta.
 
 En Windows, abre **Ultra**, elige el paso 1, 2 o 3 (pasos 2–4 en la línea de comandos y el historial) y selecciona **Run this step**. **Check Device & Offers** es opcional. La ventana de confirmación muestra el perfil activo de Play. Usa **Choose account** para indicar otro perfil. La herramienta comprueba el dispositivo, la cuenta activa de Play y la oferta antes de abrir la pantalla de pago.
 

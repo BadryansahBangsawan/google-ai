@@ -6,7 +6,7 @@ from pathlib import Path
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from tui_core import (
     Outcome, cli_issue_outcome, command_for_step, mask_email, needs_setup, outcome_for_stage,
@@ -1041,27 +1041,36 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(GoogleAITUI.TITLE, "ePlus AI Toolkit")
         self.assertEqual(GoogleAITUI.SUB_TITLE, "ePlus.DEV")
 
-    async def test_footer_groups_controls_with_quit_last(self):
+    async def test_footer_groups_controls_left_and_support_links_right(self):
         from textual.widgets import Button, Link, RichLog
         from tui import GoogleAITUI
 
-        for size in ((110, 35), (90, 20), (58, 20), (44, 20)):
+        for size in ((110, 35), (90, 20), (67, 20), (58, 20), (44, 20)):
             with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
                 app = GoogleAITUI(repo=Path(directory))
                 with patch("tui.subprocess.Popen") as launch, patch.object(app, "open_url") as open_url:
                     async with app.run_test(size=size) as pilot:
                         await pilot.pause()
-                        channel = app.query_one("#support_link", Link)
-                        self.assertEqual(channel.url, "https://t.me/eplus_news")
-                        self.assertTrue(channel.display)
-                        self.assertEqual(channel.text, "Support")
                         footer = app.query_one("#dashboard_footer")
-                        actions = list(footer.children)
+                        actions = list(footer.query_one("#footer_actions").children)
                         self.assertEqual([widget.id for widget in actions],
-                                         ["debug", "footer_run", "nav_help", "support_link", "exit"])
+                                         ["debug", "footer_run", "nav_help", "exit"])
+                        support = footer.query_one("#footer_support")
+                        channel = support.query_one("#announcements_link", Link)
+                        chat = support.query_one("#chat_link", Link)
+                        self.assertEqual((channel.text, channel.url),
+                                         ("Announcements", "https://t.me/eplus_news"))
+                        self.assertEqual((chat.text, chat.url),
+                                         ("Chat", "https://t.me/+Qhyc6jQvh0xlYjI1"))
+                        self.assertEqual(chat.region.right, footer.content_region.right)
+                        self.assertEqual(chat.region.bottom, size[1])
+                        if size[0] < 67:
+                            self.assertEqual(actions[-1].region.bottom, channel.region.y)
+                        else:
+                            self.assertEqual(actions[-1].region.y, channel.region.y)
+                            self.assertLess(actions[-1].region.right, support.region.x)
                         for widget in actions:
                             self.assertTrue(footer.content_region.contains_region(widget.region))
-                            self.assertEqual(widget.region.bottom, size[1])
                         for left, right in zip(actions, actions[1:]):
                             self.assertEqual(right.region.x - left.region.right, 1)
                         debug = footer.query_one("#debug", Button)
@@ -1071,8 +1080,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         await pilot.press("d")
                         self.assertFalse(app.query_one("#debug_log", RichLog).display)
                         self.assertEqual(str(debug.label), "D Debug")
-                        self.assertTrue(await pilot.click("#support_link"))
-                        open_url.assert_called_once_with(channel.url)
+                        self.assertTrue(await pilot.click("#announcements_link"))
+                        chat.focus()
+                        await pilot.press("enter")
+                        self.assertEqual(open_url.call_args_list, [call(channel.url), call(chat.url)])
                     launch.assert_not_called()
 
     async def test_github_credits_are_clickable_links(self):
@@ -1105,7 +1116,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     async with app.run_test(size=size) as pilot:
                         await pilot.pause()
                         link = app.query_one("#play_subscriptions", Link)
-                        support = app.query_one("#support_link", Link)
+                        support = app.query_one("#announcements_link", Link)
                         self.assertEqual(link.url, url)
                         self.assertLess(link.region.y, support.region.y)
                         self.assertLessEqual(link.region.right, size[0])

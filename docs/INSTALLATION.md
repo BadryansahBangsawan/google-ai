@@ -34,9 +34,10 @@ cd google-ai
 .\run-all.ps1
 ```
 
-If you already cloned the repository, update it before starting:
+For an existing clone, close the toolkit and run these commands in its folder. Restart only after the update succeeds. See the [update guide](../README.md#update-an-existing-installation) for other platforms and release archives.
 
 ```powershell
+git status -sb
 git pull --ff-only
 .\run-all.ps1
 ```

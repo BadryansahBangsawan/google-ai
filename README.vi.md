@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: 9b187dc0004800a081d742991759567a6a0e8dcf -->
+<!-- Source README.md git-blob: cb16c14d77e838c5e51795dde76e00beca202acf -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -8,15 +8,32 @@
 
 **ePlus AI Toolkit** giúp bạn kiểm tra các ưu đãi Google AI Pro được hiển thị qua Google One và Google Play trên thiết bị Android. Công cụ chạy trên **Windows, macOS và Linux**: Windows sử dụng PowerShell, còn macOS sử dụng Terminal (zsh/bash). Cả giao diện Textual lẫn chế độ dòng lệnh đều dùng chung bộ xử lý Python, ADB và Frida.
 
-![Giao diện ePlus AI Toolkit](images/terminal-ui-overview.png)
-
-*Giao diện mới nhất do CI tạo. [Xem toàn bộ ảnh giao diện](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). Tài khoản, ưu đãi và kết quả thanh toán đều là dữ liệu mô phỏng; không phát sinh thanh toán thật.*
+> [!NOTE]
+> Khi khởi động, giao diện mở tab **Pro**. Vào **Settings** để kiểm tra thiết bị, tài khoản và phiên bản đang chạy. Tab **Ultra** có tùy chọn trả phí và giữ quy trình cũ trong **Legacy steps  +**.
 
 > [!CAUTION]
-> **Công cụ không chính thức. Có thể phát sinh phí.** Step 2–4 trong giao diện mở màn hình thanh toán để bạn tự xác nhận. CLI Pro cũ ở Step 2–5 có thể tự nhấn **Subscribe** sau các bước kiểm tra. Hãy đối chiếu tài khoản, khoản phải trả hôm nay, giá kỳ sau và ngày gia hạn trên Google Play. Danh sách ưu đãi và thông báo gửi giao dịch chưa xác nhận gói đã kích hoạt.
+> Google Play có thể thu đủ phí tháng ngay hôm nay. Trước khi xác nhận trên Android, hãy kiểm tra tài khoản, số tiền phải trả và ngày gia hạn. Việc mở màn hình thanh toán chưa xác nhận gói đã kích hoạt hoặc bạn sẽ được hoàn tiền.
 
-> [!NOTE]
-> **Tổng chi phí ban đầu — có thể chỉ US$3.08 (đã gồm thuế).** Theo người duy trì dự án, toàn bộ quy trình thay đổi gói có thể chỉ tốn **US$3.08** ban đầu nếu các lần thay đổi tiếp theo không phát sinh phí. Gói ban đầu **30 GB + Gmail Professional Add-on** trên chứng từ có giá US$0.89/tháng + US$2.00/tháng, cộng US$0.14 thuế bang và US$0.05 thuế địa phương, tổng cộng **US$3.08/tháng** cho gói ban đầu. Đây là khoản thanh toán đăng ký thực tế, không phải khoản tạm giữ xác minh thẻ hay giá gia hạn Google AI Ultra. Chứng từ chỉ thể hiện gói ban đầu, không xác nhận chi phí hoặc kết quả của các lần thay đổi tiếp theo. Thuế, điều kiện tham gia, phí phát sinh và giá gia hạn có thể khác nhau. Kiểm tra từng màn hình thanh toán Google Play trước khi xác nhận. Không bảo đảm quyền truy cập hoặc hoàn tiền.
+![Giao diện ePlus AI Toolkit](images/terminal-ui-overview.png)
+
+*Ảnh minh họa từ CI với dữ liệu mô phỏng*
+
+## Cập nhật bản đã cài
+
+Thoát toolkit rồi mở terminal trong thư mục đã clone. Hai lệnh dưới đây hiển thị nhánh hiện tại và cập nhật từ nhánh mà nó đang theo dõi. Nếu Git báo xung đột hoặc lịch sử đã phân nhánh, hãy xử lý trước khi mở lại.
+
+```shell
+git status -sb
+git pull --ff-only
+```
+
+Cập nhật xong, chạy lại bằng lệnh tương ứng với hệ điều hành.
+
+| Windows | macOS | Linux |
+| --- | --- | --- |
+| `.\run-all.ps1` | `sh run-macos.sh` | `sh run-linux.sh` |
+
+Trong **Settings**, bản clone trên nhánh dev được đối chiếu với dev trên GitHub. Các bản clone khác được đối chiếu với main. Với bản ZIP có tag, toolkit kiểm tra bản phát hành ổn định mới nhất. Để cập nhật bản ZIP, tải bản phát hành mới và giải nén vào thư mục riêng. [GitHub Releases](https://github.com/hoangsvit/google-ai/releases)
 
 ## Tuyên bố miễn trừ trách nhiệm
 
@@ -63,15 +80,6 @@ Mở PowerShell:
 ```powershell
 git clone https://github.com/hoangsvit/google-ai.git
 cd google-ai
-.\run-all.ps1
-```
-
-Nếu bạn đã tải mã nguồn về máy từ trước:
-
-```powershell
-git fetch origin
-git switch main
-git pull --ff-only origin main
 .\run-all.ps1
 ```
 
@@ -149,6 +157,8 @@ Trên Windows, khi chạy **Check Device & Offers**, công cụ tìm ADB và th�
 
 Giao diện có ba tab **Settings**, **Ultra** và **Pro**. Mặc định, **Ultra** dùng luồng gộp một lần (one-shot) qua menu thả xuống (`Ultra 30 TB · g1.ai.pro` hoặc `Ultra 20 TB · g1.20tb.v2`) và nút **Run this step**, còn **Legacy steps  +** mở rộng quy trình 3 bước Plan A có kiểm soát ([hướng dẫn gói gộp Ultra một lần](docs/ultra-bundle-checkout.md)). Tab **Pro** (**Scan and review Pro offers**) quét các ưu đãi dùng thử Pro giá $0 và hiển thị bộ lọc lựa chọn; Continue yêu cầu mở trang thanh toán trên Android, không bảo đảm thành công.
 
+Trong **Legacy steps  +** (Initial → Add Ultra → Strip base), nút **Run this step** chạy bước đã chọn. Nếu khởi động giao diện ở chế độ hướng dẫn, chính nút đó mang tên **Start sequence**. Mỗi bước trả phí tiếp theo vẫn cần xác nhận riêng.
+
 > [!WARNING]
 > **Cảnh báo tương thích Antigravity:** Cộng đồng báo cáo trial Pro 15 tháng (`g1.2tb.ai.15months_eft`) có thể bị giới hạn quyền truy cập mô hình nâng cao của Antigravity. Google chưa xác nhận giới hạn riêng cho SKU này. Các trial khác cũng không được bảo đảm tương thích; hãy kiểm tra quyền lợi qua dịch vụ chính thức của Google.
 
@@ -158,9 +168,7 @@ Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review**. Conti
 
 | | **Ultra** | **Pro** |
 |---|---|---|
-| Tab trong giao diện | **Ultra** — mặc định gộp một lần (`30 TB` `g1.ai.pro` hoặc `20 TB` `g1.20tb.v2`), kèm **Legacy steps  +** (Step 2–4 trong CLI/lịch sử) | **Pro** — một bước, **Run this step** |
-| Chức năng | Luồng gộp đặt các trial Pro `$0` trước + SKU Ultra trả phí đã chọn ở cuối; **Legacy steps  +** bắt đầu từ **30 GB + Gmail Add-on**, đổi Gmail Add-on thành **Ultra**, rồi gỡ **30 GB** | Quét thông tin ưu đãi dùng thử Pro và hiển thị lựa chọn |
-| Số tiền cần có | Phí đăng ký thật. Luồng gộp thu toàn bộ giá Ultra hằng tháng ngay hôm nay; gói Plan A ban đầu theo tài liệu là US$3.08, như nêu ở đầu README này | Google quyết định giá và yêu cầu xác minh thẻ; kiểm tra trang thanh toán chính thức |
+| Số tiền cần có | Google Play hiển thị giá Ultra hằng tháng theo khu vực và số tiền phải trả hôm nay. Không bảo đảm hoàn tiền. | Google quyết định giá và yêu cầu xác minh thẻ; kiểm tra trang thanh toán chính thức |
 | Trước khi thanh toán | Hộp thoại duyệt riêng (hiển thị các mục, giá và cảnh báo) cho mỗi lần thanh toán | Hiển thị ưu đãi với Continue và Cancel; Google One và Google Pay trên Android có thể bị đóng |
 | Xác nhận cuối | Bạn xác nhận trong Google Play | Continue yêu cầu mở trang thanh toán trên Android; kiểm tra điều khoản thực tế trước khi xác nhận. Công cụ không tự xác nhận đăng ký |
 | Tài khoản | Đọc tài khoản Play đang hoạt động; Plan A Step 3–4 cần giao dịch khớp trước đó | Google quyết định điều kiện ưu đãi |
@@ -169,7 +177,7 @@ Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review**. Conti
 
 Không tab nào đảm bảo đủ điều kiện, đăng ký miễn phí hay hoàn tiền. Luồng gộp Ultra một lần và quy trình Pro chưa được kiểm chứng trên thiết bị Windows, macOS, Linux thật hay Google Play thật.
 
-Mở **Settings** để kiểm tra thiết bị và ưu đãi, hoặc **Ultra** / **Pro** để quét và mở thanh toán. Trong **Ultra**, hàng tiến trình **Legacy steps  +** làm nổi bật bước đang chạy và chỉ hiện **Verified** sau khi bạn xác nhận trên Google Play. Ngay sau tên công cụ là phiên bản đang chạy hoặc mã commit rút gọn. Bạn có thể đối chiếu số phiên bản với [các bản phát hành trên GitHub](https://github.com/hoangsvit/google-ai/releases). Đầu màn hình cũng hiển thị ngày, giờ địa phương và độ lệch UTC. Bên trái thanh dưới cùng là **Debug**, **Run** và **Quit**. Mục **Support** ở bên phải có hai liên kết Telegram: **Announcements** để xem thông báo và **Group Chat** để vào nhóm trao đổi. Khi mở công cụ, **Settings** đối chiếu bản clone Git với nhánh `main` trên GitHub và bản ZIP phát hành với bản ổn định mới nhất. Công cụ báo khi có bản cập nhật hoặc lịch sử hai nhánh đã tách, đồng thời giữ nguyên các tệp trên máy. Bản phát hành có tag hiển thị đúng số phiên bản. Với commit trên `main` sau bản phát hành, tiêu đề thêm mã commit sau số phiên bản ổn định gần nhất. Các checkout khác chưa có tag dùng tiền tố `dev-`.
+Mở **Settings** để kiểm tra thiết bị và ưu đãi, hoặc **Ultra** / **Pro** để quét và mở thanh toán. Trong **Ultra**, hàng tiến trình **Legacy steps  +** làm nổi bật bước đang chạy và chỉ hiện **Verified** sau khi bạn xác nhận trên Google Play. Ngay sau tên công cụ là phiên bản đang chạy hoặc mã commit rút gọn. Bạn có thể đối chiếu số phiên bản với [các bản phát hành trên GitHub](https://github.com/hoangsvit/google-ai/releases). Đầu màn hình cũng hiển thị ngày, giờ địa phương và độ lệch UTC. Bên trái thanh dưới cùng là **Debug**, **Run** và **Quit**. Mục **Support** ở bên phải có hai liên kết Telegram: **Announcements** để xem thông báo và **Group Chat** để vào nhóm trao đổi.
 
 Trên tab **Ultra**, mặc định bạn chọn `Ultra 30 TB · g1.ai.pro` hoặc `Ultra 20 TB · g1.20tb.v2` rồi bấm **Run this step** cho luồng gộp một lần ([hướng dẫn gói gộp Ultra](docs/ultra-bundle-checkout.md)). Nếu cần dùng quy trình 3 bước Plan A cũ, hãy mở **Legacy steps  +** (bước 1–3 tương ứng Step 2–4 trong dòng lệnh và lịch sử). **Check Device & Offers** là tùy chọn. Hộp xác nhận hiển thị hồ sơ Play đang hoạt động. Dùng **Choose account** nếu muốn chọn hồ sơ khác. Công cụ kiểm tra thiết bị, tài khoản Play đang hoạt động và ưu đãi trước khi mở thanh toán.
 
@@ -177,23 +185,11 @@ Chọn riêng Step 2, 3 hoặc 4 theo gói hiện có. Step 3 cần một giao d
 
 Kiểm tra riêng **Due today**, **Upcoming charges** và ngày hiệu lực. Sau khi tự xác nhận trong Google Play, bấm **Check subscription** để kiểm tra kết quả. Nếu giao dịch đang chờ, hãy xem trạng thái đơn trước khi thử lại.
 
-Mục **Ultra** gồm:
-
-**Run this step** chỉ chạy bước đang chọn. Khi mở dashboard ở chế độ hướng dẫn từ trình khởi chạy, **Start sequence** bắt đầu chuỗi tại bước Ultra đang chọn.
-
-| Bước | Vai trò | Rủi ro |
-| --- | --- | --- |
-| **0 — Environment** | Kiểm tra/chuẩn bị Android, ADB và Frida | Không checkout, nhưng có thể đổi cấu hình |
-| **1 — Available offers** | Truy vấn ưu đãi | Không checkout, nhưng preflight có thể đổi môi trường |
-| **2 — Initial** | Đăng ký 30 GB và Gmail Add-on. | **Có thể thanh toán thật** |
-| **3 — Add Ultra** | Giữ 30 GB, thay Gmail Add-on bằng Ultra. | **Có thể thanh toán thật** |
-| **4 — Strip base** | Gỡ 30 GB và giữ Ultra. | **Có thể thanh toán thật** |
-
 Trước **mỗi bước thanh toán trên giao diện**, bạn phải xác nhận riêng. Nếu công cụ báo đã thử gửi yêu cầu thanh toán, hãy tự kiểm tra gói đang sử dụng, khoản tiền phải trả và ngày gia hạn tại [Google Play Subscriptions](https://play.google.com/store/account/subscriptions). Chỉ chọn **Verified in Google Play → Next** sau khi bạn đã tự xác minh trong Google Play. **Công cụ không thể tự xác nhận giao dịch đã thành công.**
 
-Khi một bước đang chạy, các nút **Check Device & Offers**, **Run** và các tùy chọn chế độ hoặc bước sẽ tạm khóa để tránh chạy nhiều thao tác cùng lúc. Bạn vẫn có thể xem trợ giúp và nhật ký kỹ thuật. Nút **Next** chỉ xuất hiện khi kết quả thanh toán có thể được kiểm tra trước khi tiếp tục; nếu xảy ra lỗi hoặc chưa rõ kết quả, công cụ không cho chuyển sang bước kế tiếp.
+Khi một bước đang chạy, các nút **Check Device & Offers**, **Run** và mục chọn bước sẽ tạm khóa để tránh chạy nhiều thao tác cùng lúc. Bạn vẫn có thể xem trợ giúp và nhật ký kỹ thuật. Nút **Next** chỉ xuất hiện khi kết quả thanh toán có thể được kiểm tra trước khi tiếp tục; nếu xảy ra lỗi hoặc chưa rõ kết quả, công cụ không cho chuyển sang bước kế tiếp.
 
-**Dừng hoặc thoát:** Với Steps 0–1, dùng **Stop check** để yêu cầu dừng tiến trình trên máy. Với **Stop scan** (trên tab Ultra và Pro), khi đang quét chỉ đọc trước lúc duyệt, nút này sẽ dừng ngay tiến trình quét (trên tab **Ultra**, **Stop scan** thay vào vị trí **Run this step**, hoặc hiện ở **Live Status** nếu bạn chuyển tab; trên tab **Pro**, nút nằm ở **Live Status**). Sau khi đã xác nhận mở thanh toán, nút chuyển thành **Opening...** và không thể hủy giữa chừng. Với Steps 2–4, **Stop after this step** chỉ ngăn chạy tiếp bước sau, **không buộc dừng giao dịch đang xử lý**. Nếu nhấn **Q / Exit** trong lúc đang mở hoặc chờ thanh toán, công cụ sẽ đợi bước hiện tại kết thúc rồi mới thoát. Phím **D** bật/tắt nhật ký kỹ thuật, còn **R** chạy theo chế độ đã chọn.
+**Dừng hoặc thoát:** Với Steps 0–1, dùng **Stop check** để yêu cầu dừng tiến trình trên máy. Với **Stop scan** (trên tab Ultra và Pro), khi đang quét chỉ đọc trước lúc duyệt, nút này sẽ dừng ngay tiến trình quét (trên tab **Ultra**, **Stop scan** thay vào vị trí **Run this step**, hoặc hiện ở **Live Status** nếu bạn chuyển tab; trên tab **Pro**, nút nằm ở **Live Status**). Sau khi đã xác nhận mở thanh toán, nút chuyển thành **Opening...** và không thể hủy giữa chừng. Với Steps 2–4, **Stop after this step** chỉ ngăn chạy tiếp bước sau, **không buộc dừng giao dịch đang xử lý**. Nếu nhấn **Q / Exit** trong lúc đang mở hoặc chờ thanh toán, công cụ sẽ đợi bước hiện tại kết thúc rồi mới thoát. Phím **D** bật/tắt nhật ký kỹ thuật, còn **R** chạy thao tác của tab hiện tại.
 
 ### Thông tin thiết bị, tài khoản và lịch sử
 
@@ -211,7 +207,7 @@ Popup mất kết nối có **Retry connection**, hiển thị **Retrying…** c
 
 ## 4. Dòng lệnh cũ
 
-Sử dụng giao diện hiện tại. Các lệnh CLI cũ có thể tự khởi tạo giao dịch thật; không dùng chúng làm hướng dẫn đăng ký hiện tại.
+CLI trên Windows dùng để chuẩn bị môi trường và chẩn đoán. Các lệnh Pro cũ mở thanh toán trực tiếp đã ngừng hoạt động. Hãy dùng giao diện để thay đổi gói và ẩn thông tin tài khoản, thanh toán trước khi chia sẻ nhật ký.
 
 ## 5. Kết quả và xử lý lỗi
 
@@ -247,7 +243,7 @@ Các tệp khởi chạy và mô-đun Python chính vẫn nằm tại thư mục
 | `run-macos.sh`, `ePlus-AI-Toolkit.command`, `macos_runner.py` | Khởi chạy và điều phối các bước 0–4 trên Mac; chưa xác minh thanh toán trên thiết bị thật |
 | `tui.py`, `tui_core.py`, `ultra0.py`, `setup_env.py`, `device_selector.py`, `query_sku.py` | Các mô-đun Python đang được sử dụng |
 | [`tools/windows/`](tools/windows/README.md) | Công cụ thiết lập Windows thủ công, chỉ dùng khi cần |
-| [`legacy/windows/`](legacy/windows/README.md) | Các tệp .bat cũ; một số sử dụng `--force` để bỏ qua bước đối chiếu tài khoản, có thể **phát sinh phí thật**. Nên dùng launcher được duy trì |
+| [`legacy/windows/`](legacy/windows/README.md) | Các tệp lệnh Windows cũ |
 | `scripts/`, `assets/` | Tiện ích hỗ trợ và tài nguyên Android/Frida |
 | `tests/`, `.github/workflows/`, `docs/` | Bộ kiểm thử, GitHub Actions và tài liệu |
 

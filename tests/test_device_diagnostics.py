@@ -166,6 +166,51 @@ class DeviceDiagnosticsTests(unittest.TestCase):
             self.assertEqual(result, "example@example.com")
             adb.assert_any_call("shell", f"am start -n {launcher}", timeout=25)
 
+    def test_google_one_package_launcher_fallback_checks_real_pid(self):
+        for pid, expected in (("152", 152), ("", 0)):
+            with self.subTest(pid=pid):
+                pids = iter(["", pid, pid, pid, pid])
+                def shell(_, command, **kwargs):
+                    if command.startswith("pm path"):
+                        return "package:/data/app/base.apk"
+                    if command.startswith("monkey"):
+                        return "No activities found"
+                    return next(pids) if command.startswith("pidof") else ""
+
+                with patch.object(mod, "sh", side_effect=shell) as adb, patch.object(mod.time, "sleep"):
+                    self.assertEqual(mod.launch_app(), expected)
+                adb.assert_any_call("shell", f"am start -a android.intent.action.MAIN "
+                                    f"-c android.intent.category.LAUNCHER -p {mod.PKG}", timeout=25)
+
+    def test_launcher_stderr_and_timeout_use_package_intent_only_if_needed(self):
+        from subprocess import CompletedProcess, TimeoutExpired
+        for failure in ("stderr", "timeout"):
+            for running in (True, False):
+                with self.subTest(failure=failure, running=running):
+                    pids = iter([b"123" if running else b"", b"234"])
+                    def run(cmd, **kwargs):
+                        command = cmd[-1]
+                        stdout = stderr = b""
+                        if command.startswith("pm path"):
+                            stdout = b"package:/base.apk"
+                        elif command.startswith("monkey"):
+                            if failure == "timeout":
+                                raise TimeoutExpired(cmd, 30)
+                            stderr = b"No activities found"
+                        elif command.startswith("pidof"):
+                            stdout = next(pids)
+                        return CompletedProcess(cmd, 0, stdout, stderr)
+
+                    with patch.object(mod.subprocess, "run", side_effect=run) as adb, patch.object(mod.time, "sleep"):
+                        self.assertEqual(mod.launch_app(), 123 if running else 234)
+                    intents = [c for c in adb.call_args_list if c.args[0][-1].startswith("am start")]
+                    self.assertEqual(len(intents), 0 if running else 1)
+
+    def test_unrooted_selected_device_stops_before_runtime_setup(self):
+        with patch.object(mod, "sh", return_value="uid=2000(shell)"), patch.object(mod.time, "sleep"):
+            with self.assertRaisesRegex(SystemExit, "Root is unavailable"):
+                mod.ensure_root()
+
     def test_missing_google_one_is_not_launched(self):
         with patch.object(mod, "sh", return_value="") as adb:
             self.assertEqual(mod.launch_app(), 0)

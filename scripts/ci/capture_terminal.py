@@ -36,7 +36,7 @@ CASES = [
     ("09-step1-sku-offers", "sku_offers", 120, 55,
      ("OBSERVED OFFERS (READ-ONLY)", "g1.30gb", "Currency: USD", "Check Device & Offers")),
     ("10-step1-sku-missing", "sku_missing", 120, 55,
-     ("No offers found in this scan.", "Check Device & Offers")),
+     ("No matching offers returned in this scan.", "Check Device & Offers")),
     ("11-step1-discovered-offers", "sku_extra_steps", 120, 55,
      ("OBSERVED OFFERS (READ-ONLY)", "g1.workspace_addon", "Check Device & Offers")),
     ("12-step0-ready", "environment_ready", 120, 42,

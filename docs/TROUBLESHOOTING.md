@@ -42,3 +42,16 @@ Verify subscription, payment amount, currency and renewal terms under **[Google 
 If you need help installing or using ePlus AI Toolkit, see the [ePlus Telegram support/discussion post](https://t.me/eplus_news/29) to get in touch and exchange troubleshooting tips with the community. You can also [open a GitHub Issue](https://github.com/hoangsvit/google-ai/issues) for reproducible bugs. **Never post passwords, 2FA codes, purchase/offer tokens, full unredacted logs, or payment-card details.** Community support is not an official Google support channel.
 
 **Can't access the Google AI Pro offer?** You may also explore [Muse Invite Hub](https://github.com/ePlus-DEV/muse-invite-hub) ([browse or share Muse invite codes](https://muse.eplus.dev/)), another ePlus.DEV community project. Muse invite codes are for a **separate service**, are not a substitute for Google AI Pro subscriptions, and do **not** unlock or guarantee Google AI Pro access. Muse code availability and eligibility may vary.
+
+## Reading Android scan results
+
+| ePlus result | Meaning |
+|---|---|
+| No matching offers returned | Google Play completed the query. None of the returned rows matched the requested products and scan filters. Eligibility is still unknown. |
+| Partial offer results | Google Play returned some matching rows and could not fetch all requested products. Review the observed rows. |
+| Scan incomplete or failed | The runtime could not verify a complete result. Check the selected device, app startup, active Play profile and connection before retrying the read-only scan. |
+| Cancelled | Start another read-only scan when ready. |
+
+The read-only diagnostic in `ultra0.py` waits for the billing callback to finish before accepting rows. A timeout, disconnect or script failure invalidates buffered data. The monthly catalog and Pro trial scan use different filters. Compare results from the same scan mode, selected device and active profile.
+
+If the macOS source bundle starts the dashboard but fails before a billing query, check the extracted bundle for `modules/module_910.apk`, `plan_a_device.py`, `assets/frida/sku_query_readonly.js` and `mumu_remote.py`. The macOS packaging check verifies all four paths.

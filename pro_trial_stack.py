@@ -171,6 +171,11 @@ def run(serial: str, account: str, *, launch: bool = False,
             trials = select_free_trials(bridge.query(list(PRO_PRODUCTS)))
             print(f"Zero-price first phases observed: {len(trials)}")
             if not launch:
+                if bridge.query_incomplete:
+                    if not trials:
+                        print("[X] Scan incomplete. Google Play could not fetch some requested products.")
+                        return 1
+                    print("EPLUS_PRO_SCAN_PARTIAL")
                 print(SCAN_MARKER + json.dumps(public_trials(trials)))
                 return 0
             current = {item["product"] for item in trials}

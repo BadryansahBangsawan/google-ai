@@ -103,8 +103,10 @@ function query(){
   var PL=Java.registerClass({name:"rc.C"+Date.now(), implements:[PDL], methods:{
     onProductDetailsResponse:function(res,list){
       S({ev:"pd", code:res.getResponseCode(), n:(list?list.size():0)});
-      if(res.getResponseCode()!==0 || !list || list.size()===0) {
-        if(PLAN_A_CATALOG) S({ev:"plan_a_catalog_done"});
+      if(res.getResponseCode()!==0) return;
+      if(!list){ S({ev:"invalid_details"}); return; }
+      if(list.size()===0) {
+        S({ev:PLAN_A_CATALOG ? "plan_a_catalog_done" : "list_only"});
         return;
       }
       L(dexLoader);

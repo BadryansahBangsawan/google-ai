@@ -15,7 +15,8 @@ Choose **Play subscriptions** at the top of the dashboard to open Google Play su
 While idle, the dashboard checks existing ADB connections roughly every five seconds. If Android is not connected, it shows a dismissible notice and checks again; connecting does not by itself unlock paid steps. Monitoring pauses during stages and other dialogs. It only reads `adb devices` (which can start the local ADB server); it does not scan ports, connect devices, or install ADB in the background.
 
 1. In **Settings**, select **Check Device & Offers** to run **Step 1 — Available offers**. Use **Environment** there to run Step 0.
-2. Watch the top line of **Live Status** for the latest activity. The stage, elapsed time and result appear below it. **Technical details** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
+2. Watch the top line of **Live Status** for the latest activity. The stage, elapsed time and result appear below it. **Debug** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
+   The header shows the local date, time and UTC offset. The footer groups **Debug**, **Run**, **Help**, **Support** and **Quit**.
 3. Check the account and offer information on the Android screen. A listed offer is **not** a guarantee of eligibility or a successful subscription.
 4. In **Ultra**, choose Step 1, 2, or 3 and select **Run this step**. **Check Device & Offers** is optional. Each paid stage checks the device, active Play account and offer before checkout. Use **Choose account** to specify a different profile.
 
@@ -82,7 +83,7 @@ The action panel fits its controls, and **Live Status** fills the remaining heig
 - **Stop check (Steps 0–1):** requests cancellation of the local process tree. Cancellation can fail if a child process is stuck; inspect technical details.
 - **Stop after this step (Steps 2–4)** prevents further stages and lets the current stage finish.
 - **Exit toolkit / Q** exits immediately while idle, requests cancellation during Steps 0–1, or queues exit after the current paid step during Steps 2–4.
-- **D** toggles technical details. Opening the log jumps to the latest line and follows new output. **R** uses the selected advanced run mode. A **Next** button is available only for a reviewable checkout outcome in a guided sequence.
+- **D** toggles the **Debug** log. Opening the log jumps to the latest line and follows new output. **R** uses the selected advanced run mode. A **Next** button is available only for a reviewable checkout outcome in a guided sequence.
 
 Neither Stop nor closing the terminal reverses an existing Google Play transaction. Always verify the real transaction and subscription status directly.
 

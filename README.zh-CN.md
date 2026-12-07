@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: f87d101b16555ad505749f9560d2c5d6cdefb710 -->
+<!-- Source README.md git-blob: 6cc8b035550e9d33a3a424431e1208539fe2ce33 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -135,13 +135,13 @@ sh run-linux.sh
 
 在某个步骤运行期间，**Check Device & Offers**、**Run** 以及模式和步骤选择功能会暂时锁定，避免重复执行。Step 0 可能修改电脑上的设置；Step 1 虽不会主动付款，但在准备过程中可能调整 ADB/Frida。请先到 Google Play 核实结果，再进入下一步。**点击 Stop 或 Exit 并不能撤销已提交的交易。**
 
-点击 **Check Device & Offers** 执行 **Step 1 — Available offers**：查询优惠，**不会发起订阅结账**。可通过 **Live Status** 和 **Technical details** 查看进度。如果 30 秒内没有新日志，程序会给出提醒，但这**不一定表示程序卡住了**。
+点击 **Check Device & Offers** 执行 **Step 1 — Available offers**：查询优惠，**不会发起订阅结账**。可通过 **Live Status** 和 **Debug** 查看进度。如果 30 秒内没有新日志，程序会给出提醒，但这**不一定表示程序卡住了**。
 
 在 控制台中，**Check Device & Offers** 只读查询一次 `g1.30gb`、`g1.workspace_addon` 和 `g1.ai.pro`。结果显示 Google Play 返回的单一计费阶段付费月订阅，可滚动列表查看。使用 **Stop check** 或 Exit 可请求取消。列出订阅方案并不代表已验证资格或已授权付款。参阅 [SKU 查询](docs/SKU-EXPLORER.md)。
 
 界面空闲时，工具约每 5 秒检查一次现有 ADB 连接。找不到 ADB 或 Android 设备时，会弹窗说明处理方法；工具会继续检查并更新设备状态。重新连接本身不会解锁付款步骤。执行步骤或显示其他对话框时，监测会暂停。工具不会在后台安装或连接设备，但 `adb devices` 可能启动电脑上的本地 ADB 服务。
 
-在 Windows 上，运行 **Check Device & Offers** 时，工具会查找 ADB，必要时尝试下载官方 Android SDK Platform-Tools。下载或安装可能失败，请通过 **Technical details** 查看详情。macOS 请按 Mac 指南安装 Platform-Tools。MuMu 需要自行安装和启动，并启用 root、ADB 调试，登录 Google Play 与 Google One。
+在 Windows 上，运行 **Check Device & Offers** 时，工具会查找 ADB，必要时尝试下载官方 Android SDK Platform-Tools。下载或安装可能失败，请通过 **Debug** 查看详情。macOS 请按 Mac 指南安装 Platform-Tools。MuMu 需要自行安装和启动，并启用 root、ADB 调试，登录 Google Play 与 Google One。
 
 ### 选择方案：Ultra 还是 Pro
 
@@ -167,7 +167,7 @@ sh run-linux.sh
 
 两个标签页都不保证符合资格、免费订阅或退款。Pro 流程尚未在真实的 Windows、macOS、Linux 设备或线上 Google Play 上验证。
 
-在 **Settings** 中检查设备和优惠，在 **Pro** 中查看优惠。**Ultra** 的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。顶部显示本地时间，右下角是 **Support** 链接。通过 **Help** 查看作者信息或重新加载工具。
+在 **Settings** 中检查设备和优惠，在 **Pro** 中查看优惠。**Ultra** 的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。顶部显示本地日期、时间和 UTC 偏移。底栏集中显示 **Debug**、**Run**、**Help**、**Support** 和 **Quit**。通过 **Help** 查看作者信息或重新加载工具。
 
 在 Windows 上，打开 **Ultra**，选择第 1、2 或 3 步（对应命令行和历史记录中的步骤 2–4），然后点击 **Run this step**。**Check Device & Offers** 为可选操作。确认窗口会显示当前 Play 账号。如需指定其他账号，请使用 **Choose account**。工具会在打开付款页面前核对设备、当前 Play 账号和优惠。
 
@@ -195,7 +195,7 @@ TUI 中**每个结账步骤均需单独批准**。当工具提示已尝试提交
 
 Device 卡片显示读取到的 Android 版本、SDK、ABI 和 ADB 连接信息，悬停可查看完整内容。Account 旁的 **Choose account** 会列出 Android 已登录的账号。请在 Play Store 和 Google One 中选择目标账号，然后重试所选步骤。若 Play Store 明确提供当前个人资料的邮箱，工具会据此识别正在使用的账号。
 
-**Live Status** 显示运行状态和用时。通过 **Technical details** 查看日志，通过 **Run this step** 执行所选步骤。
+**Live Status** 显示运行状态和用时。通过 **Debug** 查看日志，通过 **Run this step** 执行所选步骤。
 
 在 Windows 上，仅通过 ADB 连接要操作的 MuMu 实例，然后打开 **Choose account** 后，点击 **Remove account in Android**。在 Android 设置中选择账号并确认**移除账号**。此操作会从该实例移除账号及其同步数据。订阅请在 Google Play 中单独管理。返回仪表板，点击 **Done managing**，再为要使用的账号运行 Step 1。若使用 PowerShell，请等当前步骤结束，关闭仪表板，再用 `adb devices` 查到的设备序列号运行 `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>`。
 

@@ -491,12 +491,12 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    async def test_header_clock_shows_local_time_and_utc_offset(self):
+    async def test_header_clock_shows_local_date_time_and_utc_offset(self):
         from datetime import datetime, timedelta, timezone
         from tui import GoogleAITUI, LocalClock
 
         local_zone = timezone(timedelta(hours=7))
-        for size in ((58, 20), (90, 20), (110, 35)):
+        for size in ((58, 20), (66, 20), (67, 20), (90, 20), (110, 35)):
             with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
                 app = GoogleAITUI(repo=Path(directory))
                 with patch("tui.datetime") as host_time:
@@ -506,17 +506,23 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     async with app.run_test(size=size) as pilot:
                         await pilot.pause()
                         clock = app.query_one(LocalClock)
-                        self.assertEqual(str(clock.render()), "23:59:59 UTC+07:00")
+                        self.assertEqual(str(clock.render()), "25/11/2026 23:59:59 UTC+07:00")
                         self.assertGreaterEqual(clock.region.width, len(str(clock.render())))
-                        self.assertLessEqual(app.query_one("#dashboard_title").region.right, clock.region.x)
+                        title = app.query_one("#dashboard_title")
+                        self.assertGreaterEqual(title.region.width, len(str(title.render())))
+                        self.assertLessEqual(title.region.right, clock.region.x)
                         link = app.query_one("#play_subscriptions")
-                        self.assertLessEqual(clock.region.right, link.region.x)
+                        if size[0] < 67:
+                            self.assertEqual(link.region.y, clock.region.bottom)
+                        else:
+                            self.assertEqual(link.region.y, clock.region.y)
+                            self.assertLessEqual(clock.region.right, link.region.x)
                         self.assertLessEqual(link.region.right, size[0])
                         host_time.now.return_value.astimezone.return_value = datetime(
                             2026, 11, 26, tzinfo=local_zone,
                         )
                         clock.update_time()
-                        self.assertEqual(str(clock.render()), "00:00:00 UTC+07:00")
+                        self.assertEqual(str(clock.render()), "26/11/2026 00:00:00 UTC+07:00")
 
     async def test_mode_refresh_ignores_unmounted_widgets(self):
         from tui import GoogleAITUI
@@ -1035,23 +1041,38 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(GoogleAITUI.TITLE, "ePlus AI Toolkit")
         self.assertEqual(GoogleAITUI.SUB_TITLE, "ePlus.DEV")
 
-    async def test_telegram_support_channel_is_clickable(self):
-        from textual.widgets import Link, Static
+    async def test_footer_groups_controls_with_quit_last(self):
+        from textual.widgets import Button, Link, RichLog
         from tui import GoogleAITUI
 
-        for size in ((110, 35), (90, 20)):
+        for size in ((110, 35), (90, 20), (58, 20), (44, 20)):
             with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
                 app = GoogleAITUI(repo=Path(directory))
-                with patch("tui.subprocess.Popen") as launch:
+                with patch("tui.subprocess.Popen") as launch, patch.object(app, "open_url") as open_url:
                     async with app.run_test(size=size) as pilot:
                         await pilot.pause()
                         channel = app.query_one("#support_link", Link)
                         self.assertEqual(channel.url, "https://t.me/eplus_news")
                         self.assertTrue(channel.display)
-                        self.assertGreater(channel.region.width, 8)
-                        self.assertIn("Support:", channel.text)
-                        self.assertEqual(channel.region.bottom, size[1])
-                        self.assertEqual(channel.region.right, size[0] - 1)
+                        self.assertEqual(channel.text, "Support")
+                        footer = app.query_one("#dashboard_footer")
+                        actions = list(footer.children)
+                        self.assertEqual([widget.id for widget in actions],
+                                         ["debug", "footer_run", "nav_help", "support_link", "exit"])
+                        for widget in actions:
+                            self.assertTrue(footer.content_region.contains_region(widget.region))
+                            self.assertEqual(widget.region.bottom, size[1])
+                        for left, right in zip(actions, actions[1:]):
+                            self.assertEqual(right.region.x - left.region.right, 1)
+                        debug = footer.query_one("#debug", Button)
+                        self.assertEqual(str(debug.label), "D Debug")
+                        await pilot.click("#debug")
+                        self.assertTrue(app.query_one("#debug_log", RichLog).display)
+                        await pilot.press("d")
+                        self.assertFalse(app.query_one("#debug_log", RichLog).display)
+                        self.assertEqual(str(debug.label), "D Debug")
+                        self.assertTrue(await pilot.click("#support_link"))
+                        open_url.assert_called_once_with(channel.url)
                     launch.assert_not_called()
 
     async def test_github_credits_are_clickable_links(self):

@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: f87d101b16555ad505749f9560d2c5d6cdefb710 -->
+<!-- Source README.md git-blob: 6cc8b035550e9d33a3a424431e1208539fe2ce33 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -137,13 +137,13 @@ Usa una versión que incluya `run-linux.sh`. El script abre el panel e instala l
 
 Mientras se ejecuta un paso, se desactivan **Check Device & Offers**, **Run** y los controles para cambiar de modo o de paso, de modo que no se inicien varias acciones a la vez. El paso 0 puede cambiar ajustes del equipo y el paso 1, aunque no realiza compras, puede preparar ADB/Frida. Antes de continuar con **Next**, comprueba el resultado en Google Play. **Detener o cerrar la aplicación no anula un pago ya enviado.**
 
-**Check Device & Offers** ejecuta **Step 1 — Available offers**: consulta ofertas y **no inicia el pago**. Supervisa **Live Status** y **Technical details**; 30 segundos sin nuevos mensajes no implican necesariamente un bloqueo.
+**Check Device & Offers** ejecuta **Step 1 — Available offers**: consulta ofertas y **no inicia el pago**. Supervisa **Live Status** y **Debug**; 30 segundos sin nuevos mensajes no implican necesariamente un bloqueo.
 
 En el panel, **Check Device & Offers** realiza una sola consulta de lectura de `g1.30gb`, `g1.workspace_addon` y `g1.ai.pro`. La lista muestra los planes mensuales de pago con una única fase de precio que devuelve Google Play. Desplázate por la lista para revisarlos. Usa **Stop check** o Exit para solicitar la cancelación. Que un plan aparezca en la lista no confirma la elegibilidad ni autoriza el pago. Consulta [inspección de SKU](docs/SKU-EXPLORER.md).
 
 Mientras la interfaz está inactiva, la herramienta comprueba las conexiones ADB existentes aproximadamente cada cinco segundos. Si no encuentra ADB o el dispositivo Android, muestra una ventana con indicaciones. Sigue comprobando y actualiza el estado del dispositivo; reconectarlo no desbloquea por sí solo los pasos de pago. La supervisión se pausa durante un paso o mientras hay otros diálogos abiertos. No instala ni conecta dispositivos en segundo plano, aunque `adb devices` puede iniciar el servidor ADB local.
 
-En Windows, al ejecutar **Check Device & Offers**, la herramienta busca ADB y, si hace falta, intenta descargar Android SDK Platform-Tools oficial. La descarga o instalación puede fallar; consulta **Technical details** si ocurre. En macOS, instala Platform-Tools siguiendo las instrucciones para Mac. Instala e inicia MuMu por separado, activa root y la depuración ADB e inicia sesión en Google Play y Google One.
+En Windows, al ejecutar **Check Device & Offers**, la herramienta busca ADB y, si hace falta, intenta descargar Android SDK Platform-Tools oficial. La descarga o instalación puede fallar; consulta **Debug** si ocurre. En macOS, instala Platform-Tools siguiendo las instrucciones para Mac. Instala e inicia MuMu por separado, activa root y la depuración ADB e inicia sesión en Google Play y Google One.
 
 ### Elegir plan: Ultra o Pro
 
@@ -169,7 +169,7 @@ El estado cambia de **Ready** a **Scanning**, luego a **Review**. Continue solic
 
 Ninguna pestaña garantiza elegibilidad, una suscripción gratuita ni un reembolso. El flujo Pro no se ha verificado en dispositivos reales con Windows, macOS o Linux ni en Google Play real.
 
-Consulta el dispositivo y las ofertas en **Settings**, y consulta las ofertas en **Pro**. La fila de progreso de **Ultra** destaca el paso en curso y muestra **Verified** cuando confirmas el resultado en Google Play. El reloj local está arriba y el enlace **Support**, abajo a la derecha. En **Help** puedes consultar los créditos o recargar la herramienta.
+Consulta el dispositivo y las ofertas en **Settings**, y consulta las ofertas en **Pro**. La fila de progreso de **Ultra** destaca el paso en curso y muestra **Verified** cuando confirmas el resultado en Google Play. La cabecera muestra la fecha y la hora locales y el desfase UTC. En la barra inferior están **Debug**, **Run**, **Help**, **Support** y **Quit**. En **Help** puedes consultar los créditos o recargar la herramienta.
 
 En Windows, abre **Ultra**, elige el paso 1, 2 o 3 (pasos 2–4 en la línea de comandos y el historial) y selecciona **Run this step**. **Check Device & Offers** es opcional. La ventana de confirmación muestra el perfil activo de Play. Usa **Choose account** para indicar otro perfil. La herramienta comprueba el dispositivo, la cuenta activa de Play y la oferta antes de abrir la pantalla de pago.
 
@@ -197,7 +197,7 @@ El TUI exige **aprobación explícita por cada paso de pago**. Aunque aparezca u
 
 La tarjeta Device muestra la versión de Android, SDK, ABI y conexión ADB cuando están disponibles; sitúa el puntero encima para ver los datos completos. **Choose account**, junto a Account, enumera las cuentas iniciadas en Android. Selecciona el perfil correcto en Play Store y Google One y vuelve a intentar el paso elegido. El programa utiliza el correo del perfil activo cuando Play Store lo identifica explícitamente.
 
-**Live Status** muestra el estado y el tiempo transcurrido. **Technical details** abre el registro. **Run this step** ejecuta el paso seleccionado.
+**Live Status** muestra el estado y el tiempo transcurrido. **Debug** abre el registro. **Run this step** ejecuta el paso seleccionado.
 
 En Windows, conecta por ADB solo la instancia de MuMu que quieras usar y abre **Choose account** y selecciona **Remove account in Android**. En los ajustes de Android, selecciona la cuenta y confirma **Quitar cuenta**. Se quitarán la cuenta y sus datos sincronizados de esa instancia. Las suscripciones se gestionan por separado en Google Play. Vuelve al panel, selecciona **Done managing** y ejecuta Step 1 con la cuenta que quieras usar. Si prefieres PowerShell, espera a que termine el paso en curso, cierra el panel y ejecuta `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>` con el número de serie que muestra `adb devices`.
 

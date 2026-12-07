@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Bahasa Indonesia
 
-<!-- Source README.md git-blob: f87d101b16555ad505749f9560d2c5d6cdefb710 -->
+<!-- Source README.md git-blob: 6cc8b035550e9d33a3a424431e1208539fe2ce33 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · **Bahasa Indonesia** · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -148,7 +148,7 @@ Kedua tab tidak menjamin kelayakan, langganan gratis atau pengembalian dana. Pro
 ### Pemeriksaan awal
 
 1. Buka **Settings** dan pilih **Check Device & Offers** (langkah 1, daftar penawaran, bukan permintaan pembayaran).
-2. Pantau **Live Status** untuk langkah, waktu berlalu, aktivitas dan hasil. **Technical details** menampilkan keluaran. Peringatan setelah 30 detik tanpa keluaran baru bukan bukti macet.
+2. Pantau **Live Status** untuk langkah, waktu berlalu, aktivitas dan hasil. **Debug** menampilkan keluaran. Peringatan setelah 30 detik tanpa keluaran baru bukan bukti macet.
 3. Periksa akun dan informasi penawaran pada layar Android; daftar tidak menjamin kelayakan atau keberhasilan.
 4. Buka **Ultra** atau **Pro**, keduanya menggunakan Run this step.
 
@@ -156,7 +156,7 @@ Pemeriksaan menjalankan satu kueri hanya-baca untuk `g1.30gb`, `g1.workspace_add
 
 Saat dasbor menganggur, koneksi ADB diperiksa sekitar lima detik sekali. Jika ADB/Android tidak tersedia, muncul pemberitahuan; status diperbarui otomatis. Menghubungkan kembali tidak membuka langkah berbayar. Pemantauan berhenti selama langkah/dialog aktif. Dasbor tidak memasang atau menghubungkan perangkat di latar belakang, walaupun adb devices dapat memulai server lokal.
 
-Di Windows, pemeriksaan dapat mengunduh Platform-Tools resmi; lihat Technical details bila gagal. Di Mac, pasang sesuai panduan. Pasang dan jalankan MuMu terpisah, aktifkan root dan debugging, masuk ke Play Store dan Google One.
+Di Windows, pemeriksaan dapat mengunduh Platform-Tools resmi; lihat Debug bila gagal. Di Mac, pasang sesuai panduan. Pasang dan jalankan MuMu terpisah, aktifkan root dan debugging, masuk ke Play Store dan Google One.
 
 ### Menjalankan atau memverifikasi perubahan
 
@@ -172,13 +172,13 @@ Setiap langkah berbayar memiliki persetujuan terpisah. Konfirmasi manual di Goog
 
 Langkah 1 tidak memulai pembelian, tetapi persiapan dapat memasang/memperbaiki ADB/Frida dan mengubah emulator/jaringan. Langkah 0 adalah diagnostik/persiapan, bukan jaminan tanpa efek lokal.
 
-Baris Ultra menyoroti langkah berjalan; Verified muncul setelah konfirmasi. Kartu perangkat/akun diperbarui dari keluaran dan menyamarkan identitas akun. Help berisi tautan penulis dan pengelola. Jam lokal di header, **Support** di kanan bawah.
+Baris Ultra menyoroti langkah berjalan; Verified muncul setelah konfirmasi. Kartu perangkat/akun diperbarui dari keluaran dan menyamarkan identitas akun. Help berisi tautan penulis dan pengelola. Bagian atas menampilkan tanggal dan waktu setempat beserta selisihnya dari UTC. Bagian bawah memuat **Debug**, **Run**, **Help**, **Support**, dan **Quit**.
 
 Kartu Device menunjukkan versi Android, SDK, ABI CPU dan transport ADB; arahkan penunjuk untuk detail. Choose account menampilkan akun Android. Pilih profil yang dimaksud di Play Store dan Google One sebelum mencoba ulang; akun Play aktif diverifikasi terpisah.
 
 Di Windows, dengan hanya instance MuMu tujuan terhubung, pilih Choose account → **Remove account in Android**, lalu konfirmasi Remove account pada pengaturan Android. Ini menghapus akun dan data sinkronisasi dari instance, bukan langganan Google Play. Kembali, pilih **Done managing**, dan jalankan langkah 1 untuk akun tujuan. Untuk PowerShell, tutup dasbor setelah langkah selesai; gunakan serial dari adb devices pada `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>`.
 
-Panel tindakan memuat kontrol; Live Status menampilkan aktivitas terbaru, langkah dan waktu. Technical details mengikuti log baru. **Activity history** mencatat awal, hasil, dan Verified in Google Play → Next di `logs/stage-history/`; riwayat terbaru dipulihkan saat mulai dan riwayat per akun dimuat saat dipilih. **↺** menandai langkah yang pernah dicoba. Verifikasi setiap perubahan di Google Play.
+Panel tindakan memuat kontrol; Live Status menampilkan aktivitas terbaru, langkah dan waktu. Debug mengikuti log baru. **Activity history** mencatat awal, hasil, dan Verified in Google Play → Next di `logs/stage-history/`; riwayat terbaru dipulihkan saat mulai dan riwayat per akun dimuat saat dipilih. **↺** menandai langkah yang pernah dicoba. Verifikasi setiap perubahan di Google Play.
 
 Pemberitahuan koneksi muncul jika Android tidak tersedia saat mulai atau terputus saat menganggur; setelah ditutup, muncul lagi hanya bila status berubah. **Retry connection** menampilkan **Retrying…** serta detik berlalu. Windows mencoba koneksi emulator lokal yang ada, termasuk saat langkah tidak menemukan perangkat ADB online. Got it menutup popup. Pemeriksaan hanya-baca mencoba satu kali memulai ulang aplikasi bila gagal. Jika tetap gagal, buka ulang MuMu, tunggu Android siap, ulangi langkah 1. Windows langkah 1–4 membuka ulang Play Store dan Google One sebelum membaca penawaran atau perubahan. **Reload** di Help memulai ulang dasbor yang menganggur dengan kode lokal dan sesi baru.
 

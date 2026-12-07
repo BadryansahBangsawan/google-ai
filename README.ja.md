@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: f87d101b16555ad505749f9560d2c5d6cdefb710 -->
+<!-- Source README.md git-blob: 6cc8b035550e9d33a3a424431e1208539fe2ce33 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -135,13 +135,13 @@ sh run-linux.sh
 
 ステップの実行中は、**Check Device & Offers**、**Run**、実行モードやステップの切り替えを一時的に無効にし、複数の処理が同時に始まらないようにします。Step 0 ではローカル設定が変更される場合があります。Step 1 は購入を開始しませんが、事前準備で ADB / Frida の設定が変わることがあります。次に進む前に Google Play で結果を確認してください。**Stop や Exit では、送信済みの決済を取り消せません。**
 
-**Check Device & Offers** を押すと **Step 1 — Available offers** が実行され、オファーを照会します。**購入処理は開始しません**。**Live Status** と **Technical details** で進行状況を確認します。ログ更新が 30 秒ない場合の警告は、フリーズの確定ではありません。
+**Check Device & Offers** を押すと **Step 1 — Available offers** が実行され、オファーを照会します。**購入処理は開始しません**。**Live Status** と **Debug** で進行状況を確認します。ログ更新が 30 秒ない場合の警告は、フリーズの確定ではありません。
 
 ダッシュボードで **Check Device & Offers** を選ぶと、`g1.30gb`、`g1.workspace_addon`、`g1.ai.pro` を読み取り専用で一度だけ照会します。Google Play が返した、料金設定が 1 段階の有料月額プランを一覧で確認できます。一覧はスクロールできます。中止を要求するには **Stop check** または Exit を選んでください。一覧表示は利用資格の確認や決済の許可を意味しません。[SKU 照会](docs/SKU-EXPLORER.md)を参照してください。
 
 画面が待機中は、既存の ADB 接続を約5秒ごとに確認します。ADB または Android 端末が見つからない場合は、対処方法をポップアップで案内します。確認は自動的に続き、端末の状態が更新されますが、再接続だけで決済ステップは解除されません。ステップ実行中や別のダイアログ表示中は監視を一時停止します。バックグラウンドでのインストールや端末への接続は行いませんが、`adb devices` により PC 上の ADB サーバーが起動する場合があります。
 
-Windows で **Check Device & Offers** を実行すると ADB を探し、必要に応じて公式の Android SDK Platform-Tools のダウンロードを試みます。ダウンロードやインストールに失敗した場合は **Technical details** を確認してください。macOS では Mac 向けの手順で Platform-Tools をインストールします。MuMu は別途インストールして起動し、root と ADB デバッグを有効にして、Google Play と Google One にログインしてください。
+Windows で **Check Device & Offers** を実行すると ADB を探し、必要に応じて公式の Android SDK Platform-Tools のダウンロードを試みます。ダウンロードやインストールに失敗した場合は **Debug** を確認してください。macOS では Mac 向けの手順で Platform-Tools をインストールします。MuMu は別途インストールして起動し、root と ADB デバッグを有効にして、Google Play と Google One にログインしてください。
 
 ### プランの選び方：Ultra と Pro
 
@@ -167,7 +167,7 @@ Windows で **Check Device & Offers** を実行すると ADB を探し、必要�
 
 どちらのタブも、利用資格、無料での登録、返金を保証するものではありません。Pro の手順は、実際の Windows・macOS・Linux 端末や本番の Google Play ではまだ検証されていません。
 
-**Settings** では端末とオファーを、**Pro** ではオファー情報を確認できます。**Ultra** の進捗欄では実行中のステップが強調されます。Google Play で結果を確認した後に **Verified** が表示されます。上部には現地時刻、右下には **Support** リンクがあります。作者情報の確認やツールの再読み込みは **Help** から行えます。
+**Settings** では端末とオファーを、**Pro** ではオファー情報を確認できます。**Ultra** の進捗欄では実行中のステップが強調されます。Google Play で結果を確認した後に **Verified** が表示されます。上部には現地の日付と時刻、UTC との時差が表示されます。下部には **Debug**、**Run**、**Help**、**Support**、**Quit** が並びます。作者情報の確認やツールの再読み込みは **Help** から行えます。
 
 Windows では、**Ultra** を開き、Step 1、2、3 のいずれか（コマンドラインと履歴では Step 2–4）を選んで **Run this step** を押します。**Check Device & Offers** は任意です。確認画面には現在の Play アカウントが表示されます。別のアカウントを指定する場合は **Choose account** を使います。ツールは決済画面を開く前に、端末、現在の Play アカウント、対象プランを確認します。
 
@@ -195,7 +195,7 @@ TUI では**購入ステップごとに明示的な承認**が必要です。チ
 
 Device 欄には、取得できた Android のバージョン、SDK、ABI、ADB 接続情報が表示されます。マウスを重ねると詳細を確認できます。Account 欄の横にある **Choose account** は Android にログイン済みのアカウントを一覧表示します。Play Store と Google One の両方で目的のアカウントを選び、実行したいステップを再試行してください。Play Store が使用中のプロフィールのメールアドレスを明示している場合、その情報で識別します。
 
-**Live Status** に進行状況と経過時間が表示されます。**Technical details** でログを開き、**Run this step** で選択したステップを実行します。
+**Live Status** に進行状況と経過時間が表示されます。**Debug** でログを開き、**Run this step** で選択したステップを実行します。
 
 Windows では、操作する MuMu インスタンスだけを ADB で接続し、**Choose account** を開き、**Remove account in Android** を選びます。Android の設定画面で対象のアカウントを選び、**アカウントを削除**を確定します。そのインスタンスからアカウントと同期済みのデータが削除されます。定期購入は Google Play で別途管理します。ダッシュボードに戻り、**Done managing** を選んでから、使用するアカウントで Step 1 を実行してください。PowerShell を使う場合は、実行中のステップが完了してからダッシュボードを閉じ、`adb devices` で確認したシリアル番号を指定して `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>` を実行します。
 

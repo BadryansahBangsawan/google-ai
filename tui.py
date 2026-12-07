@@ -42,7 +42,7 @@ STEP_TITLES = ("Environment", "Available offers", "30 GB + Gmail Add-on", "Add U
 
 
 class LocalClock(Static):
-    """Display the host's local time and current UTC offset."""
+    """Display the host's local date, time and current UTC offset."""
 
     def on_mount(self) -> None:
         self.update_time()
@@ -51,13 +51,14 @@ class LocalClock(Static):
     def update_time(self) -> None:
         local_time = datetime.now().astimezone()
         offset = local_time.strftime("%z")
-        self.update(f"{local_time:%H:%M:%S} UTC{offset[:3]}:{offset[3:]}")
+        self.update(f"{local_time:%d/%m/%Y %H:%M:%S} UTC{offset[:3]}:{offset[3:]}")
 
 
 class DashboardHeader(Horizontal):
     def compose(self) -> ComposeResult:
-        yield Static("ePlus AI Toolkit", id="dashboard_title")
-        yield LocalClock(id="local_clock")
+        with Horizontal(id="dashboard_info"):
+            yield Static("ePlus AI Toolkit", id="dashboard_title")
+            yield LocalClock(id="local_clock")
         yield Link("Play subscriptions", url="https://play.google.com/store/account/subscriptions",
                    tooltip="Open Google Play subscriptions in your browser", id="play_subscriptions")
 
@@ -456,7 +457,7 @@ class GoogleAITUI(App[None]):
     SUB_TITLE = "ePlus.DEV"
     ENABLE_COMMAND_PALETTE = False
     BINDINGS = [
-        ("d", "toggle_debug", "Technical details"),
+        ("d", "toggle_debug", "Debug"),
         ("r", "run_selected", "Run"),
         ("q", "quit_safely", "Quit"),
         ("question_mark", "show_help", "Help"),
@@ -464,16 +465,18 @@ class GoogleAITUI(App[None]):
     CSS = """
     Screen { background: #0b1924; color: #e7eef6; }
     DashboardHeader, #dashboard_footer { background: #10222f; height: 1; padding: 0 1; }
+    #dashboard_info { width: 1fr; height: 1; }
     #dashboard_title { width: 1fr; text-style: bold; }
     #local_clock { width: auto; color: #b5c6d4; margin-right: 2; text-wrap: nowrap; }
     #play_subscriptions, #support_link { width: auto; color: #59e2ee; text-style: underline; }
-    #dashboard_footer { dock: bottom; }
-    #footer_keys { width: 1fr; height: 1; }
-    #footer_keys Button {
+    #dashboard_footer { dock: bottom; padding-right: 0; }
+    #dashboard_footer Button {
         width: auto; min-width: 0; height: 1; min-height: 1; margin-right: 1;
-        padding: 0 1; border: none; background: #10222f; color: #d6e5f0;
+        border: none; background: #10222f; color: #d6e5f0;
     }
-    #footer_keys Button:focus, #footer_keys Button:hover { color: #59e2ee; }
+    #dashboard_footer #exit { margin-right: 0; }
+    #dashboard_footer #support_link { margin-right: 1; }
+    #dashboard_footer Button:focus, #dashboard_footer Button:hover { color: #59e2ee; }
     #screen { height: 1fr; min-height: 0; padding: 0 1; }
     #screen .group_panel Button, #choose_account { border: round #557287; background: #10222f; }
     #screen .group_panel Button.-primary { border: round #499be9; background: #086ccd; color: #f4fbff; }
@@ -609,7 +612,9 @@ class GoogleAITUI(App[None]):
     Screen.compact #advanced_toggle { height: 1; min-height: 1; }
     Screen.tiny #ultra_checkout { width: 17; }
     Screen.narrow #form_row { layout: vertical; }
-    Screen.tiny #local_clock { margin-right: 1; }
+    Screen.stacked-header DashboardHeader { layout: vertical; height: 2; align: right top; }
+    Screen.stacked-header #dashboard_info { width: 100%; }
+    Screen.stacked-header #local_clock { margin-right: 0; }
     Screen.tiny #dashboard_title { width: 1fr; min-width: 8; text-wrap: nowrap; }
     Screen.narrow #mode_hint { padding: 1 0 0 0; }
     """
@@ -752,18 +757,18 @@ class GoogleAITUI(App[None]):
                         yield Static("Review Google Play pricing and renewal terms "
                                      "before each checkout.", id="hint")
         with Horizontal(id="dashboard_footer"):
-            with Horizontal(id="footer_keys"):
-                yield Button("D  Technical details", id="debug")
-                yield Button("R  Run", id="footer_run")
-                yield Button("Q  Quit", id="exit")
-                yield Button("?  Help", id="nav_help")
-            yield Link("Support: t.me/eplus_news", url="https://t.me/eplus_news",
-                       tooltip="Telegram support channel", id="support_link")
+            yield Button("D Debug", id="debug", tooltip="Show or hide the execution log")
+            yield Button("R Run", id="footer_run")
+            yield Button("? Help", id="nav_help")
+            yield Link("Support", url="https://t.me/eplus_news",
+                       tooltip="Telegram support channel · t.me/eplus_news", id="support_link")
+            yield Button("Q Quit", id="exit")
 
     def on_resize(self, event) -> None:
         self.screen.set_class(event.size.height < 27, "compact")
         self.screen.set_class(event.size.width < 90, "narrow")
         self.screen.set_class(event.size.width < 62, "tiny")
+        self.screen.set_class(event.size.width < 67, "stacked-header")
 
     @on(Button.Pressed, "#group_tabs Button")
     def group_pressed(self, event: Button.Pressed) -> None:
@@ -1117,7 +1122,6 @@ class GoogleAITUI(App[None]):
                 "Offer checks can change Android settings. Use Diagnose Android connection to inspect USB first."
             )
         self.query_one("#debug_log", RichLog).display = self.debug_visible
-        self.query_one("#debug", Button).label = "D  Hide details" if self.debug_visible else "D  Technical details"
         if self.start_sequence or self.show_advanced:
             self._show_group("ultra")
         elif self.initial_tab != "settings":
@@ -1982,7 +1986,7 @@ class GoogleAITUI(App[None]):
                 os.killpg(child.pid, signal.SIGTERM)
         except (OSError, subprocess.TimeoutExpired) as error:
             self.call_from_thread(self._set_message,
-                                  f"Cannot stop the check: {error}. Open technical details.")
+                                  f"Cannot stop the check: {error}. Open Debug.")
 
     @on(Button.Pressed, "#exit")
     def exit_pressed(self) -> None:
@@ -2028,9 +2032,6 @@ class GoogleAITUI(App[None]):
                 lambda: log.scroll_end(animate=False, immediate=True, x_axis=False)
                 if self.debug_visible else None
             )
-        self.query_one("#debug", Button).label = (
-            "D  Hide details" if self.debug_visible else "D  Technical details"
-        )
 
     @on(Button.Pressed, "#footer_run")
     def action_run_selected(self) -> None:
@@ -2280,7 +2281,7 @@ class GoogleAITUI(App[None]):
                 result = cli_issue_outcome(list(self._run_output), step) or result
             self.call_from_thread(self._finished, step, result, report)
         except Exception as error:
-            # Keep a safe, concrete failure category in Technical details,
+            # Keep a safe, concrete failure category in the debug log,
             # even when a subprocess could not start and produced no output.
             diagnostic = safe_launch_diagnostic(error)
             self.call_from_thread(self._record_internal_diagnostic, diagnostic)
@@ -2530,7 +2531,7 @@ class GoogleAITUI(App[None]):
         if outcome.code in ("tool_error", "exception", "missing_report", "setup_failed"):
             # Never echo arbitrary child-process lines on the main status screen:
             # they can contain internal codes, local paths or private account data.
-            instruction += " Open Technical details for troubleshooting."
+            instruction += " Open Debug for troubleshooting."
         self._set_message(instruction)
         if step == 1:
             self.query_one("#step_result", Static).update(report_summary(report))

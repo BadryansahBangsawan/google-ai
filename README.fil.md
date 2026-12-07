@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Filipino
 
-<!-- Source README.md git-blob: f87d101b16555ad505749f9560d2c5d6cdefb710 -->
+<!-- Source README.md git-blob: 6cc8b035550e9d33a3a424431e1208539fe2ce33 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · **Filipino** · [Русский](README.ru.md)
 
@@ -148,7 +148,7 @@ Walang garantiya ng eligibility, libreng subscription o refund. Hindi pa napatun
 ### Simulang suriin ang device at mga alok
 
 1. Sa **Settings**, piliin ang **Check Device & Offers** (Step 1, listahan lamang, hindi checkout).
-2. Tingnan ang Live Status para sa step, oras, aktibidad at resulta. Technical details ang execution output. Ang warning matapos ang 30 segundo na walang bagong output ay hindi patunay na nag-hang.
+2. Tingnan ang Live Status para sa step, oras, aktibidad at resulta. Debug ang execution output. Ang warning matapos ang 30 segundo na walang bagong output ay hindi patunay na nag-hang.
 3. Suriin sa Android screen ang account at alok; hindi garantiya ng eligibility o subscription ang listahan.
 4. Buksan ang Ultra o Pro; parehong gumagamit ng Run this step.
 
@@ -156,7 +156,7 @@ Isang read-only query ang ginagawa para sa `g1.30gb`, `g1.workspace_addon` at `g
 
 Kapag idle, sinusuri ang ADB connection halos kada limang segundo. May popup kung unavailable, at awtomatikong ina-update ang status. Hindi sapat ang reconnection upang ma-unlock ang paid steps. Hihinto ang monitoring habang may step o dialog. Hindi nag-i-install o nagkokonekta sa background, bagama't maaaring simulan ng adb devices ang lokal na ADB server.
 
-Sa Windows, maaaring i-download ng Check Device & Offers ang opisyal na Platform-Tools; tingnan ang Technical details kung bigo. Sa Mac, sundin ang hiwalay na install guide. I-install at buksan nang hiwalay ang MuMu, paganahin ang root/ADB debugging at mag-sign in sa Play Store at Google One.
+Sa Windows, maaaring i-download ng Check Device & Offers ang opisyal na Platform-Tools; tingnan ang Debug kung bigo. Sa Mac, sundin ang hiwalay na install guide. I-install at buksan nang hiwalay ang MuMu, paganahin ang root/ADB debugging at mag-sign in sa Play Store at Google One.
 
 ### Patakbuhin o beripikahin ang pagbabago
 
@@ -172,13 +172,13 @@ May hiwalay na approval bawat paid step. Kumpirmahin nang manu-mano sa Google Pl
 
 Hindi bumibili ang Step 1, ngunit maaaring mag-install/mag-ayos ng ADB/Frida at magbago ng emulator/network ang paghahanda. Ang Step 0 ay setup/diagnostics, hindi garantiya ng kawalan ng lokal na epekto.
 
-Ipinapakita sa Ultra progress row ang kasalukuyang step; Verified pagkatapos mong kumpirmahin sa Play. Ina-update ang device/account cards mula sa obserbasyon at tinatakpan ang account identifiers. Nasa Help ang links ng may-akda at maintainer; lokal na oras sa header at **Support** sa kanang ibaba.
+Ipinapakita sa Ultra progress row ang kasalukuyang step; Verified pagkatapos mong kumpirmahin sa Play. Ina-update ang device/account cards mula sa obserbasyon at tinatakpan ang account identifiers. Nasa Help ang links ng may-akda at maintainer; nasa itaas ang lokal na petsa, oras at diperensiya sa UTC. Magkakasama sa ibaba ang **Debug**, **Run**, **Help**, **Support** at **Quit**.
 
 Ipinapakita ng Device card ang Android release, SDK, CPU ABI at ADB transport; i-hover para sa detalye. Choose account ay naglilista ng Android accounts. Piliin ang target profile sa Play Store at Google One bago ulitin; hiwalay ang verification ng aktibong Play account.
 
 Sa Windows, kung ang target MuMu instance lamang ang nakakonekta, Choose account → **Remove account in Android** at kumpirmahin ang Remove account sa Android Settings. Tatanggalin ang account at synced data sa instance, hindi ang Google Play subscriptions. Bumalik at piliin ang **Done managing**, saka Step 1 para sa target account. Sa PowerShell, isara ang dashboard matapos ang kasalukuyang step at gamitin ang serial mula sa adb devices sa `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>`.
 
-Kasya sa action panel ang controls; pinakabagong aktibidad muna sa Live Status. Technical details ay sumusunod sa log. Itinatala ng **Activity history** ang simula, resulta at Verified in Google Play → Next sa `logs/stage-history/`. Nire-restore ang huling history sa startup; bawat account ay may sariling history. **↺** ang markang nasubukan na ang step. Beripikahin pa rin sa Google Play ang pagbabago.
+Kasya sa action panel ang controls; pinakabagong aktibidad muna sa Live Status. Debug ay sumusunod sa log. Itinatala ng **Activity history** ang simula, resulta at Verified in Google Play → Next sa `logs/stage-history/`. Nire-restore ang huling history sa startup; bawat account ay may sariling history. **↺** ang markang nasubukan na ang step. Beripikahin pa rin sa Google Play ang pagbabago.
 
 Lumalabas ang connection notice kung unavailable sa startup o nadiskonekta habang idle; pagkatapos isara, lilitaw lamang kapag nagbago ang state. **Retry connection** ay nagpapakita ng **Retrying…** at elapsed seconds. Sa Windows, sinusubukan ang kasalukuyang lokal na emulator connection; ganoon din kung walang online ADB device sa isang step. Got it ang pagsara. Sa read-only checks, minsan lamang ire-restart ang app kung bigo. Kung hindi gumana, buksan ulit ang MuMu, hintaying mag-boot ang Android at ulitin ang Step 1. Sa Windows Steps 1–4, binubuksan muli ang Play Store at Google One bago magbasa o magbago. Ang **Reload** sa Help ay nagre-restart ng idle dashboard gamit ang lokal na code at bagong session.
 
@@ -198,7 +198,7 @@ Kung nasa Google Play na ang kinakailangang bundle, piliin ang tugmang stage. Su
 
 ### Controls, Stop at Exit
 
-Habang tumatakbo ang step, naka-lock ang Check Device & Offers, Run, Run mode at Step; available pa rin ang Help at technical details. Stop check (0–1) ay humihiling ng cancellation sa lokal na process tree; maaaring mabigo kung stuck. Stop after this step (2–4) ay pumipigil sa kasunod na step at hinahayaang matapos ang kasalukuyan. Exit toolkit/Q ay lalabas kung idle, magre-request ng cancellation sa 0–1, o maghihintay matapos ang paid step. D para sa technical details, R para sa napiling advanced mode; Next lamang para sa reviewable outcome sa guided sequence. Hindi binabawi ng Stop o pagsara ng terminal ang transaksyon sa Google Play.
+Habang tumatakbo ang step, naka-lock ang Check Device & Offers, Run, Run mode at Step; available pa rin ang Help at technical details. Stop check (0–1) ay humihiling ng cancellation sa lokal na process tree; maaaring mabigo kung stuck. Stop after this step (2–4) ay pumipigil sa kasunod na step at hinahayaang matapos ang kasalukuyan. Exit toolkit/Q ay lalabas kung idle, magre-request ng cancellation sa 0–1, o maghihintay matapos ang paid step. D para sa Debug, R para sa napiling advanced mode; Next lamang para sa reviewable outcome sa guided sequence. Hindi binabawi ng Stop o pagsara ng terminal ang transaksyon sa Google Play.
 
 ## 5. Command-line diagnostics (Windows)
 
@@ -209,7 +209,7 @@ Gamitin ang maintained dashboard para sa subscription changes. Historical compat
 | Problema | Suriin |
 | --- | --- |
 | Hindi makita ang MuMu/ADB | Hiwalay na install/start, root/ADB, tamang instance at authorization |
-| Bigo ang Frida | Technical details; compatible dapat ang 16.5.9 sa host/device |
+| Bigo ang Frida | Debug; compatible dapat ang 16.5.9 sa host/device |
 | Walang offer / offer_query_failed | Buksan ang Google One at Play sa target Android, ulitin Step 1 |
 | Mali/hindi verified na account | Tingnan ang aktibong Play profile; huwag laktawan ang verification |
 | Checkout submitted | Sinubukang isumite; hindi verified ang subscription |

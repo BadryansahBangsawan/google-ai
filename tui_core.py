@@ -56,7 +56,7 @@ class Outcome:
 MESSAGES = {
     "plan_a_frida_timeout": (
         "Android billing tools timed out",
-        "Check Google One on Android and open Show technical details for the event that timed out.",
+        "Check Google One on Android and open Debug for the event that timed out.",
     ),
     "plan_a_initial_required": (
         "Could not match the existing 30 GB + Gmail Add-on purchase",

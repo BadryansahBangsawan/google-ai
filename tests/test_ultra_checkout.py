@@ -252,6 +252,10 @@ class UltraCheckoutTests(unittest.TestCase):
             def __enter__(self):
                 raise StateError("Google One did not start.")
 
+        class PrivateStateErrorBridge(Bridge):
+            def __enter__(self):
+                raise StateError("PRIVATE_EMAIL@example.com token=RAW_BRIDGE_TOKEN")
+
         class UnexpectedErrorBridge(Bridge):
             def __enter__(self):
                 raise RuntimeError("SECRET_PATH token=RAW_TOKEN")
@@ -263,6 +267,12 @@ class UltraCheckoutTests(unittest.TestCase):
         code, out = invoke(StateErrorBridge([]))
         self.assertEqual(code, 1)
         self.assertIn("[X] Google One did not start.", out)
+
+        code, out = invoke(PrivateStateErrorBridge([]))
+        self.assertEqual(code, 1)
+        self.assertNotIn("PRIVATE_EMAIL", out)
+        self.assertNotIn("RAW_BRIDGE_TOKEN", out)
+        self.assertIn("Ultra offer or checkout could not be verified", out)
 
         code, out = invoke(UnexpectedErrorBridge([]))
         self.assertEqual(code, 1)

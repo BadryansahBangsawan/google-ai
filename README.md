@@ -193,7 +193,7 @@ Each paid step opens a separate approval. Confirm manually in Google Play, check
 
 **Important distinction:** Step 1 does not initiate a purchase, but underlying environment preflight can still install or repair ADB/Frida and change emulator/network settings. **Step 0 — Environment** is a setup/diagnostics stage, not a purchase-free guarantee of zero local side effects.
 
-The **Ultra** progress row highlights the running step. A **Verified** marker appears after you confirm the step in Google Play. The device and account cards update from observed output and mask account identifiers. The original-author and maintainer links are available with **Help**. The header shows the installed release version or short commit ID next to the toolkit name. Compare a release version with [GitHub Releases](https://github.com/hoangsvit/google-ai/releases). The header also shows the local date, time and UTC offset. The footer groups **Debug**, **Run**, **Help** and **Quit** on the left. On the right, **Support** has separate Telegram links for **Announcements** and **Chat**.
+The **Ultra** progress row highlights the running step. A **Verified** marker appears after you confirm the step in Google Play. The device and account cards update from observed output and mask account identifiers. The header shows the installed release version or short commit ID next to the toolkit name. Compare a release version with [GitHub Releases](https://github.com/hoangsvit/google-ai/releases). The header also shows the local date, time and UTC offset. The footer groups **Debug**, **Run** and **Quit** on the left. On the right, **Support** has separate Telegram links for **Announcements** and **Group Chat**.
 
 The Device card shows the Android release, SDK, CPU ABI and ADB transport when available. Hover for details. **Choose account**, beside the Account card, lists signed-in Android account candidates. Select the intended profile in Play Store and Google One before retrying the selected step. The toolkit verifies the active Play account separately.
 
@@ -205,7 +205,7 @@ The action panel fits its controls and **Live Status** shows the latest activity
 
 The dashboard shows a connection notice if Android is unavailable at startup or disconnects while the dashboard is idle. Once dismissed, the notice only reappears after the connection state changes.
 
-**Retry connection** in the disconnected-device popup shows **Retrying…** and elapsed seconds. On Windows it tries the existing local emulator connection routine; Windows stages also attempt reconnection when no ADB device is online. **Got it** dismisses the popup. During read-only checks, a failed app startup gets one restart attempt. If recovery fails, close and reopen MuMu, wait for Android to boot and repeat Step 1. In the Windows dashboard, Steps 1–4 reopen Google Play Store and Google One before reading offers or starting a subscription change. **Reload** under **Help** restarts the idle dashboard with local code and begins a new session.
+**Retry connection** in the disconnected-device popup shows **Retrying…** and elapsed seconds. On Windows it tries the existing local emulator connection routine; Windows stages also attempt reconnection when no ADB device is online. **Got it** dismisses the popup. During read-only checks, a failed app startup gets one restart attempt. If recovery fails, close and reopen MuMu, wait for Android to boot and repeat Step 1. In the Windows dashboard, Steps 1–4 reopen Google Play Store and Google One before reading offers or starting a subscription change. **Reload** in **Settings** restarts the idle dashboard with local code and begins a new session.
 
 ### Additional run options
 
@@ -225,7 +225,7 @@ If Google Play already shows the required bundle, use the matching change stage.
 
 ### Controls, Stop and Exit
 
-While a stage is running, **Check Device & Offers**, Run, Run mode and Step selection are locked so another stage cannot be started. Help and technical details remain accessible.
+While a stage is running, **Check Device & Offers**, Run, Run mode and Step selection are locked so another stage cannot be started. The **Debug** log remains accessible.
 
 - **Stop check (Steps 0–1):** requests cancellation of the local process tree. Cancellation can fail if a child process is stuck; inspect technical details.
 - **Stop after this step (Steps 2–4)** prevents further stages and lets the current stage finish.

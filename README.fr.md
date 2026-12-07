@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: 449d809185ba50150dcbc7eb6a04cf859e6f11c3 -->
+<!-- Source README.md git-blob: 11c149f5e325a1c645f676521d3be30511e4d4d1 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français** · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -169,7 +169,7 @@ L’état passe de **Ready** à **Scanning**, puis à **Review**. Continue deman
 
 Aucun des deux onglets ne garantit l’éligibilité, un abonnement gratuit ou un remboursement. Le procédé Pro n’a pas été vérifié sur de vrais appareils Windows, macOS ou Linux ni sur Google Play en production.
 
-Utilisez **Settings** pour vérifier l’appareil et les offres, et **Pro** pour consulter les offres. Dans **Ultra**, la ligne de progression met en évidence l’étape en cours. La mention **Verified** s’affiche après votre confirmation dans Google Play. La version installée ou l’identifiant court du commit figure à côté du nom de l’outil. Vous pouvez comparer la version aux [versions publiées sur GitHub](https://github.com/hoangsvit/google-ai/releases). L’en-tête affiche aussi la date, l’heure locale et le décalage UTC. Dans la barre inférieure, **Debug**, **Run**, **Help** et **Quit** sont à gauche. À droite, **Support** propose deux liens Telegram, **Announcements** pour les annonces et **Chat** pour le groupe de discussion. Les crédits et le rechargement de l’outil sont accessibles dans **Help**.
+Utilisez **Settings** pour vérifier l’appareil et les offres, et **Pro** pour consulter les offres. Dans **Ultra**, la ligne de progression met en évidence l’étape en cours. La mention **Verified** s’affiche après votre confirmation dans Google Play. La version installée ou l’identifiant court du commit figure à côté du nom de l’outil. Vous pouvez comparer la version aux [versions publiées sur GitHub](https://github.com/hoangsvit/google-ai/releases). L’en-tête affiche aussi la date, l’heure locale et le décalage UTC. Dans la barre inférieure, **Debug**, **Run** et **Quit** sont à gauche. À droite, **Support** propose deux liens Telegram, **Announcements** pour les annonces et **Group Chat** pour le groupe de discussion.
 
 Sous Windows, ouvrez **Ultra**, choisissez l’étape 1, 2 ou 3 (étapes 2–4 dans la ligne de commande et l’historique) et cliquez sur **Run this step**. **Check Device & Offers** est facultatif. La fenêtre de confirmation affiche le profil Play actif. Utilisez **Choose account** pour indiquer un autre profil. L’outil vérifie l’appareil, le compte Play actif et l’offre avant d’ouvrir l’écran de paiement.
 
@@ -205,7 +205,7 @@ Sous Windows, connectez uniquement l’instance MuMu voulue via ADB, puis ouvrez
 
 L’avis s’affiche si aucun appareil Android n’est connecté à l’ouverture de l’outil ou si la connexion est perdue pendant que le tableau de bord est au repos. Une fois fermé, il ne réapparaît que si l’état de la connexion change.
 
-La fenêtre de déconnexion propose **Retry connection**, qui affiche **Retrying…** et les secondes; **Got it** ferme la fenêtre. Sous Windows, l’outil tente de reconnecter l’émulateur local, également au lancement d’une étape sans appareil ADB connecté. Lors des consultations, une application qui ne démarre pas fait l’objet d’une seule tentative de redémarrage. Si elle échoue, fermez puis rouvrez MuMu, attendez le démarrage complet d’Android et relancez Step 1. Dans le tableau de bord sous Windows, les étapes 1 à 4 rouvrent Google Play Store et Google One avant de consulter les offres ou de modifier un abonnement. **Reload** relance l’interface au repos avec le code local et crée une nouvelle session.
+La fenêtre de déconnexion propose **Retry connection**, qui affiche **Retrying…** et les secondes; **Got it** ferme la fenêtre. Sous Windows, l’outil tente de reconnecter l’émulateur local, également au lancement d’une étape sans appareil ADB connecté. Lors des consultations, une application qui ne démarre pas fait l’objet d’une seule tentative de redémarrage. Si elle échoue, fermez puis rouvrez MuMu, attendez le démarrage complet d’Android et relancez Step 1. Dans le tableau de bord sous Windows, les étapes 1 à 4 rouvrent Google Play Store et Google One avant de consulter les offres ou de modifier un abonnement. Dans **Settings**, **Reload** relance l’interface au repos avec le code local et crée une nouvelle session.
 
 ## 4. Ancienne ligne de commande
 

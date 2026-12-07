@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: 449d809185ba50150dcbc7eb6a04cf859e6f11c3 -->
+<!-- Source README.md git-blob: 11c149f5e325a1c645f676521d3be30511e4d4d1 -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -169,7 +169,7 @@ Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review**. Conti
 
 Không tab nào đảm bảo đủ điều kiện, đăng ký miễn phí hay hoàn tiền. Quy trình Pro chưa được kiểm chứng trên thiết bị Windows, macOS, Linux thật hay Google Play thật.
 
-Mở **Settings** để kiểm tra thiết bị và ưu đãi, hoặc **Pro** để xem thông tin ưu đãi. Trong **Ultra**, hàng trạng thái làm nổi bật bước đang chạy và chỉ hiện **Verified** sau khi bạn xác nhận trên Google Play. Ngay sau tên công cụ là phiên bản đang chạy hoặc mã commit rút gọn. Bạn có thể đối chiếu số phiên bản với [các bản phát hành trên GitHub](https://github.com/hoangsvit/google-ai/releases). Đầu màn hình cũng hiển thị ngày, giờ địa phương và độ lệch UTC. Bên trái thanh dưới cùng là **Debug**, **Run**, **Help** và **Quit**. Mục **Support** ở bên phải có hai liên kết Telegram: **Announcements** để xem thông báo và **Chat** để vào nhóm trao đổi. Mở **Help** để xem thông tin tác giả hoặc tải lại công cụ.
+Mở **Settings** để kiểm tra thiết bị và ưu đãi, hoặc **Pro** để xem thông tin ưu đãi. Trong **Ultra**, hàng trạng thái làm nổi bật bước đang chạy và chỉ hiện **Verified** sau khi bạn xác nhận trên Google Play. Ngay sau tên công cụ là phiên bản đang chạy hoặc mã commit rút gọn. Bạn có thể đối chiếu số phiên bản với [các bản phát hành trên GitHub](https://github.com/hoangsvit/google-ai/releases). Đầu màn hình cũng hiển thị ngày, giờ địa phương và độ lệch UTC. Bên trái thanh dưới cùng là **Debug**, **Run** và **Quit**. Mục **Support** ở bên phải có hai liên kết Telegram: **Announcements** để xem thông báo và **Group Chat** để vào nhóm trao đổi.
 
 Trên Windows, mở tab **Ultra**, chọn bước 1, 2 hoặc 3 (tương ứng Step 2–4 trong dòng lệnh và lịch sử) rồi bấm **Run this step**. **Check Device & Offers** là tùy chọn. Hộp xác nhận hiển thị hồ sơ Play đang hoạt động. Dùng **Choose account** nếu muốn chọn hồ sơ khác. Công cụ kiểm tra thiết bị, tài khoản Play đang hoạt động và ưu đãi trước khi mở thanh toán.
 
@@ -207,7 +207,7 @@ Trên Windows, chỉ kết nối phiên MuMu cần dùng qua ADB rồi mở **Ch
 
 Khi mở toolkit mà chưa có thiết bị Android, hoặc khi kết nối bị mất lúc đang chờ, thông báo sẽ tự hiện. Sau khi bạn đóng, thông báo chỉ hiện lại khi trạng thái kết nối thay đổi.
 
-Popup mất kết nối có **Retry connection**, hiển thị **Retrying…** cùng số giây; **Got it** đóng popup. Trên Windows, nút thử nối lại máy ảo cục bộ; khi bắt đầu bước mà ADB chưa có thiết bị, công cụ cũng thử nối lại. Trong lượt tra cứu, nếu ứng dụng chưa khởi động, công cụ thử mở lại một lần. Nếu vẫn lỗi, đóng MuMu, mở lại, đợi Android khởi động xong rồi chạy Step 1. Trên giao diện của Windows, Step 1–4 mở lại cả Google Play Store và Google One trước khi tra cứu ưu đãi hoặc bắt đầu thay đổi gói. **Reload** nạp lại giao diện bằng code cục bộ khi rảnh và tạo phiên mới.
+Popup mất kết nối có **Retry connection**, hiển thị **Retrying…** cùng số giây; **Got it** đóng popup. Trên Windows, nút thử nối lại máy ảo cục bộ; khi bắt đầu bước mà ADB chưa có thiết bị, công cụ cũng thử nối lại. Trong lượt tra cứu, nếu ứng dụng chưa khởi động, công cụ thử mở lại một lần. Nếu vẫn lỗi, đóng MuMu, mở lại, đợi Android khởi động xong rồi chạy Step 1. Trên giao diện của Windows, Step 1–4 mở lại cả Google Play Store và Google One trước khi tra cứu ưu đãi hoặc bắt đầu thay đổi gói. Trong **Settings**, **Reload** nạp lại giao diện bằng code cục bộ khi rảnh và tạo phiên mới.
 
 ## 4. Dòng lệnh cũ
 

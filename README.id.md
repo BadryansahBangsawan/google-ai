@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Bahasa Indonesia
 
-<!-- Source README.md git-blob: 449d809185ba50150dcbc7eb6a04cf859e6f11c3 -->
+<!-- Source README.md git-blob: 11c149f5e325a1c645f676521d3be30511e4d4d1 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · **Bahasa Indonesia** · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -172,7 +172,7 @@ Setiap langkah berbayar memiliki persetujuan terpisah. Konfirmasi manual di Goog
 
 Langkah 1 tidak memulai pembelian, tetapi persiapan dapat memasang/memperbaiki ADB/Frida dan mengubah emulator/jaringan. Langkah 0 adalah diagnostik/persiapan, bukan jaminan tanpa efek lokal.
 
-Baris Ultra menyoroti langkah berjalan; Verified muncul setelah konfirmasi. Kartu perangkat/akun diperbarui dari keluaran dan menyamarkan identitas akun. Help berisi tautan penulis dan pengelola. Di sebelah nama alat tertera versi rilis yang terpasang atau ID komit singkat. Bandingkan versi rilis dengan daftar [rilis di GitHub](https://github.com/hoangsvit/google-ai/releases). Bagian atas juga menampilkan tanggal dan waktu setempat beserta selisihnya dari UTC. Di kiri bawah terdapat **Debug**, **Run**, **Help**, dan **Quit**. Di kanan bawah, **Support** menyediakan dua tautan Telegram: **Announcements** untuk pengumuman dan **Chat** untuk grup obrolan.
+Baris Ultra menyoroti langkah berjalan; Verified muncul setelah konfirmasi. Kartu perangkat/akun diperbarui dari keluaran dan menyamarkan identitas akun. Di sebelah nama alat tertera versi rilis yang terpasang atau ID komit singkat. Bandingkan versi rilis dengan daftar [rilis di GitHub](https://github.com/hoangsvit/google-ai/releases). Bagian atas juga menampilkan tanggal dan waktu setempat beserta selisihnya dari UTC. Di kiri bawah terdapat **Debug**, **Run**, dan **Quit**. Di kanan bawah, **Support** menyediakan dua tautan Telegram: **Announcements** untuk pengumuman dan **Group Chat** untuk grup obrolan.
 
 Kartu Device menunjukkan versi Android, SDK, ABI CPU dan transport ADB; arahkan penunjuk untuk detail. Choose account menampilkan akun Android. Pilih profil yang dimaksud di Play Store dan Google One sebelum mencoba ulang; akun Play aktif diverifikasi terpisah.
 
@@ -180,7 +180,7 @@ Di Windows, dengan hanya instance MuMu tujuan terhubung, pilih Choose account �
 
 Panel tindakan memuat kontrol; Live Status menampilkan aktivitas terbaru, langkah dan waktu. Debug mengikuti log baru. **Activity history** mencatat awal, hasil, dan Verified in Google Play → Next di `logs/stage-history/`; riwayat terbaru dipulihkan saat mulai dan riwayat per akun dimuat saat dipilih. **↺** menandai langkah yang pernah dicoba. Verifikasi setiap perubahan di Google Play.
 
-Pemberitahuan koneksi muncul jika Android tidak tersedia saat mulai atau terputus saat menganggur; setelah ditutup, muncul lagi hanya bila status berubah. **Retry connection** menampilkan **Retrying…** serta detik berlalu. Windows mencoba koneksi emulator lokal yang ada, termasuk saat langkah tidak menemukan perangkat ADB online. Got it menutup popup. Pemeriksaan hanya-baca mencoba satu kali memulai ulang aplikasi bila gagal. Jika tetap gagal, buka ulang MuMu, tunggu Android siap, ulangi langkah 1. Windows langkah 1–4 membuka ulang Play Store dan Google One sebelum membaca penawaran atau perubahan. **Reload** di Help memulai ulang dasbor yang menganggur dengan kode lokal dan sesi baru.
+Pemberitahuan koneksi muncul jika Android tidak tersedia saat mulai atau terputus saat menganggur; setelah ditutup, muncul lagi hanya bila status berubah. **Retry connection** menampilkan **Retrying…** serta detik berlalu. Windows mencoba koneksi emulator lokal yang ada, termasuk saat langkah tidak menemukan perangkat ADB online. Got it menutup popup. Pemeriksaan hanya-baca mencoba satu kali memulai ulang aplikasi bila gagal. Jika tetap gagal, buka ulang MuMu, tunggu Android siap, ulangi langkah 1. Windows langkah 1–4 membuka ulang Play Store dan Google One sebelum membaca penawaran atau perubahan. **Reload** di **Settings** memulai ulang dasbor yang menganggur dengan kode lokal dan sesi baru.
 
 ### Opsi tambahan
 
@@ -198,7 +198,7 @@ Jika paket yang diperlukan telah ada di Google Play, pilih tahap perubahan yang 
 
 ### Kontrol, Stop dan Exit
 
-Saat langkah berjalan, Check Device & Offers, Run, Run mode dan Step terkunci; Help dan detail teknis tetap dapat dibuka. Stop check (0–1) meminta pembatalan proses lokal; bisa gagal jika proses macet. Stop after this step (2–4) mencegah langkah berikut dan membiarkan transaksi saat ini selesai. Exit toolkit/Q keluar saat menganggur, meminta pembatalan 0–1 atau antre keluar setelah langkah berbayar. D membuka detail teknis, R memakai mode terpilih; Next hanya tersedia untuk hasil yang dapat ditinjau dalam urutan terpandu. Stop atau penutupan terminal tidak membatalkan transaksi Google Play yang sudah terjadi.
+Saat langkah berjalan, Check Device & Offers, Run, Run mode dan Step terkunci; log **Debug** tetap dapat dibuka. Stop check (0–1) meminta pembatalan proses lokal; bisa gagal jika proses macet. Stop after this step (2–4) mencegah langkah berikut dan membiarkan transaksi saat ini selesai. Exit toolkit/Q keluar saat menganggur, meminta pembatalan 0–1 atau antre keluar setelah langkah berbayar. D membuka detail teknis, R memakai mode terpilih; Next hanya tersedia untuk hasil yang dapat ditinjau dalam urutan terpandu. Stop atau penutupan terminal tidak membatalkan transaksi Google Play yang sudah terjadi.
 
 ## 5. Diagnostik baris perintah (Windows)
 

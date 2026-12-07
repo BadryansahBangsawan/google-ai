@@ -16,7 +16,7 @@ While idle, the dashboard checks existing ADB connections roughly every five sec
 
 1. In **Settings**, select **Check Device & Offers** to run **Step 1 — Available offers**. Use **Environment** there to run Step 0.
 2. Watch the top line of **Live Status** for the latest activity. The stage, elapsed time and result appear below it. **Debug** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
-   The header shows the installed release version or short commit ID next to the toolkit name. Compare a release version with [GitHub Releases](https://github.com/hoangsvit/google-ai/releases). The header also shows the local date, time and UTC offset. The footer groups **Debug**, **Run**, **Help** and **Quit** on the left. On the right, **Support** has separate Telegram links for **Announcements** and **Chat**.
+   The header shows the installed release version or short commit ID next to the toolkit name. Compare a release version with [GitHub Releases](https://github.com/hoangsvit/google-ai/releases). The header also shows the local date, time and UTC offset. The footer groups **Debug**, **Run** and **Quit** on the left. On the right, **Support** has separate Telegram links for **Announcements** and **Group Chat**.
 3. Check the account and offer information on the Android screen. A listed offer is **not** a guarantee of eligibility or a successful subscription.
 4. In **Ultra**, choose Step 1, 2, or 3 and select **Run this step**. **Check Device & Offers** is optional. Each paid stage checks the device, active Play account and offer before checkout. Use **Choose account** to specify a different profile.
 
@@ -72,11 +72,11 @@ If Google Play already shows the required bundle, select the matching change sta
 
 ### Controls, Stop and Exit
 
-While a stage is running, **Check Device & Offers**, Run, Run mode and Step selection are locked so another stage cannot be started. Help and technical details remain accessible.
+While a stage is running, **Check Device & Offers**, Run, Run mode and Step selection are locked so another stage cannot be started. The **Debug** log remains accessible.
 During Step 1, the **Check Device & Offers** button displays the elapsed time in seconds.
 During Steps 2–4, the running button displays the step and elapsed time until it finishes.
 The **Run this step** button in step selection also shows the running step and elapsed seconds.
-**Reload toolkit** restarts the idle dashboard with the current local code.
+**Reload** in **Settings** restarts the idle dashboard with the current local code.
 In the Windows Plan A dashboard, Steps 1–4 reopen Google Play Store and then Google One before working with the plan. **Check subscription** verifies the resulting purchase without restarting either app. **Live Status** reports when this restart begins. A failed stop command ends the attempt.
 The action panel fits its controls, and **Live Status** fills the remaining height. Expanding the step controls keeps them in a scrollable panel.
 

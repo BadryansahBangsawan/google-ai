@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: 449d809185ba50150dcbc7eb6a04cf859e6f11c3 -->
+<!-- Source README.md git-blob: 11c149f5e325a1c645f676521d3be30511e4d4d1 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -167,7 +167,7 @@ Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한
 
 어느 탭도 자격, 무료 구독, 환불을 보장하지 않습니다. Pro 절차는 실제 Windows·macOS·Linux 기기나 실제 Google Play에서 아직 검증되지 않았습니다.
 
-**Settings**에서는 기기와 혜택을, **Pro**에서는 혜택 정보를 확인할 수 있습니다. **Ultra** 진행 줄은 현재 실행 중인 단계를 강조하며, 사용자가 Google Play에서 결과를 확인한 뒤 **Verified**를 표시합니다. 도구 이름 옆에는 설치된 릴리스의 버전 또는 짧은 커밋 ID가 표시됩니다. 버전 번호는 [GitHub 릴리스 목록](https://github.com/hoangsvit/google-ai/releases)과 비교할 수 있습니다. 상단에는 현지 날짜와 시간, UTC 오프셋도 표시됩니다. 하단 왼쪽에는 **Debug**, **Run**, **Help**, **Quit**가 있습니다. 오른쪽의 **Support**에는 텔레그램 공지 채널인 **Announcements**와 대화방인 **Chat** 링크가 있습니다. 작성자 정보와 다시 불러오기 기능은 **Help**에서 찾을 수 있습니다.
+**Settings**에서는 기기와 혜택을, **Pro**에서는 혜택 정보를 확인할 수 있습니다. **Ultra** 진행 줄은 현재 실행 중인 단계를 강조하며, 사용자가 Google Play에서 결과를 확인한 뒤 **Verified**를 표시합니다. 도구 이름 옆에는 설치된 릴리스의 버전 또는 짧은 커밋 ID가 표시됩니다. 버전 번호는 [GitHub 릴리스 목록](https://github.com/hoangsvit/google-ai/releases)과 비교할 수 있습니다. 상단에는 현지 날짜와 시간, UTC 오프셋도 표시됩니다. 하단 왼쪽에는 **Debug**, **Run**, **Quit**가 있습니다. 오른쪽의 **Support**에는 텔레그램 공지 채널인 **Announcements**와 대화방인 **Group Chat** 링크가 있습니다.
 
 Windows에서는 **Ultra** 탭에서 Step 1, 2, 3 중 하나(명령줄과 기록에서는 Step 2–4)를 선택한 뒤 **Run this step**을 누르세요. **Check Device & Offers**는 선택 사항입니다. 확인 창에는 활성 Play 계정이 표시됩니다. 다른 계정을 지정하려면 **Choose account**를 사용하세요. 도구는 결제 화면을 열기 전에 기기, 활성 Play 계정, 혜택을 확인합니다.
 
@@ -203,7 +203,7 @@ Windows에서 사용할 MuMu 인스턴스만 ADB로 연결한 뒤 **Choose accou
 
 툴킷을 열 때 Android 연결이 없거나 대기 중에 연결이 끊기면 알림이 표시됩니다. 알림을 닫으면 연결 상태가 바뀔 때까지 다시 표시되지 않습니다.
 
-연결 끊김 창의 **Retry connection**은 처리 중 **Retrying…**와 경과 초를 표시합니다. **Got it**으로 창을 닫습니다. Windows에서는 로컬 에뮬레이터 재연결을 시도하며, 단계 시작 시 연결된 ADB 기기가 없을 때도 동일하게 처리합니다. 조회 중 앱이 시작되지 않으면 한 번 다시 시작합니다. 실패하면 MuMu를 닫았다가 다시 열고 Android 부팅이 끝난 뒤 Step 1을 실행하세요. Windows의 대시보드에서는 Step 1–4에서 Google Play Store와 Google One을 다시 연 뒤 혜택을 조회하거나 구독 변경을 시작합니다. **Reload**은 대기 중인 화면을 로컬 코드로 다시 시작하고 새 세션을 엽니다.
+연결 끊김 창의 **Retry connection**은 처리 중 **Retrying…**와 경과 초를 표시합니다. **Got it**으로 창을 닫습니다. Windows에서는 로컬 에뮬레이터 재연결을 시도하며, 단계 시작 시 연결된 ADB 기기가 없을 때도 동일하게 처리합니다. 조회 중 앱이 시작되지 않으면 한 번 다시 시작합니다. 실패하면 MuMu를 닫았다가 다시 열고 Android 부팅이 끝난 뒤 Step 1을 실행하세요. Windows의 대시보드에서는 Step 1–4에서 Google Play Store와 Google One을 다시 연 뒤 혜택을 조회하거나 구독 변경을 시작합니다. **Settings**의 **Reload**는 대기 중인 화면을 로컬 코드로 다시 시작하고 새 세션을 엽니다.
 
 ## 4. 이전 명령줄
 

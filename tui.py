@@ -464,7 +464,6 @@ class GoogleAITUI(App[None]):
         ("d", "toggle_debug", "Debug"),
         ("r", "run_selected", "Run"),
         ("q", "quit_safely", "Quit"),
-        ("question_mark", "show_help", "Help"),
     ]
     CSS = """
     Screen { background: #0b1924; color: #e7eef6; }
@@ -487,10 +486,6 @@ class GoogleAITUI(App[None]):
     #screen { height: 1fr; min-height: 0; padding: 0 1; }
     #screen .group_panel Button, #choose_account { border: round #557287; background: #10222f; }
     #screen .group_panel Button.-primary { border: round #499be9; background: #086ccd; color: #f4fbff; }
-    #credit { display: none; height: 1; color: #87b8d4; }
-    #credit Static { width: auto; height: 1; color: #87b8d4; }
-    #credit Link { width: auto; height: 1; color: #75d8ff; text-style: underline; }
-    #credit Link:hover { color: #e6f8ff; }
     #details { height: 3; margin-bottom: 1; }
     #device, #account {
         width: 1fr; height: 3; background: #12263d;
@@ -528,7 +523,10 @@ class GoogleAITUI(App[None]):
     #live_step { display: none; background: #103b43; color: #59e2ee; padding: 0 1; text-style: bold; }
     #elapsed { width: auto; }
     #state, #message, #activity { height: auto; }
-    #help_controls { display: none; }
+    #settings_group #reload {
+        width: auto; min-width: 0; height: 1; border: none;
+        color: #59e2ee; text-style: underline;
+    }
     #review_step2 { display: none; }
     #settings_group #quickstart { width: 25; }
     #settings_environment { width: 17; }
@@ -591,7 +589,7 @@ class GoogleAITUI(App[None]):
     }
     #manual { display: none; width: 100%; height: 3; }
     #hint { display: none; }
-    Screen.compact #credit, Screen.compact #hint { display: none; }
+    Screen.compact #hint { display: none; }
     Screen.compact #details { height: 1; }
     Screen.compact #device, Screen.compact #account { height: 1; border: none; }
     Screen.compact #choose_account { height: 1; min-height: 1; border: none; padding: 0; }
@@ -685,13 +683,6 @@ class GoogleAITUI(App[None]):
     def compose(self) -> ComposeResult:
         yield DashboardHeader(self.version)
         with Vertical(id="screen"):
-            with Horizontal(id="credit"):
-                yield Static("  Original ")
-                yield Link("@gylive", url="https://github.com/gylive",
-                           tooltip="Original author on GitHub", id="original_author")
-                yield Static("  |  Maintained ")
-                yield Link("@hoangsvit", url="https://github.com/hoangsvit",
-                           tooltip="Maintainer on GitHub", id="maintainer")
             with Horizontal(id="details"):
                 yield Static("Device  •  Auto-detect", id="device")
                 yield Static("Account  •  Not checked", id="account")
@@ -708,8 +699,7 @@ class GoogleAITUI(App[None]):
                             yield Button("Check Device & Offers", id="quickstart", variant="primary")
                             yield Button("Environment", id="settings_environment")
                             yield Button("Diagnose Android", id="diagnose")
-                        with Horizontal(id="help_controls", classes="action_row"):
-                            yield Button("Reload", id="reload")
+                        yield Button("Reload", id="reload")
                         for stage in STAGES[:2]:
                             yield Static(f"○  {stage.number}. {stage.label}",
                                          id=f"stage_{stage.number}", classes="workflow-step")
@@ -772,13 +762,12 @@ class GoogleAITUI(App[None]):
             with Horizontal(id="footer_actions"):
                 yield Button("D Debug", id="debug", tooltip="Show or hide the execution log")
                 yield Button("R Run", id="footer_run")
-                yield Button("? Help", id="nav_help")
                 yield Button("Q Quit", id="exit")
             with Horizontal(id="footer_support"):
                 yield Static("Support:", id="support_label")
                 yield Link("Announcements", url="https://t.me/eplus_news",
                            tooltip="ePlus announcements on Telegram", id="announcements_link")
-                yield Link("Chat", url="https://t.me/+Qhyc6jQvh0xlYjI1",
+                yield Link("Group Chat", url="https://t.me/+Qhyc6jQvh0xlYjI1",
                            tooltip="ePlus community chat on Telegram", id="chat_link")
 
     def on_resize(self, event) -> None:
@@ -838,15 +827,6 @@ class GoogleAITUI(App[None]):
         self.query_one("#history_toggle", Button).label = "Hide history" if history.display else "Activity history"
         if history.display:
             self.call_after_refresh(history.scroll_visible)
-
-    @on(Button.Pressed, "#nav_help")
-    def action_show_help(self) -> None:
-        self._show_group("settings")
-        tools = self.query_one("#help_controls")
-        tools.display = not tools.display
-        self.query_one("#credit").display = tools.display
-        if tools.display and not self.busy:
-            self._set_message("Ultra Steps 1–3 can request real payments. Verify the account, pricing and renewal date.")
 
     @on(Button.Pressed, "#choose_account")
     def choose_account_pressed(self) -> None:

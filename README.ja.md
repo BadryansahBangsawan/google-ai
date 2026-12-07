@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: 449d809185ba50150dcbc7eb6a04cf859e6f11c3 -->
+<!-- Source README.md git-blob: 11c149f5e325a1c645f676521d3be30511e4d4d1 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -167,7 +167,7 @@ Windows で **Check Device & Offers** を実行すると ADB を探し、必要�
 
 どちらのタブも、利用資格、無料での登録、返金を保証するものではありません。Pro の手順は、実際の Windows・macOS・Linux 端末や本番の Google Play ではまだ検証されていません。
 
-**Settings** では端末とオファーを、**Pro** ではオファー情報を確認できます。**Ultra** の進捗欄では実行中のステップが強調されます。Google Play で結果を確認した後に **Verified** が表示されます。ツール名の横には、使用中のリリースのバージョンか短いコミット ID が表示されます。リリースのバージョンは [GitHub Releases](https://github.com/hoangsvit/google-ai/releases) と比較できます。上部には現地の日付と時刻、UTC との時差も表示されます。下部の左側には **Debug**、**Run**、**Help**、**Quit** が並びます。右側の **Support** には、Telegram のお知らせ用リンク **Announcements** と会話グループ用リンク **Chat** があります。作者情報の確認やツールの再読み込みは **Help** から行えます。
+**Settings** では端末とオファーを、**Pro** ではオファー情報を確認できます。**Ultra** の進捗欄では実行中のステップが強調されます。Google Play で結果を確認した後に **Verified** が表示されます。ツール名の横には、使用中のリリースのバージョンか短いコミット ID が表示されます。リリースのバージョンは [GitHub Releases](https://github.com/hoangsvit/google-ai/releases) と比較できます。上部には現地の日付と時刻、UTC との時差も表示されます。下部の左側には **Debug**、**Run**、**Quit** が並びます。右側の **Support** には、Telegram のお知らせ用リンク **Announcements** と会話グループ用リンク **Group Chat** があります。
 
 Windows では、**Ultra** を開き、Step 1、2、3 のいずれか（コマンドラインと履歴では Step 2–4）を選んで **Run this step** を押します。**Check Device & Offers** は任意です。確認画面には現在の Play アカウントが表示されます。別のアカウントを指定する場合は **Choose account** を使います。ツールは決済画面を開く前に、端末、現在の Play アカウント、対象プランを確認します。
 
@@ -203,7 +203,7 @@ Windows では、操作する MuMu インスタンスだけを ADB で接続し�
 
 起動時に Android 端末が未接続の場合や、待機中に接続が切れた場合に通知が表示されます。閉じた通知は、接続状態が変わるまで再表示されません。
 
-接続切れの画面には **Retry connection** があり、処理中は **Retrying…** と経過秒数を表示します。**Got it** で閉じられます。Windows ではローカルのエミュレーターへの再接続を試みます。ステップ開始時に ADB 端末が見つからない場合も同様です。参照処理でアプリが起動しない場合は一度だけ再起動を試みます。失敗した場合は MuMu を閉じて開き直し、Android の起動完了後に Step 1 を再実行してください。Windows の ダッシュボードでは、Step 1〜4 で Google Play Store と Google One を開き直してから、特典の照会や契約変更を始めます。**Reload** は処理待機中の画面をローカルのコードで再起動し、新しいセッションを開始します。
+接続切れの画面には **Retry connection** があり、処理中は **Retrying…** と経過秒数を表示します。**Got it** で閉じられます。Windows ではローカルのエミュレーターへの再接続を試みます。ステップ開始時に ADB 端末が見つからない場合も同様です。参照処理でアプリが起動しない場合は一度だけ再起動を試みます。失敗した場合は MuMu を閉じて開き直し、Android の起動完了後に Step 1 を再実行してください。Windows の ダッシュボードでは、Step 1〜4 で Google Play Store と Google One を開き直してから、特典の照会や契約変更を始めます。**Settings** の **Reload** は処理待機中の画面をローカルのコードで再起動し、新しいセッションを開始します。
 
 ## 4. 旧コマンドライン
 

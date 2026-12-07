@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Filipino
 
-<!-- Source README.md git-blob: 449d809185ba50150dcbc7eb6a04cf859e6f11c3 -->
+<!-- Source README.md git-blob: 11c149f5e325a1c645f676521d3be30511e4d4d1 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · **Filipino** · [Русский](README.ru.md)
 
@@ -172,7 +172,7 @@ May hiwalay na approval bawat paid step. Kumpirmahin nang manu-mano sa Google Pl
 
 Hindi bumibili ang Step 1, ngunit maaaring mag-install/mag-ayos ng ADB/Frida at magbago ng emulator/network ang paghahanda. Ang Step 0 ay setup/diagnostics, hindi garantiya ng kawalan ng lokal na epekto.
 
-Ipinapakita sa Ultra progress row ang kasalukuyang step; Verified pagkatapos mong kumpirmahin sa Play. Ina-update ang device/account cards mula sa obserbasyon at tinatakpan ang account identifiers. Nasa Help ang links ng may-akda at maintainer; nasa tabi ng pangalan ng toolkit ang naka-install na bersiyon o maikling commit ID. Ihambing ang bersiyon sa [mga release sa GitHub](https://github.com/hoangsvit/google-ai/releases). Nasa itaas din ang lokal na petsa, oras at diperensiya sa UTC. Nasa kaliwa sa ibaba ang **Debug**, **Run**, **Help** at **Quit**. Nasa kanan ang **Support**, na may dalawang link sa Telegram: **Announcements** para sa mga anunsiyo at **Chat** para sa talakayan ng grupo.
+Ipinapakita sa Ultra progress row ang kasalukuyang step; Verified pagkatapos mong kumpirmahin sa Play. Ina-update ang device/account cards mula sa obserbasyon at tinatakpan ang account identifiers. Nasa tabi ng pangalan ng toolkit ang naka-install na bersiyon o maikling commit ID. Ihambing ang bersiyon sa [mga release sa GitHub](https://github.com/hoangsvit/google-ai/releases). Nasa itaas din ang lokal na petsa, oras at diperensiya sa UTC. Nasa kaliwa sa ibaba ang **Debug**, **Run** at **Quit**. Nasa kanan ang **Support**, na may dalawang link sa Telegram: **Announcements** para sa mga anunsiyo at **Group Chat** para sa talakayan ng grupo.
 
 Ipinapakita ng Device card ang Android release, SDK, CPU ABI at ADB transport; i-hover para sa detalye. Choose account ay naglilista ng Android accounts. Piliin ang target profile sa Play Store at Google One bago ulitin; hiwalay ang verification ng aktibong Play account.
 
@@ -180,7 +180,7 @@ Sa Windows, kung ang target MuMu instance lamang ang nakakonekta, Choose account
 
 Kasya sa action panel ang controls; pinakabagong aktibidad muna sa Live Status. Debug ay sumusunod sa log. Itinatala ng **Activity history** ang simula, resulta at Verified in Google Play → Next sa `logs/stage-history/`. Nire-restore ang huling history sa startup; bawat account ay may sariling history. **↺** ang markang nasubukan na ang step. Beripikahin pa rin sa Google Play ang pagbabago.
 
-Lumalabas ang connection notice kung unavailable sa startup o nadiskonekta habang idle; pagkatapos isara, lilitaw lamang kapag nagbago ang state. **Retry connection** ay nagpapakita ng **Retrying…** at elapsed seconds. Sa Windows, sinusubukan ang kasalukuyang lokal na emulator connection; ganoon din kung walang online ADB device sa isang step. Got it ang pagsara. Sa read-only checks, minsan lamang ire-restart ang app kung bigo. Kung hindi gumana, buksan ulit ang MuMu, hintaying mag-boot ang Android at ulitin ang Step 1. Sa Windows Steps 1–4, binubuksan muli ang Play Store at Google One bago magbasa o magbago. Ang **Reload** sa Help ay nagre-restart ng idle dashboard gamit ang lokal na code at bagong session.
+Lumalabas ang connection notice kung unavailable sa startup o nadiskonekta habang idle; pagkatapos isara, lilitaw lamang kapag nagbago ang state. **Retry connection** ay nagpapakita ng **Retrying…** at elapsed seconds. Sa Windows, sinusubukan ang kasalukuyang lokal na emulator connection; ganoon din kung walang online ADB device sa isang step. Got it ang pagsara. Sa read-only checks, minsan lamang ire-restart ang app kung bigo. Kung hindi gumana, buksan ulit ang MuMu, hintaying mag-boot ang Android at ulitin ang Step 1. Sa Windows Steps 1–4, binubuksan muli ang Play Store at Google One bago magbasa o magbago. Ang **Reload** sa **Settings** ay nagre-restart ng idle dashboard gamit ang lokal na code at bagong session.
 
 ### Karagdagang opsyon
 
@@ -198,7 +198,7 @@ Kung nasa Google Play na ang kinakailangang bundle, piliin ang tugmang stage. Su
 
 ### Controls, Stop at Exit
 
-Habang tumatakbo ang step, naka-lock ang Check Device & Offers, Run, Run mode at Step; available pa rin ang Help at technical details. Stop check (0–1) ay humihiling ng cancellation sa lokal na process tree; maaaring mabigo kung stuck. Stop after this step (2–4) ay pumipigil sa kasunod na step at hinahayaang matapos ang kasalukuyan. Exit toolkit/Q ay lalabas kung idle, magre-request ng cancellation sa 0–1, o maghihintay matapos ang paid step. D para sa Debug, R para sa napiling advanced mode; Next lamang para sa reviewable outcome sa guided sequence. Hindi binabawi ng Stop o pagsara ng terminal ang transaksyon sa Google Play.
+Habang tumatakbo ang step, naka-lock ang Check Device & Offers, Run, Run mode at Step; available pa rin ang log sa **Debug**. Stop check (0–1) ay humihiling ng cancellation sa lokal na process tree; maaaring mabigo kung stuck. Stop after this step (2–4) ay pumipigil sa kasunod na step at hinahayaang matapos ang kasalukuyan. Exit toolkit/Q ay lalabas kung idle, magre-request ng cancellation sa 0–1, o maghihintay matapos ang paid step. D para sa Debug, R para sa napiling advanced mode; Next lamang para sa reviewable outcome sa guided sequence. Hindi binabawi ng Stop o pagsara ng terminal ang transaksyon sa Google Play.
 
 ## 5. Command-line diagnostics (Windows)
 

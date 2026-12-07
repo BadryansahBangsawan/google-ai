@@ -1076,14 +1076,14 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         footer = app.query_one("#dashboard_footer")
                         actions = list(footer.query_one("#footer_actions").children)
                         self.assertEqual([widget.id for widget in actions],
-                                         ["debug", "footer_run", "nav_help", "exit"])
+                                         ["debug", "footer_run", "exit"])
                         support = footer.query_one("#footer_support")
                         channel = support.query_one("#announcements_link", Link)
                         chat = support.query_one("#chat_link", Link)
                         self.assertEqual((channel.text, channel.url),
                                          ("Announcements", "https://t.me/eplus_news"))
                         self.assertEqual((chat.text, chat.url),
-                                         ("Chat", "https://t.me/+Qhyc6jQvh0xlYjI1"))
+                                         ("Group Chat", "https://t.me/+Qhyc6jQvh0xlYjI1"))
                         self.assertEqual(chat.region.right, footer.content_region.right)
                         self.assertEqual(chat.region.bottom, size[1])
                         if size[0] < 67:
@@ -1108,23 +1108,25 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(open_url.call_args_list, [call(channel.url), call(chat.url)])
                     launch.assert_not_called()
 
-    async def test_github_credits_are_clickable_links(self):
-        from textual.widgets import Link
+    async def test_settings_reload_is_visible_without_help_or_credit_row(self):
+        import sys
+        from textual.widgets import Button
         from tui import GoogleAITUI
 
-        with tempfile.TemporaryDirectory() as directory:
-            app = GoogleAITUI(repo=Path(directory))
-            with patch("tui.subprocess.Popen") as popen:
-                async with app.run_test(size=(110, 35)):
-                    self.assertEqual(
-                        app.query_one("#original_author", Link).url,
-                        "https://github.com/gylive",
-                    )
-                    self.assertEqual(
-                        app.query_one("#maintainer", Link).url,
-                        "https://github.com/hoangsvit",
-                    )
-                popen.assert_not_called()
+        for size in ((44, 20), (90, 20), (110, 35)):
+            with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
+                app = GoogleAITUI(repo=Path(directory))
+                with patch("tui.os.execv") as restart:
+                    async with app.run_test(size=size) as pilot:
+                        self.assertFalse(app.query("#nav_help, #credit"))
+                        await pilot.press("?")
+                        self.assertFalse(app.query("#nav_help, #credit"))
+                        reload = app.query_one("#settings_group #reload", Button)
+                        self.assertTrue(reload.visible)
+                        self.assertTrue(await pilot.click("#reload"))
+                        restart.assert_called_once_with(
+                            sys.executable, [sys.executable, str(app.repo / "tui.py")],
+                        )
 
     async def test_play_subscriptions_link_is_visible_and_opens_on_request(self):
         from textual.widgets import Link
@@ -1337,7 +1339,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     app._start(3, True)
                     self.assertIsNone(app._verified_account)
 
-    async def test_busy_state_locks_run_controls_but_keeps_help_available(self):
+    async def test_busy_state_locks_run_and_reload_but_keeps_debug_available(self):
         from textual.widgets import Button, Select
         from tui import GoogleAITUI
         with tempfile.TemporaryDirectory() as directory:
@@ -1348,7 +1350,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(app.query_one("#run", Button).disabled)
                     self.assertTrue(app.query_one("#step", Select).disabled)
                     self.assertTrue(app.query_one("#quickstart", Button).disabled)
-                    self.assertFalse(app.query_one("#nav_help", Button).disabled)
+                    self.assertTrue(app.query_one("#reload", Button).disabled)
                     self.assertFalse(app.query_one("#debug", Button).disabled)
                     self.assertTrue(app.query_one("#stop", Button).display)
 

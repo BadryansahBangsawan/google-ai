@@ -8,11 +8,14 @@ from dataclasses import dataclass
 from pathlib import Path
 import importlib.metadata
 import json
+import os
 import re
 import hashlib
 import shutil
+import subprocess
 import sys
 import time
+from urllib.request import Request, urlopen
 
 from sku_check_core import SKU_RE
 from sku_catalog import CATALOG
@@ -26,6 +29,132 @@ class Stage:
 
 
 FRIDA_VERSION = "16.5.9"
+GITHUB_API = "https://api.github.com/repos/hoangsvit/google-ai"
+COMMIT_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+RELEASE_VERSION = re.compile(r"v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?")
+
+
+@dataclass(frozen=True)
+class ToolkitBuild:
+    version: str
+    commit: str = ""
+    checkout: bool = False
+
+
+def _git_output(repo: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=repo, capture_output=True, text=True, encoding="utf-8",
+        errors="replace", timeout=2, check=True,
+        env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_NO_REPLACE_OBJECTS": "1",
+             "GIT_TERMINAL_PROMPT": "0"},
+    ).stdout
+
+
+def toolkit_build(repo: Path) -> ToolkitBuild:
+    """Identify this checkout or source archive without contacting a remote."""
+    metadata = "$Format:%H$\n$Format:%D$"
+    checkout = (repo / ".git").exists()
+    if checkout:
+        try:
+            metadata = _git_output(repo, "log", "-1", "--decorate=full", "--format=%H%n%D", "HEAD")
+        except (OSError, subprocess.SubprocessError):
+            pass
+    commit, _, refs = metadata.strip().partition("\n")
+    if not COMMIT_ID.fullmatch(commit):
+        return ToolkitBuild("unknown", checkout=checkout)
+    decorations = refs.split(", ")
+    release_tags = []
+    for ref in decorations:
+        if ref.startswith("tag: "):
+            tag = ref.removeprefix("tag: ").removeprefix("refs/tags/")
+            match = RELEASE_VERSION.fullmatch(tag)
+            if match:
+                release_tags.append(((*map(int, match.groups()[:3]), match[4] is None), tag))
+    if release_tags:
+        _, tag = max(release_tags, key=lambda entry: (entry[0], entry[1]))
+        return ToolkitBuild(f"v{tag.removeprefix('v')}", commit, checkout)
+    on_main = "HEAD -> refs/heads/main" in decorations
+    if on_main:
+        try:
+            baseline = _git_output(
+                repo, "describe", "--first-parent", "--tags", "--abbrev=0",
+                "--match", "[0-9]*.[0-9]*.[0-9]*", "--exclude", "*-*", commit,
+            ).strip()
+        except (OSError, subprocess.SubprocessError):
+            baseline = ""
+        tag = RELEASE_VERSION.fullmatch(baseline)
+        if tag and tag[4] is None:
+            return ToolkitBuild(f"v{baseline}+{commit[:7]}", commit, checkout)
+        return ToolkitBuild(f"main-{commit[:7]}", commit, checkout)
+    label = f"dev-{commit[:7]}" if checkout else commit[:7]
+    return ToolkitBuild(label, commit, checkout)
+
+
+@dataclass(frozen=True)
+class UpdateStatus:
+    message: str
+    notice: bool = False
+
+
+def _github_json(path: str) -> dict:
+    request = Request(f"{GITHUB_API}/{path}", headers={
+        "Accept": "application/vnd.github+json", "User-Agent": "ePlus-AI-Toolkit",
+    })
+    with urlopen(request, timeout=5) as response:
+        return json.loads(response.read(2_000_000))
+
+
+def _main_commit_counts(repo: Path, build: ToolkitBuild, main: str) -> tuple[int, int]:
+    if build.commit == main:
+        return 0, 0
+    if build.checkout:
+        try:
+            if _git_output(repo, "rev-parse", "--is-shallow-repository").strip() == "false":
+                local, remote = _git_output(
+                    repo, "rev-list", "--left-right", "--count", f"{build.commit}...{main}",
+                ).split()
+                return int(local), int(remote)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            pass
+    comparison = _github_json(f"compare/{build.commit}...{main}?per_page=1")
+    local, remote = comparison["behind_by"], comparison["ahead_by"]
+    if any(type(count) is not int or count < 0 for count in (local, remote)):
+        raise ValueError("Invalid commit counts")
+    return local, remote
+
+
+def check_toolkit_update(repo: Path, build: ToolkitBuild) -> UpdateStatus:
+    """Compare the startup build with the corresponding official update source."""
+    try:
+        installed = RELEASE_VERSION.fullmatch(build.version)
+        if installed and not build.checkout:
+            tag = _github_json("releases/latest")["tag_name"]
+            latest = RELEASE_VERSION.fullmatch(tag)
+            if not latest or latest[4]:
+                raise ValueError("Invalid stable release tag")
+            installed_key = (*map(int, installed.groups()[:3]), installed[4] is None)
+            latest_key = (*map(int, latest.groups()[:3]), True)
+            if installed_key < latest_key:
+                return UpdateStatus(f"Update available: {tag}", notice=True)
+            if installed_key > latest_key:
+                return UpdateStatus(f"Installed version is newer than stable {tag}")
+            return UpdateStatus(f"Up to date with stable release {tag}")
+
+        if not COMMIT_ID.fullmatch(build.commit):
+            return UpdateStatus("Update status unavailable for this build")
+        main = _github_json("git/ref/heads/main")["object"]["sha"]
+        if not COMMIT_ID.fullmatch(main):
+            raise ValueError("Invalid main commit")
+        local, remote = _main_commit_counts(repo, build, main)
+        if remote and local:
+            return UpdateStatus(f"Branch differs from main: {remote} missing, {local} local", notice=True)
+        if remote:
+            return UpdateStatus(f"Update available: {remote} commits behind main", notice=True)
+        if local:
+            return UpdateStatus(f"Includes main plus {local} local commits")
+        return UpdateStatus("Up to date with main")
+    except (OSError, ValueError, KeyError, TypeError):
+        return UpdateStatus("Could not check for updates")
 
 
 def needs_setup() -> bool:
@@ -56,7 +185,7 @@ class Outcome:
 MESSAGES = {
     "plan_a_frida_timeout": (
         "Android billing tools timed out",
-        "Check Google One on Android and open Show technical details for the event that timed out.",
+        "Check Google One on Android and open Debug for the event that timed out.",
     ),
     "plan_a_initial_required": (
         "Could not match the existing 30 GB + Gmail Add-on purchase",

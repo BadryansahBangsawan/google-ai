@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: f87d101b16555ad505749f9560d2c5d6cdefb710 -->
+<!-- Source README.md git-blob: 9b187dc0004800a081d742991759567a6a0e8dcf -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -135,41 +135,41 @@ sh run-linux.sh
 
 단계가 실행되는 동안에는 **Check Device & Offers**, **Run**, 실행 모드와 단계 선택을 잠가 다른 작업이 동시에 시작되지 않도록 합니다. Step 0은 컴퓨터의 설정을 변경할 수 있습니다. Step 1은 결제를 시작하지 않지만 사전 준비 과정에서 ADB/Frida 설정이 바뀔 수 있습니다. 다음 단계로 진행하기 전에 반드시 Google Play에서 결과를 확인하세요. **Stop이나 Exit를 눌러도 이미 제출한 결제는 취소되지 않습니다.**
 
-**Check Device & Offers**는 **Step 1 — Available offers**를 실행하여 프로모션을 조회합니다. **구독 결제를 시작하지 않습니다**. **Live Status**와 **Technical details**에서 진행 상황을 확인하세요. 30초 동안 로그가 없다는 경고는 반드시 프로그램이 멈췄다는 뜻이 아닙니다.
+**Check Device & Offers**는 **Step 1 — Available offers**를 실행하여 프로모션을 조회합니다. **구독 결제를 시작하지 않습니다**. **Live Status**와 **Debug**에서 진행 상황을 확인하세요. 30초 동안 로그가 없다는 경고는 반드시 프로그램이 멈췄다는 뜻이 아닙니다.
 
 대시보드의 **Check Device & Offers**는 `g1.30gb`, `g1.workspace_addon`, `g1.ai.pro`를 읽기 전용으로 한 번 조회합니다. Google Play에서 반환된 단일 가격 단계의 유료 월간 요금제가 표시됩니다. 목록을 스크롤하여 확인하세요. 취소하려면 **Stop check** 또는 Exit를 사용하세요. 목록에 표시된 요금제가 자격을 입증하거나 결제를 승인하지는 않습니다. [SKU 조회](docs/SKU-EXPLORER.md)를 참고하세요.
 
 화면이 대기 중일 때 도구는 기존 ADB 연결을 약 5초마다 확인합니다. ADB나 Android 기기를 찾지 못하면 팝업으로 조치 방법을 알려 줍니다. 이후에도 자동으로 확인하고 기기 상태를 갱신하지만, 다시 연결된 것만으로 결제 단계가 열리지는 않습니다. 단계가 실행 중이거나 다른 대화상자가 열려 있으면 모니터링을 잠시 멈춥니다. 백그라운드에서 기기를 설치하거나 연결하지 않으며, `adb devices` 실행 시 PC의 로컬 ADB 서버가 시작될 수 있습니다.
 
-Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한 경우 공식 Android SDK Platform-Tools 다운로드를 시도합니다. 다운로드나 설치가 실패할 수 있으므로 오류가 나면 **Technical details**를 확인하세요. macOS에서는 Mac 안내에 따라 Platform-Tools를 설치합니다. MuMu는 별도로 설치하고 실행한 뒤 root와 ADB 디버깅을 켜고 Google Play와 Google One에 로그인해야 합니다.
+Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한 경우 공식 Android SDK Platform-Tools 다운로드를 시도합니다. 다운로드나 설치가 실패할 수 있으므로 오류가 나면 **Debug**를 확인하세요. macOS에서는 Mac 안내에 따라 Platform-Tools를 설치합니다. MuMu는 별도로 설치하고 실행한 뒤 root와 ADB 디버깅을 켜고 Google Play와 Google One에 로그인해야 합니다.
 
 ### 플랜 선택: Ultra와 Pro
 
-대시보드에는 플랜 탭이 두 개 있습니다. **Ultra**는 보호된 세 단계로 기존 구독을 변경합니다. Pro 탭은 혜택 정보와 선택 화면을 표시합니다. Continue는 Android 결제 화면 열기를 요청하지만 성공은 보장되지 않습니다.
+대시보드에는 **Settings**, **Ultra**, **Pro** 탭이 있습니다. **Ultra**의 기본 화면은 드롭다운(`Ultra 30 TB · g1.ai.pro` 또는 `Ultra 20 TB · g1.20tb.v2`)과 **Run this step**을 이용한 원샷 묶음 결제를 제공하며, **Legacy steps  +**를 펼치면 기존의 보호된 3단계 Plan A 흐름을 사용할 수 있습니다([Ultra 원샷 묶음 결제 안내](docs/ultra-bundle-checkout.md)). **Pro** 탭(**Scan and review Pro offers**)은 `$0` Pro 체험 혜택을 스캔해 선택 화면을 표시하며, Continue는 Android 결제 화면 열기를 요청하지만 성공은 보장되지 않습니다.
 
 > [!WARNING]
 > **Antigravity 호환성 경고:** 15개월 Pro 체험판(`g1.2tb.ai.15months_eft`)에서 고급 Antigravity 모델 접근이 제한될 수 있다는 커뮤니티 보고가 있습니다. Google은 이 SKU의 특정 제한을 확인하지 않았습니다. 다른 체험판도 호환성이 보장되지 않으므로 Google 공식 서비스에서 혜택을 확인하세요.
 
-**Pro**에서 **Run this step**을 선택해 검색한 뒤 **All Offers**(기본값), **Exclude 15-Month Offer**, 또는 **Custom Selection**을 선택하세요. 필터는 검토할 항목을 변경합니다. 선택 동작은 오프라인 테스트에서 검증되었으며 실제 Android 결제는 검증되지 않았습니다. 표시된 혜택이 자격을 보장하지 않습니다. **Continue**에서 공식 서비스의 자격에 맞는 혜택을 확인하고 구독하세요.
+**Ultra**(기본 원샷 흐름)에서 `Ultra 30 TB · g1.ai.pro` 또는 `Ultra 20 TB · g1.20tb.v2`를 선택하고 **Run this step**을 누르면 활성 Google Play 계정을 확인한 뒤 17개의 Pro 체험 후보와 선택한 Ultra SKU(15개월·18개월 제외)를 조회합니다. 첫 단계 `$0` 체험은 기간이 짧은 순으로 정렬되고 유료 월간 Ultra가 마지막에 추가되어 검토 대화상자에 표시되며, **Continue**를 누르면 단일 Google Play 결제 화면이 열립니다(버튼은 **Opening...** 표시). **Pro**에서는 **Scan and review Pro offers** 옆의 **Run this step**을 선택해 검색한 뒤 **All Offers**(기본값), **Exclude 15-Month Offer**, 또는 **Custom Selection**을 선택하세요. 필터는 검토할 항목을 변경합니다. 선택 동작은 오프라인 테스트에서 검증되었으며 실제 Android 결제는 검증되지 않았습니다. 표시된 혜택이 자격을 보장하지 않습니다. **Continue**에서 공식 서비스의 자격에 맞는 혜택을 확인하고 구독하세요.
 
 상태는 **Ready**에서 **Scanning**, **Review**로 바뀝니다. Continue는 Android에서 결제 화면 열기를 요청하지만 성공을 보장하지 않습니다. 검색 또는 결제 시작 실패 시 **Failed**, 성공했지만 혜택이 없으면 **Completed**가 표시됩니다. Cancel 또는 Esc를 누르면 취소하고 **Ready**로 돌아가며 결제는 시작되지 않습니다. 선택 항목이 없으면 Continue가 비활성화됩니다. Completed는 검색에 성공했지만 혜택이 없거나 결제 화면이 열렸다고 보고된 경우를 뜻합니다. 어느 경우도 구독 활성화를 확인하지 않습니다. 결과가 불명확하면 재시도 전에 Google Play를 확인하세요.
 
 | | **Ultra** | **Pro** |
 |---|---|---|
-| 대시보드 탭 | **Ultra**: 세 단계(CLI와 기록에서는 Step 2–4) | **Pro**: 한 단계, **Run this step** |
-| 기능 | **30 GB + Gmail Add-on**에서 시작해 Gmail Add-on을 **Ultra**로 바꾼 뒤 **30 GB**를 제거합니다 | Pro 혜택 정보를 검색하고 선택 화면 표시 |
-| 필요한 금액 | 실제 구독 요금이 청구됩니다. 문서에 기록된 초기 묶음은 US$3.08입니다(이 README 상단 참조) | 가격과 카드 확인 요건은 Google이 결정합니다. 공식 결제 화면을 확인하세요 |
-| 결제 전 | 단계마다 별도의 승인이 필요합니다 | 검색 결과와 Continue 및 Cancel을 표시 Android의 Google One과 Google Pay가 종료될 수 있습니다. |
-| 최종 확인 | Google Play에서 직접 확인합니다 | Continue는 Android 결제 화면 열기를 요청합니다. 확인 전에 실제 조건을 검토하세요. 도구는 구독을 자동으로 확인하지 않습니다. |
-| 계정 | 두 번째와 세 번째 단계에는 일치하는 구매 내역이 필요합니다 | 자격은 Google이 결정합니다 |
+| 대시보드 탭 | **Ultra**: 기본 원샷 묶음(`30 TB` `g1.ai.pro` / `20 TB` `g1.20tb.v2`) + **Legacy steps  +**(CLI와 기록에서는 Step 2–4) | **Pro**: 한 단계, **Run this step** |
+| 기능 | `$0` Pro 체험 + 선택한 유료 Ultra를 마지막에 묶어 결제 요청; **Legacy steps  +**는 **30 GB + Gmail Add-on**에서 **Ultra**로 바꾼 뒤 **30 GB** 제거 | Pro 체험 혜택 정보를 검색하고 선택 화면 표시 |
+| 필요한 금액 | 실제 구독 요금이 청구됩니다. 원샷 묶음은 당일 월간 Ultra 금액이 청구될 수 있으며, 문서에 기록된 Plan A 초기 묶음은 US$3.08입니다(상단 참조) | 가격과 카드 확인 요건은 Google이 결정합니다. 공식 결제 화면을 확인하세요 |
+| 결제 전 | 결제마다 항목·금액·경고가 포함된 별도 승인 대화상자 표시 | 검색 결과와 Continue 및 Cancel을 표시; Android의 Google One과 Google Pay가 종료될 수 있습니다 |
+| 최종 확인 | Google Play에서 직접 확인합니다 | Continue는 Android 결제 화면 열기를 요청합니다. 확인 전에 실제 조건을 검토하세요. 도구는 구독을 자동으로 확인하지 않습니다 |
+| 계정 | 활성 Play 계정을 읽습니다; Plan A Step 3–4는 일치하는 이전 구매 내역 필요 | 자격은 Google이 결정합니다 |
 | 갱신 | Google Play 정책에 따릅니다 | Google One / Google Play에서 조건을 확인하세요 |
 | 결과 | Google Play에서 확인하세요 | Google One 또는 Google Play 구독에서 확인하세요. 자격은 보장되지 않습니다 |
 
-어느 탭도 자격, 무료 구독, 환불을 보장하지 않습니다. Pro 절차는 실제 Windows·macOS·Linux 기기나 실제 Google Play에서 아직 검증되지 않았습니다.
+어느 탭도 자격, 무료 구독, 환불을 보장하지 않습니다. 원샷 Ultra 묶음과 Pro 절차는 실제 Windows·macOS·Linux 기기나 실제 Google Play에서 아직 검증되지 않았습니다.
 
-**Settings**에서는 기기와 혜택을, **Pro**에서는 혜택 정보를 확인할 수 있습니다. **Ultra** 진행 줄은 현재 실행 중인 단계를 강조하며, 사용자가 Google Play에서 결과를 확인한 뒤 **Verified**를 표시합니다. 상단에는 현지 시간이, 오른쪽 아래에는 **Support** 링크가 표시됩니다. 작성자 정보와 다시 불러오기 기능은 **Help**에서 찾을 수 있습니다.
+**Settings**에서는 기기와 혜택을, **Pro**에서는 혜택 정보를 확인할 수 있습니다. **Ultra** 진행 줄은 현재 실행 중인 단계를 강조하며, 사용자가 Google Play에서 결과를 확인한 뒤 **Verified**를 표시합니다. 도구 이름 옆에는 설치된 릴리스의 버전 또는 짧은 커밋 ID가 표시됩니다. 버전 번호는 [GitHub 릴리스 목록](https://github.com/hoangsvit/google-ai/releases)과 비교할 수 있습니다. 상단에는 현지 날짜와 시간, UTC 오프셋도 표시됩니다. 하단 왼쪽에는 **Debug**, **Run**, **Quit**가 있습니다. 오른쪽의 **Support**에는 텔레그램 공지 채널인 **Announcements**와 대화방인 **Group Chat** 링크가 있습니다. 시작 시 **Settings**에서 Git 작업 복사본은 GitHub의 `main` 브랜치와, 릴리스 ZIP은 최신 안정 버전과 비교합니다. 업데이트가 있거나 브랜치 이력이 갈라졌을 때 알려 주며 로컬 파일은 변경하지 않습니다. 태그가 붙은 릴리스는 정확한 버전을 표시합니다. 릴리스 이후 `main`의 커밋은 직전 안정 버전에 커밋 ID를 덧붙이고, 다른 태그 없는 작업 복사본은 `dev-` 접두사를 사용합니다.
 
-Windows에서는 **Ultra** 탭에서 Step 1, 2, 3 중 하나(명령줄과 기록에서는 Step 2–4)를 선택한 뒤 **Run this step**을 누르세요. **Check Device & Offers**는 선택 사항입니다. 확인 창에는 활성 Play 계정이 표시됩니다. 다른 계정을 지정하려면 **Choose account**를 사용하세요. 도구는 결제 화면을 열기 전에 기기, 활성 Play 계정, 혜택을 확인합니다.
+**Ultra** 탭에서는 기본적으로 드롭다운에서 `Ultra 30 TB · g1.ai.pro` 또는 `Ultra 20 TB · g1.20tb.v2`를 선택한 뒤 **Run this step**을 눌러 원샷 묶음 결제를 진행합니다([Ultra 원샷 묶음 결제 안내](docs/ultra-bundle-checkout.md)). 기존 3단계 Plan A를 쓰려면 **Legacy steps  +**를 펼쳐 Step 1, 2, 3 중 하나(명령줄과 기록에서는 Step 2–4)를 선택한 뒤 **Run this step**을 누르세요. **Check Device & Offers**는 선택 사항입니다. 확인 창에는 활성 Play 계정이 표시됩니다. 다른 계정을 지정하려면 **Choose account**를 사용하세요. 도구는 결제 화면을 열기 전에 기기, 활성 Play 계정, 혜택을 확인합니다.
 
 Step 2, 3, 4는 개별적으로 실행할 수 있습니다. Step 3을 실행하려면 선택한 Play 계정에 **30 GB + Gmail 부가 기능** 구매 내역이 있어야 합니다. Step 4에는 **30 GB + Ultra** 구매가 필요하며, 30 GB 제거는 갱신일에 적용될 수 있습니다. 도구 밖에서 구입한 상품도 선택한 계정의 Google Play 구매 기록과 일치하면 사용할 수 있습니다.
 
@@ -189,13 +189,13 @@ Step 2, 3, 4는 개별적으로 실행할 수 있습니다. Step 3을 실행하�
 
 TUI에서 **각 결제 단계는 별도 승인이 필요합니다**. 도구가 결제 제출을 시도했다고 표시해도 [Google Play 구독 관리](https://play.google.com/store/account/subscriptions)에서 실제 구독, 요금과 갱신일을 확인하세요. 직접 변경 사항을 확인한 경우에만 **Verified in Google Play → Next**를 선택하세요. 도구는 구독 성공을 독립적으로 증명할 수 없습니다.
 
-**중지/종료:** Step 0–1에서는 Stop이 로컬 검사를 종료하도록 요청합니다. Step 2–4의 **Stop after this step**은 이후 단계를 막을 뿐 **진행 중인 결제를 강제 종료하지 않습니다**. 결제 중 **Q / Exit**는 현재 단계 종료 후 종료합니다. **D**는 기술 로그, **R**은 선택한 모드 실행입니다.
+**중지/종료:** Step 0–1에서는 **Stop check**가 로컬 검사를 종료하도록 요청합니다. Ultra/Pro 읽기 전용 스캔 중에는 **Stop scan**으로 스캔 프로세스를 즉시 중단할 수 있습니다(**Ultra**에서는 플랜 행의 **Run this step** 자리에 나타나며 다른 탭으로 이동하면 **Live Status**에 표시되고, **Pro**에서는 **Live Status**에 표시됩니다). 검토 승인 후 결제를 여는 중에는 버튼이 **Opening...**으로 표시되며 중단할 수 없습니다. Step 2–4의 **Stop after this step**은 이후 단계를 막을 뿐 **진행 중인 결제를 강제 종료하지 않습니다**. Ultra/Pro 결제 열기나 Step 2–4 중 **Q / Exit**는 현재 단계 종료 후 종료합니다. **D**는 기술 로그, **R**은 선택한 모드 실행입니다.
 
 ### 기기 정보, 계정 및 기록
 
 Device 카드에는 확인된 Android 버전, SDK, ABI 및 ADB 연결 정보가 표시됩니다. 마우스를 올리면 전체 정보를 볼 수 있습니다. Account 옆의 **Choose account**는 Android에 로그인된 계정을 나열합니다. Play Store와 Google One에서 원하는 계정을 선택한 뒤 선택한 단계를 다시 시도하세요. Play Store가 현재 사용 중인 프로필의 이메일을 명시하면 그 정보로 계정을 구분합니다.
 
-**Live Status**에는 진행 상황과 경과 시간이 표시됩니다. **Technical details**는 로그를 열고, **Run this step**은 선택한 단계를 실행합니다.
+**Live Status**에는 진행 상황과 경과 시간이 표시됩니다. **Debug**는 로그를 열고, **Run this step**은 선택한 단계를 실행합니다.
 
 Windows에서 사용할 MuMu 인스턴스만 ADB로 연결한 뒤 **Choose account**를 열고 **Remove account in Android**를 누르세요. Android 설정에서 계정을 선택하고 **계정 삭제**를 확인하면 해당 인스턴스에서 계정과 동기화된 데이터가 삭제됩니다. 구독은 Google Play에서 별도로 관리합니다. 대시보드로 돌아와 **Done managing**을 누른 뒤 사용할 계정으로 Step 1을 실행하세요. PowerShell을 사용하려면 실행 중인 단계가 끝난 뒤 대시보드를 닫고 `adb devices`에서 확인한 일련번호를 지정해 `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>`를 실행하세요.
 
@@ -203,7 +203,7 @@ Windows에서 사용할 MuMu 인스턴스만 ADB로 연결한 뒤 **Choose accou
 
 툴킷을 열 때 Android 연결이 없거나 대기 중에 연결이 끊기면 알림이 표시됩니다. 알림을 닫으면 연결 상태가 바뀔 때까지 다시 표시되지 않습니다.
 
-연결 끊김 창의 **Retry connection**은 처리 중 **Retrying…**와 경과 초를 표시합니다. **Got it**으로 창을 닫습니다. Windows에서는 로컬 에뮬레이터 재연결을 시도하며, 단계 시작 시 연결된 ADB 기기가 없을 때도 동일하게 처리합니다. 조회 중 앱이 시작되지 않으면 한 번 다시 시작합니다. 실패하면 MuMu를 닫았다가 다시 열고 Android 부팅이 끝난 뒤 Step 1을 실행하세요. Windows의 대시보드에서는 Step 1–4에서 Google Play Store와 Google One을 다시 연 뒤 혜택을 조회하거나 구독 변경을 시작합니다. **Reload**은 대기 중인 화면을 로컬 코드로 다시 시작하고 새 세션을 엽니다.
+연결 끊김 창의 **Retry connection**은 처리 중 **Retrying…**와 경과 초를 표시합니다. **Got it**으로 창을 닫습니다. Windows에서는 로컬 에뮬레이터 재연결을 시도하며, 단계 시작 시 연결된 ADB 기기가 없을 때도 동일하게 처리합니다. 조회 중 앱이 시작되지 않으면 한 번 다시 시작합니다. 실패하면 MuMu를 닫았다가 다시 열고 Android 부팅이 끝난 뒤 Step 1을 실행하세요. Windows의 대시보드에서는 Step 1–4에서 Google Play Store와 Google One을 다시 연 뒤 혜택을 조회하거나 구독 변경을 시작합니다. **Settings**의 **Reload**는 대기 중인 화면을 로컬 코드로 다시 시작하고 새 세션을 엽니다.
 
 ## 4. 이전 명령줄
 
@@ -248,7 +248,7 @@ ePlus AI Toolkit 설치나 사용에 문제가 있다면 [ePlus Telegram 지원�
 
 [영어 README](README.md) · [설치 Wiki](https://github.com/hoangsvit/google-ai/wiki/Install) · [상세 가이드](docs/DETAILED-GUIDE.md) · [원본 단계](docs/ORIGINAL-STEPS.md) · [면책 고지](DISCLAIMER.md) · [보안](SECURITY.md) · [기여](CONTRIBUTING.md) · [저작권 고지](THIRD_PARTY_NOTICES.md)
 
-[프로젝트 구조](docs/PROJECT.md), [대시보드/CLI 사용법](docs/USAGE.md), [결제 안전](docs/SAFETY.md), [기존 작성자 참고](docs/AUTHOR-NOTES.md), [AI 에이전트 지침](AGENTS.md)도 확인하세요. GitHub Actions는 Python/PowerShell/Textual 및 모의 Frida/Billing을 검사하지만 **실제 Google Play 결제는 실행하지 않습니다**. CI 검사를 통과하더라도 실제 기기에서 정상 동작하거나 구독 혜택을 받을 수 있다는 뜻은 아닙니다.
+[프로젝트 구조](docs/PROJECT.md), [대시보드/CLI 사용법](docs/USAGE.md), [Ultra 원샷 묶음 결제](docs/ultra-bundle-checkout.md), [Pro 체험 안내](docs/PRO-TRIALS.md), [결제 안전](docs/SAFETY.md), [기존 작성자 참고](docs/AUTHOR-NOTES.md), [AI 에이전트 지침](AGENTS.md)도 확인하세요. GitHub Actions는 Python/PowerShell/Textual 및 모의 Frida/Billing을 검사하지만 **실제 Google Play 결제는 실행하지 않습니다**. CI 검사를 통과하더라도 실제 기기에서 정상 동작하거나 구독 혜택을 받을 수 있다는 뜻은 아닙니다.
 
 ## 제작 및 기여
 

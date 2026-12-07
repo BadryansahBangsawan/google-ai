@@ -55,5 +55,12 @@
       "30tb"
     ],
     "pro_15_month_product": "g1.2tb.ai.15months_eft"
+  },
+  "ultra_monthly": {
+    "description": "Monthly Ultra SKUs selectable on the Ultra tab (30 TB from the archive flow and 20 TB from the archive notes). Availability and price must be verified at runtime; the selected Ultra is the single paid item in its checkout and may be bundled after eligible $0-first-phase Pro trials.",
+    "products": {
+      "30 TB": "g1.ai.pro",
+      "20 TB": "g1.20tb.v2"
+    }
   }
 }

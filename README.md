@@ -142,46 +142,46 @@ The `main` branch is the stable entrypoint for Linux. The launcher opens the das
 
 ## Choose a plan — Ultra or Pro
 
-The dashboard has two plan tabs. **Ultra** changes an existing subscription in three guarded steps. The Pro tab displays observed offers and selection controls; Continue requests an Android checkout, without guaranteeing success.
+The dashboard has **Settings**, **Ultra** and **Pro** tabs. By default, **Ultra** offers a one-shot bundle scan and paid checkout using the plan dropdown (`Ultra 30 TB · g1.ai.pro` or `Ultra 20 TB · g1.20tb.v2`) and **Run this step**, while **Legacy steps  +** reveals the guarded three-step Plan A workflow ([Ultra one-shot bundle guide](docs/ultra-bundle-checkout.md)). The **Pro** tab (`Scan and review Pro offers`) scans zero-price Pro trial offers and displays selection controls; Continue requests an Android checkout, without guaranteeing success.
 
 > [!WARNING]
 > **Antigravity compatibility warning:** Community reports associate the 15-month Pro trial (`g1.2tb.ai.15months_eft`) with restricted access to advanced Antigravity models. Google has not confirmed a SKU-specific restriction. Other trials are not guaranteed to work with Antigravity; verify benefits through official Google services.
 
-In **Pro**, select **Run this step** to scan offers, then use **All Offers** (default), **Exclude 15-Month Offer**, or **Custom Selection**. Filters change the review selection. Selection behavior is covered by offline tests, not live Android checkout tests. Displayed offers do not establish eligibility. Use **Continue** to review and subscribe to an eligible offer through Google.
+In **Ultra** (default one-shot flow), choose `Ultra 30 TB · g1.ai.pro` or `Ultra 20 TB · g1.20tb.v2` and select **Run this step** to verify the active Google Play account and query the 17 Pro trial candidates plus the selected Ultra SKU (excluding 15-month and 18-month trials). Eligible `$0` first-phase trials are sorted shortest-first with the paid monthly Ultra offer last, then shown in a review dialog before **Continue** opens one Google Play checkout (`Opening...`). In **Pro**, select **Run this step** beside **Scan and review Pro offers**, then use **All Offers** (default), **Exclude 15-Month Offer**, or **Custom Selection**. Filters change the review selection. Selection behavior is covered by offline tests, not live Android checkout tests. Displayed offers do not establish eligibility. Use **Continue** to review and subscribe to an eligible offer through Google.
 
-The status changes from **Ready** to **Scanning**, then **Review**. Continue requests a checkout on Android; a successful launch is not guaranteed. A failed scan or checkout launch shows **Failed**; an empty successful scan shows **Completed** with no offers. Press Cancel or Esc to cancel the review and return to **Ready** without starting checkout. If no rows are selected, Continue is disabled. Completed means a successful scan found no offers or a checkout opening was reported. Neither confirms subscription activation. If the result is unknown, check Google Play before retrying.
+The status changes from **Ready** to **Scanning**, then **Review**. Continue requests a checkout on Android; a successful launch is not guaranteed. A failed scan or checkout launch shows **Failed**; an empty Pro scan shows **Completed** with no offers. Press Cancel or Esc to cancel the review and return to **Ready** without starting checkout. If no rows are selected, Continue is disabled. Completed means a successful empty Pro scan or that checkout opening was reported. Neither confirms subscription activation. If the result is unknown, check Google Play before retrying.
 
 | | **Ultra** | **Pro** |
 |---|---|---|
-| Dashboard tab | **Ultra** — three steps (CLI and history Steps 2–4) | **Pro** — one step, **Run this step** |
-| What it does | Starts from **30 GB + Gmail Add-on**, replaces Gmail Add-on with **Ultra**, then removes **30 GB** | Scans Pro offer metadata and shows selection controls |
-| Money needed | A real subscription charge. The documented initial bundle is US$3.08, as described at the top of this README | Google determines the price and any card verification requirement; review the official checkout |
-| Before checkout | Separate approval for every step | Displays observed offers with Continue and Cancel Google One and Google Pay may be closed on Android. |
-| Final confirmation | You confirm in Google Play | Continue requests an Android checkout; review actual terms before confirming anything. The toolkit does not automatically confirm a subscription. |
-| Account | Needs a matching purchase for the second and third steps | Eligibility is determined by Google |
+| Dashboard tab | **Ultra** — default one-shot bundle (`30 TB` `g1.ai.pro` or `20 TB` `g1.20tb.v2`), plus **Legacy steps  +** (CLI/history Steps 2–4) | **Pro** — one step, **Run this step** |
+| What it does | One-shot bundles `$0` Pro trials + selected paid Ultra last; **Legacy steps  +** starts from **30 GB + Gmail Add-on**, replaces Gmail Add-on with **Ultra**, then removes **30 GB** | Scans Pro trial offer metadata and shows selection controls |
+| Money needed | A real subscription charge. One-shot bills the full local monthly Ultra price upfront; the documented Plan A initial bundle is US$3.08, as described at the top of this README | Google determines the price and any card verification requirement; review the official checkout |
+| Before checkout | Separate approval dialog (shows items, prices and warnings) for each checkout | Displays observed offers with Continue and Cancel; Google One and Google Pay may be closed on Android |
+| Final confirmation | You confirm in Google Play | Continue requests an Android checkout; review actual terms before confirming anything. The toolkit does not automatically confirm a subscription |
+| Account | Reads the active Play account; Plan A Steps 3–4 require a matching prior purchase | Eligibility is determined by Google |
 | Renewal | Per Google Play | Review the terms in Google One / Google Play |
 | Result | Verify in Google Play | Verify in Google One or Google Play subscriptions; eligibility is not guaranteed |
 
-Neither tab guarantees eligibility, a free subscription or a refund. The Pro flow has not been verified on real Windows, macOS or Linux devices or on live Google Play.
+Neither tab guarantees eligibility, a free subscription or a refund. The one-shot Ultra bundle and Pro flows have not been verified on real Windows, macOS or Linux devices or on live Google Play.
 
 ## Use the dashboard (recommended)
 
 ### Start with Check Device & Offers
 
 1. In **Settings**, select **Check Device & Offers**. It invokes **Step 1 — Available offers**, intended to *list* offers rather than initiate checkout.
-2. Watch **Live Status** for the stage, elapsed time, current activity and result. **Technical details** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
+2. Watch **Live Status** for the stage, elapsed time, current activity and result. **Debug** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
 3. Check the account and offer information on the Android screen. A listed offer is **not** a guarantee of eligibility or a successful subscription.
-4. Open **Ultra** for its three steps or **Pro** to review offers. Both tabs use **Run this step**.
+4. Open **Ultra** (for the `30 TB` / `20 TB` one-shot dropdown or **Legacy steps  +**) or **Pro** (`Scan and review Pro offers`). Both tabs use **Run this step**.
 
 In the dashboard, **Check Device & Offers** runs one read-only query for `g1.30gb`, `g1.workspace_addon` and `g1.ai.pro`. The results show single-phase paid monthly plans returned by Google Play. Scroll the offer list to review them. Use **Stop check** or Exit to request cancellation. A listed plan does not verify eligibility or authorize payment. See [SKU inspection](docs/SKU-EXPLORER.md).
 
 While the dashboard is idle, it checks existing ADB connections about every five seconds. If ADB or Android is unavailable, a popup explains what to check. It checks again automatically and updates the device status; reconnecting alone does not unlock paid steps. Monitoring pauses during a running step and other dialogs. It does not install or connect devices in the background, though `adb devices` may start the local ADB server.
 
-On Windows, **Check Device & Offers** looks for ADB and, if necessary, attempts to download official Android SDK Platform-Tools. Downloads or installation can fail; check **Technical details** if they do. On macOS, install Platform-Tools following the Mac instructions. Install and start MuMu separately, enable root and ADB debugging, and sign in to Google Play and Google One.
+On Windows, **Check Device & Offers** looks for ADB and, if necessary, attempts to download official Android SDK Platform-Tools. Downloads or installation can fail; check **Debug** if they do. On macOS, install Platform-Tools following the Mac instructions. Install and start MuMu separately, enable root and ADB debugging, and sign in to Google Play and Google One.
 
 ### Run or verify a subscription change
 
-In the dashboard, Ultra Steps **1–3** correspond to CLI and history Steps **2–4**. The device and offer check in **Settings** is optional. Open **Ultra**, select the step, and choose **Run this step**. The toolkit checks the device and active Play account. Use **Choose account** to specify an account.
+In **Ultra**, select `Ultra 30 TB · g1.ai.pro` or `Ultra 20 TB · g1.20tb.v2` and select **Run this step** to prepare the one-shot bundle checkout ([Ultra one-shot bundle guide](docs/ultra-bundle-checkout.md)). To use the three-step Plan A workflow instead, expand **Legacy steps  +**, where Ultra Steps **1–3** correspond to CLI and history Steps **2–4**. The device and offer check in **Settings** is optional. Each paid action checks the device and active Play account. Use **Choose account** to specify an account.
 
 - **Step 2 — Initial** opens checkout for **30 GB + Gmail Add-on**. Use it when that bundle is neither active nor pending.
 - **Step 3 — Add Ultra** keeps **30 GB** and replaces **Gmail Add-on** with **Ultra**. The selected Play account needs a matching **30 GB + Gmail Add-on** purchase.
@@ -193,19 +193,19 @@ Each paid step opens a separate approval. Confirm manually in Google Play, check
 
 **Important distinction:** Step 1 does not initiate a purchase, but underlying environment preflight can still install or repair ADB/Frida and change emulator/network settings. **Step 0 — Environment** is a setup/diagnostics stage, not a purchase-free guarantee of zero local side effects.
 
-The **Ultra** progress row highlights the running step. A **Verified** marker appears after you confirm the step in Google Play. The device and account cards update from observed output and mask account identifiers. The original-author and maintainer links are available with **Help**. The local clock appears in the header and **Support** is at the bottom right.
+The **Ultra** progress row highlights the running step. A **Verified** marker appears after you confirm the step in Google Play. The device and account cards update from observed output and mask account identifiers. The header shows the installed release version or short commit ID next to the toolkit name. Compare a release version with [GitHub Releases](https://github.com/hoangsvit/google-ai/releases). The header also shows the local date, time and UTC offset. The footer groups **Debug**, **Run** and **Quit** on the left. On the right, **Support** has separate Telegram links for **Announcements** and **Group Chat**. At startup, **Settings** checks a Git checkout against GitHub’s `main` branch and a release ZIP against the latest stable release. The check reports available updates or diverged history and leaves local files unchanged. A tagged release shows its version exactly. A checkout on `main` after a release adds the commit ID to the previous stable version, and other untagged checkouts use a `dev-` prefix.
 
 The Device card shows the Android release, SDK, CPU ABI and ADB transport when available. Hover for details. **Choose account**, beside the Account card, lists signed-in Android account candidates. Select the intended profile in Play Store and Google One before retrying the selected step. The toolkit verifies the active Play account separately.
 
 On Windows, with only the intended MuMu instance connected over ADB, open **Choose account** and select **Remove account in Android**. Select the account in Android settings and confirm **Remove account**. This removes the account and its synced data from that instance. Google Play subscriptions are managed separately. Return to the dashboard, select **Done managing**, and run Step 1 for the account you intend to use. For PowerShell, close the dashboard after the current stage finishes and run `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>` with the serial from `adb devices`.
 
-The action panel fits its controls and **Live Status** shows the latest activity first. **Technical details** opens a log that follows new output. **Live Status** shows the running step and elapsed time.
+The action panel fits its controls and **Live Status** shows the latest activity first. **Debug** opens a log that follows new output. **Live Status** shows the running step and elapsed time.
 
 **Activity history** shows stage starts, results and the user's **Verified in Google Play → Next** action saved under `logs/stage-history/`. Startup restores the latest saved history. Selecting an account loads its own history. **↺** marks a previously attempted step. The toolkit checks the current device and account for each paid step. Confirm subscription changes directly in Google Play.
 
 The dashboard shows a connection notice if Android is unavailable at startup or disconnects while the dashboard is idle. Once dismissed, the notice only reappears after the connection state changes.
 
-**Retry connection** in the disconnected-device popup shows **Retrying…** and elapsed seconds. On Windows it tries the existing local emulator connection routine; Windows stages also attempt reconnection when no ADB device is online. **Got it** dismisses the popup. During read-only checks, a failed app startup gets one restart attempt. If recovery fails, close and reopen MuMu, wait for Android to boot and repeat Step 1. In the Windows dashboard, Steps 1–4 reopen Google Play Store and Google One before reading offers or starting a subscription change. **Reload** under **Help** restarts the idle dashboard with local code and begins a new session.
+**Retry connection** in the disconnected-device popup shows **Retrying…** and elapsed seconds. On Windows it tries the existing local emulator connection routine; Windows stages also attempt reconnection when no ADB device is online. **Got it** dismisses the popup. During read-only checks, a failed app startup gets one restart attempt. If recovery fails, close and reopen MuMu, wait for Android to boot and repeat Step 1. In the Windows dashboard, Steps 1–4 reopen Google Play Store and Google One before reading offers or starting a subscription change. **Reload** in **Settings** restarts the idle dashboard with local code and begins a new session.
 
 ### Additional run options
 
@@ -225,12 +225,13 @@ If Google Play already shows the required bundle, use the matching change stage.
 
 ### Controls, Stop and Exit
 
-While a stage is running, **Check Device & Offers**, Run, Run mode and Step selection are locked so another stage cannot be started. Help and technical details remain accessible.
+While a stage is running, **Check Device & Offers**, Run, Run mode and Step selection are locked so another stage cannot be started. The **Debug** log remains accessible.
 
 - **Stop check (Steps 0–1):** requests cancellation of the local process tree. Cancellation can fail if a child process is stuck; inspect technical details.
+- **Stop scan (Ultra and Pro tabs):** ends the read-only scan process tree while **Run this step** is scanning offers without opening checkout (on **Ultra**, **Stop scan** replaces **Run this step** in the plan row, or shows in **Live Status** when you switch tabs; on **Pro**, it shows in **Live Status**). Once you approve the review, the button shows **Opening...** and checkout opening cannot be stopped.
 - **Stop after this step (Steps 2–4)** prevents further stages and lets the current stage finish.
-- **Exit toolkit / Q** exits immediately while idle, requests cancellation during Steps 0–1, or queues exit after the current paid step during Steps 2–4.
-- **D** toggles technical details; **R** uses the selected advanced run mode. A **Next** button is available only for a reviewable checkout outcome in a guided sequence.
+- **Exit toolkit / Q** exits immediately while idle, requests cancellation during Steps 0–1 or an Ultra/Pro scan, waits when an Ultra/Pro checkout is opening, or queues exit after the current paid step during Steps 2–4.
+- **D** toggles the **Debug** log; **R** uses the selected advanced run mode. A **Next** button is available only for a reviewable checkout outcome in a guided sequence.
 
 Neither Stop nor closing the terminal reverses an existing Google Play transaction. Always verify the real transaction and subscription status directly.
 
@@ -285,6 +286,8 @@ Active launchers and the Python modules they invoke stay at the repository root.
 - [Documentation hub](docs/README.md)
 - [Repository structure and maintenance](docs/PROJECT.md)
 - [Dashboard usage & PowerShell CLI](docs/USAGE.md)
+- [Ultra one-shot bundle checkout (experimental)](docs/ultra-bundle-checkout.md)
+- [Pro trial metadata](docs/PRO-TRIALS.md)
 - [Linux installation, prerequisites and limitations](docs/LINUX.md)
 - [Billing safety](docs/SAFETY.md)
 

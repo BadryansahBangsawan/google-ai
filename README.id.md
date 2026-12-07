@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Bahasa Indonesia
 
-<!-- Source README.md git-blob: f87d101b16555ad505749f9560d2c5d6cdefb710 -->
+<!-- Source README.md git-blob: 9b187dc0004800a081d742991759567a6a0e8dcf -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · **Bahasa Indonesia** · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -122,45 +122,45 @@ Android 16 dan lebih baru diblokir sebelum persiapan karena Frida 16.5.9 belum m
 
 ## 3. Pilih paket — Ultra atau Pro
 
-Dasbor memiliki dua tab. **Ultra** menangani perubahan langganan dalam tiga langkah dengan konfirmasi. **Pro** (Google AI Pro) menampilkan penawaran yang ditemukan; Continue meminta halaman pembayaran Android tanpa menjamin keberhasilan.
+Dasbor memiliki tiga tab: **Settings**, **Ultra**, dan **Pro**. Secara bawaan, **Ultra** menyediakan pemindaian dan checkout paket satu kali lewat dropdown (`Ultra 30 TB · g1.ai.pro` atau `Ultra 20 TB · g1.20tb.v2`) dan **Run this step**, sementara **Legacy steps  +** membuka alur tiga langkah Plan A yang terlindungi ([panduan paket Ultra satu kali](docs/ultra-bundle-checkout.md)). **Pro** (Google AI Pro, **Scan and review Pro offers**) memindai penawaran uji coba Pro `$0` dan menampilkan kontrol pilihan; Continue meminta halaman pembayaran Android tanpa menjamin keberhasilan.
 
 > [!WARNING]
 > Laporan komunitas mengaitkan penawaran Pro 15 bulan (`g1.2tb.ai.15months_eft`) dengan pembatasan model Antigravity lanjutan. Google belum mengonfirmasi pembatasan per SKU. Penawaran lain pun tidak menjamin Antigravity; verifikasi manfaat melalui layanan resmi.
 
-Pada Pro, pilih **Run this step** untuk memindai. Pilih **All Offers** (bawaan), **Exclude 15-Month Offer**, atau **Custom Selection**. Filter hanya mengubah pilihan untuk ditinjau. Pemilihan diuji secara offline, bukan pembayaran Android nyata. Penawaran yang ditampilkan bukan bukti kelayakan. Continue meminta pembayaran untuk penawaran yang sesuai.
+Di **Ultra** (alur satu kali bawaan), pilih `Ultra 30 TB · g1.ai.pro` atau `Ultra 20 TB · g1.20tb.v2` lalu klik **Run this step** untuk memverifikasi akun Google Play aktif dan menanyakan 17 kandidat uji coba Pro ditambah SKU Ultra terpilih (mengecualikan uji coba 15 dan 18 bulan). Uji coba fase pertama `$0` diurutkan dari durasi terpendek dengan penawaran Ultra bulanan berbayar di akhir sebelum dialog tinjauan; setelah **Continue**, tombol berubah menjadi **Opening...** saat membuka satu checkout Google Play. Pada Pro, pilih **Run this step** di samping **Scan and review Pro offers** untuk memindai. Pilih **All Offers** (bawaan), **Exclude 15-Month Offer**, atau **Custom Selection**. Filter hanya mengubah pilihan untuk ditinjau. Pemilihan diuji secara offline, bukan pembayaran Android nyata. Penawaran yang ditampilkan bukan bukti kelayakan. Continue meminta pembayaran untuk penawaran yang sesuai.
 
-Status Ready → Scanning → Review. Continue meminta pembukaan pembayaran; pembukaan mungkin gagal. Failed berarti pemindaian/pembukaan gagal. Pemindaian sukses tanpa hasil menampilkan Completed. Cancel atau Esc kembali ke Ready tanpa pembayaran. Jika tidak ada baris terpilih, Continue tidak aktif. Completed tidak membuktikan aktivasi; bila hasil tidak diketahui, periksa Google Play sebelum mencoba lagi.
+Status Ready → Scanning → Review. Continue meminta pembukaan pembayaran; pembukaan mungkin gagal. Failed berarti pemindaian/pembukaan gagal. Pemindaian Pro sukses tanpa hasil menampilkan Completed. Cancel atau Esc kembali ke Ready tanpa pembayaran. Jika tidak ada baris terpilih, Continue tidak aktif. Completed tidak membuktikan aktivasi; bila hasil tidak diketahui, periksa Google Play sebelum mencoba lagi.
 
 | | Ultra | Pro |
 | --- | --- | --- |
-| Tab | Ultra, tiga langkah (CLI/riwayat 2–4) | Pro, satu langkah |
-| Fungsi | Meninjau perubahan paket 30 GB + Gmail Add-on, Ultra dan 30 GB | Memindai metadata penawaran Pro |
-| Biaya | Biaya nyata; paket awal terdokumentasi US$3.08 | Harga dan verifikasi kartu ditentukan Google |
-| Sebelum pembayaran | Persetujuan terpisah tiap langkah | Continue/Cancel; Google One dan Google Pay dapat tertutup di Android |
+| Tab | **Ultra** — paket satu kali bawaan (`30 TB` `g1.ai.pro` atau `20 TB` `g1.20tb.v2`), plus **Legacy steps  +** (CLI/riwayat 2–4) | Pro, satu langkah, **Run this step** |
+| Fungsi | Menggabungkan uji coba Pro `$0` + Ultra berbayar terpilih di akhir; **Legacy steps  +** meninjau perubahan 30 GB + Gmail Add-on, Ultra, lalu 30 GB | Memindai metadata penawaran Pro |
+| Biaya | Biaya nyata; alur satu kali menagih tarif bulanan lokal Ultra hari ini; paket awal Plan A terdokumentasi US$3.08 | Harga dan verifikasi kartu ditentukan Google |
+| Sebelum pembayaran | Dialog persetujuan terpisah (item, harga, peringatan) tiap pembayaran | Continue/Cancel; Google One dan Google Pay dapat tertutup di Android |
 | Konfirmasi | Manual di Google Play | Tinjau syarat resmi; toolkit tidak otomatis mengonfirmasi |
-| Akun | Pembelian yang sesuai diperlukan untuk perubahan berikutnya | Google menentukan kelayakan |
+| Akun | Membaca akun Play aktif; langkah 3–4 Plan A butuh pembelian sebelumnya yang sesuai | Google menentukan kelayakan |
 | Perpanjangan / hasil | Periksa di Google Play | Periksa di Google One atau Google Play |
 
-Kedua tab tidak menjamin kelayakan, langganan gratis atau pengembalian dana. Pro belum diuji pada perangkat nyata Windows, macOS atau Linux maupun Google Play langsung.
+Kedua tab tidak menjamin kelayakan, langganan gratis atau pengembalian dana. Alur gabungan Ultra satu kali dan Pro belum diuji pada perangkat nyata Windows, macOS atau Linux maupun Google Play langsung.
 
 ## 4. Gunakan dasbor (disarankan)
 
 ### Pemeriksaan awal
 
 1. Buka **Settings** dan pilih **Check Device & Offers** (langkah 1, daftar penawaran, bukan permintaan pembayaran).
-2. Pantau **Live Status** untuk langkah, waktu berlalu, aktivitas dan hasil. **Technical details** menampilkan keluaran. Peringatan setelah 30 detik tanpa keluaran baru bukan bukti macet.
+2. Pantau **Live Status** untuk langkah, waktu berlalu, aktivitas dan hasil. **Debug** menampilkan keluaran. Peringatan setelah 30 detik tanpa keluaran baru bukan bukti macet.
 3. Periksa akun dan informasi penawaran pada layar Android; daftar tidak menjamin kelayakan atau keberhasilan.
-4. Buka **Ultra** atau **Pro**, keduanya menggunakan Run this step.
+4. Buka **Ultra** (dropdown `30 TB` / `20 TB` satu kali atau **Legacy steps  +**) atau **Pro** (**Scan and review Pro offers**); keduanya menggunakan **Run this step**.
 
 Pemeriksaan menjalankan satu kueri hanya-baca untuk `g1.30gb`, `g1.workspace_addon` dan `g1.ai.pro`; daftar berisi paket bulanan berbayar fase tunggal yang dikembalikan Google Play. Gulir untuk melihat. Stop check atau Exit meminta pembatalan; daftar tidak mengizinkan pembayaran. [Pemeriksaan SKU](docs/SKU-EXPLORER.md).
 
 Saat dasbor menganggur, koneksi ADB diperiksa sekitar lima detik sekali. Jika ADB/Android tidak tersedia, muncul pemberitahuan; status diperbarui otomatis. Menghubungkan kembali tidak membuka langkah berbayar. Pemantauan berhenti selama langkah/dialog aktif. Dasbor tidak memasang atau menghubungkan perangkat di latar belakang, walaupun adb devices dapat memulai server lokal.
 
-Di Windows, pemeriksaan dapat mengunduh Platform-Tools resmi; lihat Technical details bila gagal. Di Mac, pasang sesuai panduan. Pasang dan jalankan MuMu terpisah, aktifkan root dan debugging, masuk ke Play Store dan Google One.
+Di Windows, pemeriksaan dapat mengunduh Platform-Tools resmi; lihat Debug bila gagal. Di Mac, pasang sesuai panduan. Pasang dan jalankan MuMu terpisah, aktifkan root dan debugging, masuk ke Play Store dan Google One.
 
 ### Menjalankan atau memverifikasi perubahan
 
-Langkah Ultra 1–3 pada dasbor sesuai CLI/riwayat 2–4. Pemeriksaan Settings bersifat opsional. Pilih langkah dan Run this step; perangkat serta akun Play aktif diperiksa. **Choose account** untuk memilih akun.
+Di **Ultra**, pilih `Ultra 30 TB · g1.ai.pro` atau `Ultra 20 TB · g1.20tb.v2` lalu **Run this step** untuk menyiapkan paket satu kali ([panduan paket Ultra](docs/ultra-bundle-checkout.md)). Untuk alur tiga langkah Plan A, buka **Legacy steps  +**, tempat langkah Ultra 1–3 sesuai CLI/riwayat 2–4. Pemeriksaan Settings bersifat opsional; perangkat serta akun Play aktif diperiksa. **Choose account** untuk memilih akun.
 
 - Step 2 — Initial: paket awal 30 GB + Gmail Add-on, hanya jika belum aktif atau tertunda.
 - Step 3 — Add Ultra: perubahan paket membutuhkan pembelian 30 GB + Gmail Add-on yang sesuai pada akun terpilih.
@@ -172,15 +172,15 @@ Setiap langkah berbayar memiliki persetujuan terpisah. Konfirmasi manual di Goog
 
 Langkah 1 tidak memulai pembelian, tetapi persiapan dapat memasang/memperbaiki ADB/Frida dan mengubah emulator/jaringan. Langkah 0 adalah diagnostik/persiapan, bukan jaminan tanpa efek lokal.
 
-Baris Ultra menyoroti langkah berjalan; Verified muncul setelah konfirmasi. Kartu perangkat/akun diperbarui dari keluaran dan menyamarkan identitas akun. Help berisi tautan penulis dan pengelola. Jam lokal di header, **Support** di kanan bawah.
+Baris Ultra menyoroti langkah berjalan; Verified muncul setelah konfirmasi. Kartu perangkat/akun diperbarui dari keluaran dan menyamarkan identitas akun. Di sebelah nama alat tertera versi rilis yang terpasang atau ID komit singkat. Bandingkan versi rilis dengan daftar [rilis di GitHub](https://github.com/hoangsvit/google-ai/releases). Bagian atas juga menampilkan tanggal dan waktu setempat beserta selisihnya dari UTC. Di kiri bawah terdapat **Debug**, **Run**, dan **Quit**. Di kanan bawah, **Support** menyediakan dua tautan Telegram: **Announcements** untuk pengumuman dan **Group Chat** untuk grup obrolan. Saat dimulai, **Settings** memeriksa salinan Git terhadap cabang `main` di GitHub dan ZIP rilis terhadap rilis stabil terbaru. Pemeriksaan menampilkan pembaruan yang tersedia atau riwayat yang bercabang tanpa mengubah berkas lokal. Rilis bertag menampilkan nomor versinya. Komit di `main` setelah rilis menampilkan versi stabil sebelumnya diikuti ID komit. Salinan lain yang tidak bertag memakai awalan `dev-`.
 
 Kartu Device menunjukkan versi Android, SDK, ABI CPU dan transport ADB; arahkan penunjuk untuk detail. Choose account menampilkan akun Android. Pilih profil yang dimaksud di Play Store dan Google One sebelum mencoba ulang; akun Play aktif diverifikasi terpisah.
 
 Di Windows, dengan hanya instance MuMu tujuan terhubung, pilih Choose account → **Remove account in Android**, lalu konfirmasi Remove account pada pengaturan Android. Ini menghapus akun dan data sinkronisasi dari instance, bukan langganan Google Play. Kembali, pilih **Done managing**, dan jalankan langkah 1 untuk akun tujuan. Untuk PowerShell, tutup dasbor setelah langkah selesai; gunakan serial dari adb devices pada `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>`.
 
-Panel tindakan memuat kontrol; Live Status menampilkan aktivitas terbaru, langkah dan waktu. Technical details mengikuti log baru. **Activity history** mencatat awal, hasil, dan Verified in Google Play → Next di `logs/stage-history/`; riwayat terbaru dipulihkan saat mulai dan riwayat per akun dimuat saat dipilih. **↺** menandai langkah yang pernah dicoba. Verifikasi setiap perubahan di Google Play.
+Panel tindakan memuat kontrol; Live Status menampilkan aktivitas terbaru, langkah dan waktu. Debug mengikuti log baru. **Activity history** mencatat awal, hasil, dan Verified in Google Play → Next di `logs/stage-history/`; riwayat terbaru dipulihkan saat mulai dan riwayat per akun dimuat saat dipilih. **↺** menandai langkah yang pernah dicoba. Verifikasi setiap perubahan di Google Play.
 
-Pemberitahuan koneksi muncul jika Android tidak tersedia saat mulai atau terputus saat menganggur; setelah ditutup, muncul lagi hanya bila status berubah. **Retry connection** menampilkan **Retrying…** serta detik berlalu. Windows mencoba koneksi emulator lokal yang ada, termasuk saat langkah tidak menemukan perangkat ADB online. Got it menutup popup. Pemeriksaan hanya-baca mencoba satu kali memulai ulang aplikasi bila gagal. Jika tetap gagal, buka ulang MuMu, tunggu Android siap, ulangi langkah 1. Windows langkah 1–4 membuka ulang Play Store dan Google One sebelum membaca penawaran atau perubahan. **Reload** di Help memulai ulang dasbor yang menganggur dengan kode lokal dan sesi baru.
+Pemberitahuan koneksi muncul jika Android tidak tersedia saat mulai atau terputus saat menganggur; setelah ditutup, muncul lagi hanya bila status berubah. **Retry connection** menampilkan **Retrying…** serta detik berlalu. Windows mencoba koneksi emulator lokal yang ada, termasuk saat langkah tidak menemukan perangkat ADB online. Got it menutup popup. Pemeriksaan hanya-baca mencoba satu kali memulai ulang aplikasi bila gagal. Jika tetap gagal, buka ulang MuMu, tunggu Android siap, ulangi langkah 1. Windows langkah 1–4 membuka ulang Play Store dan Google One sebelum membaca penawaran atau perubahan. **Reload** di **Settings** memulai ulang dasbor yang menganggur dengan kode lokal dan sesi baru.
 
 ### Opsi tambahan
 
@@ -198,7 +198,7 @@ Jika paket yang diperlukan telah ada di Google Play, pilih tahap perubahan yang 
 
 ### Kontrol, Stop dan Exit
 
-Saat langkah berjalan, Check Device & Offers, Run, Run mode dan Step terkunci; Help dan detail teknis tetap dapat dibuka. Stop check (0–1) meminta pembatalan proses lokal; bisa gagal jika proses macet. Stop after this step (2–4) mencegah langkah berikut dan membiarkan transaksi saat ini selesai. Exit toolkit/Q keluar saat menganggur, meminta pembatalan 0–1 atau antre keluar setelah langkah berbayar. D membuka detail teknis, R memakai mode terpilih; Next hanya tersedia untuk hasil yang dapat ditinjau dalam urutan terpandu. Stop atau penutupan terminal tidak membatalkan transaksi Google Play yang sudah terjadi.
+Saat langkah berjalan, Check Device & Offers, Run, Run mode dan Step terkunci; log **Debug** tetap dapat dibuka. **Stop check** (0–1) meminta pembatalan proses lokal; bisa gagal jika proses macet. **Stop scan** (tab Ultra dan Pro) menghentikan proses pemindaian hanya-baca (di **Ultra**, menggantikan **Run this step** atau muncul di **Live Status** saat pindah tab; di **Pro**, muncul di **Live Status**). Setelah tinjauan disetujui, tombol menampilkan **Opening...** dan pembukaan pembayaran tidak dapat dihentikan. Stop after this step (2–4) mencegah langkah berikut dan membiarkan transaksi saat ini selesai. Exit toolkit/Q keluar saat menganggur, meminta pembatalan 0–1 atau pemindaian Ultra/Pro, menunggu saat checkout Ultra/Pro sedang dibuka, atau antre keluar setelah langkah berbayar 2–4. D membuka detail teknis, R memakai mode terpilih; Next hanya tersedia untuk hasil yang dapat ditinjau dalam urutan terpandu. Stop atau penutupan terminal tidak membatalkan transaksi Google Play yang sudah terjadi.
 
 ## 5. Diagnostik baris perintah (Windows)
 
@@ -242,7 +242,7 @@ Pengguna Telegram Premium dapat secara opsional [boost @eplus_news](https://t.me
 
 ## Dokumentasi dan kontribusi
 
-- [Pusat dokumentasi](docs/README.md), [struktur dan pemeliharaan](docs/PROJECT.md), [penggunaan](docs/USAGE.md), [Linux](docs/LINUX.md), [keamanan pembayaran](docs/SAFETY.md).
+- [Pusat dokumentasi](docs/README.md), [struktur dan pemeliharaan](docs/PROJECT.md), [penggunaan](docs/USAGE.md), [paket Ultra satu kali](docs/ultra-bundle-checkout.md), [uji coba Pro](docs/PRO-TRIALS.md), [Linux](docs/LINUX.md), [keamanan pembayaran](docs/SAFETY.md).
 - [Wiki](https://github.com/hoangsvit/google-ai/wiki/Install), [panduan teknis](docs/DETAILED-GUIDE.md), [referensi historis](docs/ORIGINAL-STEPS.md), [catatan penulis](docs/AUTHOR-NOTES.md).
 - [Penafian](DISCLAIMER.md), [keamanan](SECURITY.md), [kontribusi](CONTRIBUTING.md), [pedoman agen](AGENTS.md), [pemberitahuan pihak ketiga](THIRD_PARTY_NOTICES.md).
 

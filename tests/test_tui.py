@@ -602,6 +602,80 @@ class CoreTests(unittest.TestCase):
                 app._sync_stop_button()
                 self.assertEqual(controls["#ultra_checkout"].label, "Run this step")
 
+    def test_ultra_product_dropdown_options_and_selection(self):
+        from textual._context import active_app, active_message_pump
+        from textual.widget import Widget
+        from textual.widgets import Select
+        from tui import GoogleAITUI
+
+        with tempfile.TemporaryDirectory() as directory:
+            app = GoogleAITUI(repo=Path(directory))
+            tok = active_app.set(app)
+            app._compose_stacks.append([])
+            app._composed.append([])
+            stack = app._compose_stacks[-1]
+            composed = app._composed[-1]
+            try:
+                for child in app.compose():
+                    if stack:
+                        stack[-1].compose_add_child(child)
+                    else:
+                        composed.append(child)
+            finally:
+                app._compose_stacks.clear()
+                app._composed.clear()
+                active_app.reset(tok)
+
+            all_w = []
+            def collect(w):
+                all_w.append(w)
+                for c in list(getattr(w, "_pending_children", [])) + list(getattr(w, "_nodes", [])):
+                    collect(c)
+            for root in composed:
+                collect(root)
+            picker = next(w for w in all_w if getattr(w, "id", None) == "ultra_product")
+            self.assertIsInstance(picker, Select)
+            self.assertEqual(picker._value, "g1.ai.pro")
+            # Attach Select internal children so _on_mount populates reactive value.
+            tok = active_app.set(app)
+            ptok = active_message_pump.set(picker)
+            app._compose_stacks.append([])
+            app._composed.append([])
+            try:
+                for ch in picker.compose():
+                    picker._nodes._append(ch)
+                    ch._parent = picker
+                    if type(ch).compose is not Widget.compose:
+                        ctok = active_message_pump.set(ch)
+                        try:
+                            for sub in ch.compose():
+                                ch._nodes._append(sub)
+                                sub._parent = ch
+                        finally:
+                            active_message_pump.reset(ctok)
+            finally:
+                app._compose_stacks.clear()
+                app._composed.clear()
+                active_message_pump.reset(ptok)
+                active_app.reset(tok)
+            picker._on_mount(None)
+            self.assertEqual(picker.value, "g1.ai.pro")
+            self.assertEqual(
+                picker._options,
+                [
+                    ("Ultra 30 TB · g1.ai.pro", "g1.ai.pro"),
+                    ("Ultra 20 TB · g1.20tb.v2", "g1.20tb.v2"),
+                ],
+            )
+            picker.value = "g1.20tb.v2"
+            by_id = {getattr(w, "id", None): w for w in all_w if getattr(w, "id", None)}
+            with patch.object(app, "query_one", side_effect=lambda sel, *_: by_id[sel.lstrip("#")]), \
+                 patch.object(app, "_lock_pro_controls", return_value=(None, ())), \
+                 patch.object(app, "_begin_scan"), \
+                 patch.object(app, "run_ultra_checkout") as runner:
+                app.ultra_checkout_pressed()
+            runner.assert_called_once_with(None, None, None, None, (), "g1.20tb.v2")
+
 
 class AccountCommandTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt", "Windows subprocess environment")
@@ -2053,6 +2127,24 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     self.assertNotIn("tester@example.com", logged)
                     self.assertNotIn("emulator-5554", logged)
                     self.assertNotIn("EPLUS_ISSUE:", logged)
+
+    async def test_ultra_product_dropdown_switches_to_20tb_plan(self):
+        from textual.widgets import Select
+        from tui import GoogleAITUI
+
+        with tempfile.TemporaryDirectory() as directory:
+            app = GoogleAITUI(repo=Path(directory))
+            with patch.object(app, "run_ultra_checkout") as runner:
+                async with app.run_test(size=(110, 35)) as pilot:
+                    await pilot.click("#tab_ultra")
+                    picker = app.query_one("#ultra_product", Select)
+                    self.assertEqual(picker.value, "g1.ai.pro")
+                    picker.value = "g1.20tb.v2"
+                    await pilot.pause()
+                    await pilot.click("#ultra_checkout")
+                    runner.assert_called_once()
+                    self.assertEqual(runner.call_args.args[5], "g1.20tb.v2")
+                    self.assertTrue(picker.disabled)
 
     async def test_advanced_controls_are_explicitly_opt_in(self):
         from textual.widgets import Button

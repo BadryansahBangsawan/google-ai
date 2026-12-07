@@ -86,11 +86,12 @@ def parse_catalog(data: object) -> SkuCatalog:
         raise CatalogError("plan_a: base, gmail_addon and ultra must differ")
 
     monthly = _section(ultra, "products")
-    if set(monthly) != {"30 TB"}:
-        raise CatalogError("ultra_monthly.products must contain only 30 TB (the archive flow has no other Ultra plan)")
-    monthly = {"30 TB": _sku(monthly["30 TB"], "ultra_monthly.products.30 TB")}
-    if monthly["30 TB"] != plan_a_skus[2]:
-        raise CatalogError("The Ultra monthly SKU must match Plan A for 30 TB")
+    if set(monthly) != {"30 TB", "20 TB"}:
+        raise CatalogError("ultra_monthly.products must contain 30 TB and 20 TB")
+    monthly = {label: _sku(monthly[label], f"ultra_monthly.products.{label}")
+               for label in ("30 TB", "20 TB")}
+    if monthly["30 TB"] != plan_a_skus[2] or len(set(monthly.values())) != 2:
+        raise CatalogError("Ultra monthly SKUs must be distinct and match Plan A for 30 TB")
 
     markers = display.get("ultra_product_markers")
     if (not isinstance(markers, list) or not markers

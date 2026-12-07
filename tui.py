@@ -605,7 +605,9 @@ class GoogleAITUI(App[None]):
     #welcome_panel #ultra_scan_stop:hover, #welcome_panel #ultra_scan_stop:focus {
         border: round #ffd089; background: #b85816; color: #ffffff;
     }
-    #ultra_product { width: 1fr; height: 3; content-align: left middle; padding: 0 1; border: round #3d5a73; }
+    #ultra_product { width: 1fr; margin: 0; }
+    #ultra_product > SelectCurrent { border: round #3d5a73; background: #10222f; padding: 0 1; }
+    #ultra_product:focus > SelectCurrent { border: round #59e2ee; }
     #ultra_warning { height: auto; color: #f4c775; }
     #welcome_panel #advanced_toggle {
         display: block; width: auto; min-width: 0; height: 1; min-height: 1;
@@ -788,8 +790,12 @@ class GoogleAITUI(App[None]):
                         yield Button("Legacy steps  +", id="advanced_toggle")
                         yield Static("Paid Ultra · Full price may be charged. Refunds are not guaranteed.", id="ultra_warning", markup=False)
                         with Horizontal(id="ultra_direct_row"):
-                            # The archive flow only ever buys Ultra 30 TB, so there is no plan choice.
-                            yield Static(f"Ultra {ULTRA_LABELS[ULTRA]} · {ULTRA}", id="ultra_product", markup=False)
+                            yield Select(
+                                [(f"Ultra {label} · {sku}", sku) for sku, label in ULTRA_LABELS.items()],
+                                value=ULTRA,
+                                allow_blank=False,
+                                id="ultra_product",
+                            )
                             yield Button("Run this step", id="ultra_checkout", variant="primary")
                             yield Button("Stop scan", id="ultra_scan_stop", variant="warning")
                         yield Static("Ultra · Ready", id="stage_ultra_direct")
@@ -1377,6 +1383,7 @@ class GoogleAITUI(App[None]):
         if len(self.query("#ultra_checkout")):
             disabled = self.busy or self._diagnosing or self._accounts_loading
             self.query_one("#ultra_checkout", Button).disabled = disabled
+            self.query_one("#ultra_product", Select).disabled = disabled
             self.query_one("#advanced_toggle", Button).disabled = disabled
         if len(self.query("#review_step2")):
             self.query_one("#review_step2", Button).disabled = (
@@ -1655,7 +1662,7 @@ class GoogleAITUI(App[None]):
         self._started_at = time.monotonic()
         self._last_activity_at = None
         controls = [self.query_one(selector) for selector in (
-            "#stack_pro_step", "#stack_pro_label", "#settings_environment", "#ultra_checkout", "#advanced_toggle",
+            "#stack_pro_step", "#stack_pro_label", "#settings_environment", "#ultra_checkout", "#ultra_product", "#advanced_toggle",
             "#review_step2", "#quickstart", "#choose_account", "#diagnose",
             "#run", "#refresh_offers", "#step", "#next",
         )]
@@ -1877,11 +1884,16 @@ class GoogleAITUI(App[None]):
     def _set_ultra_state(self, state: str) -> None:
         self.query_one("#stage_ultra_direct", Static).update(f"Ultra · {state}")
 
+    @on(Select.Changed, "#ultra_product")
+    def ultra_product_changed(self) -> None:
+        if not self.busy and not self._diagnosing:
+            self._set_ultra_state("Ready")
+
     @on(Button.Pressed, "#ultra_checkout")
     def ultra_checkout_pressed(self) -> None:
         if self.busy or self._diagnosing or self._accounts_loading:
             return
-        product = ULTRA
+        product = self.query_one("#ultra_product", Select).value
         if product not in ULTRA_LABELS:
             return
         self._set_ultra_state("Scanning")

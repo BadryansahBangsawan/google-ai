@@ -2,8 +2,8 @@
 
 Mirrors the source archive's ``ultra_stack.py`` flow:
 
-* query the 17 Pro trial candidates plus Ultra 30 TB (``g1.ai.pro``), the
-  only Ultra plan the archive buys;
+* query the 17 Pro trial candidates plus the selected Ultra product (30 TB
+  ``g1.ai.pro`` or 20 TB ``g1.20tb.v2``);
 * consider only the FIRST offer Google Play returns for each product (the
   archive marks a product as seen on its first offer, even if that offer is
   not a free trial);
@@ -327,7 +327,9 @@ def run(serial, account, *, product=ULTRA, approved=None, bridge_factory=_open_b
         if name in {"StateError", "UserAborted"}:
             print(f"[X] {exc}")
         elif isinstance(exc, ValueError) and str(exc) == "No paid Ultra monthly offer":
-            print("[X] No paid monthly Ultra 30 TB offer was returned by Google Play.")
+            label = ULTRA_LABELS.get(product, "").strip()
+            plan = f"Ultra {label}" if label else "Ultra"
+            print(f"[X] No paid monthly {plan} offer was returned by Google Play.")
         elif isinstance(exc, RuntimeError) and str(exc) == "Frida 16.5.9 installation failed.":
             print("[X] Frida 16.5.9 could not be installed. Check pip/network or run: python -m pip install frida==16.5.9")
         else:

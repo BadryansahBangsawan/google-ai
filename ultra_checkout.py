@@ -202,9 +202,12 @@ def review_text(rows, account):
             lines.append(f"- {trial['product']}: {count} {unit} · {trial['phases'][0]['formatted']}")
     else:
         lines.append("No eligible Pro free trials observed; checkout contains Ultra only.")
-    lines.append(f"Ultra {label} (added last): {price['formatted']} ({price['currency']}) per month.")
-    lines.append(f"Due today per Play: {price['formatted']} — every Pro trial above is $0 today; "
-                 "trials renew at their own paid phase afterwards.")
+    lines.append(f"Ultra {label}: {price['formatted']} ({price['currency']}) per month — added last.")
+    if trials:
+        lines.append(f"Due today per Play: {price['formatted']} — every Pro trial above is $0 today; "
+                     "trials renew at their own paid phase afterwards.")
+    else:
+        lines.append(f"Due today per Play: {price['formatted']}.")
     lines.append("The Play checkout is authoritative for today's charge and renewal date. "
                  "Continue only opens checkout; you must confirm in Google Play yourself.")
     return "\n".join(lines)

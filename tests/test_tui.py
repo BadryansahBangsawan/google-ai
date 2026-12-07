@@ -112,7 +112,7 @@ class CoreTests(unittest.TestCase):
                 run.assert_not_called()
                 (repo / ".git").touch()
                 run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/dev, tag: refs/tags/2.0.0-rc.1"
-                self.assertEqual(toolkit_build(repo), ToolkitBuild("v2.0.0-rc.1", commit, True))
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("v2.0.0-rc.1", commit, True, "dev"))
                 run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/main, tag: refs/tags/2.0.0-rc.1, tag: refs/tags/2.0.0"
                 self.assertEqual(toolkit_build(repo), ToolkitBuild("v2.0.0", commit, True))
                 run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/2.0.0, tag: refs/tags/preview"
@@ -156,6 +156,20 @@ class CoreTests(unittest.TestCase):
 
         with patch("tui_core._github_json", side_effect=OSError):
             self.assertEqual(check_toolkit_update(repo, build), UpdateStatus("Could not check for updates"))
+
+    def test_dev_build_checks_dev_even_when_main_points_at_the_same_commit(self):
+        from tui_core import check_toolkit_update, toolkit_build
+
+        commit = "c" * 40
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            (repo / ".git").touch()
+            refs = "HEAD -> refs/heads/dev, refs/remotes/origin/main"
+            with patch("tui_core._git_output", return_value=f"{commit}\n{refs}"):
+                build = toolkit_build(repo)
+            with patch("tui_core._github_json", return_value={"object": {"sha": commit}}) as github:
+                self.assertEqual(check_toolkit_update(repo, build).message, "Up to date with dev")
+                github.assert_called_once_with("git/ref/heads/dev")
 
     def test_update_check_compares_archive_release_versions_numerically(self):
         from tui_core import ToolkitBuild, check_toolkit_update

@@ -1,24 +1,39 @@
 # ePlus AI Toolkit — Español
 
-<!-- Source README.md git-blob: 9b187dc0004800a081d742991759567a6a0e8dcf -->
+<!-- Source README.md git-blob: e62ba1f494a4c15e8e77bcfb74e9bc6b94ea920c -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · **Español** · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
-
-**Vista previa de macOS:** la [versión para Mac](docs/MACOS-PREVIEW.md) implementa los pasos 0–4. Los pasos de pago 2–5 pueden generar cargos reales y requieren confirmación individual; el funcionamiento real con Mac/MuMu aún no se ha verificado.
 
 > **Documento de referencia:** [README original en inglés](README.md). Esta versión está redactada en español para que resulte más fácil de seguir, sin cambiar las instrucciones técnicas ni las advertencias. Si encuentras alguna diferencia, consulta el código y la documentación original.
 
 **ePlus AI Toolkit** permite consultar las ofertas de Google AI Pro disponibles a través de Google One y Google Play en un dispositivo Android. Funciona en **Windows, macOS y Linux**: en Windows se inicia desde PowerShell y en Mac desde Terminal (zsh/bash). Tanto la interfaz Textual como los comandos de terminal utilizan el mismo motor basado en Python, ADB y Frida.
 
-![Interfaz de ePlus AI Toolkit](images/terminal-ui-overview.png)
-
-*Última interfaz generada por CI. [Ver todas las capturas de terminal](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). Las cuentas, ofertas y resultados de pago son simulados; no se realizó ningún pago real.*
+> [!NOTE]
+> El panel se abre en **Pro**. En **Settings** puedes comprobar el dispositivo, la cuenta y la versión instalada. **Ultra** incluye una opción de pago y conserva la secuencia anterior en **Legacy steps  +**.
 
 > [!CAUTION]
-> **Proyecto no oficial. Pueden producirse cargos.** Los pasos 2–4 del panel abren el pago en Google Play para que lo confirmes. La antigua CLI de Pro (pasos 2–5) puede pulsar **Subscribe** automáticamente tras las comprobaciones. Verifica la cuenta, el importe de hoy, el precio de renovación y su fecha en Google Play. La lista de ofertas y los mensajes de pago por sí solos no confirman una suscripción.
+> Google Play puede cobrar hoy la mensualidad completa. Antes de confirmar en Android, comprueba la cuenta, el importe y la fecha de renovación. Abrir la pantalla de pago no confirma la activación ni garantiza un reembolso.
 
-> [!NOTE]
-> **Coste inicial total — podría ser de solo US$3.08 (impuestos incluidos).** Según el responsable del proyecto, el proceso completo podría costar únicamente **US$3.08** inicialmente si los cambios posteriores no generan cargos adicionales. El recibo del paquete inicial **30 GB + Gmail Professional Add-on** indica US$0.89/mes + US$2.00/mes, más US$0.14 de impuesto estatal y US$0.05 de impuesto local, para un total de **US$3.08/mes** por ese paquete inicial. Es un cargo real de suscripción, no una retención de verificación ni el precio de renovación de Google AI Ultra. El recibo solo documenta el paquete inicial; no acredita los costes ni el resultado de los cambios posteriores. Los impuestos, la elegibilidad, los cargos adicionales y las renovaciones pueden variar. Revisa cada pantalla de pago de Google Play antes de confirmar. No se garantizan el acceso continuado ni los reembolsos.
+![Interfaz de ePlus AI Toolkit](images/terminal-ui-overview.png)
+
+*Captura de CI con datos simulados*
+
+## Actualizar una instalación existente
+
+Cierra la herramienta y abre la terminal en la carpeta que clonaste. Comprueba la rama actual y actualízala desde la rama remota que sigue. Si Git indica un conflicto o que los historiales han divergido, resuélvelo antes de reiniciar.
+
+```shell
+git status -sb
+git pull --ff-only
+```
+
+Tras la actualización, ejecuta el comando correspondiente a tu sistema.
+
+| Windows | macOS | Linux |
+| --- | --- | --- |
+| `.\run-all.ps1` | `sh run-macos.sh` | `sh run-linux.sh` |
+
+En **Settings**, la rama de desarrollo se compara con la rama dev de GitHub y las demás copias de Git con main. Para un ZIP con etiqueta se consulta la última versión estable. Para actualizarlo, extrae la nueva versión en otra carpeta. [GitHub Releases](https://github.com/hoangsvit/google-ai/releases)
 
 ## Descargo de responsabilidad
 
@@ -63,15 +78,6 @@ En PowerShell:
 ```powershell
 git clone https://github.com/hoangsvit/google-ai.git
 cd google-ai
-.\run-all.ps1
-```
-
-Si ya clonaste el repositorio:
-
-```powershell
-git fetch origin
-git switch main
-git pull --ff-only origin main
 .\run-all.ps1
 ```
 
@@ -158,9 +164,7 @@ El estado cambia de **Ready** a **Scanning**, luego a **Review**. Continue solic
 
 | | **Ultra** | **Pro** |
 |---|---|---|
-| Pestaña del panel | **Ultra**: paquete predeterminado en un paso (`30 TB` `g1.ai.pro` o `20 TB` `g1.20tb.v2`), además de **Legacy steps  +** (pasos 2–4 en la CLI/historial) | **Pro**: un paso, **Run this step** |
-| Qué hace | El flujo directo agrupa pruebas Pro a `$0` y el SKU Ultra de pago al final; **Legacy steps  +** parte de **30 GB + Gmail Add-on**, sustituye Gmail Add-on por **Ultra** y después quita **30 GB** | Consulta información de ofertas Pro y muestra controles de selección |
-| Dinero necesario | Un cargo de suscripción real. El flujo directo cobra hoy el precio mensual local de Ultra; el paquete inicial Plan A documentado es de US$3.08, como se indica al principio de este README | Google determina el precio y la verificación de la tarjeta; consulta el pago oficial |
+| Dinero necesario | Google Play muestra el precio mensual local de Ultra y el importe que se cobra hoy. No se garantiza el reembolso. | Google determina el precio y la verificación de la tarjeta; consulta el pago oficial |
 | Antes del pago | Ventana de aprobación independiente (artículos, precios y advertencias) para cada pago | Muestra las ofertas observadas con Continue y Cancel; Google One y Google Pay pueden cerrarse en Android |
 | Confirmación final | Confirmas en Google Play | Continue solicita abrir el pago en Android; comprueba las condiciones reales antes de confirmar. La herramienta no confirma automáticamente una suscripción |
 | Cuenta | Lee la cuenta activa de Play; los pasos 3–4 del Plan A requieren una compra previa coincidente | Google determina la elegibilidad |
@@ -169,7 +173,7 @@ El estado cambia de **Ready** a **Scanning**, luego a **Review**. Continue solic
 
 Ninguna pestaña garantiza elegibilidad, una suscripción gratuita ni un reembolso. El flujo directo de Ultra y el flujo Pro no se han verificado en dispositivos reales con Windows, macOS o Linux ni en Google Play real.
 
-Consulta el dispositivo y las ofertas en **Settings**, y consulta las ofertas en **Pro**. La fila de progreso de **Ultra** destaca el paso en curso y muestra **Verified** cuando confirmas el resultado en Google Play. Junto al nombre de la herramienta figura la versión instalada o el identificador corto del commit. Puedes comparar la versión con las [publicaciones de GitHub](https://github.com/hoangsvit/google-ai/releases). La cabecera también muestra la fecha y la hora locales y el desfase UTC. En la parte izquierda de la barra inferior están **Debug**, **Run** y **Quit**. A la derecha, **Support** ofrece dos enlaces de Telegram: **Announcements** para los avisos y **Group Chat** para el grupo de conversación. Al iniciar, **Settings** compara las copias de Git con la rama `main` de GitHub y los ZIP de publicación con la última versión estable. El aviso indica si hay una actualización o si los historiales han divergido y deja intactos los archivos locales. Una publicación etiquetada muestra su versión exacta. En `main`, los cambios posteriores a una publicación muestran la última versión estable seguida del identificador del commit. Las demás copias sin etiqueta usan el prefijo `dev-`.
+Consulta el dispositivo y las ofertas en **Settings**, y consulta las ofertas en **Pro**. La fila de progreso de **Ultra** destaca el paso en curso y muestra **Verified** cuando confirmas el resultado en Google Play. Junto al nombre de la herramienta figura la versión instalada o el identificador corto del commit. Puedes comparar la versión con las [publicaciones de GitHub](https://github.com/hoangsvit/google-ai/releases). La cabecera también muestra la fecha y la hora locales y el desfase UTC. En la parte izquierda de la barra inferior están **Debug**, **Run** y **Quit**. A la derecha, **Support** ofrece dos enlaces de Telegram: **Announcements** para los avisos y **Group Chat** para el grupo de conversación.
 
 En la pestaña **Ultra**, selecciona `Ultra 30 TB · g1.ai.pro` o `Ultra 20 TB · g1.20tb.v2` y pulsa **Run this step** para preparar el paquete en un paso ([guía del paquete Ultra](docs/ultra-bundle-checkout.md)). Si prefieres los tres pasos del Plan A, despliega **Legacy steps  +**, elige el paso 1, 2 o 3 (pasos 2–4 en la línea de comandos y el historial) y selecciona **Run this step**. **Check Device & Offers** es opcional. La ventana de confirmación muestra el perfil activo de Play. Usa **Choose account** para indicar otro perfil. La herramienta comprueba el dispositivo, la cuenta activa de Play y la oferta antes de abrir la pantalla de pago.
 
@@ -209,7 +213,7 @@ El aviso de desconexión incluye **Retry connection**, que muestra **Retrying…
 
 ## 4. Línea de comandos anterior
 
-Utiliza el panel actual. Los scripts CLI antiguos pueden iniciar transacciones reales automáticamente.
+La CLI de Windows sirve para la configuración y el diagnóstico. Se retiraron los comandos de pago directo de Pro. Usa el panel para cambiar la suscripción y oculta los datos de cuenta y pago antes de compartir registros.
 
 ## 5. Resultados y solución de problemas
 
@@ -241,7 +245,7 @@ Los scripts de inicio y los módulos Python principales siguen en la carpeta ra�
 | `run-macos.sh`, `ePlus-AI-Toolkit.command`, `macos_runner.py` | Inicio y ejecución de los pasos 0–4 en Mac; los pagos reales no se han verificado |
 | `tui.py`, `tui_core.py`, `ultra0.py`, `setup_env.py`, `device_selector.py`, `query_sku.py` | Componentes Python que utiliza actualmente la herramienta |
 | [`tools/windows/`](tools/windows/README.md) | Configuración manual opcional para Windows |
-| [`legacy/windows/`](legacy/windows/README.md) | Archivos .bat antiguos; algunos usan `--force` para omitir la comprobación de cuenta y pueden provocar **cargos reales** |
+| [`legacy/windows/`](legacy/windows/README.md) | Accesos directos antiguos de Windows |
 | `scripts/`, `assets/` | Utilidades y recursos de Android/Frida |
 | `tests/`, `.github/workflows/`, `docs/` | Pruebas, GitHub Actions y documentación |
 

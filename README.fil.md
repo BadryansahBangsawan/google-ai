@@ -1,20 +1,37 @@
 # ePlus AI Toolkit — Filipino
 
-<!-- Source README.md git-blob: 9b187dc0004800a081d742991759567a6a0e8dcf -->
+<!-- Source README.md git-blob: e62ba1f494a4c15e8e77bcfb74e9bc6b94ea920c -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · **Filipino** · [Русский](README.ru.md)
 
 Toolkit sa terminal para sa **Windows, macOS at Linux** upang suriin ang mga alok ng Google One at mga pagbabago sa subscription ng Google AI sa pamamagitan ng Android, ADB, Frida at Google Play. PowerShell/Python ang launcher sa Windows; katutubong shell at iisang Python adapter ang ginagamit sa macOS at Linux.
 
-![Pinakabagong dashboard ng ePlus AI Toolkit](images/terminal-ui-overview.png)
-
-*Dashboard mula sa CI. [Lahat ng terminal preview](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). Simulado ang mga account, alok at resulta; walang totoong pagbabayad.*
+> [!NOTE]
+> Sa tab na **Pro** bumubukas ang dashboard. Sa **Settings**, makikita ang device, account at bersiyong ginagamit. May bayad na opsyon sa **Ultra**, at nasa **Legacy steps  +** ang dating proseso.
 
 > [!CAUTION]
-> **Hindi opisyal na proyekto; posibleng magkaroon ng totoong singil.** Maaaring magbukas ang dashboard Steps **2–4** ng Google Play checkout para sa manu-manong pagkumpirma. Maaaring awtomatikong magsimula ng pagbili ang lumang CLI scripts; gamitin ang kasalukuyang dashboard. Tiyakin sa Google Play ang account, singil ngayon, susunod na presyo at petsa ng renewal. Hindi patunay ng eligibility o aktibong subscription ang mga alok o mensahe ng checkout.
+> Maaaring singilin ngayon ng Google Play ang buong buwanang bayad. Bago magkumpirma sa Android, tingnan ang account, halagang babayaran at petsa ng pag-renew. Ang pagbukas ng payment screen ay hindi patunay ng activation o refund.
 
-> [!NOTE]
-> **Posibleng US$3.08 lamang ang unang gastos, kasama ang buwis.** Ayon sa maintainer, maaari itong maging kabuuang unang gastos kung walang karagdagang singil sa mga susunod na pagbabago. Ang nakatalang paunang subscription na **30 GB + Gmail Professional Add-on** ay US$0.89/buwan + US$2.00/buwan, US$0.14 na buwis ng estado at US$0.05 na lokal na buwis, kabuuang US$3.08/buwan para sa unang bundle. Totoong singil ito, hindi card verification hold o regular na presyo ng Google AI Ultra. Ang resibo ay para lamang sa unang bundle at hindi nagpapatunay ng presyo o tagumpay ng susunod na pagbabago. Maaaring mag-iba ang buwis, eligibility, karagdagang singil at renewal. Suriin ang bawat checkout bago kumpirmahin; walang garantiya ng tuloy-tuloy na access o refund.
+![Pinakabagong dashboard ng ePlus AI Toolkit](images/terminal-ui-overview.png)
+
+*Preview mula sa CI gamit ang simulated na data*
+
+## Pag-update ng kasalukuyang instalasyon
+
+Isara ang toolkit at buksan ang terminal sa folder na na-clone mo. Tingnan kung aling branch ang gamit, saka kunin ang mga pagbabago mula sa remote branch na sinusundan nito. Kung may conflict o magkaiba na ang history, ayusin muna ito bago buksan muli ang toolkit.
+
+```shell
+git status -sb
+git pull --ff-only
+```
+
+Pagkatapos mag-update, patakbuhin muli ang command para sa iyong operating system.
+
+| Windows | macOS | Linux |
+| --- | --- | --- |
+| `.\run-all.ps1` | `sh run-macos.sh` | `sh run-linux.sh` |
+
+Sa **Settings**, inihahambing ang development branch sa dev sa GitHub at ang iba pang Git checkout sa main. Para sa release ZIP na may tag, tinitingnan ang pinakabagong stable release. Para i-update ang ZIP, i-extract ang bagong release sa hiwalay na folder. [GitHub Releases](https://github.com/hoangsvit/google-ai/releases)
 
 ## 1. Paunawa at limitasyon
 
@@ -60,15 +77,6 @@ Buksan ang PowerShell sa napiling folder:
 ```powershell
 git clone https://github.com/hoangsvit/google-ai.git
 cd google-ai
-.\run-all.ps1
-```
-
-Kung naka-clone na, mag-update muna:
-
-```powershell
-git fetch origin
-git switch main
-git pull --ff-only origin main
 .\run-all.ps1
 ```
 
@@ -133,9 +141,7 @@ Ready → Scanning → Review ang status. Maaaring mabigo ang pagbubukas ng chec
 
 | | Ultra | Pro |
 | --- | --- | --- |
-| Tab | **Ultra** — default na one-shot bundle (`30 TB` `g1.ai.pro` o `20 TB` `g1.20tb.v2`), dagdag ang **Legacy steps  +** (CLI/history 2–4) | Pro, isang hakbang, **Run this step** |
-| Gawain | Ibinubundol ang `$0` Pro trials + napiling bayad na Ultra sa dulo; sinusuri ng **Legacy steps  +** ang 30 GB + Gmail Add-on, Ultra at 30 GB | Scan ng Pro offer metadata |
-| Gastos | Totoong singil; buwanang lokal na presyo ng Ultra ang sinisingil ngayon sa one-shot; US$3.08 ang nakatalang unang Plan A bundle | Google ang nagtatakda ng presyo at card verification |
+| Gastos | Ipinapakita ng Google Play ang lokal na buwanang presyo ng Ultra at ang sisingilin ngayon. Walang garantiyang refund. | Google ang nagtatakda ng presyo at card verification |
 | Bago ang checkout | Hiwalay na approval dialog (mga item, presyo, babala) bawat checkout | Continue/Cancel; maaaring magsara ang Google One at Google Pay sa Android |
 | Kumpirmasyon | Manu-mano sa Google Play | Suriin ang terms; hindi awtomatikong kinukumpirma ng toolkit |
 | Account | Binabasa ang aktibong Play account; kailangan ng tugmang naunang purchase para sa Plan A Steps 3–4 | Google ang nagtatakda ng eligibility |
@@ -172,7 +178,7 @@ May hiwalay na approval bawat paid step. Kumpirmahin nang manu-mano sa Google Pl
 
 Hindi bumibili ang Step 1, ngunit maaaring mag-install/mag-ayos ng ADB/Frida at magbago ng emulator/network ang paghahanda. Ang Step 0 ay setup/diagnostics, hindi garantiya ng kawalan ng lokal na epekto.
 
-Ipinapakita sa Ultra progress row ang kasalukuyang step; Verified pagkatapos mong kumpirmahin sa Play. Ina-update ang device/account cards mula sa obserbasyon at tinatakpan ang account identifiers. Nasa tabi ng pangalan ng toolkit ang naka-install na bersiyon o maikling commit ID. Ihambing ang bersiyon sa [mga release sa GitHub](https://github.com/hoangsvit/google-ai/releases). Nasa itaas din ang lokal na petsa, oras at diperensiya sa UTC. Nasa kaliwa sa ibaba ang **Debug**, **Run** at **Quit**. Nasa kanan ang **Support**, na may dalawang link sa Telegram: **Announcements** para sa mga anunsiyo at **Group Chat** para sa talakayan ng grupo. Sa pagsisimula, inihahambing sa **Settings** ang Git checkout sa branch na `main` sa GitHub at ang release ZIP sa pinakabagong stable na release. Ipinapakita kung may update o kung naghiwalay ang kasaysayan ng mga branch, at hindi binabago ang mga lokal na file. Ipinapakita ng release na may tag ang eksaktong bersiyon nito. Sa `main`, idinaragdag ang commit ID sa nakaraang stable na bersiyon kapag may mas bagong commit. Ginagamit ng iba pang checkout na walang tag ang prefix na `dev-`.
+Ipinapakita sa Ultra progress row ang kasalukuyang step; Verified pagkatapos mong kumpirmahin sa Play. Ina-update ang device/account cards mula sa obserbasyon at tinatakpan ang account identifiers. Nasa tabi ng pangalan ng toolkit ang naka-install na bersiyon o maikling commit ID. Ihambing ang bersiyon sa [mga release sa GitHub](https://github.com/hoangsvit/google-ai/releases). Nasa itaas din ang lokal na petsa, oras at diperensiya sa UTC. Nasa kaliwa sa ibaba ang **Debug**, **Run** at **Quit**. Nasa kanan ang **Support**, na may dalawang link sa Telegram: **Announcements** para sa mga anunsiyo at **Group Chat** para sa talakayan ng grupo.
 
 Ipinapakita ng Device card ang Android release, SDK, CPU ABI at ADB transport; i-hover para sa detalye. Choose account ay naglilista ng Android accounts. Piliin ang target profile sa Play Store at Google One bago ulitin; hiwalay ang verification ng aktibong Play account.
 
@@ -202,7 +208,7 @@ Habang tumatakbo ang step, naka-lock ang Check Device & Offers, Run, Run mode at
 
 ## 5. Command-line diagnostics (Windows)
 
-Gamitin ang maintained dashboard para sa subscription changes. Historical compatibility lamang ang lumang CLI at batch scripts; maaaring awtomatikong magsimula ng totoong singil. Hindi ito ang kasalukuyang gabay sa subscription. Alisin ang sensitibong account/purchase data sa logs bago ibahagi.
+Para sa setup at diagnostics ang Windows CLI. Inalis na ang mga lumang command para sa direktang pagbabayad sa Pro. Gamitin ang dashboard para baguhin ang subscription at alisin ang detalye ng account at bayad bago magbahagi ng log.
 
 ## Pag-aayos ng problema at resulta
 
@@ -236,7 +242,7 @@ Ang [Muse Invite Hub](https://github.com/ePlus-DEV/muse-invite-hub) ([tingnan/ib
 | run-linux.sh | Ubuntu x86_64, rooted USB Android, pending tests |
 | tui.py, tui_core.py, ultra0.py, setup_env.py, device_selector.py, query_sku.py | Aktibong Python modules sa root para sa compatibility |
 | [tools/windows/](tools/windows/README.md) | Opsyonal na Windows setup |
-| [legacy/windows/](legacy/windows/README.md) | Lumang batch shortcuts, may --force at posibleng singil; gamitin ang maintained launcher |
+| [legacy/windows/](legacy/windows/README.md) | Mga lumang Windows shortcut |
 | scripts/, assets/ | Helpers at Android/Frida assets |
 | tests/, .github/workflows/, docs/ | Offline tests, CI at documentation |
 

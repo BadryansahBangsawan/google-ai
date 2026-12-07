@@ -89,15 +89,16 @@ class ReadmeSourceParityTests(unittest.TestCase):
                     "Screenshot differs from README.md; sync the image and source marker",
                 )
 
-    def test_current_initial_cost_documented_in_all_locales(self):
-        """Keep the initial bundle price and tax breakdown consistent."""
+    def test_entry_and_update_guidance_precedes_installation_in_all_locales(self):
         for name in ("README.md", *(f"README.{locale}.md" for locale in LOCALES)):
             with self.subTest(name=name):
                 content = (ROOT / name).read_text(encoding="utf-8")
-                for detail in ("US$3.08", "US$0.89", "US$2.00", "US$0.14",
-                               "US$0.05", "Gmail Professional Add-on"):
-                    self.assertIn(detail, content)
-                for obsolete in ("US$2.98", "3 × US$1 = US$3", "12months-eft",
+                intro = content.split("git clone", 1)[0]
+                for detail in ("**Pro**", "**Settings**", "**Ultra**", "Legacy steps  +",
+                               "git status -sb", "git pull --ff-only", "GitHub Releases",
+                               r".\run-all.ps1", "sh run-macos.sh", "sh run-linux.sh"):
+                    self.assertIn(detail, intro)
+                for obsolete in ("git switch main", "US$3.08", "US$2.98", "12months-eft",
                                  "Pro 12 months", "Pro +6 months"):
                     self.assertNotIn(obsolete, content)
 

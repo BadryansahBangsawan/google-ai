@@ -39,6 +39,7 @@ class ToolkitBuild:
     version: str
     commit: str = ""
     checkout: bool = False
+    update_branch: str = "main"
 
 
 def _git_output(repo: Path, *args: str) -> str:
@@ -63,6 +64,7 @@ def toolkit_build(repo: Path) -> ToolkitBuild:
     if not COMMIT_ID.fullmatch(commit):
         return ToolkitBuild("unknown", checkout=checkout)
     decorations = refs.split(", ")
+    update_branch = "dev" if checkout and "HEAD -> refs/heads/dev" in decorations else "main"
     release_tags = []
     for ref in decorations:
         if ref.startswith("tag: "):
@@ -72,7 +74,7 @@ def toolkit_build(repo: Path) -> ToolkitBuild:
                 release_tags.append(((*map(int, match.groups()[:3]), match[4] is None), tag))
     if release_tags:
         _, tag = max(release_tags, key=lambda entry: (entry[0], entry[1]))
-        return ToolkitBuild(f"v{tag.removeprefix('v')}", commit, checkout)
+        return ToolkitBuild(f"v{tag.removeprefix('v')}", commit, checkout, update_branch)
     on_main = "HEAD -> refs/heads/main" in decorations
     if on_main:
         try:
@@ -84,10 +86,10 @@ def toolkit_build(repo: Path) -> ToolkitBuild:
             baseline = ""
         tag = RELEASE_VERSION.fullmatch(baseline)
         if tag and tag[4] is None:
-            return ToolkitBuild(f"v{baseline}+{commit[:7]}", commit, checkout)
-        return ToolkitBuild(f"main-{commit[:7]}", commit, checkout)
+            return ToolkitBuild(f"v{baseline}+{commit[:7]}", commit, checkout, update_branch)
+        return ToolkitBuild(f"main-{commit[:7]}", commit, checkout, update_branch)
     label = f"dev-{commit[:7]}" if checkout else commit[:7]
-    return ToolkitBuild(label, commit, checkout)
+    return ToolkitBuild(label, commit, checkout, update_branch)
 
 
 @dataclass(frozen=True)
@@ -104,19 +106,19 @@ def _github_json(path: str) -> dict:
         return json.loads(response.read(2_000_000))
 
 
-def _main_commit_counts(repo: Path, build: ToolkitBuild, main: str) -> tuple[int, int]:
-    if build.commit == main:
+def _branch_commit_counts(repo: Path, build: ToolkitBuild, target: str) -> tuple[int, int]:
+    if build.commit == target:
         return 0, 0
     if build.checkout:
         try:
             if _git_output(repo, "rev-parse", "--is-shallow-repository").strip() == "false":
                 local, remote = _git_output(
-                    repo, "rev-list", "--left-right", "--count", f"{build.commit}...{main}",
+                    repo, "rev-list", "--left-right", "--count", f"{build.commit}...{target}",
                 ).split()
                 return int(local), int(remote)
         except (OSError, subprocess.SubprocessError, ValueError):
             pass
-    comparison = _github_json(f"compare/{build.commit}...{main}?per_page=1")
+    comparison = _github_json(f"compare/{build.commit}...{target}?per_page=1")
     local, remote = comparison["behind_by"], comparison["ahead_by"]
     if any(type(count) is not int or count < 0 for count in (local, remote)):
         raise ValueError("Invalid commit counts")
@@ -142,17 +144,18 @@ def check_toolkit_update(repo: Path, build: ToolkitBuild) -> UpdateStatus:
 
         if not COMMIT_ID.fullmatch(build.commit):
             return UpdateStatus("Update status unavailable for this build")
-        main = _github_json("git/ref/heads/main")["object"]["sha"]
-        if not COMMIT_ID.fullmatch(main):
-            raise ValueError("Invalid main commit")
-        local, remote = _main_commit_counts(repo, build, main)
+        branch = build.update_branch
+        target = _github_json(f"git/ref/heads/{branch}")["object"]["sha"]
+        if not COMMIT_ID.fullmatch(target):
+            raise ValueError("Invalid branch commit")
+        local, remote = _branch_commit_counts(repo, build, target)
         if remote and local:
-            return UpdateStatus(f"Branch differs from main: {remote} missing, {local} local", notice=True)
+            return UpdateStatus(f"Branch differs from {branch}: {remote} missing, {local} local", notice=True)
         if remote:
-            return UpdateStatus(f"Update available: {remote} commits behind main", notice=True)
+            return UpdateStatus(f"Update available: {remote} commits behind {branch}", notice=True)
         if local:
-            return UpdateStatus(f"Includes main plus {local} local commits")
-        return UpdateStatus("Up to date with main")
+            return UpdateStatus(f"Includes {branch} plus {local} local commits")
+        return UpdateStatus(f"Up to date with {branch}")
     except (OSError, ValueError, KeyError, TypeError):
         return UpdateStatus("Could not check for updates")
 

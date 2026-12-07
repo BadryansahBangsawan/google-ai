@@ -4,15 +4,32 @@
 
 A terminal toolkit for **Windows, macOS and Linux** to inspect Google One offers and review Google AI subscription changes through Android, ADB, Frida and Google Play. Windows uses a PowerShell/Python launcher; macOS and Linux use native shell launchers with a shared Python adapter.
 
-![ePlus AI Toolkit — latest startup dashboard](images/terminal-ui-overview.png)
-
-*Latest CI-generated dashboard. [View all terminal previews](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). All accounts, offers and checkout results are simulated; no live payment was performed.*
+> [!NOTE]
+> The dashboard opens on **Pro**. Use **Settings** to check the device, account and installed build. **Ultra** has a paid option and keeps the older sequence under **Legacy steps  +**.
 
 > [!CAUTION]
-> **Unofficial project. Potential billing charges.** dashboard Steps **2–4** can open a real Google Play checkout for manual confirmation. Older CLI scripts may automatically initiate purchases; use the maintained dashboard. Verify the exact account, today's charge, future pricing and renewal date directly in Google Play. Offer listings and checkout messages alone cannot establish eligibility or confirm a subscription.
+> Google Play can charge the full monthly price today. Before confirming, check the account, amount due and renewal date on Android. A checkout screen does not confirm activation or a refund.
 
-> [!NOTE]
-> **Total initial cost — potentially as low as US$3.08 (including tax).** According to the maintainer, the entire subscription-change workflow may cost only **US$3.08** upfront if subsequent changes incur no additional charges. The documented initial subscription to **30 GB + Gmail Professional Add-on** is US$0.89/month + US$2.00/month, plus US$0.14 state sales tax and US$0.05 local sales tax, totaling **US$3.08/month** for that initial bundle. This is a real subscription charge, not a card verification hold or the recurring price of Google AI Ultra. The receipt documents only the initial bundle; it does not establish the cost or success of later changes. Taxes, eligibility, additional charges and renewal prices may vary. Review each Google Play checkout before confirming. Continued access and refunds are not guaranteed.
+![ePlus AI Toolkit — dashboard preview](images/terminal-ui-overview.png)
+
+*CI preview with simulated data*
+
+## Update an existing installation
+
+Close the toolkit. From the folder you originally cloned, check the current branch and update it from its configured upstream. If Git reports a conflict or diverged history, resolve it before restarting.
+
+```shell
+git status -sb
+git pull --ff-only
+```
+
+After the update, restart with the command for your system.
+
+| Windows | macOS | Linux |
+| --- | --- | --- |
+| `.\run-all.ps1` | `sh run-macos.sh` | `sh run-linux.sh` |
+
+**Settings** compares the development branch with GitHub’s dev branch and other Git checkouts with main. A tagged release ZIP is compared with the latest stable release. To update a ZIP installation, extract the new release into a separate folder. [GitHub Releases](https://github.com/hoangsvit/google-ai/releases)
 
 ## Disclaimer
 
@@ -64,15 +81,6 @@ Open **PowerShell** in the folder where you want to install the toolkit:
 ```powershell
 git clone https://github.com/hoangsvit/google-ai.git
 cd google-ai
-.\run-all.ps1
-```
-
-If you already cloned the repository, update it before starting:
-
-```powershell
-git fetch origin
-git switch main
-git pull --ff-only origin main
 .\run-all.ps1
 ```
 
@@ -153,9 +161,7 @@ The status changes from **Ready** to **Scanning**, then **Review**. Continue req
 
 | | **Ultra** | **Pro** |
 |---|---|---|
-| Dashboard tab | **Ultra** — default one-shot bundle (`30 TB` `g1.ai.pro` or `20 TB` `g1.20tb.v2`), plus **Legacy steps  +** (CLI/history Steps 2–4) | **Pro** — one step, **Run this step** |
-| What it does | One-shot bundles `$0` Pro trials + selected paid Ultra last; **Legacy steps  +** starts from **30 GB + Gmail Add-on**, replaces Gmail Add-on with **Ultra**, then removes **30 GB** | Scans Pro trial offer metadata and shows selection controls |
-| Money needed | A real subscription charge. One-shot bills the full local monthly Ultra price upfront; the documented Plan A initial bundle is US$3.08, as described at the top of this README | Google determines the price and any card verification requirement; review the official checkout |
+| Money needed | Google Play displays the local monthly Ultra price and the amount due today. Refunds are not guaranteed. | Google determines the price and any card verification requirement; review the official checkout |
 | Before checkout | Separate approval dialog (shows items, prices and warnings) for each checkout | Displays observed offers with Continue and Cancel; Google One and Google Pay may be closed on Android |
 | Final confirmation | You confirm in Google Play | Continue requests an Android checkout; review actual terms before confirming anything. The toolkit does not automatically confirm a subscription |
 | Account | Reads the active Play account; Plan A Steps 3–4 require a matching prior purchase | Eligibility is determined by Google |
@@ -193,7 +199,7 @@ Each paid step opens a separate approval. Confirm manually in Google Play, check
 
 **Important distinction:** Step 1 does not initiate a purchase, but underlying environment preflight can still install or repair ADB/Frida and change emulator/network settings. **Step 0 — Environment** is a setup/diagnostics stage, not a purchase-free guarantee of zero local side effects.
 
-The **Ultra** progress row highlights the running step. A **Verified** marker appears after you confirm the step in Google Play. The device and account cards update from observed output and mask account identifiers. The header shows the installed release version or short commit ID next to the toolkit name. Compare a release version with [GitHub Releases](https://github.com/hoangsvit/google-ai/releases). The header also shows the local date, time and UTC offset. The footer groups **Debug**, **Run** and **Quit** on the left. On the right, **Support** has separate Telegram links for **Announcements** and **Group Chat**. At startup, **Settings** checks a Git checkout against GitHub’s `main` branch and a release ZIP against the latest stable release. The check reports available updates or diverged history and leaves local files unchanged. A tagged release shows its version exactly. A checkout on `main` after a release adds the commit ID to the previous stable version, and other untagged checkouts use a `dev-` prefix.
+The **Ultra** progress row highlights the running step. A **Verified** marker appears after you confirm the step in Google Play. The device and account cards update from observed output and mask account identifiers. The header shows the installed release version or short commit ID next to the toolkit name. Compare a release version with [GitHub Releases](https://github.com/hoangsvit/google-ai/releases). The header also shows the local date, time and UTC offset. The footer groups **Debug**, **Run** and **Quit** on the left. On the right, **Support** has separate Telegram links for **Announcements** and **Group Chat**.
 
 The Device card shows the Android release, SDK, CPU ABI and ADB transport when available. Hover for details. **Choose account**, beside the Account card, lists signed-in Android account candidates. Select the intended profile in Play Store and Google One before retrying the selected step. The toolkit verifies the active Play account separately.
 
@@ -237,7 +243,7 @@ Neither Stop nor closing the terminal reverses an existing Google Play transacti
 
 ## Command-line diagnostics (Windows)
 
-Use the maintained dashboard for subscription changes. Older CLI and batch scripts are historical compatibility paths and may initiate real charges automatically. Do not use them as the current subscription guide. Local logs may contain sensitive account and purchase information; redact them before sharing.
+The Windows CLI supports setup and diagnostics. Direct Pro checkout commands are retired. Use the dashboard for subscription changes and remove account and payment details before sharing logs.
 
 ## Troubleshooting and results
 
@@ -277,7 +283,7 @@ Active launchers and the Python modules they invoke stay at the repository root.
 | `run-linux.sh` | Ubuntu x86_64 launcher (Steps 0–4, rooted USB Android; live-device tests pending) |
 | `tui.py`, `tui_core.py`, `ultra0.py`, `setup_env.py`, `device_selector.py`, `query_sku.py` | Active Python runtime and supporting tools; kept in place for compatibility |
 | [`tools/windows/`](tools/windows/README.md) | Optional manual Windows setup shortcut; not required for normal launch |
-| [`legacy/windows/`](legacy/windows/README.md) | Historical batch shortcuts; some bypass account checks with `--force` and may initiate a **real charge**. Use the maintained launcher instead |
+| [`legacy/windows/`](legacy/windows/README.md) | Archived Windows shortcuts |
 | `scripts/`, `assets/` | Runtime helpers and bundled Android/Frida assets |
 | `tests/`, `.github/workflows/`, `docs/` | Offline regression tests, CI and reference documentation |
 

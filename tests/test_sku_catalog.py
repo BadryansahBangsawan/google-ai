@@ -147,6 +147,11 @@ class CatalogValidationTests(unittest.TestCase):
         with self.assertRaises(CatalogError):
             parse_catalog(data)
 
+    def test_ultra_catalog_is_only_the_archive_30tb_plan(self):
+        self.assertEqual(dict(CATALOG.ultra_monthly_products), {"30 TB": CATALOG.plan_a_ultra})
+        self.assertRejected(lambda d: d["ultra_monthly"]["products"].update({"20 TB": "g1.20tb.v2"}))
+        self.assertRejected(lambda d: d["ultra_monthly"]["products"].update({"30 TB": "g1.20tb.v2"}))
+
     def test_identifier_format_boundaries(self):
         for product in ("g1.abc", "g1.a" + "b" * 127):
             data = raw_catalog()

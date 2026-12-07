@@ -37,7 +37,7 @@ from device_diagnostics import (
     ConnectionDiagnosis, ConnectionStatus, inspect_connection, locate_adb, open_google_one_listing, poll_connection,
 )
 from stage_history import latest_history, read_history, record_history
-from ultra_checkout import parse_scan, approval_digest, review_text, LAUNCHED, CHANGED, ULTRA, ULTRA_LABELS
+from ultra_checkout import parse_scan, approval_digest, review_text, LAUNCHED, CHANGED, ULTRA, ULTRA_LABELS, AFTER_LAUNCH
 
 STEP_TITLES = ("Environment", "Available offers", "30 GB + Gmail Add-on", "Add Ultra", "Remove 30 GB")
 
@@ -543,7 +543,7 @@ class GoogleAITUI(App[None]):
     #advanced_toggle { display: block; width: 100%; }
     #ultra_direct_row { height: auto; }
     #ultra_checkout { width: 18; min-width: 0; height: 3; margin-left: 1; }
-    #ultra_product { width: 1fr; }
+    #ultra_product { width: 1fr; height: 3; content-align: left middle; padding: 0 1; border: round #3d5a73; }
     #ultra_warning { height: auto; color: #f4c775; }
     #advanced_toggle { height: 1; min-height: 1; border: none; padding: 0; }
     #progress { display: none; }
@@ -719,8 +719,8 @@ class GoogleAITUI(App[None]):
                         yield Button("Legacy steps  +", id="advanced_toggle")
                         yield Static("Paid Ultra · Full price may be charged. Refunds are not guaranteed.", id="ultra_warning", markup=False)
                         with Horizontal(id="ultra_direct_row"):
-                            yield Select([(f"Ultra {label} · {sku}", sku) for sku, label in ULTRA_LABELS.items()],
-                                         value=ULTRA, allow_blank=False, id="ultra_product")
+                            # The archive flow only ever buys Ultra 30 TB, so there is no plan choice.
+                            yield Static(f"Ultra {ULTRA_LABELS[ULTRA]} · {ULTRA}", id="ultra_product", markup=False)
                             yield Button("Run this step", id="ultra_checkout", variant="primary")
                         yield Static("Ultra · Ready", id="stage_ultra_direct")
                         with Horizontal(id="progress"):
@@ -1288,7 +1288,6 @@ class GoogleAITUI(App[None]):
         if len(self.query("#ultra_checkout")):
             disabled = self.busy or self._diagnosing or self._accounts_loading
             self.query_one("#ultra_checkout", Button).disabled = disabled
-            self.query_one("#ultra_product", Select).disabled = disabled
             self.query_one("#advanced_toggle", Button).disabled = disabled
         if len(self.query("#review_step2")):
             self.query_one("#review_step2", Button).disabled = (
@@ -1565,7 +1564,7 @@ class GoogleAITUI(App[None]):
         self._started_at = time.monotonic()
         self._last_activity_at = None
         controls = [self.query_one(selector) for selector in (
-            "#stack_pro_step", "#stack_pro_label", "#settings_environment", "#ultra_checkout", "#ultra_product", "#advanced_toggle",
+            "#stack_pro_step", "#stack_pro_label", "#settings_environment", "#ultra_checkout", "#advanced_toggle",
             "#review_step2", "#quickstart", "#choose_account", "#diagnose",
             "#run", "#refresh_offers", "#step", "#next",
         )]
@@ -1784,7 +1783,7 @@ class GoogleAITUI(App[None]):
     def ultra_checkout_pressed(self) -> None:
         if self.busy or self._diagnosing or self._accounts_loading:
             return
-        product = self.query_one("#ultra_product", Select).value
+        product = ULTRA
         if product not in ULTRA_LABELS:
             return
         self._set_ultra_state("Scanning")
@@ -1822,7 +1821,7 @@ class GoogleAITUI(App[None]):
             if ok and LAUNCHED in output.splitlines():
                 self._set_ultra_state("Completed")
                 self._set_status("Ultra · Checkout opened")
-                self._set_message("Review every item, total due today and renewal in Google Play. Nothing has been confirmed.")
+                self._set_message(escape(AFTER_LAUNCH))
             elif CHANGED in output.splitlines():
                 self._set_ultra_state("Failed")
                 self._set_status("Ultra · Offers changed")

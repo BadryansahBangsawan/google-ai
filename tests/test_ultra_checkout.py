@@ -3,10 +3,10 @@ import io
 import unittest
 from contextlib import redirect_stdout
 from ultra_checkout import (ULTRA, ULTRA_LABELS, TRIAL_PRODUCTS, query_products, run,
-                            parse_scan, approval_digest, LAUNCHED, CHANGED, review_text)
+                            parse_scan, approval_digest, LAUNCHED, CHANGED, review_text, AFTER_LAUNCH)
 from sku_catalog import CATALOG
 
-ULTRA20 = CATALOG.ultra_monthly_products['20 TB']
+ULTRA20 = "g1.20tb.v2"  # listed in the archive notes but never bought by its flow
 TRIAL_2M = "g1.2tb.ai.2months_eft"
 TRIAL_12M = "g1.2tb.ai.12months_eft"
 
@@ -61,11 +61,51 @@ class UltraCheckoutTests(unittest.TestCase):
         self.assertIn(CHANGED, output)
         self.assertEqual(bridge.launched, [])
 
-    def test_invalid_and_ambiguous_price(self):
-        for rows in ([], [offer(0)], [offer(), offer()], [offer(currency="")]):
+    def test_invalid_price(self):
+        for rows in ([], [offer(0)], [offer(currency="")]):
             bridge = Bridge(rows)
             self.assertEqual(invoke(bridge)[0], 1)
             self.assertEqual(bridge.launched, [])
+
+    def test_first_paid_ultra_offer_is_used_like_archive(self):
+        bridge = Bridge([offer(token="PRIVATE-FIRST"), offer(299990000, token="PRIVATE-SECOND")])
+        code, output = invoke(bridge)
+        self.assertEqual(code, 0)
+        rows = parse_scan(output)
+        self.assertEqual(rows[-1]["phases"][0]["micros"], 199990000)
+        invoke(bridge, approved=approval_digest(rows))
+        self.assertEqual([item["offerToken"] for item in bridge.launched[0]["items"]], ["PRIVATE-FIRST"])
+
+    def test_non_monthly_ultra_offer_is_never_selected(self):
+        intro = {"product": ULTRA, "id": "intro", "token": "PRIVATE-INTRO",
+                 "phases": [{"micros": 0, "formatted": "$0.00", "currency": "USD", "period": "P1M"},
+                            {"micros": 199990000, "formatted": "$199.99", "currency": "USD", "period": "P1M"}]}
+        bridge = Bridge([intro])
+        self.assertEqual(invoke(bridge)[0], 1)
+        bridge = Bridge([intro, offer()])
+        code, output = invoke(bridge)
+        self.assertEqual(code, 0)
+        self.assertEqual(parse_scan(output)[-1]["offer"], "monthly")
+
+    def test_equal_durations_keep_play_order_like_archive(self):
+        student, ai2tb = "g1.play.2tb.ai.student", "g1.ai.2tb.12months_eft"
+        bridge = Bridge([trial(student, "P12M"), trial(ai2tb, "P12M"), trial(TRIAL_2M, "P2M"), offer()])
+        code, output = invoke(bridge)
+        self.assertEqual(code, 0)
+        self.assertEqual([row["product"] for row in parse_scan(output)], [TRIAL_2M, student, ai2tb, ULTRA])
+
+    def test_only_first_offer_per_trial_product_counts_like_archive(self):
+        paid_first = {"product": TRIAL_2M, "id": "(base)", "token": "PRIVATE-BASE",
+                      "phases": [{"micros": 19990000, "formatted": "$19.99", "currency": "USD", "period": "P1M"}]}
+        bridge = Bridge([paid_first, trial(TRIAL_2M, "P2M"), trial(TRIAL_12M, "P12M"), offer()])
+        code, output = invoke(bridge)
+        self.assertEqual(code, 0)
+        self.assertEqual([row["product"] for row in parse_scan(output)], [TRIAL_12M, ULTRA])
+
+    def test_after_launch_guidance_matches_archive_steps(self):
+        for phrase in ("nothing is confirmed", "Ultra is the last item", "payment method",
+                       "Subscribe again", "Processing", "Google AI Ultra", "full price"):
+            self.assertIn(phrase, AFTER_LAUNCH)
 
     def test_failed_launch_not_reported_success(self):
         _, output = invoke(Bridge([offer()]))
@@ -74,19 +114,14 @@ class UltraCheckoutTests(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertNotIn(LAUNCHED, output)
 
-    def test_20tb_scan_review_and_separate_checkout(self):
-        self.assertEqual(ULTRA_LABELS[ULTRA20], "20 TB")
-        bridge = Bridge([offer(product=ULTRA), offer(product=ULTRA20, micros=99990000)])
-        code, output = invoke(bridge, product=ULTRA20)
-        self.assertEqual(code, 0)
-        rows = parse_scan(output)
-        self.assertEqual(rows[-1]["product"], ULTRA20)
-        self.assertIn("Ultra 20 TB", review_text(rows, "masked"))
-        code, output = invoke(bridge, product=ULTRA20, approved=approval_digest(rows))
-        self.assertEqual(code, 0)
-        self.assertEqual(bridge.queried, [query_products(ULTRA20), query_products(ULTRA20)])
-        self.assertEqual(bridge.launched[0]["expectedProducts"], [ULTRA20])
-        self.assertEqual(len(bridge.launched[0]["items"]), 1)
+    def test_only_archive_30tb_ultra_is_supported(self):
+        self.assertEqual(ULTRA_LABELS, {ULTRA: "30 TB"})
+        self.assertEqual(ULTRA, CATALOG.plan_a_ultra)
+        bridge = Bridge([offer(product=ULTRA20, micros=99990000)])
+        self.assertEqual(invoke(bridge, product=ULTRA20)[0], 1)
+        self.assertEqual(bridge.queried, [])
+        self.assertEqual(bridge.launched, [])
+        self.assertEqual(query_products(), list(TRIAL_PRODUCTS) + [ULTRA])
 
     def test_bundle_trials_sorted_with_ultra_last(self):
         bridge = Bridge([trial(TRIAL_12M, "P12M"), offer(), trial(TRIAL_2M, "P2M")])
@@ -134,12 +169,19 @@ class UltraCheckoutTests(unittest.TestCase):
         self.assertIn(CHANGED, output)
         self.assertEqual(bridge.launched, [])
 
-    def test_approval_for_other_sku_is_rejected(self):
-        _, output = invoke(Bridge([offer()]))
-        bridge = Bridge([offer(product=ULTRA20)])
-        code, _ = invoke(bridge, product=ULTRA20, approved=approval_digest(parse_scan(output)))
-        self.assertEqual(code, 2)
-        self.assertEqual(bridge.launched, [])
+    def test_20tb_rows_never_enter_the_bundle(self):
+        bridge = Bridge([offer(product=ULTRA20, micros=99990000)])
+        self.assertEqual(invoke(bridge)[0], 1)
+        bridge = Bridge([offer(product=ULTRA20, micros=99990000, token="PRIVATE-20"), offer()])
+        code, output = invoke(bridge)
+        self.assertEqual(code, 0)
+        rows = parse_scan(output)
+        self.assertEqual([row["product"] for row in rows], [ULTRA])
+        invoke(bridge, approved=approval_digest(rows))
+        self.assertEqual(bridge.launched[0]["expectedProducts"], [ULTRA])
+        self.assertNotIn("PRIVATE-20", [item["offerToken"] for item in bridge.launched[0]["items"]])
+        forged = output.replace(ULTRA, ULTRA20)
+        self.assertIsNone(parse_scan(forged))
 
     def test_unknown_product_is_rejected(self):
         bridge = Bridge([offer()])

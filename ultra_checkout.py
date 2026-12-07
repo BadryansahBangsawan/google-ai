@@ -2,11 +2,16 @@
 
 Mirrors the source archive's ``ultra_stack.py`` flow:
 
-* query the 17 Pro trial candidates plus the selected Ultra product;
+* query the 17 Pro trial candidates plus Ultra 30 TB (``g1.ai.pro``), the
+  only Ultra plan the archive buys;
+* consider only the FIRST offer Google Play returns for each product (the
+  archive marks a product as seen on its first offer, even if that offer is
+  not a free trial);
 * keep trials whose FIRST pricing phase is $0, excluding 15/18-month offers
   both by product ID and by computed period (either would fail the whole
   Play checkout);
-* sort trials shortest-first and append the single paid Ultra offer LAST;
+* sort trials shortest-first with a stable sort, so equal durations keep
+  the order Google Play returned, and append the single paid Ultra offer LAST;
 * open ONE Google Play checkout with every item, in that order.
 
 Scan opens no checkout. Continue re-queries everything and only launches
@@ -39,6 +44,14 @@ TRIAL_PRODUCTS = tuple(product for product in CATALOG.pro_trial_products
 WARNING = ("Refunds are not guaranteed. EXPERIMENTAL · PAID Ultra (not free). "
            "Google Play may reject offers or charge the full local price. "
            "Review price and renewal; use only offers you are eligible for.")
+# Manual steps after checkout opens, following the archive's instructions.
+# Opening checkout is not a purchase; Google Play stays authoritative.
+AFTER_LAUNCH = ("Checkout is open on Android; nothing is confirmed yet. Check that every Pro trial "
+                "shows a zero price, Ultra is the last item and today's total equals the Ultra price. "
+                "Tap Subscribe; if Google Play asks for a payment method, add it first. "
+                "Tap Subscribe again on the final confirmation and keep the network connected "
+                "until Processing finishes. Then check Google One: the plan should show "
+                "Google AI Ultra with a Manage button. Ultra renews monthly at full price.")
 SCAN = "EPLUS_ULTRA_SCAN:"
 LAUNCHED = "EPLUS_ULTRA_LAUNCHED"
 CHANGED = "EPLUS_ULTRA_CHANGED"
@@ -82,28 +95,55 @@ def _safe_offer(row):
     return {"product": row.get("product"), "id": offer, "token": row["token"], "phases": price}
 
 
+def _archive_first_offer(row):
+    """True when the archive would treat ``row`` as a product's first offer.
+
+    ``ultra_stack.scan`` skips rows without a product, token or price phases,
+    or whose first-phase price is not numeric; every other row marks its
+    product as seen, whether or not it is later used.
+    """
+    if not isinstance(row, dict) or not row.get("product") or not row.get("token"):
+        return False
+    values = row.get("phases")
+    if not isinstance(values, list) or not values or not isinstance(values[0], dict):
+        return False
+    try:
+        int(values[0].get("micros") or -1)
+    except (TypeError, ValueError):
+        return False
+    return True
+
+
 def select_offers(rows, product=ULTRA):
     """Build the archive bundle: $0-first-phase trials sorted shortest-first,
-    then exactly one unambiguous paid monthly Ultra offer, last.
+    then one paid monthly Ultra offer, last.
 
-    Trials are dropped when their first phase is not $0, their period is
-    unknown, or their period is 15/18 months. One offer is kept per product.
-    Raises ValueError when no unique paid Ultra offer is observed.
+    Like the archive, only the first offer Google Play returns for each
+    product is considered. Trials are dropped when that offer's first phase
+    is not $0, its period is unknown, or its period is 15/18 months. Ultra
+    must be the first valid one-phase paid P1M offer of the selected product.
+    Raises ValueError when no such Ultra offer is observed.
     """
     if product not in ULTRA_LABELS or not isinstance(rows, list):
         raise ValueError("Invalid catalog")
-    trials, ultras, seen = [], [], set()
+    trials, ultra, seen = [], None, set()
     for row in rows:
-        safe = _safe_offer(row)
-        if safe is None:
+        if not _archive_first_offer(row):
             continue
-        prod = safe["product"]
+        prod = row["product"]
         if prod == product:
-            if len(safe["phases"]) == 1 and safe["phases"][0]["period"] == "P1M" \
-                    and safe["phases"][0]["micros"] > 0:
-                ultras.append({**safe, "months": 1.0})
+            # Fail closed on unexpected Ultra pricing: take the first offer
+            # that is a regular paid monthly plan and ignore the rest.
+            safe = _safe_offer(row)
+            if ultra is None and safe is not None and len(safe["phases"]) == 1 \
+                    and safe["phases"][0]["period"] == "P1M" and safe["phases"][0]["micros"] > 0:
+                ultra = {**safe, "months": 1.0}
             continue
         if prod not in TRIAL_PRODUCTS or prod in seen:
+            continue
+        seen.add(prod)
+        safe = _safe_offer(row)
+        if safe is None:
             continue
         first = safe["phases"][0]
         months = period_to_months(first["period"])
@@ -111,12 +151,12 @@ def select_offers(rows, product=ULTRA):
             continue
         if any(abs(months - excluded) < 0.01 for excluded in EXCLUDED_MONTHS):
             continue
-        seen.add(prod)
         trials.append({**safe, "months": months})
-    if len(ultras) != 1:
-        raise ValueError("No unambiguous paid Ultra monthly offer")
-    trials.sort(key=lambda item: (item["months"], item["product"]))
-    return trials + ultras
+    if ultra is None:
+        raise ValueError("No paid Ultra monthly offer")
+    # Stable sort, as in the archive: equal durations keep Google Play's order.
+    trials.sort(key=lambda item: item["months"])
+    return trials + [ultra]
 
 
 # Descriptive alias: this selector returns the full bundle.

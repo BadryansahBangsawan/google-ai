@@ -141,8 +141,8 @@ jobs:
               "29-pro-review-exclude15.png": "Pro review — exclude 15-month offer",
               "30-pro-review-custom.png": "Pro review — custom selection",
               "31-pro-review-compact.png": "Pro review — compact terminal (90×20)",
-              "32-ultra-20tb.png": "Ultra dashboard — 20 TB selected (synthetic)",
-              "33-ultra-review.png": "Ultra price review — synthetic paid offer",
+              "33-ultra-review.png": "Ultra price review — synthetic bundle (Pro trials, Ultra last)",
+              "34-ultra-opened.png": "Ultra checkout opened — manual Google Play steps (synthetic)",
           }
           expected = sorted(previews)
           paths = sorted(p.name for p in Path('images').iterdir())

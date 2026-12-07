@@ -43,6 +43,18 @@ class RuntimeLookupTests(unittest.TestCase):
             probe.assert_not_called()
             candidates.assert_not_called()
 
+    def test_selected_offline_transport_does_not_touch_another_device(self):
+        with patch("device_diagnostics.locate_adb", return_value="adb"), \
+             patch("device_selector.online_serials", return_value=["emulator-5556"]), \
+             patch("device_selector.close_blocking_apps") as close_apps, \
+             patch("device_selector.adb_command") as adb, \
+             patch("ultra0.current_play_account") as profile:
+            self.assertEqual(json.loads(module.resolve_value(
+                "active-play-profile", "emulator-5554", close_apps=True)), {"status": "device_mismatch"})
+        close_apps.assert_not_called()
+        adb.assert_not_called()
+        profile.assert_not_called()
+
     def test_online_transport_without_shell_response_stops_before_profile_lookup(self):
         with patch("device_diagnostics.locate_adb", return_value="adb"), \
              patch("device_selector.online_serials", return_value=["emulator-5554"]), \

@@ -63,13 +63,11 @@ def read_active_play_profile(close_apps=False, serial=None):
         return {"status": "adb_error"}
     if not online:
         return {"status": "device_missing"}
-    if serial:
-        if serial not in online:
-            return {"status": "device_mismatch"}
-    else:
-        serial = prefer_alias(online)
-        if not same_boot_transports(adb, serial, online):
-            return {"status": "device_ambiguous"}
+    if serial and serial not in online:
+        return {"status": "device_mismatch"}
+    serial = serial or prefer_alias(online)
+    if not same_boot_transports(adb, serial, online):
+        return {"status": "device_ambiguous"}
     probe = adb_command(adb, "-s", serial, "shell", "echo", "eplus-adb-check", timeout=6)
     if probe is None or probe.returncode or probe.stdout.strip() != "eplus-adb-check":
         return {"status": "adb_shell_unresponsive"}

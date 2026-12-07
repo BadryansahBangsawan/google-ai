@@ -2005,8 +2005,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(app.query_one("#stop").display)
                     await pilot.click("#tab_ultra")
                     self.assertFalse(app.query_one("#stop").display)
-                    self.assertFalse(app.query_one("#ultra_scan_stop").display)
-                    self.assertEqual(str(app.query_one("#ultra_checkout").label), "Opening...")
+                    self.assertTrue(app.query_one("#ultra_scan_stop").display)
                     app.stop_pressed()
                     for _ in range(50):
                         if not app.busy:

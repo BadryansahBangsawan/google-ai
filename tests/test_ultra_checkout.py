@@ -17,7 +17,7 @@ def trial(product, period, micros=0, token="PRIVATE-TRIAL"):
 
 def offer(micros=199990000, token="PRIVATE", currency="USD", product=ULTRA):
     return {"product": product, "id": "monthly", "token": token,
-            "phases": [{"micros": micros, "formatted": "$199.99", "currency": currency, "period": "P1M"}]}
+            "phases": [{"micros": micros, "formatted": f"${micros / 1000000:.2f}", "currency": currency, "period": "P1M"}]}
 
 class Bridge:
     def __init__(self, rows, code=0):
@@ -60,6 +60,23 @@ class UltraCheckoutTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn(CHANGED, output)
         self.assertEqual(bridge.launched, [])
+
+    def test_billing_cycles_and_non_month_review(self):
+        original = trial(TRIAL_2M, "P1W")
+        original["phases"][1]["cycles"] = 3
+        code, output = invoke(Bridge([original, offer()]))
+        self.assertEqual(code, 0)
+        rows = parse_scan(output)
+        self.assertEqual(rows[0]["phases"][1]["cycles"], 3)
+        review = review_text(rows, "masked")
+        self.assertIn("1 week", review)
+        self.assertNotIn("0 months", review)
+        self.assertIn("$19.99 (USD) / 1 month × 3", review)
+        self.assertIn("Estimated due today", review)
+        self.assertLess(review.index("Ultra 30 TB:"), review.index("Pro free trials"))
+        changed = trial(TRIAL_2M, "P1W")
+        changed["phases"][1]["cycles"] = 1
+        self.assertNotEqual(approval_digest(rows), approval_digest(parse_scan(invoke(Bridge([changed, offer()]))[1])))
 
     def test_invalid_price(self):
         for rows in ([], [offer(0)], [offer(currency="")]):
@@ -122,7 +139,7 @@ class UltraCheckoutTests(unittest.TestCase):
         self.assertEqual(code, 0)
         rows = parse_scan(output)
         self.assertEqual([row["product"] for row in rows], [TRIAL_2M, ULTRA20])
-        self.assertIn("Ultra 20 TB: $199.99 (USD) per month — added last.", review_text(rows, "masked"))
+        self.assertIn("Ultra 20 TB: $99.99 (USD) per month — added last.", review_text(rows, "masked"))
         code, output = invoke(bridge, product=ULTRA20, approved=approval_digest(rows))
         self.assertEqual(code, 0)
         self.assertIn(LAUNCHED, output)

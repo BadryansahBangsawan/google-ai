@@ -328,9 +328,13 @@ class ConnectionNotice(SetupNotice):
     """Dismissible warning for a missing Android connection."""
     CSS = SetupNotice.CSS + """
     ConnectionNotice { align: center middle; background: #081424 75%; }
-    #connection_actions { height: 3; }
+    #connection_actions { height: auto; margin-top: 1; }
     #connection_actions Button { width: 1fr; min-width: 0; }
-    #connection_retry { margin-right: 1; }
+    #connection_start_mumu, #connection_retry { margin-right: 1; }
+    ConnectionNotice.narrow #connection_actions { layout: vertical; margin-top: 0; }
+    ConnectionNotice.narrow #connection_actions Button {
+        width: 100%; height: 1; margin: 1 0 0 0; border: none;
+    }
     """
 
     def compose(self) -> ComposeResult:
@@ -338,15 +342,19 @@ class ConnectionNotice(SetupNotice):
             with VerticalScroll(id="notice_scroll"):
                 yield Static(self.notice_title, classes="section")
                 yield Static(self.instruction, id="connection_instruction")
-            if sys.platform == "win32":
-                yield Button("Start MuMu", id="connection_start_mumu", variant="success")
             with Horizontal(id="connection_actions"):
+                if sys.platform == "win32":
+                    yield Button("Start MuMu", id="connection_start_mumu", variant="success")
                 yield Button("Retry connection", id="connection_retry", variant="primary")
                 yield Button("Got it", id="notice_close")
 
     def on_mount(self) -> None:
         self._retry_started: float | None = None
         self.set_interval(1, self._update_retry_time)
+
+    def on_resize(self, event) -> None:
+        # Allow room for the longest label and equal-width buttons inside the card.
+        self.set_class(event.size.width < 68, "narrow")
 
     def _update_retry_time(self) -> None:
         if self._retry_started is not None:

@@ -1617,6 +1617,61 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertTrue(app.query_one("#quickstart").display)
                     launch.assert_not_called()
 
+    async def test_connection_popup_aligns_actions_and_stacks_them_when_narrow(self):
+        from textual.app import App
+        from textual.widgets import Button
+        from tui import ConnectionNotice
+
+        for platform in ("win32", "linux"):
+            with self.subTest(platform=platform):
+                app = App()
+                async with app.run_test(size=(110, 35)) as pilot:
+                    notice = ConnectionNotice(
+                        "Android is not connected",
+                        "Start MuMu, enable ADB debugging and approve any Android authorization prompt. "
+                        "The connection will be checked again automatically.",
+                    )
+                    with patch("tui.sys.platform", platform):
+                        await app.push_screen(notice)
+                    await pilot.pause()
+                    buttons = list(notice.query(Button))
+                    expected = ["connection_retry", "notice_close"]
+                    if platform == "win32":
+                        expected.insert(0, "connection_start_mumu")
+                    self.assertEqual([button.id for button in buttons], expected)
+
+                    for width, height in ((110, 35), (90, 20), (44, 18), (68, 20), (44, 18)):
+                        with self.subTest(size=(width, height)):
+                            await pilot.resize_terminal(width, height)
+                            await pilot.pause()
+                            regions = [button.region for button in buttons]
+                            widths = [region.width for region in regions]
+                            self.assertLessEqual(max(widths) - min(widths), 1)
+                            actions = notice.query_one("#connection_actions").region
+                            card = notice.query_one("#notice_card").content_region
+                            self.assertTrue(card.contains_region(actions))
+                            self.assertTrue(all(actions.contains_region(region) for region in regions))
+                            if width == 44:
+                                self.assertTrue(all(region.x == actions.x for region in regions))
+                                for above, below in zip(regions, regions[1:]):
+                                    self.assertEqual(below.y - above.bottom, 1)
+                            else:
+                                self.assertTrue(all(region.y == actions.y for region in regions))
+                                self.assertEqual(regions[0].x, actions.x)
+                                self.assertEqual(regions[-1].right, actions.right)
+                                for left, right in zip(regions, regions[1:]):
+                                    self.assertEqual(right.x - left.right, 1)
+                            for button in buttons:
+                                label_width = len(str(button.label)) + 2 * button.styles.line_pad
+                                self.assertGreaterEqual(button.content_region.width, label_width)
+
+                    buttons[0].focus()
+                    for button in buttons[1:]:
+                        await pilot.press("tab")
+                        self.assertIs(notice.focused, button)
+                    await pilot.press("enter")
+                    self.assertIsNot(app.screen, notice)
+
     async def test_start_mumu_popup_restores_controls_on_failure(self):
         from tui import ConnectionNotice, GoogleAITUI
         from textual.widgets import Button, Static

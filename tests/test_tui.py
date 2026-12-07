@@ -1385,9 +1385,18 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertFalse(app.query("#nav_help, #credit"))
                         await pilot.press("?")
                         self.assertFalse(app.query("#nav_help, #credit"))
+                        await pilot.pause()
                         reload = app.query_one("#settings_group #reload", Button)
                         self.assertTrue(reload.visible)
+                        self.assertFalse(reload.disabled)
+                        self.assertFalse(app.busy or app._diagnosing or app._accounts_loading)
                         self.assertTrue(await pilot.click("#reload"))
+                        # A mouse click queues Button.Pressed; slow Windows CI
+                        # may return before the application dispatches it.
+                        for _ in range(40):
+                            if restart.called:
+                                break
+                            await pilot.pause(0.05)
                         restart.assert_called_once_with(
                             sys.executable, [sys.executable, str(app.repo / "tui.py")],
                         )

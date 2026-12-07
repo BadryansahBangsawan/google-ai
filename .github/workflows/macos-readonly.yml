@@ -95,13 +95,13 @@ jobs:
             cd "$extract_dir"
             python tui.py --help
             python -c "from pathlib import Path; import mumu_remote, plan_a_device; from multiline_ultra import DEFAULT_BILLING_MODULE_SOURCE; assert Path(DEFAULT_BILLING_MODULE_SOURCE).is_file(); assert Path('assets/frida/sku_query_readonly.js').is_file()"
-            python - <<'PY'
-            from zipfile import ZipFile
-            from multiline_ultra import DEFAULT_BILLING_MODULE_SOURCE
-            with ZipFile(DEFAULT_BILLING_MODULE_SOURCE) as apk:
-                assert apk.getinfo("classes.dex").file_size > 0, "Empty classes.dex"
-                assert apk.testzip() is None, "Corrupted billing APK"
-            PY
+          python - <<'PY'
+          from zipfile import ZipFile
+          from multiline_ultra import DEFAULT_BILLING_MODULE_SOURCE
+          with ZipFile(DEFAULT_BILLING_MODULE_SOURCE) as apk:
+              assert apk.getinfo("classes.dex").file_size > 0, "Empty classes.dex"
+              assert apk.testzip() is None, "Corrupted billing APK"
+          PY
             python -c "from sku_catalog import CATALOG; import macos_runner, tui_core, ultra0; assert not hasattr(macos_runner, 'STAGES'); assert '--list' in macos_runner.stage_command(1, 'fixture-device'); assert tui_core.PRO_15_MONTH_PRODUCT == CATALOG.pro_15_month_product"
           )
           (cd "$RUNNER_TEMP" && shasum -a 256 "$name.zip" > "$name.zip.sha256")

@@ -32,7 +32,7 @@ from tui_core import STAGES, Outcome, UpdateStatus, check_toolkit_update, toolki
     command_for_step, mask_email, account_picker_options, redact_diagnostic, \
     needs_setup, outcome_for_stage, read_fresh_report, cli_issue_outcome, \
     readable_issue_line, report_summary, safe_launch_diagnostic, validate_step, \
-    parse_pro_stack_scan, filter_pro_offer_review, PRO_15_MONTH_PRODUCT, PRO_STACK_LAUNCHED_MARKER, PRO_STACK_CHANGED_MARKER
+    offer_list_state, pro_scan_is_partial, parse_pro_stack_scan, filter_pro_offer_review, PRO_15_MONTH_PRODUCT, PRO_STACK_LAUNCHED_MARKER, PRO_STACK_CHANGED_MARKER
 from device_diagnostics import (
     ConnectionDiagnosis, ConnectionStatus, inspect_connection, locate_adb, open_google_one_listing, poll_connection,
 )
@@ -188,9 +188,10 @@ class ProOfferReview(ModalScreen[list[str] | None]):
     #pro_review_actions Button { width: 1fr; }
     """
 
-    def __init__(self, trials: list[dict]) -> None:
+    def __init__(self, trials: list[dict], *, partial: bool = False) -> None:
         super().__init__()
         self.trials = trials
+        self.partial = partial
 
     def compose(self) -> ComposeResult:
         with Vertical(id="pro_review_card"):
@@ -234,7 +235,8 @@ class ProOfferReview(ModalScreen[list[str] | None]):
         warning = ("Community reports possible Antigravity limits for the 15-month trial; "
                    "not confirmed by Google. " if any(item["product"] == PRO_15_MONTH_PRODUCT for item in rows) else "")
         self.query_one("#pro_review_warning", Static).update(
-            warning + "Antigravity compatibility is not guaranteed.")
+            ("Partial scan. All Offers includes only offers observed in this scan. " if self.partial else "")
+            + warning + "Antigravity compatibility is not guaranteed.")
 
     @on(Button.Pressed, "#pro_review_continue")
     def continue_review(self) -> None:
@@ -1635,10 +1637,11 @@ class GoogleAITUI(App[None]):
         """Separate supported checkout rows from read-only SKU observations."""
         view = self.query_one("#offer_view", RichLog)
         view.clear()
-        observed = parse_step1(self._offer_report, include_fixed=True)
+        state = offer_list_state(self._offer_report)
+        observed = parse_step1(self._offer_report, include_fixed=True) if state in ("partial", "observed") else []
         if observed:
             view.write("OBSERVED OFFERS (READ-ONLY)")
-        elif (self._offer_report or {}).get("status") == "listed" and self._offer_report.get("offers") == []:
+        elif state == "empty":
             view.write("No matching offers returned in this scan.")
         else:
             view.write("No verified offer results are available.")
@@ -1852,7 +1855,8 @@ class GoogleAITUI(App[None]):
             return
         self._set_pro_state("Review")
         summary = f"Pro · {len(trials)} offer(s) observed"
-        if "EPLUS_PRO_SCAN_PARTIAL" in output.splitlines():
+        partial = pro_scan_is_partial(output)
+        if partial:
             summary += " · Some products could not be fetched"
         self._set_status(summary)
         self._set_message("Review the offers. Continue requests an Android checkout; the result is not guaranteed.")
@@ -1860,7 +1864,7 @@ class GoogleAITUI(App[None]):
         def finished(products: list[str] | None) -> None:
             self._pro_review_finished(products, serial, account)
 
-        self.push_screen(ProOfferReview(trials), finished)
+        self.push_screen(ProOfferReview(trials, partial=partial), finished)
 
     def _pro_review_finished(self, products: list[str] | None, serial: str, account: str) -> None:
         if not products or self._exit_after_step:

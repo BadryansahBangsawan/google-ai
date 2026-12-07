@@ -245,9 +245,8 @@ def stage_inspect():
     ])
     rc = run_py([MAIN, "--stage", "inspect", "--state", REPORT / "_inspect.json"])
     print()
-    if rc == 0:
-        print("  [OK] 查询完成。要开始下单：全新账号走 04 → 05 → 06，或直接用 03。")
-    else:
+    # The child prints the outcome from its own query, including partial results.
+    if rc != 0:
         print("  [!] 查询失败。常见原因：")
         print("      - 模拟器没装 Google One，或没登录目标账号")
         print("      - MuMu 没开 ROOT / frida-server 被杀软拦了")

@@ -399,9 +399,75 @@ class OriginalFlowGuardrails(unittest.TestCase):
                 script.load.side_effect = emit
                 with patch.object(mod, "get_target_frida_device", return_value=target):
                     report = mod.run_trial(123, wait=0, list_only=True)
+                if events and events[0].get("ev") in ("setup", "pd") and events[0].get("code"):
+                    self.assertEqual(report["errors"], [events[0]])
                 self.assertEqual(report["query_complete"], completed)
                 self.assertEqual(report["offers"], [])
                 session.detach.assert_called_once()
+
+    def test_late_offer_callback_cannot_publish_after_timeout(self):
+        import threading
+        target = MagicMock()
+        session = target.attach.return_value
+        script = session.create_script.return_value
+        entered, release = threading.Event(), threading.Event()
+        workers = []
+
+        def emit():
+            callback = script.on.call_args.args[1]
+            worker = threading.Thread(target=callback, args=({"type": "send", "payload": {"ev": "offer"}}, None))
+            workers.append(worker)
+            worker.start()
+            self.assertTrue(entered.wait(2))
+
+        def note(message):
+            if message.startswith("offer "):
+                entered.set()
+                release.wait(2)
+
+        script.load.side_effect = emit
+        with patch.object(mod, "get_target_frida_device", return_value=target), patch.object(mod, "note", side_effect=note):
+            report = mod.run_trial(123, wait=0, list_only=True)
+        release.set()
+        workers[0].join(3)
+        self.assertFalse(workers[0].is_alive())
+        self.assertEqual(report["offers"], [])
+        self.assertEqual(report["errors"], [{"ev": "query_timeout"}])
+
+    def test_script_error_keeps_only_safe_diagnostic_fields(self):
+        target = MagicMock()
+        script = target.attach.return_value.create_script.return_value
+        script.load.side_effect = lambda: script.on.call_args.args[1]({
+            "type": "error", "description": "TypeError: private-value", "lineNumber": 41,
+            "stack": "private-account@example.test",
+        }, None)
+        with patch.object(mod, "get_target_frida_device", return_value=target):
+            report = mod.run_trial(123, wait=0, list_only=True)
+        self.assertEqual(report["errors"], [{"ev": "frida_script_error", "kind": "TypeError", "line": 41}])
+
+    def test_standalone_inspect_reports_completeness_and_hides_tokens(self):
+        import multiline_ultra as engine
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        for partial, has_rows, status, code in [
+            (False, False, "listed", 0), (True, True, "partial", 0), (True, False, "offer_query_failed", 1),
+        ]:
+            with self.subTest(status=status), TemporaryDirectory() as tmp:
+                report = Path(tmp) / "result.json"
+                with patch.object(engine, "FridaBridge") as factory, patch.object(engine, "configure_console"), redirect_stdout(StringIO()) as out:
+                    bridge = factory.return_value.__enter__.return_value
+                    bridge.query_incomplete = partial
+                    bridge.query.return_value = [{"product": "observed", "token": "private-value"}] if has_rows else []
+                    bridge.verify.return_value = [{"purchaseToken": "private-value"}]
+                    rc = engine.main(["--stage", "inspect", "--result-file", str(report),
+                                      "--expected-account", "tester@example.test", "--expected-device", "fixture"])
+                self.assertEqual(rc, code)
+                self.assertEqual(json.loads(report.read_text())["status"], status)
+                self.assertNotIn("private-value", out.getvalue())
+                self.assertEqual("observed |" in out.getvalue(), has_rows)
+                bridge.launch.assert_not_called()
 
     def test_catalog_separates_empty_rows_from_invalid_response(self):
         from tui_core import outcome_for_stage

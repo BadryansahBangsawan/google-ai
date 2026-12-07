@@ -586,6 +586,21 @@ def read_fresh_report(directory: Path, step: int, started_at: float,
     return candidates[0] if len(candidates) == 1 else None
 
 
+def offer_list_state(report: dict | None) -> str:
+    if not isinstance(report, dict) or report.get("status", "listed") != "listed":
+        return "unavailable"
+    offers = report.get("offers")
+    if not isinstance(offers, list):
+        return "unavailable"
+    if report.get("incomplete") is True:
+        return "partial" if offers else "unavailable"
+    return "observed" if offers else "empty"
+
+
+def pro_scan_is_partial(output: str) -> bool:
+    return "EPLUS_PRO_SCAN_PARTIAL" in output.splitlines()
+
+
 def outcome_for_stage(step: int, exit_code: int, report: dict | None) -> Outcome:
     validate_step(step)
     if exit_code != 0 and step == 1 and report and report.get("status") == "exception":
@@ -611,12 +626,16 @@ def outcome_for_stage(step: int, exit_code: int, report: dict | None) -> Outcome
         return Outcome("missing_report", "Could not verify the result",
                        "A fresh result report was not found. Do not proceed to another paid step.")
     status = str(report.get("status", "unknown"))
-    if step == 1 and status == "listed" and report.get("incomplete") is True:
-        return Outcome("listed", "Partial offer results",
-                       "Google Play could not fetch all requested products. Only observed offers are shown.")
-    if step == 1 and status == "listed" and report.get("offers") == []:
-        return Outcome("listed", "No matching offers returned",
-                       "The read-only scan completed with zero matching offers for the requested products.")
+    if step == 1 and status == "listed":
+        state = offer_list_state(report)
+        if state == "partial":
+            return Outcome("listed", "Partial offer results",
+                           "Google Play could not fetch all requested products. Only observed offers are shown.")
+        if state == "empty":
+            return Outcome("listed", "No matching offers returned",
+                           "The read-only scan completed with zero matching offers for the requested products.")
+        if report.get("incomplete") is True:
+            return Outcome("offer_query_failed", *MESSAGES["offer_query_failed"])
     if step >= 2 and status == "plan_a_review" and report.get("stage") == STAGES[step].offer:
         return Outcome("plan_a_review", "Review the change in Google Play",
                        "Verify the actual subscription, charges and renewal date before continuing.",
@@ -694,7 +713,7 @@ def report_summary(report: dict | None) -> str:
     if not report:
         return "No fresh report"
     offers = report.get("offers")
-    if isinstance(offers, list):
+    if isinstance(offers, list) and offer_list_state(report) != "unavailable":
         return f"{len(offers)} offers returned (eligibility not verified)"
     status = str(report.get("status", ""))
     entry = CLI_ISSUES.get(status) or MESSAGES.get(status)

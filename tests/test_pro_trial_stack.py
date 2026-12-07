@@ -481,7 +481,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     app.push_screen(ProOfferReview([
                         {"product": PRO_15_MONTH_PRODUCT, "label": "15 months"},
                         {"product": "example.other", "label": "Other offer"},
-                    ]))
+                    ], partial=True))
                     await pilot.pause()
                     warning = app.screen.query_one("#pro_review_warning", Static)
                     mode = app.screen.query_one("#pro_review_mode", Select)
@@ -489,6 +489,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     self.assertIn("not confirmed by Google", str(warning.render()))
                     mode.value = "exclude15"
                     await pilot.pause()
+                    self.assertIn("All Offers includes only offers observed", str(warning.render()))
                     self.assertNotIn("Community reports", str(warning.render()))
                     self.assertIn("compatibility is not guaranteed", str(warning.render()))
                     mode.value = "all"

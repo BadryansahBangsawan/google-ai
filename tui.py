@@ -472,9 +472,8 @@ class GoogleAITUI(App[None]):
     #dashboard_footer { dock: bottom; }
     #footer_actions { width: 1fr; height: 1; }
     #footer_support { width: auto; height: 1; align-horizontal: right; }
-    #footer_support Static { width: auto; }
-    #footer_support Static, #announcements_link { margin-right: 1; }
-    #chat_link { margin-right: 0; }
+    #support_label { width: auto; }
+    #support_label, #announcements_link { margin-right: 1; }
     #dashboard_footer Button {
         width: auto; min-width: 0; height: 1; min-height: 1; margin-right: 1;
         border: none; background: #10222f; color: #d6e5f0;
@@ -769,7 +768,7 @@ class GoogleAITUI(App[None]):
                 yield Button("? Help", id="nav_help")
                 yield Button("Q Quit", id="exit")
             with Horizontal(id="footer_support"):
-                yield Static("Support:")
+                yield Static("Support:", id="support_label")
                 yield Link("Announcements", url="https://t.me/eplus_news",
                            tooltip="ePlus announcements on Telegram", id="announcements_link")
                 yield Link("Chat", url="https://t.me/+Qhyc6jQvh0xlYjI1",

@@ -28,7 +28,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, Link, RichLog, Select, SelectionList, Static
 
 from offer_discovery import parse_step1, offer_details
-from tui_core import STAGES, Outcome, command_for_step, mask_email, account_picker_options, redact_diagnostic, \
+from tui_core import STAGES, Outcome, command_for_step, mask_email, account_picker_options, redact_diagnostic, toolkit_version, \
     needs_setup, outcome_for_stage, read_fresh_report, cli_issue_outcome, \
     readable_issue_line, report_summary, safe_launch_diagnostic, validate_step, \
     parse_pro_stack_scan, filter_pro_offer_review, PRO_15_MONTH_PRODUCT, PRO_STACK_LAUNCHED_MARKER, PRO_STACK_CHANGED_MARKER
@@ -55,9 +55,13 @@ class LocalClock(Static):
 
 
 class DashboardHeader(Horizontal):
+    def __init__(self, version: str) -> None:
+        super().__init__()
+        self.version = version
+
     def compose(self) -> ComposeResult:
         with Horizontal(id="dashboard_info"):
-            yield Static("ePlus AI Toolkit", id="dashboard_title")
+            yield Static(f"ePlus AI Toolkit · {self.version}", id="dashboard_title")
             yield LocalClock(id="local_clock")
         yield Link("Play subscriptions", url="https://play.google.com/store/account/subscriptions",
                    tooltip="Open Google Play subscriptions in your browser", id="play_subscriptions")
@@ -466,7 +470,7 @@ class GoogleAITUI(App[None]):
     Screen { background: #0b1924; color: #e7eef6; }
     DashboardHeader, #dashboard_footer { background: #10222f; height: 1; padding: 0 1; }
     #dashboard_info { width: 1fr; height: 1; }
-    #dashboard_title { width: 1fr; text-style: bold; }
+    #dashboard_title { width: 1fr; text-style: bold; text-wrap: nowrap; }
     #local_clock { width: auto; color: #b5c6d4; margin-right: 2; text-wrap: nowrap; }
     #play_subscriptions, #footer_support Link { width: auto; color: #59e2ee; text-style: underline; }
     #dashboard_footer { dock: bottom; }
@@ -618,9 +622,11 @@ class GoogleAITUI(App[None]):
     Screen.stacked-header DashboardHeader { layout: vertical; height: 2; align: right top; }
     Screen.stacked-header #dashboard_info { width: 100%; }
     Screen.stacked-header #local_clock { margin-right: 0; }
-    Screen.stacked-header #dashboard_footer { layout: vertical; height: 2; }
-    Screen.stacked-header #footer_actions, Screen.stacked-header #footer_support { width: 100%; }
-    Screen.tiny #dashboard_title { width: 1fr; min-width: 8; text-wrap: nowrap; }
+    Screen.stacked-title DashboardHeader { height: 3; }
+    Screen.stacked-title #dashboard_info { layout: vertical; height: 2; }
+    Screen.stacked-title #dashboard_title { width: 100%; }
+    Screen.stacked-footer #dashboard_footer { layout: vertical; height: 2; }
+    Screen.stacked-footer #footer_actions, Screen.stacked-footer #footer_support { width: 100%; }
     Screen.narrow #mode_hint { padding: 1 0 0 0; }
     """
 
@@ -631,6 +637,7 @@ class GoogleAITUI(App[None]):
         super().__init__()
         self.initial_tab = initial_tab if initial_tab in ("settings", "ultra", "pro") else "settings"
         self.repo = repo.resolve()
+        self.version = toolkit_version(self.repo)
         self.initial_step = validate_step(selected_step)
         self.macos_mode = is_macos_platform()
         self.linux_mode = sys.platform == "linux" and not self.macos_mode
@@ -676,7 +683,7 @@ class GoogleAITUI(App[None]):
         self._offer_report: dict | None = None
 
     def compose(self) -> ComposeResult:
-        yield DashboardHeader()
+        yield DashboardHeader(self.version)
         with Vertical(id="screen"):
             with Horizontal(id="credit"):
                 yield Static("  Original ")
@@ -775,10 +782,13 @@ class GoogleAITUI(App[None]):
                            tooltip="ePlus community chat on Telegram", id="chat_link")
 
     def on_resize(self, event) -> None:
+        extra_version_width = max(0, len(self.version) - 7)
         self.screen.set_class(event.size.height < 27, "compact")
         self.screen.set_class(event.size.width < 90, "narrow")
         self.screen.set_class(event.size.width < 62, "tiny")
-        self.screen.set_class(event.size.width < 67, "stacked-header")
+        self.screen.set_class(event.size.width < 78 + extra_version_width, "stacked-header")
+        self.screen.set_class(event.size.width < 57 + extra_version_width, "stacked-title")
+        self.screen.set_class(event.size.width < 67, "stacked-footer")
 
     @on(Button.Pressed, "#group_tabs Button")
     def group_pressed(self, event: Button.Pressed) -> None:

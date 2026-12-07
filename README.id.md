@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Bahasa Indonesia
 
-<!-- Source README.md git-blob: 91f0148c4818d682442d9e6af5a15a3815f7f3a6 -->
+<!-- Source README.md git-blob: 449d809185ba50150dcbc7eb6a04cf859e6f11c3 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · **Bahasa Indonesia** · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -172,7 +172,7 @@ Setiap langkah berbayar memiliki persetujuan terpisah. Konfirmasi manual di Goog
 
 Langkah 1 tidak memulai pembelian, tetapi persiapan dapat memasang/memperbaiki ADB/Frida dan mengubah emulator/jaringan. Langkah 0 adalah diagnostik/persiapan, bukan jaminan tanpa efek lokal.
 
-Baris Ultra menyoroti langkah berjalan; Verified muncul setelah konfirmasi. Kartu perangkat/akun diperbarui dari keluaran dan menyamarkan identitas akun. Help berisi tautan penulis dan pengelola. Bagian atas menampilkan tanggal dan waktu setempat beserta selisihnya dari UTC. Di kiri bawah terdapat **Debug**, **Run**, **Help**, dan **Quit**. Di kanan bawah, **Support** menyediakan dua tautan Telegram: **Announcements** untuk pengumuman dan **Chat** untuk grup obrolan.
+Baris Ultra menyoroti langkah berjalan; Verified muncul setelah konfirmasi. Kartu perangkat/akun diperbarui dari keluaran dan menyamarkan identitas akun. Help berisi tautan penulis dan pengelola. Di sebelah nama alat tertera versi rilis yang terpasang atau ID komit singkat. Bandingkan versi rilis dengan daftar [rilis di GitHub](https://github.com/hoangsvit/google-ai/releases). Bagian atas juga menampilkan tanggal dan waktu setempat beserta selisihnya dari UTC. Di kiri bawah terdapat **Debug**, **Run**, **Help**, dan **Quit**. Di kanan bawah, **Support** menyediakan dua tautan Telegram: **Announcements** untuk pengumuman dan **Chat** untuk grup obrolan.
 
 Kartu Device menunjukkan versi Android, SDK, ABI CPU dan transport ADB; arahkan penunjuk untuk detail. Choose account menampilkan akun Android. Pilih profil yang dimaksud di Play Store dan Google One sebelum mencoba ulang; akun Play aktif diverifikasi terpisah.
 

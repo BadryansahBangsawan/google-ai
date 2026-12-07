@@ -16,6 +16,23 @@ from tui_core import (
 
 
 class CoreTests(unittest.TestCase):
+    def test_toolkit_version_identifies_exact_tags_and_untagged_builds(self):
+        from tui_core import toolkit_version
+
+        commit = "abc1234" + "0" * 33
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            with patch("tui_core.subprocess.run") as run:
+                self.assertEqual(toolkit_version(repo), "unknown")
+                run.assert_not_called()
+                (repo / ".git").touch()
+                run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/dev, tag: refs/tags/2.0.0-rc.1"
+                self.assertEqual(toolkit_version(repo), "v2.0.0-rc.1")
+                run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/2.0.0, tag: refs/tags/preview"
+                self.assertEqual(toolkit_version(repo), "abc1234")
+                run.side_effect = FileNotFoundError
+                self.assertEqual(toolkit_version(repo), "unknown")
+
     def test_structured_cli_error_shows_actionable_failure(self):
         result = cli_issue_outcome(["Device emulator-5554", "EPLUS_ISSUE:app_missing"], 1)
         self.assertEqual(result.code, "app_missing")
@@ -496,9 +513,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
         from tui import GoogleAITUI, LocalClock
 
         local_zone = timezone(timedelta(hours=7))
-        for size in ((58, 20), (66, 20), (67, 20), (90, 20), (110, 35)):
+        for size in ((44, 20), (58, 20), (77, 20), (78, 20), (90, 20), (110, 35)):
             with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
-                app = GoogleAITUI(repo=Path(directory))
+                with patch("tui.toolkit_version", return_value="v2.0.0"):
+                    app = GoogleAITUI(repo=Path(directory))
                 with patch("tui.datetime") as host_time:
                     host_time.now.return_value.astimezone.return_value = datetime(
                         2026, 11, 25, 23, 59, 59, tzinfo=local_zone,
@@ -509,10 +527,14 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(str(clock.render()), "25/11/2026 23:59:59 UTC+07:00")
                         self.assertGreaterEqual(clock.region.width, len(str(clock.render())))
                         title = app.query_one("#dashboard_title")
+                        self.assertEqual(str(title.render()), "ePlus AI Toolkit · v2.0.0")
                         self.assertGreaterEqual(title.region.width, len(str(title.render())))
-                        self.assertLessEqual(title.region.right, clock.region.x)
+                        if size[0] < 57:
+                            self.assertEqual(title.region.bottom, clock.region.y)
+                        else:
+                            self.assertLessEqual(title.region.right, clock.region.x)
                         link = app.query_one("#play_subscriptions")
-                        if size[0] < 67:
+                        if size[0] < 78:
                             self.assertEqual(link.region.y, clock.region.bottom)
                         else:
                             self.assertEqual(link.region.y, clock.region.y)

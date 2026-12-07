@@ -11,6 +11,7 @@ import json
 import re
 import hashlib
 import shutil
+import subprocess
 import sys
 import time
 
@@ -26,6 +27,29 @@ class Stage:
 
 
 FRIDA_VERSION = "16.5.9"
+
+
+def toolkit_version(repo: Path) -> str:
+    """Identify this checkout or source archive without contacting a remote."""
+    metadata = "$Format:%H$\n$Format:%D$"
+    if (repo / ".git").exists():
+        try:
+            result = subprocess.run(
+                ["git", "log", "-1", "--decorate=full", "--format=%H%n%D", "HEAD"],
+                cwd=repo, capture_output=True, text=True, encoding="utf-8",
+                errors="replace", timeout=2, check=True,
+            )
+            metadata = result.stdout
+        except (OSError, subprocess.SubprocessError):
+            pass
+    commit, _, refs = metadata.strip().partition("\n")
+    if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
+        return "unknown"
+    for ref in refs.split(", "):
+        tag = re.fullmatch(r"tag: (?:refs/tags/)?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)", ref)
+        if tag:
+            return f"v{tag[1]}"
+    return commit[:7]
 
 
 def needs_setup() -> bool:

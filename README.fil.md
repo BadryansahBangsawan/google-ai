@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Filipino
 
-<!-- Source README.md git-blob: 91f0148c4818d682442d9e6af5a15a3815f7f3a6 -->
+<!-- Source README.md git-blob: 449d809185ba50150dcbc7eb6a04cf859e6f11c3 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · **Filipino** · [Русский](README.ru.md)
 
@@ -172,7 +172,7 @@ May hiwalay na approval bawat paid step. Kumpirmahin nang manu-mano sa Google Pl
 
 Hindi bumibili ang Step 1, ngunit maaaring mag-install/mag-ayos ng ADB/Frida at magbago ng emulator/network ang paghahanda. Ang Step 0 ay setup/diagnostics, hindi garantiya ng kawalan ng lokal na epekto.
 
-Ipinapakita sa Ultra progress row ang kasalukuyang step; Verified pagkatapos mong kumpirmahin sa Play. Ina-update ang device/account cards mula sa obserbasyon at tinatakpan ang account identifiers. Nasa Help ang links ng may-akda at maintainer; nasa itaas ang lokal na petsa, oras at diperensiya sa UTC. Nasa kaliwa sa ibaba ang **Debug**, **Run**, **Help** at **Quit**. Nasa kanan ang **Support**, na may dalawang link sa Telegram: **Announcements** para sa mga anunsiyo at **Chat** para sa talakayan ng grupo.
+Ipinapakita sa Ultra progress row ang kasalukuyang step; Verified pagkatapos mong kumpirmahin sa Play. Ina-update ang device/account cards mula sa obserbasyon at tinatakpan ang account identifiers. Nasa Help ang links ng may-akda at maintainer; nasa tabi ng pangalan ng toolkit ang naka-install na bersiyon o maikling commit ID. Ihambing ang bersiyon sa [mga release sa GitHub](https://github.com/hoangsvit/google-ai/releases). Nasa itaas din ang lokal na petsa, oras at diperensiya sa UTC. Nasa kaliwa sa ibaba ang **Debug**, **Run**, **Help** at **Quit**. Nasa kanan ang **Support**, na may dalawang link sa Telegram: **Announcements** para sa mga anunsiyo at **Chat** para sa talakayan ng grupo.
 
 Ipinapakita ng Device card ang Android release, SDK, CPU ABI at ADB transport; i-hover para sa detalye. Choose account ay naglilista ng Android accounts. Piliin ang target profile sa Play Store at Google One bago ulitin; hiwalay ang verification ng aktibong Play account.
 

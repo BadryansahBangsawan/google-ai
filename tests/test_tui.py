@@ -41,6 +41,17 @@ class CoreTests(unittest.TestCase):
         self.assertIsNotNone(seen[0].poll())
         self.assertIsNone(seen[-1])
 
+    def test_non_cancellable_child_has_no_killing_deadline(self):
+        from tui import run_child
+        with patch("tui.subprocess.Popen") as popen:
+            child = popen.return_value
+            child.communicate.return_value = ("ok", "")
+            child.returncode = 0
+            result = run_child(["mock"], timeout=240, cancellable=False)
+            child.communicate.assert_called_once_with(timeout=None)
+            child.kill.assert_not_called()
+            self.assertEqual(result.stdout, "ok")
+
     def test_ultra_failure_maps_issues_safe_details_and_timeouts(self):
         from tui import GoogleAITUI
 
@@ -102,6 +113,8 @@ class CoreTests(unittest.TestCase):
                 (repo / ".git").touch()
                 run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/dev, tag: refs/tags/2.0.0-rc.1"
                 self.assertEqual(toolkit_build(repo), ToolkitBuild("v2.0.0-rc.1", commit, True))
+                run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/main, tag: refs/tags/2.0.0-rc.1, tag: refs/tags/2.0.0"
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("v2.0.0", commit, True))
                 run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/2.0.0, tag: refs/tags/preview"
                 self.assertEqual(toolkit_build(repo), ToolkitBuild("dev-abc1234", commit, True))
                 run.side_effect = [
@@ -2006,7 +2019,9 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     await pilot.click("#tab_ultra")
                     self.assertFalse(app.query_one("#stop").display)
                     self.assertTrue(app.query_one("#ultra_scan_stop").display)
-                    app.stop_pressed()
+                    self.assertFalse(app.query_one("#ultra_scan_stop").disabled)
+                    self.assertFalse(app.query_one("#ultra_checkout").display)
+                    await pilot.click("#ultra_scan_stop")
                     for _ in range(50):
                         if not app.busy:
                             break

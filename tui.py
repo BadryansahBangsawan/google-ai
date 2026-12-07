@@ -1752,7 +1752,7 @@ class GoogleAITUI(App[None]):
         previous, controls = self._lock_pro_controls("Prepare Ultra checkout", "Checking active Play account and price. No checkout opened.", ultra=True)
         self.run_ultra_checkout(None, None, None, previous, controls, product)
 
-    @work(thread=True, exclusive=True, group="ultra-single-checkout")
+    @work(thread=True, exclusive=True, group="ultra-bundle-checkout")
     def run_ultra_checkout(self, serial, account, approved, previous, controls, product) -> None:
         ok, output = False, "Could not verify the active Play profile."
         try:
@@ -1787,14 +1787,14 @@ class GoogleAITUI(App[None]):
             elif CHANGED in output.splitlines():
                 self._set_ultra_state("Failed")
                 self._set_status("Ultra · Offers changed")
-                self._set_message("No checkout opened. Run this step again and review the new price.")
+                self._set_message("No checkout opened. Run this step again and review the new bundle and price.")
             else:
                 self._set_ultra_state("Failed")
                 self._set_status("Ultra · Checkout not confirmed")
                 self._set_message("Check Google Play before retrying; checkout outcome is unknown.")
             return
         rows = parse_scan(output) if ok else None
-        if not rows or rows[0]["product"] != product:
+        if not rows or rows[-1]["product"] != product:
             self._set_ultra_state("Failed")
             self._set_status("Ultra · No verified offer")
             self._set_message("No checkout opened. Check account, device and availability in Google One.")

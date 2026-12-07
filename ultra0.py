@@ -141,12 +141,13 @@ ADB = None
 SERIAL = None
 
 
-def sh(*args, timeout=60, check=False, binary=False):
+def sh(*args, timeout=60, check=False, binary=False, include_stderr=False):
     cmd = [ADB] + (["-s", SERIAL] if SERIAL else []) + list(args)
     p = subprocess.run(cmd, capture_output=True, timeout=timeout)
     if check and p.returncode != 0:
         raise RuntimeError(p.stderr.decode("utf-8", "ignore")[:300])
-    return p.stdout if binary else p.stdout.decode("utf-8", "ignore").strip()
+    output = p.stdout + b"\n" + p.stderr if include_stderr else p.stdout
+    return output if binary else output.decode("utf-8", "ignore").strip()
 
 
 def note(msg):
@@ -668,25 +669,31 @@ def current_play_account(*, restart: bool = False) -> str:
 
 def launch_app() -> int:
     """Start Google One and wait for a real PID; report launch failures clearly."""
-    if not sh("shell", f"pm path {PKG}", timeout=15).strip():
+    if not any(line.startswith("package:") for line in sh("shell", f"pm path {PKG}", timeout=15).splitlines()):
         warn(f"Google One is not installed or enabled ({PKG}). Install/open it from Play Store.")
         return 0
     step("Restarting Google One before querying offers")
     sh("shell", f"am force-stop {PKG}", check=True)
     try:
-        launch_output = sh("shell", f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1", timeout=30)
-    except subprocess.TimeoutExpired:
-        warn("Google One launch (monkey) timed out; inspect the emulator screen.")
-        launch_output = ""
-    if "No activities found" in launch_output:
-        warn("Google One has no launchable activity on this Android instance.")
-        return 0
+        launch_output = sh("shell", f"monkey -p {PKG} -c android.intent.category.LAUNCHER 1", timeout=30, check=True, include_stderr=True)
+        launcher_failed = "No activities found" in launch_output
+    except (RuntimeError, subprocess.TimeoutExpired):
+        launcher_failed = True
+    if launcher_failed:
+        pid = sh("shell", f"pidof {PKG}").strip()
+        if pid.isascii() and pid.isdecimal() and int(pid) > 0:
+            return int(pid)
+        note("Google One launcher was unavailable through monkey; trying the package launcher intent.")
+        try:
+            sh("shell", f"am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -p {PKG}", timeout=25)
+        except subprocess.TimeoutExpired:
+            warn("The launcher intent timed out; checking the Google One process.")
     for seconds in (7, 3, 3, 3):
         time.sleep(seconds)
         pid = sh("shell", f"pidof {PKG}").strip()
-        if pid.isdigit():
+        if pid.isascii() and pid.isdecimal() and int(pid) > 0:
             return int(pid)
-    warn("Google One stopped or did not launch after 16 seconds. Open it manually in MuMu.")
+    warn("Google One stopped or did not launch after 16 seconds. Open it manually on the selected device.")
     warn(f"Diagnostics: adb shell pm path {PKG} ; adb shell monkey -p {PKG} -c android.intent.category.LAUNCHER 1")
     return 0
 
@@ -803,7 +810,7 @@ def run_trial(pid: int, wait=90, plan="auto", list_only=False, stack=False, old_
     if not list_only or stack or old_token or stack_mode is not None or post_launch is not None:
         raise ValueError("Legacy checkout has been retired")
     plan_a_catalog = plan in ("plana", "inspect")
-    catalog_done = threading.Event() if plan_a_catalog else None
+    finished = threading.Event()
     step("Checking Plan A monthly plans" if plan_a_catalog
          else "Injecting billing module to inspect introductory offers")
     dev = get_target_frida_device(pid, SERIAL)
@@ -811,12 +818,33 @@ def run_trial(pid: int, wait=90, plan="auto", list_only=False, stack=False, old_
     sess = dev.attach(pid)
     res = {"offers": [], "launched": None, "purchase": None, "activity": None, "errors": []}
 
+    lock = threading.Lock()
+
     def on_msg(m, _):
-        if m.get("type") == "error":
-            detail = str(m.get("description") or m.get("stack") or "Unknown JavaScript error")
-            res["errors"].append({"ev": "frida_script_error", "message": detail[:400]})
-            warn(f"Frida JavaScript error: {detail[:240]}")
+        with lock:
+            diagnostic = collect(m)
+        if diagnostic:
+            writer, message = diagnostic
+            writer(message)
+
+    def collect(m):
+        if finished.is_set():
             return
+        if m.get("type") == "error":
+            # Only retain a known exception class and numeric source location.
+            # Free-form messages and stack frames can include account or billing data.
+            error = {"ev": "frida_script_error"}
+            detail = m.get("description") or m.get("stack")
+            kind = re.match(r"^(?:Uncaught )?(TypeError|ReferenceError|SyntaxError|RangeError|Error)\b",
+                            detail if isinstance(detail, str) else "")
+            if kind:
+                error["kind"] = kind.group(1)
+            line = m.get("lineNumber")
+            if type(line) is int and 0 < line <= 1000000:
+                error["line"] = line
+            res["errors"].append(error)
+            finished.set()
+            return warn, "Offer inspection failed. Check the selected device, open Google One and retry the read-only scan."
         p = m.get("payload") or {}
         if not isinstance(p, dict):
             return
@@ -826,24 +854,33 @@ def run_trial(pid: int, wait=90, plan="auto", list_only=False, stack=False, old_
             fields = ("product", "id", "micros", "period")
             if plan_a_catalog:
                 fields += ("base_plan", "currency")
-                note(f"Plan A monthly plan: {p.get('product')}")
+                message = f"Plan A monthly plan: {p.get('product')}"
             else:
-                note(f"offer {p.get('id')} → {p.get('micros')} ({p.get('period','')})")
+                message = f"offer {p.get('id')} → {p.get('micros')} ({p.get('period','')})"
             res["offers"].append({key: p.get(key) for key in fields})
-        elif ev == "plan_a_catalog_done" and catalog_done is not None:
-            catalog_done.set()
-        elif ev and ("err" in ev or ev.startswith("no_")):
-            res["errors"].append(p)
+            return note, message
+        elif ev in ("plan_a_catalog_done", "list_only"):
+            finished.set()
+        elif ev in ("disc", "boot_err", "boot_fail", "query_err", "invalid_details") or (
+                ev in ("setup", "pd") and (type(p.get("code")) is not int or p["code"] != 0)):
+            error = {"ev": ev}
+            if ev in ("setup", "pd") and type(p.get("code")) is int:
+                error["code"] = p["code"]
+            res["errors"].append(error)
+            finished.set()
 
     try:
         sc = sess.create_script(build_js(plan, list_only, stack, old_token, stack_mode, activity_method))
         sc.on("message", on_msg)
         sc.load()
-        if catalog_done is None:
-            time.sleep(wait)
-        elif not catalog_done.wait(wait):
-            res["offers"].clear()
-            warn("Plan A monthly plan query timed out.")
+        completed = finished.wait(wait)
+        with lock:
+            if not completed:
+                finished.set()
+                res["errors"].append({"ev": "query_timeout"})
+            if res["errors"]:
+                res["offers"].clear()
+            res["query_complete"] = not res["errors"]
     finally:
         try:
             sess.detach()
@@ -890,11 +927,11 @@ def list_plan_a_catalog() -> dict:
         return report
     try:
         target = get_target_frida_device(pid, SERIAL)
-        report["offers"] = FridaBridge.read_catalog(target, pid, module)
+        report["offers"] = FridaBridge.read_catalog(target, pid, module, report=report)
     except Exception:
         warn("Plan A BillingClient 9.1.0 could not list monthly plans on the selected Android device.")
         return report
-    if report["offers"]:
+    if report["offers"] or not report.get("incomplete"):
         report["status"] = "listed"
     return report
 
@@ -958,8 +995,8 @@ def process(email, password="", totp_secret="", add=False, card=None,
         return rec
     fr = query_offers_with_recovery(pid, plan=plan, activity_method=activity_method)
     rec.update(fr)
-    rec["status"] = "listed" if fr.get("offers") else "offer_query_failed"
-    if not fr.get("offers"):
+    rec["status"] = "listed" if fr["query_complete"] else "offer_query_failed"
+    if not fr["query_complete"]:
         rec["error"] = "No offer data returned; inspect BillingClient and Frida errors."
     return rec
 
@@ -1034,7 +1071,12 @@ def main():
         else:
             with result_file.open("x", encoding="utf-8") as output:
                 json.dump(catalog, output)
-        print(f"Plan A monthly plans returned: {len(catalog['offers'])}", flush=True)
+        if catalog["status"] == "listed":
+            if catalog.get("incomplete"):
+                print("Partial catalog: Google Play could not fetch all requested products.", flush=True)
+            print(f"Plan A monthly plans returned: {len(catalog['offers'])}", flush=True)
+        else:
+            print(f"Plan A scan incomplete ({catalog['status']}).", flush=True)
         return 0
     ensure_module_apk()
     play_started = ensure_vending(retry_startup=a.list)

@@ -26,3 +26,19 @@ if ((Get-AccountReportKey "alice@gmail.com") -eq (Get-AccountReportKey "alice@ya
     throw "Different Google accounts must not overwrite the same report"
 }
 Write-Host "Full-account report identity checks: PASS"
+
+$summaryAst = $ast.Find({
+    param($node)
+    ($node -is [System.Management.Automation.Language.FunctionDefinitionAst]) -and
+    ($node.Name -eq "Show-OfferSummary")
+}, $true)
+Invoke-Expression $summaryAst.Extent.Text
+function Show-Status($label, $value) { Write-Output "$label $value" }
+$ShowDebug = $false
+foreach ($partial in @($true, $false)) {
+    $report = [pscustomobject]@{ offers = @("observed"); incomplete = $partial }
+    $text = Show-OfferSummary $report 6>&1 | Out-String
+    if ($text -notmatch "1 found" -or (($text -match "Partial scan") -ne $partial)) {
+        throw "Unexpected offer summary with debug disabled"
+    }
+}

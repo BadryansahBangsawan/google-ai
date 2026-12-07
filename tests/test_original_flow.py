@@ -216,7 +216,8 @@ class OriginalFlowGuardrails(unittest.TestCase):
             result = json.loads(result_file.read_text(encoding="utf-8"))
 
         module.assert_called_once_with(DEFAULT_BILLING_MODULE_SOURCE, "/data/local/tmp/eplus-plan-a-catalog-910.apk")
-        catalog.assert_called_once_with(target.return_value, 123, "/data/local/tmp/eplus-plan-a-catalog-910.apk")
+        catalog.assert_called_once_with(target.return_value, 123, "/data/local/tmp/eplus-plan-a-catalog-910.apk",
+                                        report=result)
         process.assert_not_called()
         self.assertEqual(result, {"status": "listed", "offers": [row], "account_binding_verified": False})
 
@@ -255,7 +256,7 @@ class OriginalFlowGuardrails(unittest.TestCase):
                  patch.object(mod, "current_play_account", return_value="test@example.com"), \
                  patch.object(mod, "launch_app", side_effect=[0, pid]) as launch, \
                  patch.object(mod, "query_offers_with_recovery",
-                              return_value={"offers": [{"id": "test"}]}) as offers:
+                              return_value={"query_complete": True, "offers": [{"id": "test"}]}) as offers:
                 result = mod.process("current@device", add=False, list_only=True)
                 self.assertEqual(result["status"], status)
                 self.assertEqual(launch.call_count, 2)
@@ -354,7 +355,7 @@ class OriginalFlowGuardrails(unittest.TestCase):
         callbacks = {}
         script.on.side_effect = lambda event, handler: callbacks.setdefault(event, handler)
 
-        def simulate_offer(_wait):
+        def simulate_offer():
             callbacks["message"]({
                 "type": "send", "payload": {
                     "ev": "offer", "product": "g1.2tb.ai.subs_variant",
@@ -363,13 +364,143 @@ class OriginalFlowGuardrails(unittest.TestCase):
                 },
             }, None)
 
-        with patch.object(mod, "get_target_frida_device", return_value=device), \
-             patch.object(mod.time, "sleep", side_effect=simulate_offer):
+            callbacks["message"]({"type": "send", "payload": {"ev": "list_only"}}, None)
+
+        script.load.side_effect = simulate_offer
+        with patch.object(mod, "get_target_frida_device", return_value=device):
             report = mod.run_trial(123, list_only=True)
         self.assertEqual(report["offers"][0]["id"], "12months-eft")
         self.assertNotIn("token", report["offers"][0])
         self.assertNotIn("title", report["offers"][0])
         session.detach.assert_called_once()
+
+    def test_read_only_scan_requires_terminal_success(self):
+        cases = (
+            ([{"ev": "pd", "code": 0}, {"ev": "list_only"}], True),
+            ([{"ev": "offer"}, {"ev": "disc"}], False),
+            ([{"ev": "offer"}], False),
+            ([{"ev": "setup", "code": 3}, {"ev": "plan_a_catalog_done"}], False),
+            ([{"ev": "invalid_details"}], False),
+            ([{"ev": "pd", "code": 6}], False),
+            ([{"ev": "boot_err"}], False),
+            ([], False),
+        )
+        for events, completed in cases:
+            with self.subTest(events=events):
+                target = MagicMock()
+                session = target.attach.return_value
+                script = session.create_script.return_value
+
+                def emit():
+                    callback = script.on.call_args.args[1]
+                    for payload in events:
+                        callback({"type": "send", "payload": payload}, None)
+
+                script.load.side_effect = emit
+                with patch.object(mod, "get_target_frida_device", return_value=target):
+                    report = mod.run_trial(123, wait=0, list_only=True)
+                if events and events[0].get("ev") in ("setup", "pd") and events[0].get("code"):
+                    self.assertEqual(report["errors"], [events[0]])
+                self.assertEqual(report["query_complete"], completed)
+                self.assertEqual(report["offers"], [])
+                session.detach.assert_called_once()
+
+    def test_late_offer_callback_cannot_publish_after_timeout(self):
+        import threading
+        target = MagicMock()
+        session = target.attach.return_value
+        script = session.create_script.return_value
+        entered, release = threading.Event(), threading.Event()
+        workers = []
+
+        def emit():
+            callback = script.on.call_args.args[1]
+            worker = threading.Thread(target=callback, args=({"type": "send", "payload": {"ev": "offer"}}, None))
+            workers.append(worker)
+            worker.start()
+            self.assertTrue(entered.wait(2))
+
+        def note(message):
+            if message.startswith("offer "):
+                entered.set()
+                release.wait(2)
+
+        script.load.side_effect = emit
+        with patch.object(mod, "get_target_frida_device", return_value=target), patch.object(mod, "note", side_effect=note):
+            report = mod.run_trial(123, wait=0, list_only=True)
+        release.set()
+        workers[0].join(3)
+        self.assertFalse(workers[0].is_alive())
+        self.assertEqual(report["offers"], [])
+        self.assertEqual(report["errors"], [{"ev": "query_timeout"}])
+
+    def test_script_error_keeps_only_safe_diagnostic_fields(self):
+        target = MagicMock()
+        script = target.attach.return_value.create_script.return_value
+        script.load.side_effect = lambda: script.on.call_args.args[1]({
+            "type": "error", "description": "TypeError: private-value", "lineNumber": 41,
+            "stack": "private-account@example.test",
+        }, None)
+        with patch.object(mod, "get_target_frida_device", return_value=target):
+            report = mod.run_trial(123, wait=0, list_only=True)
+        self.assertEqual(report["errors"], [{"ev": "frida_script_error", "kind": "TypeError", "line": 41}])
+
+    def test_standalone_inspect_reports_completeness_and_hides_tokens(self):
+        import multiline_ultra as engine
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        for partial, has_rows, status, code in [
+            (False, False, "listed", 0), (True, True, "partial", 0), (True, False, "offer_query_failed", 1),
+        ]:
+            with self.subTest(status=status), TemporaryDirectory() as tmp:
+                report = Path(tmp) / "result.json"
+                with patch.object(engine, "FridaBridge") as factory, patch.object(engine, "configure_console"), redirect_stdout(StringIO()) as out:
+                    bridge = factory.return_value.__enter__.return_value
+                    bridge.query_incomplete = partial
+                    bridge.query.return_value = [{"product": "observed", "token": "private-value"}] if has_rows else []
+                    bridge.verify.return_value = [{"purchaseToken": "private-value"}]
+                    rc = engine.main(["--stage", "inspect", "--result-file", str(report),
+                                      "--expected-account", "tester@example.test", "--expected-device", "fixture"])
+                self.assertEqual(rc, code)
+                self.assertEqual(json.loads(report.read_text())["status"], status)
+                self.assertNotIn("private-value", out.getvalue())
+                self.assertEqual("observed |" in out.getvalue(), has_rows)
+                bridge.launch.assert_not_called()
+
+    def test_catalog_separates_empty_rows_from_invalid_response(self):
+        from tui_core import outcome_for_stage
+
+        for payload, status in (({"rows": []}, "listed"), ({}, "offer_query_failed"),
+                                ({"rows": {}}, "offer_query_failed"), ({"rows": [None]}, "offer_query_failed"),
+                                ({"rows": [{}]}, "offer_query_failed"),
+                                ({"rows": [], "incomplete": True}, "offer_query_failed"),
+                                ({"rows": [{"product": "g1.30gb", "period": "P1M", "micros": "500"}],
+                                  "incomplete": True}, "listed")):
+            with self.subTest(payload=payload):
+                target = MagicMock()
+                script = target.attach.return_value.create_script.return_value
+
+                def emit(event):
+                    script.on.call_args.args[1]({"type": "send", "payload": event}, None)
+
+                script.load.side_effect = lambda: emit({"ev": "ready"})
+                script.post.side_effect = lambda _: emit({"ev": "offers", **payload})
+                with patch.object(mod, "ensure_vending", return_value=True), patch.object(
+                        mod, "launch_app", return_value=123), patch.object(mod, "ensure_module_apk"), patch.object(
+                        mod, "get_target_frida_device", return_value=target):
+                    result = mod.list_plan_a_catalog()
+                self.assertEqual(result["status"], status)
+                outcome = outcome_for_stage(1, 0, result)
+                if result.get("offers"):
+                    self.assertTrue(result["incomplete"])
+                    self.assertEqual(outcome.title, "Partial offer results")
+                else:
+                    self.assertEqual(outcome.title, "No matching offers returned" if status == "listed"
+                                     else "Could not load offers")
+                script.unload.assert_called_once()
+                target.attach.return_value.detach.assert_called_once()
 
     def test_session_is_detached_on_script_failure(self):
         session = MagicMock()
@@ -430,7 +561,7 @@ class OriginalFlowGuardrails(unittest.TestCase):
              patch.object(mod, "launch_app", return_value=123), \
              patch.object(mod, "run_trial", return_value={
                  "offers": [{"id": "12months-eft", "micros": "0"}],
-                 "launched": None, "errors": []}):
+                 "launched": None, "errors": [], "query_complete": True}):
             result = mod.process("current@device", add=False, list_only=True, plan="pro")
         self.assertEqual(result["status"], "listed")
         self.assertEqual(result["detected_play_account"], "test@example.com")

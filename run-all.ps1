@@ -101,6 +101,13 @@ function Show-Status([string]$Label, [string]$Value, [string]$Color = "Green") {
 function Stop-Workflow([string]$Reason) {
     throw $Reason
 }
+function Show-OfferSummary($offerReport) {
+    Show-Status "Offers" ("{0} found" -f @($offerReport.offers).Count)
+    if ($offerReport.PSObject.Properties.Name -contains "incomplete" -and $offerReport.incomplete -eq $true) {
+        Write-Host "Partial scan. Google Play could not fetch all requested products." -ForegroundColor Yellow
+    }
+}
+
 function Run-Command([string]$Program, [string[]]$Arguments) {
     # Preserve real-time output for Android manual verification, but hide
     # routine Python/ADB diagnostics. All stdout remains in a local ignored log.
@@ -414,7 +421,7 @@ try {
         $playAccount = $listedAccount
         Show-Status "Account" $playAccount
     }
-    Show-Status "Offers" ("{0} found" -f @($offerReport.offers).Count)
+    Show-OfferSummary $offerReport
     if ($ShowDebug -or ($Step -eq 1 -and -not $AllStages)) {
         foreach ($offer in @($offerReport.offers)) {
             $firstPhase = if ([string]$offer.micros -eq "0") { "0 (first phase)" } else { "Paid (first phase)" }

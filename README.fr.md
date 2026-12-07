@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: e62ba1f494a4c15e8e77bcfb74e9bc6b94ea920c -->
+<!-- Source README.md git-blob: cb16c14d77e838c5e51795dde76e00beca202acf -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français** · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -155,6 +155,8 @@ Sous Windows, **Check Device & Offers** recherche ADB et tente, si nécessaire, 
 
 Le tableau de bord comporte trois onglets : **Settings**, **Ultra** et **Pro**. Par défaut, **Ultra** propose un paiement groupé en une étape via la liste déroulante (`Ultra 30 TB · g1.ai.pro` ou `Ultra 20 TB · g1.20tb.v2`) et **Run this step**, tandis que **Legacy steps  +** affiche les trois étapes protégées du Plan A ([guide du lot Ultra en une étape](docs/ultra-bundle-checkout.md)). L’onglet **Pro** (**Scan and review Pro offers**) recherche les offres d’essai Pro à $0 et affiche les contrôles de sélection ; Continue demande l’ouverture du paiement sur Android, sans garantie de réussite.
 
+Dans **Legacy steps  +** (Initial → Add Ultra → Strip base), **Run this step** lance l’étape sélectionnée. Lorsque le tableau de bord démarre en mode guidé, ce même bouton porte le nom **Start sequence**. Chaque étape payante suivante demande une confirmation distincte.
+
 > [!WARNING]
 > **Avertissement de compatibilité Antigravity :** Des membres de la communauté signalent que l’essai Pro de 15 mois (`g1.2tb.ai.15months_eft`) pourrait limiter l’accès aux modèles avancés d’Antigravity. Google n’a pas confirmé de restriction propre à ce SKU. La compatibilité des autres essais n’est pas garantie ; vérifiez les avantages auprès des services officiels de Google.
 
@@ -181,21 +183,9 @@ Vous pouvez lancer les étapes 2, 3 et 4 séparément. L’étape 3 requiert un 
 
 Consultez séparément **Due today**, **Upcoming charges** et la date de prise d’effet. Après avoir confirmé sur Google Play, cliquez sur **Check subscription**. Si le paiement est en attente, consultez l’état de la commande avant de réessayer.
 
-Dans **Ultra** :
-
-**Run this step** exécute uniquement l’étape sélectionnée. Si le lanceur ouvre le tableau de bord en mode guidé, **Start sequence** démarre la séquence à l’étape Ultra sélectionnée.
-
-| Étape | Fonction | Risque |
-| --- | --- | --- |
-| **0 — Environment** | Diagnostic/préparation d'Android, ADB et Frida | Aucun paiement ; peut modifier les paramètres |
-| **1 — Available offers** | Consultation des offres Google Play | Aucun paiement ; la préparation peut modifier l'environnement |
-| **2 — Initial** | Souscrit au forfait de 30 Go et à l’option Gmail. | **Paiement réel possible** |
-| **3 — Add Ultra** | Conserve 30 Go et remplace l’option Gmail par Ultra. | **Paiement réel possible** |
-| **4 — Strip base** | Retire 30 Go et conserve Ultra. | **Paiement réel possible** |
-
 Dans le TUI, **chaque étape de paiement exige une approbation distincte**. Même si un envoi de paiement est signalé, vérifiez le forfait actif, les frais et le renouvellement dans les [abonnements Google Play](https://play.google.com/store/account/subscriptions). Ne sélectionnez **Verified in Google Play → Next** que si vous avez confirmé personnellement la modification. L'outil **ne prouve pas à lui seul** l'activation.
 
-**Arrêt/sortie :** **Stop check** pour les étapes 0–1 demande l'arrêt du processus local. Pendant l'analyse Ultra ou Pro, **Stop scan** arrête le processus de lecture (dans **Ultra**, **Stop scan** remplace **Run this step**, ou s'affiche dans **Live Status** si vous changez d'onglet ; dans **Pro**, il s'affiche dans **Live Status**). Une fois la révision approuvée, le bouton affiche **Opening...** et l'ouverture du paiement ne peut pas être interrompue. Pour les étapes 2–4, **Stop after this step** bloque les étapes suivantes, mais **n'interrompt pas de force un paiement en cours**. Pendant un paiement ou une ouverture Ultra/Pro, **Q / Exit** attend la fin de l'étape actuelle. **D** affiche/masque le journal technique ; **R** lance le mode choisi.
+**Arrêt/sortie :** **Stop check** pour les étapes 0–1 demande l'arrêt du processus local. Pendant l'analyse Ultra ou Pro, **Stop scan** arrête le processus de lecture (dans **Ultra**, **Stop scan** remplace **Run this step**, ou s'affiche dans **Live Status** si vous changez d'onglet ; dans **Pro**, il s'affiche dans **Live Status**). Une fois la révision approuvée, le bouton affiche **Opening...** et l'ouverture du paiement ne peut pas être interrompue. Pour les étapes 2–4, **Stop after this step** bloque les étapes suivantes, mais **n'interrompt pas de force un paiement en cours**. Pendant un paiement ou une ouverture Ultra/Pro, **Q / Exit** attend la fin de l'étape actuelle. **D** affiche/masque le journal technique ; **R** lance l’action de l’onglet actif.
 
 ### Appareil, compte et historique
 

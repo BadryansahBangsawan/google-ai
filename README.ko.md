@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: e62ba1f494a4c15e8e77bcfb74e9bc6b94ea920c -->
+<!-- Source README.md git-blob: cb16c14d77e838c5e51795dde76e00beca202acf -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -155,6 +155,8 @@ Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한
 
 대시보드에는 **Settings**, **Ultra**, **Pro** 탭이 있습니다. **Ultra**의 기본 화면은 드롭다운(`Ultra 30 TB · g1.ai.pro` 또는 `Ultra 20 TB · g1.20tb.v2`)과 **Run this step**을 이용한 원샷 묶음 결제를 제공하며, **Legacy steps  +**를 펼치면 기존의 보호된 3단계 Plan A 흐름을 사용할 수 있습니다([Ultra 원샷 묶음 결제 안내](docs/ultra-bundle-checkout.md)). **Pro** 탭(**Scan and review Pro offers**)은 `$0` Pro 체험 혜택을 스캔해 선택 화면을 표시하며, Continue는 Android 결제 화면 열기를 요청하지만 성공은 보장되지 않습니다.
 
+**Legacy steps  +** (Initial → Add Ultra → Strip base)에서 **Run this step**을 누르면 선택한 단계가 실행됩니다. 안내 모드로 시작하면 같은 버튼에 **Start sequence**가 표시됩니다. 이후 유료 단계마다 별도 승인이 필요합니다.
+
 > [!WARNING]
 > **Antigravity 호환성 경고:** 15개월 Pro 체험판(`g1.2tb.ai.15months_eft`)에서 고급 Antigravity 모델 접근이 제한될 수 있다는 커뮤니티 보고가 있습니다. Google은 이 SKU의 특정 제한을 확인하지 않았습니다. 다른 체험판도 호환성이 보장되지 않으므로 Google 공식 서비스에서 혜택을 확인하세요.
 
@@ -181,21 +183,9 @@ Step 2, 3, 4는 개별적으로 실행할 수 있습니다. Step 3을 실행하�
 
 **Due today**, **Upcoming charges**, 적용 날짜를 각각 확인하세요. Google Play에서 직접 확인한 뒤 **Check subscription**을 눌러 결과를 확인합니다. 결제가 보류 중이라면 다시 시도하기 전에 주문 상태를 확인하세요.
 
-**Ultra** 모드:
-
-**Run this step**은 선택한 단계만 실행합니다. 실행 명령에서 안내 모드로 대시보드를 열면 **Start sequence**가 선택한 Ultra 단계에서 연속 실행을 시작합니다.
-
-| Step | 기능 | 위험 |
-| --- | --- | --- |
-| **0 — Environment** | Android / ADB / Frida 점검과 준비 | 결제 없음. 환경 설정은 변경될 수 있음 |
-| **1 — Available offers** | Google Play 프로모션 조회 | 결제 없음. 사전 점검 중 환경 변경 가능 |
-| **2 — Initial** | 30 GB 및 Gmail 부가 기능을 구독합니다. | **실제 결제 가능** |
-| **3 — Add Ultra** | 30 GB를 유지하며 Gmail 부가 기능을 Ultra로 바꿉니다. | **실제 결제 가능** |
-| **4 — Strip base** | 30 GB를 제거하고 Ultra를 유지합니다. | **실제 결제 가능** |
-
 TUI에서 **각 결제 단계는 별도 승인이 필요합니다**. 도구가 결제 제출을 시도했다고 표시해도 [Google Play 구독 관리](https://play.google.com/store/account/subscriptions)에서 실제 구독, 요금과 갱신일을 확인하세요. 직접 변경 사항을 확인한 경우에만 **Verified in Google Play → Next**를 선택하세요. 도구는 구독 성공을 독립적으로 증명할 수 없습니다.
 
-**중지/종료:** Step 0–1에서는 **Stop check**가 로컬 검사를 종료하도록 요청합니다. Ultra/Pro 읽기 전용 스캔 중에는 **Stop scan**으로 스캔 프로세스를 즉시 중단할 수 있습니다(**Ultra**에서는 플랜 행의 **Run this step** 자리에 나타나며 다른 탭으로 이동하면 **Live Status**에 표시되고, **Pro**에서는 **Live Status**에 표시됩니다). 검토 승인 후 결제를 여는 중에는 버튼이 **Opening...**으로 표시되며 중단할 수 없습니다. Step 2–4의 **Stop after this step**은 이후 단계를 막을 뿐 **진행 중인 결제를 강제 종료하지 않습니다**. Ultra/Pro 결제 열기나 Step 2–4 중 **Q / Exit**는 현재 단계 종료 후 종료합니다. **D**는 기술 로그, **R**은 선택한 모드 실행입니다.
+**중지/종료:** Step 0–1에서는 **Stop check**가 로컬 검사를 종료하도록 요청합니다. Ultra/Pro 읽기 전용 스캔 중에는 **Stop scan**으로 스캔 프로세스를 즉시 중단할 수 있습니다(**Ultra**에서는 플랜 행의 **Run this step** 자리에 나타나며 다른 탭으로 이동하면 **Live Status**에 표시되고, **Pro**에서는 **Live Status**에 표시됩니다). 검토 승인 후 결제를 여는 중에는 버튼이 **Opening...**으로 표시되며 중단할 수 없습니다. Step 2–4의 **Stop after this step**은 이후 단계를 막을 뿐 **진행 중인 결제를 강제 종료하지 않습니다**. Ultra/Pro 결제 열기나 Step 2–4 중 **Q / Exit**는 현재 단계 종료 후 종료합니다. **D**는 기술 로그, **R**은 현재 탭의 작업을 실행합니다.
 
 ### 기기 정보, 계정 및 기록
 

@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Filipino
 
-<!-- Source README.md git-blob: e62ba1f494a4c15e8e77bcfb74e9bc6b94ea920c -->
+<!-- Source README.md git-blob: cb16c14d77e838c5e51795dde76e00beca202acf -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · **Filipino** · [Русский](README.ru.md)
 
@@ -132,6 +132,8 @@ Sa Android 16 pataas, humihinto ang Linux launcher bago device setup dahil mas l
 
 Tatlong tab ang nasa dashboard: **Settings**, **Ultra**, at **Pro**. Sa default, may one-shot bundle scan at bayad na checkout ang **Ultra** gamit ang dropdown (`Ultra 30 TB · g1.ai.pro` o `Ultra 20 TB · g1.20tb.v2`) at **Run this step**, habang ipinapakita ng **Legacy steps  +** ang tatlong-hakbang na Plan A flow ([gabay sa Ultra bundle checkout](docs/ultra-bundle-checkout.md)). Ipinapakita ng **Pro** (Google AI Pro, **Scan and review Pro offers**) ang mga `$0` na Pro trial at controls sa pagpili; humihiling ng Android checkout ang Continue, walang garantiya ng tagumpay.
 
+Sa **Legacy steps  +**, pinapatakbo ng **Run this step** ang napiling hakbang. Kapag binuksan ang dashboard sa guided mode, **Start sequence** ang nakasulat sa parehong button. Kailangan pa rin ng hiwalay na pag-apruba sa bawat susunod na hakbang na may bayad.
+
 > [!WARNING]
 > May mga ulat sa komunidad na maaaring limitado ang advanced Antigravity models sa 15-buwang Pro trial (`g1.2tb.ai.15months_eft`). Hindi pa kinukumpirma ng Google ang restriction para sa SKU na iyon. Hindi rin garantisado ang Antigravity sa ibang trial; beripikahin ang benepisyo sa opisyal na serbisyo.
 
@@ -188,23 +190,9 @@ Kasya sa action panel ang controls; pinakabagong aktibidad muna sa Live Status. 
 
 Lumalabas ang connection notice kung unavailable sa startup o nadiskonekta habang idle; pagkatapos isara, lilitaw lamang kapag nagbago ang state. **Retry connection** ay nagpapakita ng **Retrying…** at elapsed seconds. Sa Windows, sinusubukan ang kasalukuyang lokal na emulator connection; ganoon din kung walang online ADB device sa isang step. Got it ang pagsara. Sa read-only checks, minsan lamang ire-restart ang app kung bigo. Kung hindi gumana, buksan ulit ang MuMu, hintaying mag-boot ang Android at ulitin ang Step 1. Sa Windows Steps 1–4, binubuksan muli ang Play Store at Google One bago magbasa o magbago. Ang **Reload** sa **Settings** ay nagre-restart ng idle dashboard gamit ang lokal na code at bagong session.
 
-### Karagdagang opsyon
-
-Run this step ay para lamang sa napiling step. Sa guided mode, **Start sequence** ay magsisimula sa napiling Ultra step. Kailangan ng tahasang approval bawat checkout; matapos maiulat ang pagtatangkang mag-submit, suriin ang totoong subscription at renewal. Hindi kayang tiyakin ng tool ang activation/extension. Verified in Google Play → Next lamang kung verified; hiwalay pa rin ang approval ng kasunod. Hindi awtorisasyon ang failed o hindi tiyak na resulta.
-
-| Step | Layunin | Panganib |
-| --- | --- | --- |
-| 0 — Environment | Android/ADB/Frida setup at diagnostics | Walang checkout; posibleng lokal na pagbabago |
-| 1 — Available offers | Listahan para sa aktibong Play account | Walang checkout; posibleng setup changes |
-| 2 — Initial | Paunang bundle | Posibleng totoong singil |
-| 3 — Add Ultra | Pagbabago ng bundle | Posibleng totoong singil |
-| 4 — Strip base | Pagbabago ng bundle | Posibleng totoong singil |
-
-Kung nasa Google Play na ang kinakailangang bundle, piliin ang tugmang stage. Suriin ang aktuwal na presyo at renewal bago kumpirmahin.
-
 ### Controls, Stop at Exit
 
-Habang tumatakbo ang step, naka-lock ang Check Device & Offers, Run, Run mode at Step; available pa rin ang log sa **Debug**. **Stop check** (0–1) ay humihiling ng cancellation sa lokal na process tree; maaaring mabigo kung stuck. Pinapatigil ng **Stop scan** (Ultra at Pro tabs) ang read-only scan process (sa **Ultra**, pinapalitan nito ang **Run this step** o lumalabas sa **Live Status** kapag lumipat ng tab; sa **Pro**, nasa **Live Status**). Kapag na-approve ang review, magiging **Opening...** ang button at hindi na maaaring itigil ang pagbukas ng checkout. Stop after this step (2–4) ay pumipigil sa kasunod na step at hinahayaang matapos ang kasalukuyan. Exit toolkit/Q ay lalabas kung idle, magre-request ng cancellation sa 0–1 o Ultra/Pro scan, maghihintay kapag nagbubukas ng Ultra/Pro checkout, o maghihintay matapos ang paid step (2–4). D para sa Debug, R para sa napiling advanced mode; Next lamang para sa reviewable outcome sa guided sequence. Hindi binabawi ng Stop o pagsara ng terminal ang transaksyon sa Google Play.
+Habang tumatakbo ang step, naka-lock ang Check Device & Offers, Run at ang pagpili ng step; available pa rin ang log sa **Debug**. **Stop check** (0–1) ay humihiling ng cancellation sa lokal na process tree; maaaring mabigo kung stuck. Pinapatigil ng **Stop scan** (Ultra at Pro tabs) ang read-only scan process (sa **Ultra**, pinapalitan nito ang **Run this step** o lumalabas sa **Live Status** kapag lumipat ng tab; sa **Pro**, nasa **Live Status**). Kapag na-approve ang review, magiging **Opening...** ang button at hindi na maaaring itigil ang pagbukas ng checkout. Stop after this step (2–4) ay pumipigil sa kasunod na step at hinahayaang matapos ang kasalukuyan. Exit toolkit/Q ay lalabas kung idle, magre-request ng cancellation sa 0–1 o Ultra/Pro scan, maghihintay kapag nagbubukas ng Ultra/Pro checkout, o maghihintay matapos ang paid step (2–4). D para sa Debug, R para sa napiling advanced mode; Next lamang para sa reviewable outcome sa guided sequence. Hindi binabawi ng Stop o pagsara ng terminal ang transaksyon sa Google Play.
 
 ## 5. Command-line diagnostics (Windows)
 

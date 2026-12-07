@@ -28,9 +28,9 @@ The launcher installs pinned Textual and Frida 16.5.9 into a local `.venv`. It o
 | `sh run-linux.sh --check` | Runs Step 0 environment setup and diagnostics. |
 | `sh run-linux.sh --list` | Runs Step 1 offer listing. Android preparation can still change settings. |
 | `sh run-linux.sh --step 3` | Opens Advanced controls with Step 3 selected. Steps 0–5 can be preselected. |
-| `sh run-linux.sh --sequence` | Opens guided controls starting at Step 2. Add it after `--step N` to choose a starting step. Guided checkout accepts Steps 2–5. |
+| `sh run-linux.sh --sequence` | Opens guided controls starting at Step 2. Add it after `--step N` to choose a starting step. The legacy step picker covers internal steps 2–4. |
 
-**Steps 2–5 may attempt real charges.** Each checkout requires its own approval, a verified current Google Play account and a fresh exact offer with a zero-priced first phase. Verify the subscription and renewal date in Google Play before continuing a sequence. Offer metadata alone cannot establish eligibility or renewal terms.
+**Steps 2–4 may attempt real charges.** Each checkout requires its own approval, a verified current Google Play account and a matching offer. Verify the subscription and renewal date in Google Play before continuing a sequence. Offer metadata alone cannot establish eligibility or renewal terms.
 
 ## Troubleshooting
 

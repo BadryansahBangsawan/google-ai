@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 日本語
 
-<!-- Source README.md git-blob: e62ba1f494a4c15e8e77bcfb74e9bc6b94ea920c -->
+<!-- Source README.md git-blob: cb16c14d77e838c5e51795dde76e00beca202acf -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · **日本語** · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -155,6 +155,8 @@ Windows で **Check Device & Offers** を実行すると ADB を探し、必要�
 
 ダッシュボードには **Settings**、**Ultra**、**Pro** タブがあります。既定では **Ultra** はプラン選択ドロップダウン（`Ultra 30 TB · g1.ai.pro` または `Ultra 20 TB · g1.20tb.v2`）と **Run this step** によるワンショット一括チェックアウトを提供し、**Legacy steps  +** を開くと保護された 3 段階の Plan A 手順を利用できます（[Ultra 一括チェックアウト案内](docs/ultra-bundle-checkout.md)）。**Pro** タブ（**Scan and review Pro offers**）は `$0` の Pro トライアルを検索して選択画面を表示し、Continue は Android で決済画面を開く要求を出しますが成功は保証されません。
 
+**Legacy steps  +** (Initial → Add Ultra → Strip base) では、**Run this step** で選択したステップを実行します。ガイド付きモードで起動した場合は、同じボタンの表示が **Start sequence** に変わります。以降の有料ステップでも、その都度確認が必要です。
+
 > [!WARNING]
 > **Antigravity の互換性に関する警告：** 15 か月の Pro トライアル（`g1.2tb.ai.15months_eft`）では Antigravity の高度なモデルへのアクセスが制限される可能性があるとコミュニティで報告されています。Google はこの SKU 固有の制限を確認していません。他のトライアルでも互換性は保証されないため、Google の公式サービスで特典を確認してください。
 
@@ -181,21 +183,9 @@ Step 2、3、4 は個別に実行できます。Step 3 には選択した Play �
 
 **Due today**、**Upcoming charges** と適用日をそれぞれ確認してください。Google Play で手動で確定した後、**Check subscription** で結果を確認します。処理中の支払いがある場合は、再試行する前に注文の状況を確認してください。
 
-**Ultra** のモード：
-
-**Run this step** は選択したステップだけを実行します。ランチャーからガイド付きモードで開いた場合は、**Start sequence** で選択中の Ultra ステップから開始します。
-
-| Step | 内容 | リスク |
-| --- | --- | --- |
-| **0 — Environment** | Android / ADB / Frida の診断・準備 | 購入は行わないが環境設定を変更し得る |
-| **1 — Available offers** | Google Play のオファー照会 | 購入は行わないが事前準備は環境を変更し得る |
-| **2 — Initial** | 30 GB と Gmail アドオンを申し込みます。 | **実際に請求される可能性あり** |
-| **3 — Add Ultra** | 30 GB を維持し、Gmail アドオンを Ultra に変更します。 | **実際に請求される可能性あり** |
-| **4 — Strip base** | 30 GB を削除し、Ultra を維持します。 | **実際に請求される可能性あり** |
-
 TUI では**購入ステップごとに明示的な承認**が必要です。チェックアウトを送信した旨が表示されても、[Google Play の定期購入](https://play.google.com/store/account/subscriptions)で現在の契約、料金、更新日を確認してください。実際に変更を確認した場合のみ **Verified in Google Play → Next** を選びます。ツール単体では契約成立を証明できません。
 
-**Stop / Exit：**Step 0〜1 の **Stop check** はローカル処理の中止を要求します。Ultra/Pro の読み取り専用スキャン中は **Stop scan** でスキャンプロセスを終了できます（**Ultra** ではプラン行の **Run this step** が **Stop scan** に変わり、別タブへ移ると **Live Status** に表示されます。**Pro** では **Live Status** に表示されます）。承認後に決済画面を開く段階ではボタンが **Opening...** に変わり、途中停止できません。Step 2〜4 の **Stop after this step** は後続ステップを止めますが、**処理中の決済を強制終了しません**。Ultra/Pro の決済起動中や Step 2〜4 の決済中の **Q / Exit** は現在の処理終了後に終了します。**D** は詳細ログ、**R** は選択中のモード実行です。
+**Stop / Exit：**Step 0〜1 の **Stop check** はローカル処理の中止を要求します。Ultra/Pro の読み取り専用スキャン中は **Stop scan** でスキャンプロセスを終了できます（**Ultra** ではプラン行の **Run this step** が **Stop scan** に変わり、別タブへ移ると **Live Status** に表示されます。**Pro** では **Live Status** に表示されます）。承認後に決済画面を開く段階ではボタンが **Opening...** に変わり、途中停止できません。Step 2〜4 の **Stop after this step** は後続ステップを止めますが、**処理中の決済を強制終了しません**。Ultra/Pro の決済起動中や Step 2〜4 の決済中の **Q / Exit** は現在の処理終了後に終了します。**D** は詳細ログ、**R** は現在のタブの操作を実行します。
 
 ### 端末情報、アカウント、履歴
 

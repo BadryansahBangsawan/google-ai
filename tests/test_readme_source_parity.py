@@ -106,6 +106,7 @@ class ReadmeSourceParityTests(unittest.TestCase):
         for name in ("README.md", *(f"README.{locale}.md" for locale in LOCALES)):
             with self.subTest(name=name):
                 content = (ROOT / name).read_text(encoding="utf-8")
+                self.assertRegex(content, r"(?m)^.*Legacy steps  \+.*Start sequence")
                 for label in ("adb devices", "**Ultra**", "Run this step",
                               "Verified in Google Play → Next", "Start sequence"):
                     self.assertIn(label, content)

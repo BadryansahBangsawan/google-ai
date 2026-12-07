@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Bahasa Indonesia
 
-<!-- Source README.md git-blob: e62ba1f494a4c15e8e77bcfb74e9bc6b94ea920c -->
+<!-- Source README.md git-blob: cb16c14d77e838c5e51795dde76e00beca202acf -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · **Bahasa Indonesia** · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -132,6 +132,8 @@ Android 16 dan lebih baru diblokir sebelum persiapan karena Frida 16.5.9 belum m
 
 Dasbor memiliki tiga tab: **Settings**, **Ultra**, dan **Pro**. Secara bawaan, **Ultra** menyediakan pemindaian dan checkout paket satu kali lewat dropdown (`Ultra 30 TB · g1.ai.pro` atau `Ultra 20 TB · g1.20tb.v2`) dan **Run this step**, sementara **Legacy steps  +** membuka alur tiga langkah Plan A yang terlindungi ([panduan paket Ultra satu kali](docs/ultra-bundle-checkout.md)). **Pro** (Google AI Pro, **Scan and review Pro offers**) memindai penawaran uji coba Pro `$0` dan menampilkan kontrol pilihan; Continue meminta halaman pembayaran Android tanpa menjamin keberhasilan.
 
+Di **Legacy steps  +**, tombol **Run this step** menjalankan langkah yang dipilih. Jika dasbor dibuka dalam mode terpandu, tombol yang sama bertuliskan **Start sequence**. Setiap langkah berbayar berikutnya memerlukan persetujuan tersendiri.
+
 > [!WARNING]
 > Laporan komunitas mengaitkan penawaran Pro 15 bulan (`g1.2tb.ai.15months_eft`) dengan pembatasan model Antigravity lanjutan. Google belum mengonfirmasi pembatasan per SKU. Penawaran lain pun tidak menjamin Antigravity; verifikasi manfaat melalui layanan resmi.
 
@@ -188,23 +190,9 @@ Panel tindakan memuat kontrol; Live Status menampilkan aktivitas terbaru, langka
 
 Pemberitahuan koneksi muncul jika Android tidak tersedia saat mulai atau terputus saat menganggur; setelah ditutup, muncul lagi hanya bila status berubah. **Retry connection** menampilkan **Retrying…** serta detik berlalu. Windows mencoba koneksi emulator lokal yang ada, termasuk saat langkah tidak menemukan perangkat ADB online. Got it menutup popup. Pemeriksaan hanya-baca mencoba satu kali memulai ulang aplikasi bila gagal. Jika tetap gagal, buka ulang MuMu, tunggu Android siap, ulangi langkah 1. Windows langkah 1–4 membuka ulang Play Store dan Google One sebelum membaca penawaran atau perubahan. **Reload** di **Settings** memulai ulang dasbor yang menganggur dengan kode lokal dan sesi baru.
 
-### Opsi tambahan
-
-Run this step hanya menjalankan langkah terpilih; **Start sequence** memulai mode terpandu dari langkah Ultra terpilih. Persetujuan eksplisit per langkah tetap wajib. Setelah laporan percobaan pembayaran, periksa langganan dan perpanjangan nyata. Toolkit tidak dapat memastikan aktivasi/perpanjangan secara independen. Verified in Google Play → Next hanya jika terverifikasi, dan langkah berikut tetap memerlukan persetujuan. Hasil gagal atau ambigu tidak mengizinkan lanjut.
-
-| Langkah | Tujuan | Risiko |
-| --- | --- | --- |
-| 0 — Environment | Persiapan/diagnostik Android, ADB, Frida | Tidak meminta pembayaran, perubahan lokal mungkin |
-| 1 — Available offers | Daftar akun Play aktif | Tidak meminta pembayaran, persiapan mungkin mengubah konfigurasi |
-| 2 — Initial | Paket awal | Biaya nyata mungkin |
-| 3 — Add Ultra | Perubahan paket | Biaya nyata mungkin |
-| 4 — Strip base | Perubahan paket | Biaya nyata mungkin |
-
-Jika paket yang diperlukan telah ada di Google Play, pilih tahap perubahan yang cocok; periksa harga dan perpanjangan sebelum konfirmasi.
-
 ### Kontrol, Stop dan Exit
 
-Saat langkah berjalan, Check Device & Offers, Run, Run mode dan Step terkunci; log **Debug** tetap dapat dibuka. **Stop check** (0–1) meminta pembatalan proses lokal; bisa gagal jika proses macet. **Stop scan** (tab Ultra dan Pro) menghentikan proses pemindaian hanya-baca (di **Ultra**, menggantikan **Run this step** atau muncul di **Live Status** saat pindah tab; di **Pro**, muncul di **Live Status**). Setelah tinjauan disetujui, tombol menampilkan **Opening...** dan pembukaan pembayaran tidak dapat dihentikan. Stop after this step (2–4) mencegah langkah berikut dan membiarkan transaksi saat ini selesai. Exit toolkit/Q keluar saat menganggur, meminta pembatalan 0–1 atau pemindaian Ultra/Pro, menunggu saat checkout Ultra/Pro sedang dibuka, atau antre keluar setelah langkah berbayar 2–4. D membuka detail teknis, R memakai mode terpilih; Next hanya tersedia untuk hasil yang dapat ditinjau dalam urutan terpandu. Stop atau penutupan terminal tidak membatalkan transaksi Google Play yang sudah terjadi.
+Saat langkah berjalan, Check Device & Offers, Run dan pemilih langkah terkunci; log **Debug** tetap dapat dibuka. **Stop check** (0–1) meminta pembatalan proses lokal; bisa gagal jika proses macet. **Stop scan** (tab Ultra dan Pro) menghentikan proses pemindaian hanya-baca (di **Ultra**, menggantikan **Run this step** atau muncul di **Live Status** saat pindah tab; di **Pro**, muncul di **Live Status**). Setelah tinjauan disetujui, tombol menampilkan **Opening...** dan pembukaan pembayaran tidak dapat dihentikan. Stop after this step (2–4) mencegah langkah berikut dan membiarkan transaksi saat ini selesai. Exit toolkit/Q keluar saat menganggur, meminta pembatalan 0–1 atau pemindaian Ultra/Pro, menunggu saat checkout Ultra/Pro sedang dibuka, atau antre keluar setelah langkah berbayar 2–4. D membuka detail teknis, R memakai mode terpilih; Next hanya tersedia untuk hasil yang dapat ditinjau dalam urutan terpandu. Stop atau penutupan terminal tidak membatalkan transaksi Google Play yang sudah terjadi.
 
 ## 5. Diagnostik baris perintah (Windows)
 

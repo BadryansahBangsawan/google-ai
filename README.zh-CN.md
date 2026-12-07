@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: e62ba1f494a4c15e8e77bcfb74e9bc6b94ea920c -->
+<!-- Source README.md git-blob: cb16c14d77e838c5e51795dde76e00beca202acf -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -155,6 +155,8 @@ sh run-linux.sh
 
 界面包含 **Settings**、**Ultra** 和 **Pro** 三个标签页。默认情况下，**Ultra** 使用下拉框（`Ultra 30 TB · g1.ai.pro` 或 `Ultra 20 TB · g1.20tb.v2`）与 **Run this step** 执行一次性组合扫描和付费结账，而点击 **Legacy steps  +** 可展开原有的三步 Plan A 受控流程（参阅 [Ultra 组合结账说明](docs/ultra-bundle-checkout.md)）。**Pro** 标签页（**Scan and review Pro offers**）扫描零元 Pro 试用优惠并展示筛选控件；Continue 会请求在 Android 上打开结账，但不保证成功。
 
+在 **Legacy steps  +** (Initial → Add Ultra → Strip base) 中，**Run this step** 用于运行所选步骤。以引导模式启动时，同一个按钮会显示为 **Start sequence**。后续每个付费步骤仍需单独确认。
+
 > [!WARNING]
 > **Antigravity 兼容性警告：** 社区报告称，15 个月 Pro 试用（`g1.2tb.ai.15months_eft`）可能限制高级 Antigravity 模型的访问。Google 尚未确认此 SKU 存在特定限制。其他试用也不保证兼容，请通过 Google 官方服务核实权益。
 
@@ -181,21 +183,9 @@ Step 2、3、4 可以分别运行。Step 3 需要在所选 Play 账号下找到 
 
 请分别查看 **Due today**、**Upcoming charges** 以及生效日期。在 Google Play 手动确认后，点击 **Check subscription** 核实结果。如果交易正在处理，请先查看订单状态再重试。
 
-在 **Ultra** 中，可选择：
-
-**Run this step** 仅运行所选步骤。如果通过启动命令以引导模式打开面板，**Start sequence** 会从所选的 Ultra 步骤开始。
-
-| 步骤 | 用途 | 风险 |
-| --- | --- | --- |
-| **0 — Environment** | 准备/诊断 Android、ADB、Frida | 不结账，但可能修改本地/模拟器设置 |
-| **1 — Available offers** | 查询 Google Play 优惠 | 不结账，但预检查可能修改环境 |
-| **2 — Initial** | 订阅 30 GB 和 Gmail 附加服务。 | **可能扣费** |
-| **3 — Add Ultra** | 保留 30 GB，将 Gmail 附加服务替换为 Ultra。 | **可能扣费** |
-| **4 — Strip base** | 移除 30 GB，保留 Ultra。 | **可能扣费** |
-
 TUI 中**每个结账步骤均需单独批准**。当工具提示已尝试提交结账时，请到 [Google Play Subscriptions](https://play.google.com/store/account/subscriptions) 亲自确认实际套餐、收费与续订日期。只有确认订阅确实改变后才能选择 **Verified in Google Play → Next**；工具本身**无法独立证明激活成功**。
 
-**停止与退出：**Step 0–1 的 **Stop check** 会请求终止本地检查。Ultra/Pro 扫描期间的 **Stop scan** 会立即结束只读扫描进程（在 **Ultra** 中，**Stop scan** 替换方案行上的 **Run this step**，切换标签页时显示在 **Live Status**；在 **Pro** 中显示在 **Live Status**）；确认审查后按钮会显示 **Opening...**，此阶段无法强制中止打开结账。Step 2–4 的 **Stop after this step** 只阻止后续步骤，**不会强制中断正在进行的支付**。**Q / Exit** 在打开 Ultra/Pro 结账或 Step 2–4 支付期间会等当前步骤结束；**D** 切换技术日志，**R** 执行当前选择。
+**停止与退出：**Step 0–1 的 **Stop check** 会请求终止本地检查。Ultra/Pro 扫描期间的 **Stop scan** 会立即结束只读扫描进程（在 **Ultra** 中，**Stop scan** 替换方案行上的 **Run this step**，切换标签页时显示在 **Live Status**；在 **Pro** 中显示在 **Live Status**）；确认审查后按钮会显示 **Opening...**，此阶段无法强制中止打开结账。Step 2–4 的 **Stop after this step** 只阻止后续步骤，**不会强制中断正在进行的支付**。**Q / Exit** 在打开 Ultra/Pro 结账或 Step 2–4 支付期间会等当前步骤结束；**D** 切换技术日志，**R** 执行当前标签页的操作。
 
 ### 设备、账号与历史记录
 

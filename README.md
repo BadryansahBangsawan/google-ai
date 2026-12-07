@@ -152,6 +152,8 @@ The `main` branch is the stable entrypoint for Linux. The launcher opens the das
 
 The dashboard has **Settings**, **Ultra** and **Pro** tabs. By default, **Ultra** offers a one-shot bundle scan and paid checkout using the plan dropdown (`Ultra 30 TB · g1.ai.pro` or `Ultra 20 TB · g1.20tb.v2`) and **Run this step**, while **Legacy steps  +** reveals the guarded three-step Plan A workflow ([Ultra one-shot bundle guide](docs/ultra-bundle-checkout.md)). The **Pro** tab (`Scan and review Pro offers`) scans zero-price Pro trial offers and displays selection controls; Continue requests an Android checkout, without guaranteeing success.
 
+In **Legacy steps  +**, **Run this step** runs the selected step. When the dashboard starts in guided mode, the same button reads **Start sequence**. Each subsequent paid step requires separate approval.
+
 > [!WARNING]
 > **Antigravity compatibility warning:** Community reports associate the 15-month Pro trial (`g1.2tb.ai.15months_eft`) with restricted access to advanced Antigravity models. Google has not confirmed a SKU-specific restriction. Other trials are not guaranteed to work with Antigravity; verify benefits through official Google services.
 
@@ -213,31 +215,15 @@ The dashboard shows a connection notice if Android is unavailable at startup or 
 
 **Retry connection** in the disconnected-device popup shows **Retrying…** and elapsed seconds. On Windows it tries the existing local emulator connection routine; Windows stages also attempt reconnection when no ADB device is online. **Got it** dismisses the popup. During read-only checks, a failed app startup gets one restart attempt. If recovery fails, close and reopen MuMu, wait for Android to boot and repeat Step 1. In the Windows dashboard, Steps 1–4 reopen Google Play Store and Google One before reading offers or starting a subscription change. **Reload** in **Settings** restarts the idle dashboard with local code and begins a new session.
 
-### Additional run options
-
-**Run this step** runs only the selected step. If the launcher opens the dashboard in guided mode, **Start sequence** starts at the selected Ultra step.
-
-All checkout stages on the dashboard require **explicit approval per stage**. After a stage reports that it attempted to submit checkout, check the real Google Play subscription and renewal date. The tool cannot independently confirm a successful activation or extension. Only press **Verified in Google Play → Next** if the change has actually been verified. The next stage still requires separate approval. Failed or ambiguous results do not authorize advancing.
-
-| Step | Purpose | Checkout risk |
-| --- | --- | --- |
-| **0 — Environment** | Diagnose/prepare Android, ADB and Frida | No subscription checkout; local/emulator changes possible |
-| **1 — Available offers** | Query offers for the active Google Play account | No subscription checkout; preflight changes possible |
-| **2 — Initial** | Subscribe to 30 GB + Gmail Add-on | **May start real checkout** |
-| **3 — Add Ultra** | Keep 30 GB and replace Gmail Add-on with Ultra | **May start real checkout** |
-| **4 — Strip base** | Remove 30 GB and keep Ultra | **May start real checkout** |
-
-If Google Play already shows the required bundle, use the matching change stage. Always check the actual prices and renewal date before confirming.
-
 ### Controls, Stop and Exit
 
-While a stage is running, **Check Device & Offers**, Run, Run mode and Step selection are locked so another stage cannot be started. The **Debug** log remains accessible.
+While a stage is running, **Check Device & Offers**, Run and the step selector are locked so another stage cannot be started. The **Debug** log remains accessible.
 
 - **Stop check (Steps 0–1):** requests cancellation of the local process tree. Cancellation can fail if a child process is stuck; inspect technical details.
 - **Stop scan (Ultra and Pro tabs):** ends the read-only scan process tree while **Run this step** is scanning offers without opening checkout (on **Ultra**, **Stop scan** replaces **Run this step** in the plan row, or shows in **Live Status** when you switch tabs; on **Pro**, it shows in **Live Status**). Once you approve the review, the button shows **Opening...** and checkout opening cannot be stopped.
 - **Stop after this step (Steps 2–4)** prevents further stages and lets the current stage finish.
 - **Exit toolkit / Q** exits immediately while idle, requests cancellation during Steps 0–1 or an Ultra/Pro scan, waits when an Ultra/Pro checkout is opening, or queues exit after the current paid step during Steps 2–4.
-- **D** toggles the **Debug** log; **R** uses the selected advanced run mode. A **Next** button is available only for a reviewable checkout outcome in a guided sequence.
+- **D** toggles the **Debug** log; **R** runs the action for the active tab. A **Next** button is available only for a reviewable checkout outcome in a guided sequence.
 
 Neither Stop nor closing the terminal reverses an existing Google Play transaction. Always verify the real transaction and subscription status directly.
 

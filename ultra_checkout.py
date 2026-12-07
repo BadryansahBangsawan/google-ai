@@ -34,9 +34,11 @@ EXCLUDED_TRIAL_PRODUCTS = frozenset({
 EXCLUDED_MONTHS = frozenset({15.0, 18.0})
 TRIAL_PRODUCTS = tuple(product for product in CATALOG.pro_trial_products
                        if product not in EXCLUDED_TRIAL_PRODUCTS)
-WARNING = ("EXPERIMENTAL · PAID Ultra (not free). Google Play may reject offers or charge "
-           "the full local price. Refunds are not guaranteed; review price and renewal. "
-           "Use only offers you are eligible for.")
+# The refunds phrase comes first so it stays on one rendered line in the
+# approval modal; the terminal preview checks for it verbatim.
+WARNING = ("Refunds are not guaranteed. EXPERIMENTAL · PAID Ultra (not free). "
+           "Google Play may reject offers or charge the full local price. "
+           "Review price and renewal; use only offers you are eligible for.")
 SCAN = "EPLUS_ULTRA_SCAN:"
 LAUNCHED = "EPLUS_ULTRA_LAUNCHED"
 CHANGED = "EPLUS_ULTRA_CHANGED"
@@ -192,7 +194,9 @@ def review_text(rows, account):
     trials = rows[:-1]
     price = ultra["phases"][0]
     label = ULTRA_LABELS[ultra["product"]]
-    lines = [WARNING, "", f"Account: {account}"]
+    # Keep this short: the approval modal only shows the first screenful
+    # before scrolling, and the terminal preview checks the warning is visible.
+    lines = [WARNING, f"Account: {account}"]
     if trials:
         lines.append(f"Pro free trials in this checkout ({len(trials)}, $0 today):")
         for trial in trials:
@@ -200,16 +204,14 @@ def review_text(rows, account):
             count = int(round(months))
             unit = "month" if count == 1 else "months"
             lines.append(f"- {trial['product']}: {count} {unit} · {trial['phases'][0]['formatted']}")
-    else:
-        lines.append("No eligible Pro free trials observed; checkout contains Ultra only.")
     lines.append(f"Ultra {label}: {price['formatted']} ({price['currency']}) per month — added last.")
     if trials:
         lines.append(f"Due today per Play: {price['formatted']} — every Pro trial above is $0 today; "
                      "trials renew at their own paid phase afterwards.")
     else:
-        lines.append(f"Due today per Play: {price['formatted']}.")
-    lines.append("The Play checkout is authoritative for today's charge and renewal date. "
-                 "Continue only opens checkout; you must confirm in Google Play yourself.")
+        lines.append(f"Due today per Play: {price['formatted']} (Ultra only; no eligible Pro trials observed).")
+    lines.append("Confirm in Google Play: its total and renewal date are authoritative. "
+                 "Continue only opens checkout.")
     return "\n".join(lines)
 
 

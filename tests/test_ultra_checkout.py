@@ -97,7 +97,7 @@ class UltraCheckoutTests(unittest.TestCase):
         self.assertEqual([row["product"] for row in rows], [TRIAL_2M, TRIAL_12M, ULTRA])
         text = review_text(rows, "masked")
         self.assertIn("Pro free trials in this checkout (2, $0 today)", text)
-        self.assertIn("Ultra 30 TB (added last)", text)
+        self.assertIn("Ultra 30 TB: $199.99 (USD) per month — added last.", text)
         code, output = invoke(bridge, approved=approval_digest(rows))
         self.assertEqual(code, 0)
         launched = bridge.launched[0]

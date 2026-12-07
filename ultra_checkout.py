@@ -324,8 +324,22 @@ def run(serial, account, *, product=ULTRA, approved=None, bridge_factory=_open_b
     except Exception as exc:
         # Never print raw bridge exceptions or offer tokens.
         name = type(exc).__name__
-        if name in {"StateError", "UserAborted"}:
-            print(f"[X] {exc}")
+        if name == "StateError":
+            safe_messages = {
+                "Google One did not start.",
+                "ADB is unavailable.",
+                "The selected Android device is no longer connected.",
+                "A selected Google Play account and Android device are required.",
+                "Could not read the active Google Play account.",
+                "Could not verify the active Google Play account.",
+                "Play Store is using a different account than the one selected.",
+            }
+            message = str(exc)
+            if message not in safe_messages:
+                message = "Ultra offer or checkout could not be verified. Check Google Play before retrying."
+            print(f"[X] {message}")
+        elif name == "UserAborted":
+            print("[X] The operation was cancelled. Check Google Play before retrying.")
         elif isinstance(exc, ValueError) and str(exc) == "No paid Ultra monthly offer":
             label = ULTRA_LABELS.get(product, "").strip()
             plan = f"Ultra {label}" if label else "Ultra"

@@ -62,12 +62,27 @@ def toolkit_build(repo: Path) -> ToolkitBuild:
     commit, _, refs = metadata.strip().partition("\n")
     if not COMMIT_ID.fullmatch(commit):
         return ToolkitBuild("unknown", checkout=checkout)
-    for ref in refs.split(", "):
+    decorations = refs.split(", ")
+    for ref in decorations:
         if ref.startswith("tag: "):
             tag = ref.removeprefix("tag: ").removeprefix("refs/tags/")
             if RELEASE_VERSION.fullmatch(tag):
                 return ToolkitBuild(f"v{tag.removeprefix('v')}", commit, checkout)
-    return ToolkitBuild(commit[:7], commit, checkout)
+    on_main = "HEAD -> refs/heads/main" in decorations
+    if on_main:
+        try:
+            baseline = _git_output(
+                repo, "describe", "--first-parent", "--tags", "--abbrev=0",
+                "--match", "[0-9]*.[0-9]*.[0-9]*", "--exclude", "*-*", commit,
+            ).strip()
+        except (OSError, subprocess.SubprocessError):
+            baseline = ""
+        tag = RELEASE_VERSION.fullmatch(baseline)
+        if tag and tag[4] is None:
+            return ToolkitBuild(f"v{baseline}+{commit[:7]}", commit, checkout)
+        return ToolkitBuild(f"main-{commit[:7]}", commit, checkout)
+    label = f"dev-{commit[:7]}" if checkout else commit[:7]
+    return ToolkitBuild(label, commit, checkout)
 
 
 @dataclass(frozen=True)

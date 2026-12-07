@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: 7971d584ff9d4e0338993d01f5f5454797871988 -->
+<!-- Source README.md git-blob: 33f536c99d1721a15742f05df459e3c403936c38 -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -169,7 +169,7 @@ Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review**. Conti
 
 Không tab nào đảm bảo đủ điều kiện, đăng ký miễn phí hay hoàn tiền. Quy trình Pro chưa được kiểm chứng trên thiết bị Windows, macOS, Linux thật hay Google Play thật.
 
-Mở **Settings** để kiểm tra thiết bị và ưu đãi, hoặc **Pro** để xem thông tin ưu đãi. Trong **Ultra**, hàng trạng thái làm nổi bật bước đang chạy và chỉ hiện **Verified** sau khi bạn xác nhận trên Google Play. Ngay sau tên công cụ là phiên bản đang chạy hoặc mã commit rút gọn. Bạn có thể đối chiếu số phiên bản với [các bản phát hành trên GitHub](https://github.com/hoangsvit/google-ai/releases). Đầu màn hình cũng hiển thị ngày, giờ địa phương và độ lệch UTC. Bên trái thanh dưới cùng là **Debug**, **Run** và **Quit**. Mục **Support** ở bên phải có hai liên kết Telegram: **Announcements** để xem thông báo và **Group Chat** để vào nhóm trao đổi. Khi mở công cụ, **Settings** đối chiếu bản clone Git với nhánh `main` trên GitHub và bản ZIP phát hành với bản ổn định mới nhất. Công cụ báo khi có bản cập nhật hoặc lịch sử hai nhánh đã tách, đồng thời giữ nguyên các tệp trên máy.
+Mở **Settings** để kiểm tra thiết bị và ưu đãi, hoặc **Pro** để xem thông tin ưu đãi. Trong **Ultra**, hàng trạng thái làm nổi bật bước đang chạy và chỉ hiện **Verified** sau khi bạn xác nhận trên Google Play. Ngay sau tên công cụ là phiên bản đang chạy hoặc mã commit rút gọn. Bạn có thể đối chiếu số phiên bản với [các bản phát hành trên GitHub](https://github.com/hoangsvit/google-ai/releases). Đầu màn hình cũng hiển thị ngày, giờ địa phương và độ lệch UTC. Bên trái thanh dưới cùng là **Debug**, **Run** và **Quit**. Mục **Support** ở bên phải có hai liên kết Telegram: **Announcements** để xem thông báo và **Group Chat** để vào nhóm trao đổi. Khi mở công cụ, **Settings** đối chiếu bản clone Git với nhánh `main` trên GitHub và bản ZIP phát hành với bản ổn định mới nhất. Công cụ báo khi có bản cập nhật hoặc lịch sử hai nhánh đã tách, đồng thời giữ nguyên các tệp trên máy. Bản phát hành có tag hiển thị đúng số phiên bản. Với commit trên `main` sau bản phát hành, tiêu đề thêm mã commit sau số phiên bản ổn định gần nhất. Các checkout khác chưa có tag dùng tiền tố `dev-`.
 
 Trên Windows, mở tab **Ultra**, chọn bước 1, 2 hoặc 3 (tương ứng Step 2–4 trong dòng lệnh và lịch sử) rồi bấm **Run this step**. **Check Device & Offers** là tùy chọn. Hộp xác nhận hiển thị hồ sơ Play đang hoạt động. Dùng **Choose account** nếu muốn chọn hồ sơ khác. Công cụ kiểm tra thiết bị, tài khoản Play đang hoạt động và ưu đãi trước khi mở thanh toán.
 

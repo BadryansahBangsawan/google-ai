@@ -56,13 +56,13 @@ class LocalClock(Static):
 
 
 class DashboardHeader(Horizontal):
-    def __init__(self, version: str) -> None:
+    def __init__(self, title: str) -> None:
         super().__init__()
-        self.version = version
+        self.display_title = title
 
     def compose(self) -> ComposeResult:
         with Horizontal(id="dashboard_info"):
-            yield Static(f"ePlus AI Toolkit · {self.version}", id="dashboard_title")
+            yield Static(self.display_title, id="dashboard_title")
             yield LocalClock(id="local_clock")
         yield Link("Play subscriptions", url="https://play.google.com/store/account/subscriptions",
                    tooltip="Open Google Play subscriptions in your browser", id="play_subscriptions")
@@ -639,6 +639,7 @@ class GoogleAITUI(App[None]):
         self.initial_tab = initial_tab if initial_tab in ("settings", "ultra", "pro") else "settings"
         self.repo = repo.resolve()
         self.build = toolkit_build(self.repo)
+        self.title = f"{self.TITLE} · {self.build.version}"
         self.update_status = Static(
             "Checking for updates…" if startup_probe and self.build.commit else "",
             id="update_status", markup=False,
@@ -688,7 +689,7 @@ class GoogleAITUI(App[None]):
         self._offer_report: dict | None = None
 
     def compose(self) -> ComposeResult:
-        yield DashboardHeader(self.build.version)
+        yield DashboardHeader(self.title)
         with Vertical(id="screen"):
             with Horizontal(id="details"):
                 yield Static("Device  •  Auto-detect", id="device")

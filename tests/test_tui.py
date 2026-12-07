@@ -3,6 +3,7 @@ import asyncio
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import time
 import unittest
@@ -29,7 +30,18 @@ class CoreTests(unittest.TestCase):
                 run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/dev, tag: refs/tags/2.0.0-rc.1"
                 self.assertEqual(toolkit_build(repo), ToolkitBuild("v2.0.0-rc.1", commit, True))
                 run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/2.0.0, tag: refs/tags/preview"
-                self.assertEqual(toolkit_build(repo), ToolkitBuild("abc1234", commit, True))
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("dev-abc1234", commit, True))
+                run.side_effect = [
+                    subprocess.CompletedProcess([], 0, f"{commit}\nHEAD -> refs/heads/main"),
+                    subprocess.CompletedProcess([], 0, "1.3.0\n"),
+                ]
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("v1.3.0+abc1234", commit, True))
+                self.assertEqual(run.call_args.args[0][-1], commit)
+                run.side_effect = [
+                    subprocess.CompletedProcess([], 0, f"{commit}\nHEAD -> refs/heads/main"),
+                    subprocess.CalledProcessError(128, "git describe"),
+                ]
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("main-abc1234", commit, True))
                 run.side_effect = FileNotFoundError
                 self.assertEqual(toolkit_build(repo), ToolkitBuild("unknown", checkout=True))
 
@@ -566,6 +578,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertGreaterEqual(clock.region.width, len(str(clock.render())))
                         title = app.query_one("#dashboard_title")
                         self.assertEqual(str(title.render()), "ePlus AI Toolkit · v2.0.0")
+                        self.assertEqual(app.title, str(title.render()))
                         self.assertGreaterEqual(title.region.width, len(str(title.render())))
                         if size[0] < 57:
                             self.assertEqual(title.region.bottom, clock.region.y)

@@ -543,13 +543,15 @@ class CoreTests(unittest.TestCase):
                 self.disabled = disabled
                 self.label = label
                 self.classes = set()
-                self.focused = False
+                self.focused = None
+                self.is_mounted = False
+                self.focus_calls = 0
 
             def set_class(self, enabled, name):
                 self.classes.add(name) if enabled else self.classes.discard(name)
 
             def focus(self):
-                self.focused = True
+                self.focus_calls += 1
 
         controls = {
             "#stop": FakeControl(display=False, disabled=True),

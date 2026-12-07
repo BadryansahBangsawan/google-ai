@@ -82,7 +82,8 @@ The action panel fits its controls, and **Live Status** fills the remaining heig
 
 - **Stop check (Steps 0–1):** requests cancellation of the local process tree. Cancellation can fail if a child process is stuck; inspect technical details.
 - **Stop after this step (Steps 2–4)** prevents further stages and lets the current stage finish.
-- **Exit toolkit / Q** exits immediately while idle, requests cancellation during Steps 0–1, or queues exit after the current paid step during Steps 2–4.
+- **Stop scan (Ultra and Pro tabs):** while **Run this step** is scanning offers (read-only, no checkout), ends the scan process tree. After you approve the review, opening checkout cannot be stopped.
+- **Exit toolkit / Q** exits immediately while idle, requests cancellation during Steps 0–1 or an Ultra/Pro scan, waits for an Ultra/Pro checkout that is opening, or queues exit after the current paid step during Steps 2–4.
 - **D** toggles the **Debug** log. Opening the log jumps to the latest line and follows new output. **R** uses the selected advanced run mode. A **Next** button is available only for a reviewable checkout outcome in a guided sequence.
 
 Neither Stop nor closing the terminal reverses an existing Google Play transaction. Always verify the real transaction and subscription status directly.

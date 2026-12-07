@@ -42,6 +42,62 @@ from ultra_checkout import parse_scan, approval_digest, review_text, LAUNCHED, C
 STEP_TITLES = ("Environment", "Available offers", "30 GB + Gmail Add-on", "Add Ultra", "Remove 30 GB")
 
 
+def kill_process_tree(child) -> None:
+    """Terminate a read-only child process and its descendants.
+
+    Falls back to killing the direct child if the tree kill fails or hangs.
+    """
+    if child.poll() is not None:
+        return
+    try:
+        if os.name == "nt":
+            subprocess.run(["taskkill", "/PID", str(child.pid), "/T", "/F"],
+                           capture_output=True, text=True, timeout=8, check=False)
+        else:
+            os.killpg(child.pid, signal.SIGTERM)
+    finally:
+        if child.poll() is None:
+            try:
+                child.wait(timeout=2)
+            except subprocess.TimeoutExpired:
+                child.kill()
+
+
+def run_child(command, *, timeout, cancellable=False, on_start=None, **kwargs):
+    """Run like ``subprocess.run(capture_output=True)`` and return a CompletedProcess.
+
+    A ``cancellable`` (read-only) child gets its own process group, and
+    ``on_start`` receives the process so Stop can end its tree; it receives
+    None when the child has finished. Checkout children are never cancellable.
+    """
+    group = {}
+    if cancellable:
+        group = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt"
+                 else {"start_new_session": True})
+    child = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                             stdin=subprocess.DEVNULL, encoding="utf-8", errors="replace",
+                             **group, **kwargs)
+    try:
+        if on_start:
+            on_start(child)
+        try:
+            stdout, stderr = child.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            if cancellable:
+                try:
+                    kill_process_tree(child)
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+            if child.poll() is None:
+                child.kill()
+            child.communicate()
+            raise
+    finally:
+        if on_start:
+            on_start(None)
+    return subprocess.CompletedProcess(command, child.returncode, stdout, stderr)
+
+
 class LocalClock(Static):
     """Display the host's local date, time and current UTC offset."""
 
@@ -540,12 +596,21 @@ class GoogleAITUI(App[None]):
         background: #123b31; color: #e5fff2; text-style: bold;
         text-opacity: 1; opacity: 1;
     }
-    #advanced_toggle { display: block; width: 100%; }
     #ultra_direct_row { height: auto; }
     #ultra_checkout { width: 18; min-width: 0; height: 3; margin-left: 1; }
+    #welcome_panel #ultra_scan_stop {
+        display: none; width: 18; min-width: 0; height: 3; margin-left: 1;
+        border: round #f29d49; background: #9c4a12; color: #fff8ea; text-style: bold;
+    }
+    #welcome_panel #ultra_scan_stop:hover, #welcome_panel #ultra_scan_stop:focus {
+        border: round #ffd089; background: #b85816; color: #ffffff;
+    }
     #ultra_product { width: 1fr; height: 3; content-align: left middle; padding: 0 1; border: round #3d5a73; }
     #ultra_warning { height: auto; color: #f4c775; }
-    #advanced_toggle { height: 1; min-height: 1; border: none; padding: 0; }
+    #welcome_panel #advanced_toggle {
+        display: block; width: auto; min-width: 0; height: 1; min-height: 1;
+        border: none; padding: 0; color: #59e2ee; text-style: underline;
+    }
     #progress { display: none; }
     #refresh_offers { display: none; width: 100%; height: 3; }
     #workflow_actions { display: none; height: auto; }
@@ -617,8 +682,7 @@ class GoogleAITUI(App[None]):
     Screen.compact #group_tabs Button { height: 2; min-height: 2; }
     Screen.compact #mode_hint { padding: 0; }
     Screen.compact #quickstart { height: 3; }
-    Screen.compact #advanced_toggle { height: 1; min-height: 1; }
-    Screen.tiny #ultra_checkout { width: 17; }
+    Screen.tiny #ultra_checkout, Screen.tiny #welcome_panel #ultra_scan_stop { width: 17; }
     Screen.narrow #form_row { layout: vertical; }
     Screen.stacked-header DashboardHeader { layout: vertical; height: 2; align: right top; }
     Screen.stacked-header #dashboard_info { width: 100%; }
@@ -660,6 +724,11 @@ class GoogleAITUI(App[None]):
         self.sequence = False
         self.current_step: int | None = None
         self._child: subprocess.Popen[str] | None = None
+        # Read-only scans (Ultra and Pro) can be stopped; opening checkout cannot.
+        self._scan_child: subprocess.Popen[str] | None = None
+        self._scan_kind: str | None = None
+        self._scan_cancel = False
+        self._opening_checkout: str | None = None
         self._last_output: deque[str] = deque(maxlen=350)
         self._run_output: deque[str] = deque(maxlen=35)
         self._stop_after_step = False
@@ -722,6 +791,7 @@ class GoogleAITUI(App[None]):
                             # The archive flow only ever buys Ultra 30 TB, so there is no plan choice.
                             yield Static(f"Ultra {ULTRA_LABELS[ULTRA]} · {ULTRA}", id="ultra_product", markup=False)
                             yield Button("Run this step", id="ultra_checkout", variant="primary")
+                            yield Button("Stop scan", id="ultra_scan_stop", variant="warning")
                         yield Static("Ultra · Ready", id="stage_ultra_direct")
                         with Horizontal(id="progress"):
                             for stage in STAGES[2:]:
@@ -858,10 +928,29 @@ class GoogleAITUI(App[None]):
             args.extend(["--serial", serial])
         if close_apps:
             args.append("--close-apps")
-        result = subprocess.run(args, capture_output=True, text=True, errors="replace",
-                                timeout=timeout, check=False)
-        match = re.fullmatch(r"RUNTIME_RESULT:([A-Za-z0-9+/=]*)", result.stdout.strip())
-        if result.returncode or not match:
+        if self.busy and self._scan_kind is not None:
+            options = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
+                       if os.name == "nt" else {"start_new_session": True})
+            proc = subprocess.Popen(
+                args, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                text=True, encoding="utf-8", errors="replace", **options,
+            )
+            self._register_scan_child(proc)
+            try:
+                stdout, _ = proc.communicate(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                self._kill_process_tree(proc)
+                proc.communicate()
+                raise
+            finally:
+                self._register_scan_child(None)
+            returncode = proc.returncode
+        else:
+            result = subprocess.run(args, capture_output=True, text=True, errors="replace",
+                                    timeout=timeout, check=False)
+            returncode, stdout = result.returncode, result.stdout
+        match = re.fullmatch(r"RUNTIME_RESULT:([A-Za-z0-9+/=]*)", (stdout or "").strip())
+        if returncode or not match:
             raise RuntimeError("Android account lookup failed")
         return base64.b64decode(match.group(1), validate=True).decode("utf-8")
 
@@ -1554,11 +1643,13 @@ class GoogleAITUI(App[None]):
             serial = connection.devices[0]
         return serial
 
-    def _lock_pro_controls(self, title: str, activity: str, *, ultra: bool = False) -> tuple[int | None, tuple]:
+    def _lock_pro_controls(self, title: str, activity: str, *, ultra: bool = False,
+                           scanning: bool = False) -> tuple[int | None, tuple]:
         """Mark a Pro action busy and disable every way to start another step."""
         self.busy = True
         previous_step = self.current_step
         self.current_step = None
+        self._opening_checkout = None if scanning else ("Ultra" if ultra else "Pro")
         self._invalidate_connection_polls()
         self._exit_after_step = False
         self._started_at = time.monotonic()
@@ -1618,7 +1709,8 @@ class GoogleAITUI(App[None]):
                 self._read_pro_stack_profile()
                 return
         previous_step, controls = self._lock_pro_controls(
-            "Scan Pro trials", "Reading zero-price Pro offers. No checkout is opened…")
+            "Scan Pro trials", "Reading zero-price Pro offers. No checkout is opened…", scanning=True)
+        self._begin_scan("Pro")
         self.run_pro_stack(serial, account, None, previous_step, controls)
 
     _PRO_PROFILE_LOCKS = ("#choose_account", "#quickstart", "#diagnose", "#next",
@@ -1670,11 +1762,12 @@ class GoogleAITUI(App[None]):
         command = [sys.executable, str(self.repo.resolve() / "pro_trial_stack.py"),
                    "--serial", serial, "--account", account]
         command += ["--launch", "--approved", ",".join(approved)] if approved else ["--scan"]
+        scanning = not approved
         try:
-            result = subprocess.run(
-                command, cwd=self.repo, capture_output=True, encoding="utf-8", errors="replace",
-                env={**os.environ, "PYTHONIOENCODING": "utf-8"}, timeout=240, check=False,
-                stdin=subprocess.DEVNULL,
+            result = run_child(
+                command, timeout=240, cancellable=scanning,
+                on_start=self._register_scan_child if scanning else None,
+                cwd=self.repo, env={**os.environ, "PYTHONIOENCODING": "utf-8"},
             )
         except subprocess.TimeoutExpired:
             return False, "TIMEOUT"
@@ -1713,6 +1806,7 @@ class GoogleAITUI(App[None]):
         """Release the Pro lock. Returns False when the toolkit is exiting."""
         self._refresh_elapsed()
         self.current_step = previous_step
+        self._opening_checkout = None
         self.busy = False
         self._sync_stop_button()
         if self._exit_after_step:
@@ -1727,7 +1821,11 @@ class GoogleAITUI(App[None]):
     def pro_stack_scanned(self, ok: bool, output: str, serial: str, account: str,
                           previous_step: int | None, controls: tuple) -> None:
         trials = parse_pro_stack_scan(output) if ok else None
+        stopped = self._finish_scan()
         if not self._end_pro_action(previous_step, controls):
+            return
+        if stopped:
+            self._scan_stopped("Pro")
             return
         if trials is None:
             self._set_pro_state("Failed")
@@ -1756,7 +1854,7 @@ class GoogleAITUI(App[None]):
                 self._set_message("No checkout opened. Confirm eligibility in Google One.")
             return
         previous_step, controls = self._lock_pro_controls(
-            "Launch Pro checkout", "Opening Google Play checkout on Android. No Subscribe tap is performed…")
+            "Launch Pro checkout", "Opening Google Play checkout (cannot stop mid-launch; Q Quit waits).")
         self.run_pro_stack(serial, account, products, previous_step, controls)
 
     def pro_stack_launched(self, ok: bool, output: str, serial: str, account: str,
@@ -1787,35 +1885,198 @@ class GoogleAITUI(App[None]):
         if product not in ULTRA_LABELS:
             return
         self._set_ultra_state("Scanning")
-        previous, controls = self._lock_pro_controls("Prepare Ultra checkout", "Checking active Play account and price. No checkout opened.", ultra=True)
+        previous, controls = self._lock_pro_controls(
+            "Prepare Ultra checkout", "Checking active Play account and price. No checkout opened.",
+            ultra=True, scanning=True,
+        )
+        self._begin_scan("Ultra")
         self.run_ultra_checkout(None, None, None, previous, controls, product)
+
+    # -- Stoppable read-only scans (Ultra and Pro) ---------------------------
+    # Only scans that cannot open checkout get a Stop button. Opening checkout
+    # is never interrupted because its remote outcome would be unknown.
+
+    @staticmethod
+    def _kill_process_tree(child) -> None:
+        """Terminate a read-only child and its descendants (never a checkout)."""
+        kill_process_tree(child)
+
+    def _begin_scan(self, kind: str) -> None:
+        self._scan_kind, self._scan_cancel = kind, False
+        stop = self.query_one("#stop", Button)
+        stop.label, stop.disabled = "Stop scan", False
+        self._sync_stop_button()
+
+    def _finish_scan(self) -> bool:
+        """Clear the scan state; True when the user stopped the scan."""
+        stopped = self._scan_kind is not None and self._scan_cancel
+        self._scan_kind, self._scan_cancel = None, False
+        return stopped
+
+    def _register_scan_child(self, child) -> None:
+        """Called from the worker thread when the scan process starts or ends."""
+        self._scan_child = child
+        if child is not None and self._scan_cancel:
+            self._kill_process_tree(child)
+
+    def _cancel_scan(self) -> None:
+        if not self.busy or self._scan_kind is None or self._scan_cancel:
+            return
+        self._scan_cancel = True
+        stop = self.query_one("#stop", Button)
+        stop.label, stop.disabled = "Stopping scan...", True
+        self._sync_stop_button()
+        self._set_status(f"Stopping {self._scan_kind} scan...")
+        self._set_message("Stopping the read-only scan. No checkout was opened.")
+        self.terminate_scan()
+
+    @work(thread=True, exclusive=True, group="scan-cancel")
+    def terminate_scan(self) -> None:
+        child = self._scan_child
+        if child is None:
+            return  # Not started yet; the worker stops it as soon as it starts.
+        try:
+            self._kill_process_tree(child)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            self.call_from_thread(self._set_message, f"Cannot stop the scan: {error}. Open Debug.")
+
+    def _scan_stopped(self, kind: str) -> None:
+        (self._set_ultra_state if kind == "Ultra" else self._set_pro_state)("Ready")
+        self._set_status(f"{kind} · Scan stopped")
+        self._set_message("Scan stopped. No checkout was opened.")
+
+    def _record_ultra_output(self, stdout: str, stderr: str, serial: str | None) -> None:
+        """Record sanitized Ultra runner lines in the technical Debug log."""
+        for raw in (stdout or "").splitlines() + (stderr or "").splitlines():
+            line = raw.strip()
+            if not line:
+                continue
+            if line.startswith("EPLUS_ULTRA_SCAN:"):
+                visible = "Ultra bundle scan completed."
+            elif line == LAUNCHED:
+                visible = "Ultra checkout launch requested on Android."
+            elif line == CHANGED:
+                visible = "Ultra bundle offers changed since review."
+            else:
+                visible = redact_diagnostic(readable_issue_line(line), serial, source=raw)
+            self._record_internal_diagnostic(visible)
+
+    @staticmethod
+    def _ultra_failure(output: str, *, launching: bool = False) -> tuple[str, str, tuple[str, str] | None]:
+        """Map Ultra runner failures to safe status, message and optional SetupNotice."""
+        if output == "TIMEOUT":
+            if launching:
+                return ("Ultra · Checkout outcome unknown",
+                        "Timed out; check Google Play before retrying.", None)
+            return ("Ultra · Scan timed out", "Scan timed out. No checkout opened.", None)
+        if output == "START_FAILED":
+            msg = ("Could not start Ultra checkout. Check the toolkit environment."
+                   + (" Check Google Play before retrying." if launching else " No checkout opened."))
+            return ("Ultra · Could not start", msg, None)
+        lines = output.splitlines()
+        issue = cli_issue_outcome(lines, 2 if launching else 1)
+        if issue:
+            if launching:
+                return ("Ultra · Checkout not confirmed", f"{issue.title}. {issue.instruction}", None)
+            message = issue.instruction if "No checkout" in issue.instruction else f"{issue.instruction} No checkout opened."
+            return (f"Ultra · {issue.title}", message, (issue.title, issue.instruction))
+        detail = next((line[4:].strip() for line in reversed(lines) if line.startswith("[X] ")), "")
+        if detail:
+            safe_detail = escape(redact_diagnostic(detail, source=detail))
+            if launching:
+                return ("Ultra · Checkout not confirmed",
+                        f"{safe_detail} Check Google Play before retrying; checkout outcome is unknown.", None)
+            return ("Ultra · Could not verify offers",
+                    f"{safe_detail} No checkout opened. Open Debug for details.", None)
+        if launching:
+            return ("Ultra · Checkout not confirmed",
+                    "Check Google Play before retrying; checkout outcome is unknown.", None)
+        return ("Ultra · No verified offer",
+                "No checkout opened. Check account, device and availability in Google One.", None)
 
     @work(thread=True, exclusive=True, group="ultra-bundle-checkout")
     def run_ultra_checkout(self, serial, account, approved, previous, controls, product) -> None:
-        ok, output = False, "Could not verify the active Play profile."
+        ok, output, profile_issue = False, "", None
+        scanning = approved is None
         try:
-            if approved is None:
-                profile = json.loads(self._account_runtime_value("active-play-profile", close_apps=True))
-                if profile.get("status") != "ready":
+            if scanning:
+                try:
+                    raw_profile = self._account_runtime_value("active-play-profile", close_apps=True)
+                except subprocess.TimeoutExpired:
+                    if not self._scan_cancel:
+                        profile_issue = "lookup_timeout"
+                        self.call_from_thread(self._record_internal_diagnostic,
+                                              "Active Google Play account lookup timed out.")
+                    raise RuntimeError("profile lookup timeout")
+                except (OSError, RuntimeError, ValueError):
+                    if not self._scan_cancel:
+                        profile_issue = "runtime_lookup_failed"
+                        self.call_from_thread(self._record_internal_diagnostic,
+                                              "Active Google Play account lookup failed.")
+                    raise RuntimeError("profile lookup failed")
+                if self._scan_cancel:
+                    raise RuntimeError("scan stopped")
+                try:
+                    profile = json.loads(raw_profile)
+                except ValueError:
+                    profile = {}
+                if not isinstance(profile, dict):
+                    profile = {}
+                status = profile.get("status")
+                if status != "ready":
+                    profile_issue = status if isinstance(status, str) and status else "account_unverified"
+                    self.call_from_thread(self._record_internal_diagnostic,
+                                          f"Active Play profile check returned: {profile_issue}")
                     raise ValueError("profile not ready")
                 serial, account = profile.get("serial"), profile.get("account")
-                if not isinstance(serial, str) or not isinstance(account, str):
+                if (not isinstance(serial, str) or not isinstance(account, str)
+                        or not re.fullmatch(r"[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}", account)
+                        or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,89}", serial)):
+                    profile_issue = "account_unverified"
                     raise ValueError("invalid profile")
                 account = account.lower()
-                if (self._selected_account_device and serial != self._selected_account_device) or (self._selected_account and account != self._selected_account.lower()):
-                    raise ValueError("profile mismatch")
+                if self._selected_account_device and serial != self._selected_account_device:
+                    profile_issue = "device_mismatch"
+                    raise ValueError("device mismatch")
+                if self._selected_account and account != self._selected_account.lower():
+                    profile_issue = "account_mismatch"
+                    raise ValueError("account mismatch")
+            self._last_activity_at = time.monotonic()
             command = [sys.executable, str(self.repo / "ultra_checkout.py"), "--serial", serial, "--account", account, "--product", product]
             command += ["--approve", approved] if approved else ["--scan"]
-            result = subprocess.run(command, cwd=self.repo, capture_output=True, encoding="utf-8", errors="replace", env={**os.environ, "PYTHONIOENCODING": "utf-8"}, timeout=240, check=False, stdin=subprocess.DEVNULL)
-            ok, output = result.returncode == 0, result.stdout or ""
+            try:
+                result = run_child(command, timeout=240, cancellable=scanning,
+                                   on_start=self._register_scan_child if scanning else None,
+                                   cwd=self.repo, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+            except OSError as error:
+                output = "START_FAILED"
+                self.call_from_thread(self._record_internal_diagnostic, safe_launch_diagnostic(error))
+            else:
+                stdout = result.stdout or ""
+                stderr = result.stderr or ""
+                if stdout or stderr:
+                    self.call_from_thread(self._record_ultra_output, stdout, stderr, serial)
+                ok, output = result.returncode == 0, stdout
+                if not ok and not output.strip() and stderr.strip():
+                    output = "\n".join(
+                        line for line in stderr.splitlines()
+                        if line.strip().startswith(("EPLUS_ISSUE:", "[X] "))
+                    )
         except subprocess.TimeoutExpired:
-            output = "Timed out; check Google Play before retrying." if approved else "Scan timed out. No checkout opened."
+            output = "TIMEOUT"
+            self.call_from_thread(self._record_internal_diagnostic, "Ultra checkout process timed out.")
         except (OSError, RuntimeError, ValueError, TypeError, AttributeError):
             pass
-        self.call_from_thread(self.ultra_checkout_finished, ok, output, serial, account, approved, previous, controls, product)
+        self.call_from_thread(self.ultra_checkout_finished, ok, output, serial, account, approved, previous, controls, product,
+                              profile_issue=profile_issue)
 
-    def ultra_checkout_finished(self, ok, output, serial, account, approved, previous, controls, product) -> None:
+    def ultra_checkout_finished(self, ok, output, serial, account, approved, previous, controls, product,
+                                *, profile_issue: str | None = None) -> None:
+        stopped = self._finish_scan() if approved is None else False
         if not self._end_pro_action(previous, controls):
+            return
+        if stopped:
+            self._scan_stopped("Ultra")
             return
         if approved:
             if ok and LAUNCHED in output.splitlines():
@@ -1828,23 +2089,46 @@ class GoogleAITUI(App[None]):
                 self._set_message("No checkout opened. Run this step again and review the new bundle and price.")
             else:
                 self._set_ultra_state("Failed")
-                self._set_status("Ultra · Checkout not confirmed")
-                self._set_message("Check Google Play before retrying; checkout outcome is unknown.")
+                status, message, _ = self._ultra_failure(output, launching=True)
+                self._set_status(status)
+                self._set_message(message)
+            return
+        if profile_issue is not None:
+            self._set_ultra_state("Failed")
+            if profile_issue == "device_mismatch":
+                title = "Android device changed"
+                guidance = "Reconnect the selected device before retrying this step. No checkout started."
+            elif profile_issue == "account_mismatch":
+                title = "Google Play is using a different account"
+                guidance = "Switch to the selected profile in Google Play, then retry this step. No checkout started."
+            elif profile_issue == "runtime_lookup_failed":
+                title = "Android device inspection failed"
+                guidance = "Check ADB, the selected emulator and the local Debug log. No checkout started."
+            else:
+                title, guidance = self._profile_failure(profile_issue)
+            self._set_status(title)
+            self._set_message(guidance)
+            self.push_screen(SetupNotice(title, guidance))
             return
         rows = parse_scan(output) if ok else None
         if not rows or rows[-1]["product"] != product:
             self._set_ultra_state("Failed")
-            self._set_status("Ultra · No verified offer")
-            self._set_message("No checkout opened. Check account, device and availability in Google One.")
+            status, message, notice = self._ultra_failure(output, launching=False)
+            self._set_status(status)
+            self._set_message(message)
+            if notice is not None:
+                self.push_screen(SetupNotice(*notice))
             return
         self._set_ultra_state("Review")
         self._set_status("Ultra · Review prices")
         def confirmed(accepted: bool) -> None:
             if not accepted or self.busy or self._exit_after_step:
                 self._set_ultra_state("Ready")
+                self._set_status("Ultra · Review cancelled")
                 self._set_message("Review cancelled. No checkout opened.")
                 return
-            step, locks = self._lock_pro_controls("Open Ultra checkout", "Rechecking reviewed offers before opening checkout.", ultra=True)
+            step, locks = self._lock_pro_controls(
+                "Open Ultra checkout", "Opening Android checkout (cannot stop mid-launch; Q Quit waits).", ultra=True)
             self.run_ultra_checkout(serial, account, approval_digest(rows), step, locks, product)
         self.push_screen(Approval("Review Ultra checkout (paid)", escape(review_text(rows, mask_email(account)))), confirmed)
 
@@ -1953,10 +2237,13 @@ class GoogleAITUI(App[None]):
 
     @on(Button.Pressed, "#stop")
     @on(Button.Pressed, "#ultra_stop")
+    @on(Button.Pressed, "#ultra_scan_stop")
     def stop_pressed(self) -> None:
         if not self.busy:
             return
-        if self.current_step in (0, 1):
+        if self._scan_kind is not None:
+            self._cancel_scan()
+        elif self.current_step in (0, 1):
             self._cancel_readonly()
         else:
             self._queue_checkout_stop()
@@ -1964,16 +2251,40 @@ class GoogleAITUI(App[None]):
     def _sync_stop_button(self) -> None:
         stop = self.query_one("#stop", Button)
         ultra = self.query_one("#ultra_stop", Button)
+        ultra_scan = self.query_one("#ultra_scan_stop", Button)
+        ultra_checkout = self.query_one("#ultra_checkout", Button)
+        pro_step = self.query_one("#stack_pro_step", Button)
         active = self.busy and self.current_step is not None and self.current_step >= 2
+        ultra_scan_active = self.busy and self._scan_kind == "Ultra"
+        opening = self.busy and self.current_step is None and self._scan_kind is None
+        opening_ultra = opening and self._opening_checkout == "Ultra"
+        opening_pro = opening and self._opening_checkout == "Pro"
         ultra.display = active
         ultra.disabled = stop.disabled
         ultra.label = stop.label
+        ultra_scan.display = ultra_scan_active
+        ultra_scan.disabled = stop.disabled
+        ultra_scan.label = "Stopping..." if self._scan_cancel else "Stop scan"
         self.query_one("#footer_run", Button).display = not self.busy
         self.query_one("#run", Button).display = not active
+        ultra_checkout.display = not ultra_scan_active
+        ultra_checkout.label = "Opening..." if opening_ultra else "Run this step"
+        pro_step.label = "Opening..." if opening_pro else "Run this step"
         self.query_one("#run_row").set_class(active, "stopping")
         self.screen.set_class(active, "ultra-running")
-        ultra_visible = active and self.query_one("#welcome_panel").display and self.advanced_visible
-        stop.display = self.busy and self.current_step is not None and not ultra_visible
+        welcome_open = self.query_one("#welcome_panel").display
+        ultra_visible = active and welcome_open and self.advanced_visible
+        ultra_scan_visible = ultra_scan_active and welcome_open and not self.advanced_visible
+        stop.display = self.busy and (
+            (self.current_step is not None and not ultra_visible)
+            or (self._scan_kind is not None and not ultra_scan_visible)
+        )
+        if self.is_mounted:
+            focused = self.focused
+            if ultra_scan_visible and focused is ultra_checkout:
+                ultra_scan.focus()
+            elif not ultra_scan_active and focused is ultra_scan and welcome_open and not self.advanced_visible and not ultra_checkout.disabled:
+                ultra_checkout.focus()
 
     def _queue_checkout_stop(self) -> None:
         self._stop_after_step = True
@@ -2073,6 +2384,10 @@ class GoogleAITUI(App[None]):
             self.exit()
             return
         self._exit_after_step = True
+        if self._scan_kind is not None:
+            self._cancel_scan()
+            self._set_message("Stopping the scan; toolkit will exit when it stops.")
+            return
         if self.current_step is None:
             self._set_message("Waiting for the current offer check to finish before exiting.")
             return

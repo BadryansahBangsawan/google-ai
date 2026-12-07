@@ -410,7 +410,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
             with (
                 patch.object(app, "_checkout_device", return_value=SERIAL),
                 patch.object(app, "_poll_connection"),
-                patch("tui.subprocess.run", side_effect=[SCAN_OK, LAUNCH_OK]) as run,
+                patch("tui.run_child", side_effect=[SCAN_OK, LAUNCH_OK]) as run,
             ):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.click("#tab_pro")
@@ -481,7 +481,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
     async def test_profile_callback_does_not_leave_stale_scanning_state(self):
         with tempfile.TemporaryDirectory() as directory:
             app = self.make_app(directory)
-            with patch.object(app, "_poll_connection"), patch("tui.subprocess.run") as run:
+            with patch.object(app, "_poll_connection"), patch("tui.run_child") as run:
                 async with app.run_test(size=(90, 20)):
                     app._set_pro_state("Scanning")
                     app._accounts_loading = True
@@ -497,7 +497,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                 with (
                     patch.object(app, "_checkout_device", return_value=SERIAL),
                     patch.object(app, "_poll_connection"),
-                    patch("tui.subprocess.run", return_value=SCAN_OK) as run,
+                    patch("tui.run_child", return_value=SCAN_OK) as run,
                 ):
                     async with app.run_test(size=(110, 35)) as pilot:
                         await pilot.click("#tab_pro")
@@ -519,7 +519,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
             with (
                 patch.object(app, "_checkout_device", return_value=SERIAL),
                 patch.object(app, "_poll_connection"),
-                patch("tui.subprocess.run", side_effect=[SCAN_OK, fail]) as run,
+                patch("tui.run_child", side_effect=[SCAN_OK, fail]) as run,
             ):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.click("#tab_pro")
@@ -539,7 +539,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                 patch.object(app, "_checkout_device", return_value=None),
                 patch.object(app, "_poll_connection"),
                 patch.object(app, "_account_runtime_value", return_value=profile) as lookup,
-                patch("tui.subprocess.run", return_value=SCAN_OK) as run,
+                patch("tui.run_child", return_value=SCAN_OK) as run,
             ):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.click("#tab_pro")
@@ -567,7 +567,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     patch.object(app, "_checkout_device", return_value=None),
                     patch.object(app, "_poll_connection"),
                     patch.object(app, "_account_runtime_value", return_value=json.dumps(data)),
-                    patch("tui.subprocess.run") as run,
+                    patch("tui.run_child") as run,
                 ):
                     async with app.run_test(size=(110, 35)) as pilot:
                         await pilot.click("#tab_pro")
@@ -585,7 +585,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
             with (
                 patch.object(app, "_checkout_device", return_value=SERIAL),
                 patch.object(app, "_poll_connection"),
-                patch("tui.subprocess.run", return_value=empty) as run,
+                patch("tui.run_child", return_value=empty) as run,
             ):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.click("#tab_pro")
@@ -602,7 +602,7 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
             with (
                 patch.object(app, "_checkout_device", return_value=SERIAL),
                 patch.object(app, "_poll_connection"),
-                patch("tui.subprocess.run", return_value=SimpleNamespace(returncode=1, stdout="")) as run,
+                patch("tui.run_child", return_value=SimpleNamespace(returncode=1, stdout="")) as run,
             ):
                 async with app.run_test(size=(90, 20)) as pilot:
                     await pilot.click("#tab_pro")
@@ -622,6 +622,109 @@ class StackDashboardTests(unittest.IsolatedAsyncioTestCase):
                     button = pro.query_one("#stack_pro_step", Button)
                     self.assertTrue(pro.region.contains_region(button.region))
                     self.assertLess(app.query_one("#status_panel").region.y, 20)
+
+    async def test_scan_can_be_stopped_without_opening_checkout(self):
+        import threading
+
+        calls = []
+
+        class Child:
+            pid, returncode = 4244, None
+
+            def __init__(self):
+                self.released = threading.Event()
+
+            def poll(self):
+                return self.returncode
+
+        def blocking_scan(command, *, timeout, cancellable=False, on_start=None, **kwargs):
+            child = Child()
+            calls.append((command, cancellable, child))
+            on_start(child)
+            child.released.wait(10)
+            on_start(None)
+            return SimpleNamespace(returncode=child.returncode, stdout="")
+
+        def kill(child):
+            child.returncode = 1
+            child.released.set()
+
+        with tempfile.TemporaryDirectory() as directory:
+            app = self.make_app(directory)
+            with (
+                patch.object(app, "_checkout_device", return_value=SERIAL),
+                patch.object(app, "_poll_connection"),
+                patch("tui.run_child", side_effect=blocking_scan),
+                patch.object(GoogleAITUI, "_kill_process_tree", side_effect=kill) as killer,
+            ):
+                async with app.run_test(size=(90, 20)) as pilot:
+                    await pilot.click("#tab_pro")
+                    await press(app, pilot, "#stack_pro_step")
+                    for _ in range(50):
+                        if calls:
+                            break
+                        await pilot.pause(0.05)
+                    command, cancellable, child = calls[0]
+                    self.assertIn("--scan", command)
+                    self.assertTrue(cancellable)
+                    stop = app.query_one("#stop", Button)
+                    self.assertTrue(stop.display)
+                    self.assertFalse(stop.disabled)
+                    self.assertEqual("Stop scan", str(stop.label))
+                    self.assertTrue(app.query_one("#stack_pro_step", Button).disabled)
+                    app.stop_pressed()
+                    await settle(app, pilot, lambda: idle(app))
+                    killer.assert_called_once_with(child)
+                    self.assertEqual(1, len(calls))
+                    self.assertNotIsInstance(app.screen, ProOfferReview)
+                    self.assertIn("Ready", str(app.query_one("#stage_pro", Static).render()))
+                    self.assertIn("Pro · Scan stopped", str(app.query_one("#state", Static).render()))
+                    self.assertIn("No checkout was opened", str(app.query_one("#message", Static).render()))
+                    self.assertFalse(app.query_one("#stop", Button).display)
+                    self.assertFalse(app.query_one("#stack_pro_step", Button).disabled)
+
+    async def test_opening_pro_checkout_has_no_stop(self):
+        import threading
+
+        calls = []
+        release = threading.Event()
+
+        def fake_run(command, *, timeout, cancellable=False, on_start=None, **kwargs):
+            calls.append((command, cancellable, on_start))
+            if "--scan" in command:
+                return SCAN_OK
+            release.wait(10)
+            return LAUNCH_OK
+
+        with tempfile.TemporaryDirectory() as directory:
+            app = self.make_app(directory)
+            with (
+                patch.object(app, "_checkout_device", return_value=SERIAL),
+                patch.object(app, "_poll_connection"),
+                patch("tui.run_child", side_effect=fake_run),
+                patch.object(GoogleAITUI, "_kill_process_tree") as killer,
+            ):
+                async with app.run_test(size=(110, 35)) as pilot:
+                    await pilot.click("#tab_pro")
+                    await press(app, pilot, "#stack_pro_step")
+                    await settle(app, pilot, lambda: approval_open(app))
+                    await press(app, pilot, "#pro_review_continue")
+                    for _ in range(50):
+                        if len(calls) == 2:
+                            break
+                        await pilot.pause(0.05)
+                    command, cancellable, on_start = calls[1]
+                    self.assertIn("--launch", command)
+                    self.assertFalse(cancellable)
+                    self.assertIsNone(on_start)
+                    self.assertTrue(app.busy)
+                    self.assertFalse(app.query_one("#stop", Button).display)
+                    app.stop_pressed()
+                    killer.assert_not_called()
+                    release.set()
+                    await settle(app, pilot, lambda: idle(app))
+                    killer.assert_not_called()
+                    self.assertIn("Checkout opened on Android", str(app.query_one("#state", Static).render()))
 
 
 if __name__ == "__main__":

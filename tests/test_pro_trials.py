@@ -127,6 +127,7 @@ class ProDashboardTests(unittest.IsolatedAsyncioTestCase):
             with (
                 patch.object(app, "_poll_connection"),
                 patch("tui.subprocess.run") as run,
+                patch("tui.run_child") as child,
             ):
                 async with app.run_test(size=(90, 20)) as pilot:
                     self.assertTrue(app.query_one("#settings_group").display)
@@ -144,6 +145,7 @@ class ProDashboardTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(pro.region.contains_region(button.region))
                     self.assertLess(app.query_one("#status_panel").region.y, 19)
                     run.assert_not_called()
+                    child.assert_not_called()
 
 
 if __name__ == "__main__":

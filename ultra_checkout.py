@@ -22,11 +22,17 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib
+import importlib.metadata
 import json
 import re
+import subprocess
+import sys
 
 from sku_catalog import CATALOG
 from pro_trial_stack import _open_bridge, _close_blocking_apps, period_to_months
+
+FRIDA_REQUIRED = "16.5.9"
 
 ULTRA = CATALOG.plan_a_ultra
 ULTRA_LABELS = {sku: label for label, sku in CATALOG.ultra_monthly_products.items()}
@@ -255,10 +261,36 @@ def review_text(rows, account):
     return "\n".join(lines)
 
 
+def _ensure_pinned_frida() -> None:
+    """Install Frida 16.5.9 before importing frida so Windows never os.execv()s mid-pipe."""
+    try:
+        if importlib.metadata.version("frida") == FRIDA_REQUIRED:
+            return
+    except importlib.metadata.PackageNotFoundError:
+        pass
+    if "frida" in sys.modules:
+        return
+    result = subprocess.run(
+        [sys.executable, "-m", "pip", "install", "--disable-pip-version-check",
+         "--no-cache-dir", f"frida=={FRIDA_REQUIRED}"],
+        capture_output=True, text=True, errors="replace", timeout=240, check=False,
+    )
+    importlib.invalidate_caches()
+    try:
+        installed = importlib.metadata.version("frida")
+    except importlib.metadata.PackageNotFoundError:
+        installed = ""
+    if result.returncode or installed != FRIDA_REQUIRED:
+        raise RuntimeError("Frida 16.5.9 installation failed.")
+
+
 def run(serial, account, *, product=ULTRA, approved=None, bridge_factory=_open_bridge, prepare=None):
     if product not in ULTRA_LABELS or not SERIAL.fullmatch(serial) or not ACCOUNT.fullmatch(account):
+        print("[X] A valid Android device, Google Play account and Ultra plan are required.")
         return 1
     try:
+        if bridge_factory is _open_bridge:
+            _ensure_pinned_frida()
         if prepare:
             prepare(serial)
         with bridge_factory(serial, account) as bridge:
@@ -275,16 +307,40 @@ def run(serial, account, *, product=ULTRA, approved=None, bridge_factory=_open_b
                                     "offerToken": r["token"], "keep": False} for r in rows],
                                     "expectedProducts": [r["product"] for r in rows]}) or {}
             if type(result.get("code")) not in (int, str) or result["code"] not in (0, "0"):
+                print("EPLUS_ISSUE:billing_flow_error", flush=True)
+                raw_code = result.get("code")
+                code_text = (str(raw_code) if type(raw_code) in (int, str)
+                             and re.fullmatch(r"-?[0-9]{1,6}", str(raw_code)) else "unknown")
+                print(f"[X] Google Play did not open the checkout (code={code_text}).")
                 return 1
             print(LAUNCHED)
             return 0
-    except Exception:
+    except SystemExit as exc:
+        if "root" in str(exc).lower():
+            print("[X] Android root access is unavailable. Enable root in emulator settings and restart.")
+        else:
+            print("[X] Android preflight stopped before checking offers.")
+        return 1
+    except Exception as exc:
         # Never print raw bridge exceptions or offer tokens.
-        print("[X] Ultra offer or checkout could not be verified.")
+        name = type(exc).__name__
+        if name in {"StateError", "UserAborted"}:
+            print(f"[X] {exc}")
+        elif isinstance(exc, ValueError) and str(exc) == "No paid Ultra monthly offer":
+            print("[X] No paid monthly Ultra 30 TB offer was returned by Google Play.")
+        elif isinstance(exc, RuntimeError) and str(exc) == "Frida 16.5.9 installation failed.":
+            print("[X] Frida 16.5.9 could not be installed. Check pip/network or run: python -m pip install frida==16.5.9")
+        else:
+            print("[X] Ultra offer or checkout could not be verified.")
         return 1
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(encoding="utf-8", errors="replace")
+        except (AttributeError, ValueError):
+            pass
     parser = argparse.ArgumentParser(description=WARNING)
     parser.add_argument("--serial", required=True)
     parser.add_argument("--account", required=True)

@@ -187,3 +187,78 @@ class UltraCheckoutTests(unittest.TestCase):
         bridge = Bridge([offer()])
         self.assertEqual(invoke(bridge, product="g1.unknown")[0], 1)
         self.assertEqual(bridge.queried, [])
+
+    def test_ensure_pinned_frida_avoids_execv_and_handles_failure(self):
+        import importlib.metadata
+        from unittest.mock import patch
+        import ultra_checkout
+
+        with patch("ultra_checkout.importlib.metadata.version", return_value="16.5.9"), \
+             patch("ultra_checkout.subprocess.run") as run_pip:
+            ultra_checkout._ensure_pinned_frida()
+        run_pip.assert_not_called()
+
+        with patch.dict("sys.modules", {}, clear=False) as modules:
+            modules.pop("frida", None)
+            with patch("ultra_checkout.importlib.metadata.version",
+                       side_effect=[importlib.metadata.PackageNotFoundError, "16.5.9"]), \
+                 patch("ultra_checkout.subprocess.run", return_value=type("R", (), {"returncode": 0})()) as run_pip, \
+                 patch("ultra_checkout.importlib.invalidate_caches") as inv:
+                ultra_checkout._ensure_pinned_frida()
+        run_pip.assert_called_once()
+        self.assertIn("frida==16.5.9", run_pip.call_args.args[0])
+        inv.assert_called_once()
+
+        with patch.dict("sys.modules", {}, clear=False) as modules:
+            modules.pop("frida", None)
+            with patch("ultra_checkout.importlib.metadata.version",
+                       side_effect=importlib.metadata.PackageNotFoundError), \
+                 patch("ultra_checkout.subprocess.run", return_value=type("R", (), {"returncode": 1})()):
+                with redirect_stdout(io.StringIO()) as out:
+                    code = ultra_checkout.run("emulator-5554", "tester@example.com")
+        self.assertEqual(code, 1)
+        self.assertIn("Frida 16.5.9 could not be installed", out.getvalue())
+
+    def test_safe_error_reporting_for_root_state_and_launch_failures(self):
+        from unittest.mock import patch
+
+        class StateError(RuntimeError):
+            pass
+
+        class RootExitBridge(Bridge):
+            def __enter__(self):
+                raise SystemExit("Root is unavailable")
+
+        class StateErrorBridge(Bridge):
+            def __enter__(self):
+                raise StateError("Google One did not start.")
+
+        class UnexpectedErrorBridge(Bridge):
+            def __enter__(self):
+                raise RuntimeError("SECRET_PATH token=RAW_TOKEN")
+
+        code, out = invoke(RootExitBridge([]))
+        self.assertEqual(code, 1)
+        self.assertIn("Android root access is unavailable", out)
+
+        code, out = invoke(StateErrorBridge([]))
+        self.assertEqual(code, 1)
+        self.assertIn("[X] Google One did not start.", out)
+
+        code, out = invoke(UnexpectedErrorBridge([]))
+        self.assertEqual(code, 1)
+        self.assertNotIn("RAW_TOKEN", out)
+        self.assertNotIn("SECRET_PATH", out)
+        self.assertIn("Ultra offer or checkout could not be verified", out)
+
+        code, out = invoke(Bridge([]))
+        self.assertEqual(code, 1)
+        self.assertIn("No paid monthly Ultra 30 TB offer", out)
+
+        _, scan_out = invoke(Bridge([offer()]))
+        with patch.object(Bridge, "launch", return_value={"code": 6, "message": "PRIVATE_RAW"}):
+            code, out = invoke(Bridge([offer()]), approved=approval_digest(parse_scan(scan_out)))
+        self.assertEqual(code, 1)
+        self.assertIn("EPLUS_ISSUE:billing_flow_error", out)
+        self.assertIn("(code=6)", out)
+        self.assertNotIn("PRIVATE_RAW", out)

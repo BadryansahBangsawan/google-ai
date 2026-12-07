@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Bahasa Indonesia
 
-<!-- Source README.md git-blob: 11c149f5e325a1c645f676521d3be30511e4d4d1 -->
+<!-- Source README.md git-blob: 7971d584ff9d4e0338993d01f5f5454797871988 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · **Bahasa Indonesia** · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -172,7 +172,7 @@ Setiap langkah berbayar memiliki persetujuan terpisah. Konfirmasi manual di Goog
 
 Langkah 1 tidak memulai pembelian, tetapi persiapan dapat memasang/memperbaiki ADB/Frida dan mengubah emulator/jaringan. Langkah 0 adalah diagnostik/persiapan, bukan jaminan tanpa efek lokal.
 
-Baris Ultra menyoroti langkah berjalan; Verified muncul setelah konfirmasi. Kartu perangkat/akun diperbarui dari keluaran dan menyamarkan identitas akun. Di sebelah nama alat tertera versi rilis yang terpasang atau ID komit singkat. Bandingkan versi rilis dengan daftar [rilis di GitHub](https://github.com/hoangsvit/google-ai/releases). Bagian atas juga menampilkan tanggal dan waktu setempat beserta selisihnya dari UTC. Di kiri bawah terdapat **Debug**, **Run**, dan **Quit**. Di kanan bawah, **Support** menyediakan dua tautan Telegram: **Announcements** untuk pengumuman dan **Group Chat** untuk grup obrolan.
+Baris Ultra menyoroti langkah berjalan; Verified muncul setelah konfirmasi. Kartu perangkat/akun diperbarui dari keluaran dan menyamarkan identitas akun. Di sebelah nama alat tertera versi rilis yang terpasang atau ID komit singkat. Bandingkan versi rilis dengan daftar [rilis di GitHub](https://github.com/hoangsvit/google-ai/releases). Bagian atas juga menampilkan tanggal dan waktu setempat beserta selisihnya dari UTC. Di kiri bawah terdapat **Debug**, **Run**, dan **Quit**. Di kanan bawah, **Support** menyediakan dua tautan Telegram: **Announcements** untuk pengumuman dan **Group Chat** untuk grup obrolan. Saat dimulai, **Settings** memeriksa salinan Git terhadap cabang `main` di GitHub dan ZIP rilis terhadap rilis stabil terbaru. Pemeriksaan menampilkan pembaruan yang tersedia atau riwayat yang bercabang tanpa mengubah berkas lokal.
 
 Kartu Device menunjukkan versi Android, SDK, ABI CPU dan transport ADB; arahkan penunjuk untuk detail. Choose account menampilkan akun Android. Pilih profil yang dimaksud di Play Store dan Google One sebelum mencoba ulang; akun Play aktif diverifikasi terpisah.
 

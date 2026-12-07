@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: 11c149f5e325a1c645f676521d3be30511e4d4d1 -->
+<!-- Source README.md git-blob: 7971d584ff9d4e0338993d01f5f5454797871988 -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français** · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -169,7 +169,7 @@ L’état passe de **Ready** à **Scanning**, puis à **Review**. Continue deman
 
 Aucun des deux onglets ne garantit l’éligibilité, un abonnement gratuit ou un remboursement. Le procédé Pro n’a pas été vérifié sur de vrais appareils Windows, macOS ou Linux ni sur Google Play en production.
 
-Utilisez **Settings** pour vérifier l’appareil et les offres, et **Pro** pour consulter les offres. Dans **Ultra**, la ligne de progression met en évidence l’étape en cours. La mention **Verified** s’affiche après votre confirmation dans Google Play. La version installée ou l’identifiant court du commit figure à côté du nom de l’outil. Vous pouvez comparer la version aux [versions publiées sur GitHub](https://github.com/hoangsvit/google-ai/releases). L’en-tête affiche aussi la date, l’heure locale et le décalage UTC. Dans la barre inférieure, **Debug**, **Run** et **Quit** sont à gauche. À droite, **Support** propose deux liens Telegram, **Announcements** pour les annonces et **Group Chat** pour le groupe de discussion.
+Utilisez **Settings** pour vérifier l’appareil et les offres, et **Pro** pour consulter les offres. Dans **Ultra**, la ligne de progression met en évidence l’étape en cours. La mention **Verified** s’affiche après votre confirmation dans Google Play. La version installée ou l’identifiant court du commit figure à côté du nom de l’outil. Vous pouvez comparer la version aux [versions publiées sur GitHub](https://github.com/hoangsvit/google-ai/releases). L’en-tête affiche aussi la date, l’heure locale et le décalage UTC. Dans la barre inférieure, **Debug**, **Run** et **Quit** sont à gauche. À droite, **Support** propose deux liens Telegram, **Announcements** pour les annonces et **Group Chat** pour le groupe de discussion. Au démarrage, **Settings** compare une copie Git à la branche `main` sur GitHub et une archive ZIP de publication à la dernière version stable. La vérification signale une mise à jour ou un historique divergent sans modifier les fichiers locaux.
 
 Sous Windows, ouvrez **Ultra**, choisissez l’étape 1, 2 ou 3 (étapes 2–4 dans la ligne de commande et l’historique) et cliquez sur **Run this step**. **Check Device & Offers** est facultatif. La fenêtre de confirmation affiche le profil Play actif. Utilisez **Choose account** pour indiquer un autre profil. L’outil vérifie l’appareil, le compte Play actif et l’offre avant d’ouvrir l’écran de paiement.
 

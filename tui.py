@@ -28,7 +28,8 @@ from textual.screen import ModalScreen
 from textual.widgets import Button, Link, RichLog, Select, SelectionList, Static
 
 from offer_discovery import parse_step1, offer_details
-from tui_core import STAGES, Outcome, command_for_step, mask_email, account_picker_options, redact_diagnostic, toolkit_version, \
+from tui_core import STAGES, Outcome, UpdateStatus, check_toolkit_update, toolkit_build, \
+    command_for_step, mask_email, account_picker_options, redact_diagnostic, \
     needs_setup, outcome_for_stage, read_fresh_report, cli_issue_outcome, \
     readable_issue_line, report_summary, safe_launch_diagnostic, validate_step, \
     parse_pro_stack_scan, filter_pro_offer_review, PRO_15_MONTH_PRODUCT, PRO_STACK_LAUNCHED_MARKER, PRO_STACK_CHANGED_MARKER
@@ -527,6 +528,8 @@ class GoogleAITUI(App[None]):
         width: auto; min-width: 0; height: 1; border: none;
         color: #59e2ee; text-style: underline;
     }
+    #update_row { height: auto; }
+    #update_status { width: 1fr; height: auto; margin-left: 1; color: #b5c6d4; }
     #review_step2 { display: none; }
     #settings_group #quickstart { width: 25; }
     #settings_environment { width: 17; }
@@ -635,7 +638,11 @@ class GoogleAITUI(App[None]):
         super().__init__()
         self.initial_tab = initial_tab if initial_tab in ("settings", "ultra", "pro") else "settings"
         self.repo = repo.resolve()
-        self.version = toolkit_version(self.repo)
+        self.build = toolkit_build(self.repo)
+        self.update_status = Static(
+            "Checking for updates…" if startup_probe and self.build.commit else "",
+            id="update_status", markup=False,
+        )
         self.initial_step = validate_step(selected_step)
         self.macos_mode = is_macos_platform()
         self.linux_mode = sys.platform == "linux" and not self.macos_mode
@@ -681,7 +688,7 @@ class GoogleAITUI(App[None]):
         self._offer_report: dict | None = None
 
     def compose(self) -> ComposeResult:
-        yield DashboardHeader(self.version)
+        yield DashboardHeader(self.build.version)
         with Vertical(id="screen"):
             with Horizontal(id="details"):
                 yield Static("Device  •  Auto-detect", id="device")
@@ -699,7 +706,9 @@ class GoogleAITUI(App[None]):
                             yield Button("Check Device & Offers", id="quickstart", variant="primary")
                             yield Button("Environment", id="settings_environment")
                             yield Button("Diagnose Android", id="diagnose")
-                        yield Button("Reload", id="reload")
+                        with Horizontal(id="update_row"):
+                            yield Button("Reload", id="reload")
+                            yield self.update_status
                         for stage in STAGES[:2]:
                             yield Static(f"○  {stage.number}. {stage.label}",
                                          id=f"stage_{stage.number}", classes="workflow-step")
@@ -771,7 +780,7 @@ class GoogleAITUI(App[None]):
                            tooltip="ePlus community chat on Telegram", id="chat_link")
 
     def on_resize(self, event) -> None:
-        extra_version_width = max(0, len(self.version) - 7)
+        extra_version_width = max(0, len(self.build.version) - 7)
         self.screen.set_class(event.size.height < 27, "compact")
         self.screen.set_class(event.size.width < 90, "narrow")
         self.screen.set_class(event.size.width < 62, "tiny")
@@ -1129,6 +1138,23 @@ class GoogleAITUI(App[None]):
         self._update_run_mode()
         if self.startup_probe:
             self._poll_connection(startup=True)
+            if self.build.commit:
+                self._check_update()
+            else:
+                self.update_status.update("Update status unavailable for this build")
+
+    @work(thread=True, exclusive=True, group="toolkit-update")
+    def _check_update(self) -> None:
+        result = check_toolkit_update(self.repo, self.build)
+        try:
+            self.call_from_thread(self._show_update, result)
+        except RuntimeError:
+            pass  # The dashboard closed while the check was running.
+
+    def _show_update(self, result: UpdateStatus) -> None:
+        self.update_status.update(result.message)
+        if result.notice:
+            self.notify(result.message, title="Toolkit update")
 
     def _invalidate_connection_polls(self) -> None:
         """A pre-operation poll must never overwrite a newer stage or diagnosis."""

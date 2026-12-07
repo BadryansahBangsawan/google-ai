@@ -8,12 +8,14 @@ from dataclasses import dataclass
 from pathlib import Path
 import importlib.metadata
 import json
+import os
 import re
 import hashlib
 import shutil
 import subprocess
 import sys
 import time
+from urllib.request import Request, urlopen
 
 from sku_check_core import SKU_RE
 from sku_catalog import CATALOG
@@ -27,29 +29,112 @@ class Stage:
 
 
 FRIDA_VERSION = "16.5.9"
+GITHUB_API = "https://api.github.com/repos/hoangsvit/google-ai"
+COMMIT_ID = re.compile(r"[0-9a-f]{40}|[0-9a-f]{64}")
+RELEASE_VERSION = re.compile(r"v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?")
 
 
-def toolkit_version(repo: Path) -> str:
+@dataclass(frozen=True)
+class ToolkitBuild:
+    version: str
+    commit: str = ""
+    checkout: bool = False
+
+
+def _git_output(repo: Path, *args: str) -> str:
+    return subprocess.run(
+        ["git", *args], cwd=repo, capture_output=True, text=True, encoding="utf-8",
+        errors="replace", timeout=2, check=True,
+        env={**os.environ, "GIT_NO_LAZY_FETCH": "1", "GIT_NO_REPLACE_OBJECTS": "1",
+             "GIT_TERMINAL_PROMPT": "0"},
+    ).stdout
+
+
+def toolkit_build(repo: Path) -> ToolkitBuild:
     """Identify this checkout or source archive without contacting a remote."""
     metadata = "$Format:%H$\n$Format:%D$"
-    if (repo / ".git").exists():
+    checkout = (repo / ".git").exists()
+    if checkout:
         try:
-            result = subprocess.run(
-                ["git", "log", "-1", "--decorate=full", "--format=%H%n%D", "HEAD"],
-                cwd=repo, capture_output=True, text=True, encoding="utf-8",
-                errors="replace", timeout=2, check=True,
-            )
-            metadata = result.stdout
+            metadata = _git_output(repo, "log", "-1", "--decorate=full", "--format=%H%n%D", "HEAD")
         except (OSError, subprocess.SubprocessError):
             pass
     commit, _, refs = metadata.strip().partition("\n")
-    if not re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
-        return "unknown"
+    if not COMMIT_ID.fullmatch(commit):
+        return ToolkitBuild("unknown", checkout=checkout)
     for ref in refs.split(", "):
-        tag = re.fullmatch(r"tag: (?:refs/tags/)?v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)", ref)
-        if tag:
-            return f"v{tag[1]}"
-    return commit[:7]
+        if ref.startswith("tag: "):
+            tag = ref.removeprefix("tag: ").removeprefix("refs/tags/")
+            if RELEASE_VERSION.fullmatch(tag):
+                return ToolkitBuild(f"v{tag.removeprefix('v')}", commit, checkout)
+    return ToolkitBuild(commit[:7], commit, checkout)
+
+
+@dataclass(frozen=True)
+class UpdateStatus:
+    message: str
+    notice: bool = False
+
+
+def _github_json(path: str) -> dict:
+    request = Request(f"{GITHUB_API}/{path}", headers={
+        "Accept": "application/vnd.github+json", "User-Agent": "ePlus-AI-Toolkit",
+    })
+    with urlopen(request, timeout=5) as response:
+        return json.loads(response.read(2_000_000))
+
+
+def _main_commit_counts(repo: Path, build: ToolkitBuild, main: str) -> tuple[int, int]:
+    if build.commit == main:
+        return 0, 0
+    if build.checkout:
+        try:
+            if _git_output(repo, "rev-parse", "--is-shallow-repository").strip() == "false":
+                local, remote = _git_output(
+                    repo, "rev-list", "--left-right", "--count", f"{build.commit}...{main}",
+                ).split()
+                return int(local), int(remote)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            pass
+    comparison = _github_json(f"compare/{build.commit}...{main}?per_page=1")
+    local, remote = comparison["behind_by"], comparison["ahead_by"]
+    if any(type(count) is not int or count < 0 for count in (local, remote)):
+        raise ValueError("Invalid commit counts")
+    return local, remote
+
+
+def check_toolkit_update(repo: Path, build: ToolkitBuild) -> UpdateStatus:
+    """Compare the startup build with the corresponding official update source."""
+    try:
+        installed = RELEASE_VERSION.fullmatch(build.version)
+        if installed and not build.checkout:
+            tag = _github_json("releases/latest")["tag_name"]
+            latest = RELEASE_VERSION.fullmatch(tag)
+            if not latest or latest[4]:
+                raise ValueError("Invalid stable release tag")
+            installed_key = (*map(int, installed.groups()[:3]), installed[4] is None)
+            latest_key = (*map(int, latest.groups()[:3]), True)
+            if installed_key < latest_key:
+                return UpdateStatus(f"Update available: {tag}", notice=True)
+            if installed_key > latest_key:
+                return UpdateStatus(f"Installed version is newer than stable {tag}")
+            return UpdateStatus(f"Up to date with stable release {tag}")
+
+        if not COMMIT_ID.fullmatch(build.commit):
+            return UpdateStatus("Update status unavailable for this build")
+        main = _github_json("git/ref/heads/main")["object"]["sha"]
+        if not COMMIT_ID.fullmatch(main):
+            raise ValueError("Invalid main commit")
+        local, remote = _main_commit_counts(repo, build, main)
+        if remote and local:
+            return UpdateStatus(f"Branch differs from main: {remote} missing, {local} local", notice=True)
+        if remote:
+            return UpdateStatus(f"Update available: {remote} commits behind main", notice=True)
+        if local:
+            return UpdateStatus(f"Includes main plus {local} local commits")
+        return UpdateStatus("Up to date with main")
+    except (OSError, ValueError, KeyError, TypeError):
+        return UpdateStatus("Could not check for updates")
 
 
 def needs_setup() -> bool:

@@ -17,21 +17,58 @@ from tui_core import (
 
 class CoreTests(unittest.TestCase):
     def test_toolkit_version_identifies_exact_tags_and_untagged_builds(self):
-        from tui_core import toolkit_version
+        from tui_core import ToolkitBuild, toolkit_build
 
         commit = "abc1234" + "0" * 33
         with tempfile.TemporaryDirectory() as directory:
             repo = Path(directory)
             with patch("tui_core.subprocess.run") as run:
-                self.assertEqual(toolkit_version(repo), "unknown")
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("unknown"))
                 run.assert_not_called()
                 (repo / ".git").touch()
                 run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/dev, tag: refs/tags/2.0.0-rc.1"
-                self.assertEqual(toolkit_version(repo), "v2.0.0-rc.1")
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("v2.0.0-rc.1", commit, True))
                 run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/2.0.0, tag: refs/tags/preview"
-                self.assertEqual(toolkit_version(repo), "abc1234")
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("abc1234", commit, True))
                 run.side_effect = FileNotFoundError
-                self.assertEqual(toolkit_version(repo), "unknown")
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("unknown", checkout=True))
+
+    def test_update_check_compares_startup_checkout_to_current_main(self):
+        from tui_core import ToolkitBuild, UpdateStatus, check_toolkit_update
+
+        repo = Path("fixture")
+        current, main = "a" * 40, "b" * 40
+        build = ToolkitBuild(current[:7], current, True)
+        with patch("tui_core._github_json", return_value={"object": {"sha": main}}) as github:
+            for counts, expected in (
+                ("0 4", UpdateStatus("Update available: 4 commits behind main", True)),
+                ("2 4", UpdateStatus("Branch differs from main: 4 missing, 2 local", True)),
+                ("2 0", UpdateStatus("Includes main plus 2 local commits")),
+            ):
+                with self.subTest(counts=counts), patch("tui_core._git_output", side_effect=["false", counts]) as git:
+                    self.assertEqual(check_toolkit_update(repo, build), expected)
+                    git.assert_called_with(repo, "rev-list", "--left-right", "--count", f"{current}...{main}")
+            github.assert_called_with("git/ref/heads/main")
+
+        with patch("tui_core._git_output", return_value="true"), patch("tui_core._github_json", side_effect=[
+            {"object": {"sha": main}}, {"behind_by": 0, "ahead_by": 4},
+        ]) as github:
+            self.assertTrue(check_toolkit_update(repo, build).notice)
+            github.assert_called_with(f"compare/{current}...{main}?per_page=1")
+
+        with patch("tui_core._github_json", side_effect=OSError):
+            self.assertEqual(check_toolkit_update(repo, build), UpdateStatus("Could not check for updates"))
+
+    def test_update_check_compares_archive_release_versions_numerically(self):
+        from tui_core import ToolkitBuild, check_toolkit_update
+
+        with patch("tui_core._github_json", return_value={"tag_name": "1.10.0"}) as github:
+            for version, needs_update in (
+                ("v1.9.0", True), ("v1.10.0-rc.1", True), ("v1.10.0", False), ("v1.11.0", False),
+            ):
+                with self.subTest(version=version):
+                    self.assertEqual(check_toolkit_update(Path("fixture"), ToolkitBuild(version)).notice, needs_update)
+            github.assert_called_with("releases/latest")
 
     def test_structured_cli_error_shows_actionable_failure(self):
         result = cli_issue_outcome(["Device emulator-5554", "EPLUS_ISSUE:app_missing"], 1)
@@ -511,11 +548,12 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
     async def test_header_clock_shows_local_date_time_and_utc_offset(self):
         from datetime import datetime, timedelta, timezone
         from tui import GoogleAITUI, LocalClock
+        from tui_core import ToolkitBuild
 
         local_zone = timezone(timedelta(hours=7))
         for size in ((44, 20), (58, 20), (77, 20), (78, 20), (90, 20), (110, 35)):
             with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
-                with patch("tui.toolkit_version", return_value="v2.0.0"):
+                with patch("tui.toolkit_build", return_value=ToolkitBuild("v2.0.0")):
                     app = GoogleAITUI(repo=Path(directory))
                 with patch("tui.datetime") as host_time:
                     host_time.now.return_value.astimezone.return_value = datetime(
@@ -1107,6 +1145,23 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         await pilot.press("enter")
                         self.assertEqual(open_url.call_args_list, [call(channel.url), call(chat.url)])
                     launch.assert_not_called()
+
+    async def test_update_status_is_shown_without_disabling_run_controls(self):
+        from textual.widgets import Button
+        from tui import GoogleAITUI
+        from tui_core import ToolkitBuild, UpdateStatus
+
+        build = ToolkitBuild("aaaaaaa", "a" * 40, True)
+        status = UpdateStatus("Update available: 4 commits behind main", True)
+        with tempfile.TemporaryDirectory() as directory, patch("tui.toolkit_build", return_value=build):
+            app = GoogleAITUI(repo=Path(directory), startup_probe=True)
+            with patch("tui.check_toolkit_update", return_value=status) as check, patch.object(app, "notify") as notify:
+                async with app.run_test(size=(90, 20)):
+                    await app.workers.wait_for_complete()
+                    check.assert_called_once_with(app.repo, build)
+                    self.assertEqual(str(app.update_status.render()), status.message)
+                    notify.assert_any_call(status.message, title="Toolkit update")
+                    self.assertFalse(app.query_one("#quickstart", Button).disabled)
 
     async def test_settings_reload_is_visible_without_help_or_credit_row(self):
         import sys

@@ -48,7 +48,7 @@ def open_android_accounts(serial, *, single_device=False):
     return "opened"
 
 
-def read_active_play_profile(close_apps=False):
+def read_active_play_profile(close_apps=False, serial=None):
     from device_diagnostics import locate_adb
     from device_selector import (
         adb_command, close_blocking_apps, online_serials, prefer_alias, same_boot_transports,
@@ -63,7 +63,9 @@ def read_active_play_profile(close_apps=False):
         return {"status": "adb_error"}
     if not online:
         return {"status": "device_missing"}
-    serial = prefer_alias(online)
+    if serial and serial not in online:
+        return {"status": "device_mismatch"}
+    serial = serial or prefer_alias(online)
     if not same_boot_transports(adb, serial, online):
         return {"status": "device_ambiguous"}
     probe = adb_command(adb, "-s", serial, "shell", "echo", "eplus-adb-check", timeout=6)
@@ -85,7 +87,7 @@ def read_active_play_profile(close_apps=False):
 def resolve_value(command, serial=None, vmindex=None, close_apps=False):
     with contextlib.redirect_stdout(io.StringIO()):
         if command == "active-play-profile":
-            return json.dumps(read_active_play_profile(close_apps=close_apps), separators=(",", ":"))
+            return json.dumps(read_active_play_profile(close_apps=close_apps, serial=serial), separators=(",", ":"))
         if command == "adb":
             import setup_env
             return str(setup_env.find_adb())

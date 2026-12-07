@@ -148,12 +148,12 @@ class CatalogValidationTests(unittest.TestCase):
             parse_catalog(data)
 
     def test_ultra_catalog_contains_30tb_and_20tb_plans(self):
-        self.assertEqual(dict(CATALOG.ultra_monthly_products), {
-            "30 TB": CATALOG.plan_a_ultra,
-            "20 TB": "g1.20tb.v2",
-        })
+        products = dict(CATALOG.ultra_monthly_products)
+        self.assertEqual(set(products), {"30 TB", "20 TB"})
+        self.assertEqual(products["30 TB"], CATALOG.plan_a_ultra)
+        self.assertNotEqual(products["20 TB"], products["30 TB"])
         self.assertRejected(lambda d: d["ultra_monthly"]["products"].pop("20 TB"))
-        self.assertRejected(lambda d: d["ultra_monthly"]["products"].update({"30 TB": "g1.20tb.v2"}))
+        self.assertRejected(lambda d: d["ultra_monthly"]["products"].update({"30 TB": "g1.synthetic.invalidbinding"}))
         self.assertRejected(lambda d: d["ultra_monthly"]["products"].update({"20 TB": CATALOG.plan_a_ultra}))
 
     def test_identifier_format_boundaries(self):

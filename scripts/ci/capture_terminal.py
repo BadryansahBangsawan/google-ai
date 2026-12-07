@@ -82,7 +82,7 @@ CASES = [
     ("33-ultra-review", "ultra_review", 120, 42,
      ("Review Ultra checkout (paid)", "Refunds are not guaranteed", "Pro free trials in this checkout (3",
       "g1.2tb.ai.2months_eft", "g1.play.2tb.ai.student", "g1.ai.2tb.12months_eft",
-      "Ultra 30 TB:", "$199.99", "Continue", "Cancel")),
+      "Ultra 30 TB:", "$199.99", "Estimated due today", "Continue", "Cancel")),
     ("34-ultra-opened", "ultra_opened", 110, 35,
      ("Ultra · Completed", "Ultra · Checkout opened", "nothing is confirmed yet", "Live Status")),
 ]
@@ -157,8 +157,8 @@ def main():
                             # Ultra offer ignored, equal durations kept in Play order.
                             matches = matches and "6months" not in visible and "$299.99" not in visible
                             matches = matches and _in_order(visible, (
-                                "g1.2tb.ai.2months_eft", "g1.play.2tb.ai.student",
-                                "g1.ai.2tb.12months_eft", "Ultra 30 TB:"))
+                                "Ultra 30 TB:", "g1.2tb.ai.2months_eft",
+                                "g1.play.2tb.ai.student", "g1.ai.2tb.12months_eft"))
                         if scenario == "pro_review_custom":
                             matches = matches and "|  g1.2tb.ai.15months_eft" not in visible
                             matches = matches and "|  g1.2tb.ai.18months_eft" not in visible

@@ -17,7 +17,7 @@ def trial(product, period, micros=0, token="PRIVATE-TRIAL"):
 
 def offer(micros=199990000, token="PRIVATE", currency="USD", product=ULTRA):
     return {"product": product, "id": "monthly", "token": token,
-            "phases": [{"micros": micros, "formatted": "$199.99", "currency": currency, "period": "P1M"}]}
+            "phases": [{"micros": micros, "formatted": f"${micros / 1000000:.2f}", "currency": currency, "period": "P1M"}]}
 
 class Bridge:
     def __init__(self, rows, code=0):
@@ -60,6 +60,23 @@ class UltraCheckoutTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn(CHANGED, output)
         self.assertEqual(bridge.launched, [])
+
+    def test_billing_cycles_and_non_month_review(self):
+        original = trial(TRIAL_2M, "P1W")
+        original["phases"][1]["cycles"] = 3
+        code, output = invoke(Bridge([original, offer()]))
+        self.assertEqual(code, 0)
+        rows = parse_scan(output)
+        self.assertEqual(rows[0]["phases"][1]["cycles"], 3)
+        review = review_text(rows, "masked")
+        self.assertIn("1 week", review)
+        self.assertNotIn("0 months", review)
+        self.assertIn("$19.99 (USD) / 1 month × 3", review)
+        self.assertIn("Estimated due today", review)
+        self.assertLess(review.index("Ultra 30 TB:"), review.index("Pro free trials"))
+        changed = trial(TRIAL_2M, "P1W")
+        changed["phases"][1]["cycles"] = 1
+        self.assertNotEqual(approval_digest(rows), approval_digest(parse_scan(invoke(Bridge([changed, offer()]))[1])))
 
     def test_invalid_price(self):
         for rows in ([], [offer(0)], [offer(currency="")]):
@@ -122,7 +139,7 @@ class UltraCheckoutTests(unittest.TestCase):
         self.assertEqual(code, 0)
         rows = parse_scan(output)
         self.assertEqual([row["product"] for row in rows], [TRIAL_2M, ULTRA20])
-        self.assertIn("Ultra 20 TB: $199.99 (USD) per month — added last.", review_text(rows, "masked"))
+        self.assertIn("Ultra 20 TB: $99.99 (USD) per month — added last.", review_text(rows, "masked"))
         code, output = invoke(bridge, product=ULTRA20, approved=approval_digest(rows))
         self.assertEqual(code, 0)
         self.assertIn(LAUNCHED, output)
@@ -252,6 +269,10 @@ class UltraCheckoutTests(unittest.TestCase):
             def __enter__(self):
                 raise StateError("Google One did not start.")
 
+        class PrivateStateErrorBridge(Bridge):
+            def __enter__(self):
+                raise StateError("PRIVATE_EMAIL@example.com token=RAW_BRIDGE_TOKEN")
+
         class UnexpectedErrorBridge(Bridge):
             def __enter__(self):
                 raise RuntimeError("SECRET_PATH token=RAW_TOKEN")
@@ -263,6 +284,12 @@ class UltraCheckoutTests(unittest.TestCase):
         code, out = invoke(StateErrorBridge([]))
         self.assertEqual(code, 1)
         self.assertIn("[X] Google One did not start.", out)
+
+        code, out = invoke(PrivateStateErrorBridge([]))
+        self.assertEqual(code, 1)
+        self.assertNotIn("PRIVATE_EMAIL", out)
+        self.assertNotIn("RAW_BRIDGE_TOKEN", out)
+        self.assertIn("Ultra offer or checkout could not be verified", out)
 
         code, out = invoke(UnexpectedErrorBridge([]))
         self.assertEqual(code, 1)

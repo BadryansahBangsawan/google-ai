@@ -63,11 +63,16 @@ def toolkit_build(repo: Path) -> ToolkitBuild:
     if not COMMIT_ID.fullmatch(commit):
         return ToolkitBuild("unknown", checkout=checkout)
     decorations = refs.split(", ")
+    release_tags = []
     for ref in decorations:
         if ref.startswith("tag: "):
             tag = ref.removeprefix("tag: ").removeprefix("refs/tags/")
-            if RELEASE_VERSION.fullmatch(tag):
-                return ToolkitBuild(f"v{tag.removeprefix('v')}", commit, checkout)
+            match = RELEASE_VERSION.fullmatch(tag)
+            if match:
+                release_tags.append(((*map(int, match.groups()[:3]), match[4] is None), tag))
+    if release_tags:
+        _, tag = max(release_tags, key=lambda entry: (entry[0], entry[1]))
+        return ToolkitBuild(f"v{tag.removeprefix('v')}", commit, checkout)
     on_main = "HEAD -> refs/heads/main" in decorations
     if on_main:
         try:

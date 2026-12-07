@@ -41,6 +41,17 @@ class CoreTests(unittest.TestCase):
         self.assertIsNotNone(seen[0].poll())
         self.assertIsNone(seen[-1])
 
+    def test_non_cancellable_child_has_no_killing_deadline(self):
+        from tui import run_child
+        with patch("tui.subprocess.Popen") as popen:
+            child = popen.return_value
+            child.communicate.return_value = ("ok", "")
+            child.returncode = 0
+            result = run_child(["mock"], timeout=240, cancellable=False)
+            child.communicate.assert_called_once_with(timeout=None)
+            child.kill.assert_not_called()
+            self.assertEqual(result.stdout, "ok")
+
     def test_ultra_failure_maps_issues_safe_details_and_timeouts(self):
         from tui import GoogleAITUI
 
@@ -102,6 +113,8 @@ class CoreTests(unittest.TestCase):
                 (repo / ".git").touch()
                 run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/dev, tag: refs/tags/2.0.0-rc.1"
                 self.assertEqual(toolkit_build(repo), ToolkitBuild("v2.0.0-rc.1", commit, True))
+                run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/main, tag: refs/tags/2.0.0-rc.1, tag: refs/tags/2.0.0"
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("v2.0.0", commit, True))
                 run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/2.0.0, tag: refs/tags/preview"
                 self.assertEqual(toolkit_build(repo), ToolkitBuild("dev-abc1234", commit, True))
                 run.side_effect = [
@@ -525,14 +538,25 @@ class CoreTests(unittest.TestCase):
             app.busy = True
             app._scan_kind = "Ultra"
             proc = FakeProc()
+            def register(child):
+                app._scan_child = child
+                events.append(("register", child))
+
             with patch.object(tui.subprocess, "Popen", return_value=proc) as popen, \
-                 patch.object(app, "_register_scan_child", side_effect=lambda child: events.append(("register", child))):
-                value = app._account_runtime_value("active-play-profile", close_apps=True)
+                 patch.object(app, "_register_scan_child", side_effect=register):
+                value = app._account_runtime_value("active-play-profile", close_apps=True, scan_owner=True)
             self.assertEqual(value, '{"status":"ready"}')
             self.assertEqual(popen.call_args.kwargs["stdin"], subprocess.DEVNULL)
             self.assertEqual(events[0], ("register", proc))
             self.assertEqual(events[1], ("communicate", 60))
             self.assertEqual(events[2], ("register", None))
+            app._scan_child = proc
+            with patch.object(tui.subprocess, "run", return_value=subprocess.CompletedProcess(
+                    [], 0, f"RUNTIME_RESULT:{payload}\n", "")), \
+                 patch.object(app, "_register_scan_child") as register:
+                self.assertEqual(app._account_runtime_value("active-play-profile"), '{"status":"ready"}')
+            register.assert_not_called()
+            self.assertIs(app._scan_child, proc)
 
     def test_sync_stop_button_states_for_ultra_scan_and_opening(self):
         from tui import GoogleAITUI
@@ -602,79 +626,6 @@ class CoreTests(unittest.TestCase):
                 app._sync_stop_button()
                 self.assertEqual(controls["#ultra_checkout"].label, "Run this step")
 
-    def test_ultra_product_dropdown_options_and_selection(self):
-        from textual._context import active_app, active_message_pump
-        from textual.widget import Widget
-        from textual.widgets import Select
-        from tui import GoogleAITUI
-
-        with tempfile.TemporaryDirectory() as directory:
-            app = GoogleAITUI(repo=Path(directory))
-            tok = active_app.set(app)
-            app._compose_stacks.append([])
-            app._composed.append([])
-            stack = app._compose_stacks[-1]
-            composed = app._composed[-1]
-            try:
-                for child in app.compose():
-                    if stack:
-                        stack[-1].compose_add_child(child)
-                    else:
-                        composed.append(child)
-            finally:
-                app._compose_stacks.clear()
-                app._composed.clear()
-                active_app.reset(tok)
-
-            all_w = []
-            def collect(w):
-                all_w.append(w)
-                for c in list(getattr(w, "_pending_children", [])) + list(getattr(w, "_nodes", [])):
-                    collect(c)
-            for root in composed:
-                collect(root)
-            picker = next(w for w in all_w if getattr(w, "id", None) == "ultra_product")
-            self.assertIsInstance(picker, Select)
-            self.assertEqual(picker._value, "g1.ai.pro")
-            # Attach Select internal children so _on_mount populates reactive value.
-            tok = active_app.set(app)
-            ptok = active_message_pump.set(picker)
-            app._compose_stacks.append([])
-            app._composed.append([])
-            try:
-                for ch in picker.compose():
-                    picker._nodes._append(ch)
-                    ch._parent = picker
-                    if type(ch).compose is not Widget.compose:
-                        ctok = active_message_pump.set(ch)
-                        try:
-                            for sub in ch.compose():
-                                ch._nodes._append(sub)
-                                sub._parent = ch
-                        finally:
-                            active_message_pump.reset(ctok)
-            finally:
-                app._compose_stacks.clear()
-                app._composed.clear()
-                active_message_pump.reset(ptok)
-                active_app.reset(tok)
-            picker._on_mount(None)
-            self.assertEqual(picker.value, "g1.ai.pro")
-            self.assertEqual(
-                picker._options,
-                [
-                    ("Ultra 30 TB · g1.ai.pro", "g1.ai.pro"),
-                    ("Ultra 20 TB · g1.20tb.v2", "g1.20tb.v2"),
-                ],
-            )
-            picker.value = "g1.20tb.v2"
-            by_id = {getattr(w, "id", None): w for w in all_w if getattr(w, "id", None)}
-            with patch.object(app, "query_one", side_effect=lambda sel, *_: by_id[sel.lstrip("#")]), \
-                 patch.object(app, "_lock_pro_controls", return_value=(None, ())), \
-                 patch.object(app, "_begin_scan"), \
-                 patch.object(app, "run_ultra_checkout") as runner:
-                app.ultra_checkout_pressed()
-            runner.assert_called_once_with(None, None, None, None, (), "g1.20tb.v2")
 
 
 class AccountCommandTests(unittest.TestCase):
@@ -1434,9 +1385,18 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertFalse(app.query("#nav_help, #credit"))
                         await pilot.press("?")
                         self.assertFalse(app.query("#nav_help, #credit"))
+                        await pilot.pause()
                         reload = app.query_one("#settings_group #reload", Button)
                         self.assertTrue(reload.visible)
+                        self.assertFalse(reload.disabled)
+                        self.assertFalse(app.busy or app._diagnosing or app._accounts_loading)
                         self.assertTrue(await pilot.click("#reload"))
+                        # A mouse click queues Button.Pressed; slow Windows CI
+                        # may return before the application dispatches it.
+                        for _ in range(40):
+                            if restart.called:
+                                break
+                            await pilot.pause(0.05)
                         restart.assert_called_once_with(
                             sys.executable, [sys.executable, str(app.repo / "tui.py")],
                         )
@@ -2006,7 +1966,9 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     await pilot.click("#tab_ultra")
                     self.assertFalse(app.query_one("#stop").display)
                     self.assertTrue(app.query_one("#ultra_scan_stop").display)
-                    app.stop_pressed()
+                    self.assertFalse(app.query_one("#ultra_scan_stop").disabled)
+                    self.assertFalse(app.query_one("#ultra_checkout").display)
+                    await pilot.click("#ultra_scan_stop")
                     for _ in range(50):
                         if not app.busy:
                             break
@@ -2137,12 +2099,17 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.click("#tab_ultra")
                     picker = app.query_one("#ultra_product", Select)
-                    self.assertEqual(picker.value, "g1.ai.pro")
-                    picker.value = "g1.20tb.v2"
+                    from sku_catalog import CATALOG
+                    products = CATALOG.ultra_monthly_products
+                    self.assertEqual(picker.value, products["30 TB"])
+                    self.assertEqual(picker._options, [
+                        (f"Ultra {label} · {sku}", sku) for label, sku in products.items()
+                    ])
+                    picker.value = products["20 TB"]
                     await pilot.pause()
                     await pilot.click("#ultra_checkout")
                     runner.assert_called_once()
-                    self.assertEqual(runner.call_args.args[5], "g1.20tb.v2")
+                    self.assertEqual(runner.call_args.args[5], products["20 TB"])
                     self.assertTrue(picker.disabled)
 
     async def test_advanced_controls_are_explicitly_opt_in(self):

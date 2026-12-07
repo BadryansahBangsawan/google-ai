@@ -250,6 +250,10 @@ function queryProducts(products) {
           var PD = Java.use("com.android.billingclient.api.ProductDetails");
           var Offer = Java.use("com.android.billingclient.api.ProductDetails$SubscriptionOfferDetails");
           var Phase = Java.use("com.android.billingclient.api.ProductDetails$PricingPhase");
+          if (!list) {
+            S({ev: "error", where: "queryProducts", message: "Missing product details list."});
+            return;
+          }
           var rows = [];
           pdMap = {};
           for (var i = 0; list && i < list.size(); i++) {
@@ -295,7 +299,9 @@ function queryProducts(products) {
               });
             }
           }
-          S({ev: "offers", rows: rows});
+          var unfetched = detailsOrResult && detailsOrResult.getUnfetchedProductList
+            ? detailsOrResult.getUnfetchedProductList().size() : 0;
+          S({ev: "offers", rows: rows, incomplete: unfetched > 0});
         } catch (e) { S({ev: "error", where: "onProductDetails", message: String(e)}); }
       }
     }
@@ -674,6 +680,7 @@ class FridaBridge:
         self.billing_module_source = billing_module_source
         self.events = {}
         self.payloads = {}
+        self.query_incomplete = False
         self.session = None
         self.script = None
         self.device = None
@@ -762,7 +769,7 @@ class FridaBridge:
         self._wait("ready")
 
     @classmethod
-    def read_catalog(cls, target, pid, billing_module):
+    def read_catalog(cls, target, pid, billing_module, *, report=None):
         """Query Plan A on an already validated device without changing its Frida service."""
         bridge = cls(billing_module=billing_module)
         bridge.session = target.attach(pid)
@@ -770,9 +777,15 @@ class FridaBridge:
             bridge._load_script(catalog_only=True)
             products = products_for_query(STAGE_INSPECT)
             fields = ("product", "id", "base_plan", "period", "micros", "currency")
+            rows = bridge.query(products)
+            if bridge.query_incomplete:
+                if report is not None:
+                    report["incomplete"] = True
+                if not rows:
+                    raise StateError("Google Play could not fetch all requested products.")
             return [
                 {field: row.get(field) for field in fields}
-                for row in bridge.query(products)
+                for row in rows
                 if isinstance(row, dict) and row.get("product") in products
                 and row.get("period") == "P1M" and (_micros(row.get("micros")) or 0) > 0
             ]
@@ -830,7 +843,13 @@ class FridaBridge:
         self.payloads.pop("offers", None)
         self.payloads.pop("error", None)
         self.script.post({"type": "command", "action": "query", "products": products})
-        rows = list(self._wait("offers").get("rows") or [])
+        response = self._wait("offers")
+        self.query_incomplete = response.get("incomplete") is True
+        rows = response.get("rows")
+        if not isinstance(rows, list) or any(
+                not isinstance(row, dict) or not isinstance(row.get("product"), str) or not row["product"]
+                for row in rows):
+            raise StateError("Invalid offer response from the billing query.")
         print("   [host] offers=%d" % len(rows), flush=True)
         return rows
 

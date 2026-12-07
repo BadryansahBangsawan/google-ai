@@ -611,6 +611,12 @@ def outcome_for_stage(step: int, exit_code: int, report: dict | None) -> Outcome
         return Outcome("missing_report", "Could not verify the result",
                        "A fresh result report was not found. Do not proceed to another paid step.")
     status = str(report.get("status", "unknown"))
+    if step == 1 and status == "listed" and report.get("incomplete") is True:
+        return Outcome("listed", "Partial offer results",
+                       "Google Play could not fetch all requested products. Only observed offers are shown.")
+    if step == 1 and status == "listed" and report.get("offers") == []:
+        return Outcome("listed", "No matching offers returned",
+                       "The read-only scan completed with zero matching offers for the requested products.")
     if step >= 2 and status == "plan_a_review" and report.get("stage") == STAGES[step].offer:
         return Outcome("plan_a_review", "Review the change in Google Play",
                        "Verify the actual subscription, charges and renewal date before continuing.",

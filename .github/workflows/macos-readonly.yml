@@ -23,6 +23,9 @@ on:
       - 'requirements*.txt'
       - 'ultra0.py'
       - 'multiline_ultra.py'
+      - 'plan_a_device.py'
+      - 'mumu_remote.py'
+      - 'modules/module_910.apk'
       - 'scripts/runtime-lookup.py'
       - 'assets/frida/**'
       - 'assets/catalog/**'
@@ -78,10 +81,10 @@ jobs:
             run-macos.sh ePlus-AI-Toolkit.command macos_runner.py \
             tui.py tui_core.py stage_history.py ultra0.py multiline_ultra.py device_selector.py device_diagnostics.py \
             requirements.txt requirements-tui.txt \
-            scripts/runtime-lookup.py \
+            scripts/runtime-lookup.py plan_a_device.py mumu_remote.py \
             offer_discovery.py sku_catalog.py sku_check_core.py sku_check_runner.py pro_trials.py pro_trial_stack.py ultra_checkout.py \
             assets/catalog/sku_catalog.json \
-            assets/frida/billing.js assets/modules/module_521.b64 \
+            assets/frida/billing.js assets/frida/sku_query_readonly.js assets/modules/module_521.b64 modules/module_910.apk \
             README.md docs/MACOS-PREVIEW.md \
             DISCLAIMER.md SECURITY.md THIRD_PARTY_NOTICES.md
           test -s "$zip"
@@ -91,6 +94,7 @@ jobs:
           (
             cd "$extract_dir"
             python tui.py --help
+            python -c "from pathlib import Path; import mumu_remote, plan_a_device; from multiline_ultra import DEFAULT_BILLING_MODULE_SOURCE; assert Path(DEFAULT_BILLING_MODULE_SOURCE).is_file(); assert Path('assets/frida/sku_query_readonly.js').is_file()"
             python -c "from sku_catalog import CATALOG; import macos_runner, tui_core, ultra0; assert not hasattr(macos_runner, 'STAGES'); assert '--list' in macos_runner.stage_command(1, 'fixture-device'); assert tui_core.PRO_15_MONTH_PRODUCT == CATALOG.pro_15_month_product"
           )
           (cd "$RUNNER_TEMP" && shasum -a 256 "$name.zip" > "$name.zip.sha256")

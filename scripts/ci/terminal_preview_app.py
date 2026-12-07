@@ -211,7 +211,7 @@ class PreviewApp(GoogleAITUI):
             ]
             if scenario == "sku_missing":
                 offers = []
-            self._offer_report = {"status": "listed" if offers else "offer_query_failed", "offers": offers}
+            self._offer_report = {"status": "listed", "offers": offers}
             self.query_one("#offer_view").styles.height = 24
             self._render_offer_catalog()
             self._set_status("Step 1 complete (SIMULATED)")

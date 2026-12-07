@@ -1636,7 +1636,12 @@ class GoogleAITUI(App[None]):
         view = self.query_one("#offer_view", RichLog)
         view.clear()
         observed = parse_step1(self._offer_report, include_fixed=True)
-        view.write("OBSERVED OFFERS (READ-ONLY)" if observed else "No offers found in this scan.")
+        if observed:
+            view.write("OBSERVED OFFERS (READ-ONLY)")
+        elif (self._offer_report or {}).get("status") == "listed" and self._offer_report.get("offers") == []:
+            view.write("No matching offers returned in this scan.")
+        else:
+            view.write("No verified offer results are available.")
         for item in observed:
             for line in offer_details(item).splitlines():
                 view.write(line, scroll_end=False)
@@ -1846,7 +1851,10 @@ class GoogleAITUI(App[None]):
             self._set_message("No zero-price first phases were observed. Eligibility remains unknown.")
             return
         self._set_pro_state("Review")
-        self._set_status(f"Pro · {len(trials)} offer(s) observed")
+        summary = f"Pro · {len(trials)} offer(s) observed"
+        if "EPLUS_PRO_SCAN_PARTIAL" in output.splitlines():
+            summary += " · Some products could not be fetched"
+        self._set_status(summary)
         self._set_message("Review the offers. Continue requests an Android checkout; the result is not guaranteed.")
 
         def finished(products: list[str] | None) -> None:

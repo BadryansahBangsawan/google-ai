@@ -30,6 +30,7 @@ def row(product, micros="0", period="P6M", token="SECRET_TOKEN", offer="trial"):
 class FakeBridge:
     def __init__(self, rows, launch_result=None):
         self.rows = rows
+        self.query_incomplete = False
         self.launch_result = {"code": 0} if launch_result is None else launch_result
         self.launched = []
         self.queried = []
@@ -123,6 +124,22 @@ class RunTests(unittest.TestCase):
         self.assertNotIn("SECRET_TOKEN", text)
         trials = parse_pro_stack_scan(text)
         self.assertEqual(["g1.play.2tb.ai", "g1.2tb.ai.6months_eft"], [t["product"] for t in trials])
+
+    def test_incomplete_scan_distinguishes_observed_rows_from_empty(self):
+        for rows in ([], self.ROWS):
+            with self.subTest(rows=bool(rows)):
+                bridge = FakeBridge(rows)
+                bridge.query_incomplete = True
+                code, text, _ = run_stack(bridge)
+                if rows:
+                    self.assertEqual(code, 0)
+                    self.assertIn("EPLUS_PRO_SCAN_PARTIAL", text)
+                    self.assertEqual(len(parse_pro_stack_scan(text)), len(rows))
+                else:
+                    self.assertNotEqual(code, 0)
+                    self.assertIsNone(parse_pro_stack_scan(text))
+                    self.assertIn("Scan incomplete", text)
+                self.assertEqual(bridge.launched, [])
 
     def test_launch_opens_one_checkout_with_exactly_the_approved_offers(self):
         bridge = FakeBridge(self.ROWS)

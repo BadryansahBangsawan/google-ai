@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: 9b187dc0004800a081d742991759567a6a0e8dcf -->
+<!-- Source README.md git-blob: cb16c14d77e838c5e51795dde76e00beca202acf -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -8,15 +8,32 @@
 
 **ePlus AI Toolkit** 用于查看 Android 设备上的 Google One 和 Google Play 提供的 Google AI Pro 优惠。它支持 **Windows、macOS 和 Linux**：Windows 用户通过 PowerShell 启动，Mac 用户则使用 Terminal（zsh/bash）。Textual 图形化终端界面与命令行模式共用 Python、ADB 和 Frida 执行引擎。
 
-![ePlus AI Toolkit 界面](images/terminal-ui-overview.png)
-
-*由 CI 生成的最新界面。[查看全部终端截图](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121)。账户、优惠和结账结果均为模拟数据，未进行真实支付。*
+> [!NOTE]
+> 默认启动后会打开 **Pro** 标签页。在 **Settings** 中可以查看设备、账号和当前版本。**Ultra** 提供付费选项，旧流程保留在 **Legacy steps  +** 中。
 
 > [!CAUTION]
-> **非官方工具，可能产生实际费用。** 界面的 Step 2–4 会打开 Google Play 结账页面，由用户手动确认。旧版 Pro CLI 的 Step 2–5 在完成收银台校验后可能自动点击 **Subscribe**。请在 Google Play 核对账号、今日应付金额、续费价格和日期。优惠列表或结账消息本身无法确认订阅已生效。
+> Google Play 可能会在当天收取整月费用。在 Android 上确认前，请核对账号、应付金额和续订日期。打开付款页面并不代表订阅已生效，也不保证退款。
 
-> [!NOTE]
-> **初始总费用——含税可能低至 US$3.08。** 据项目维护者报告，如果后续订阅变更不产生额外费用，整个流程的初始支出可能仅为 **US$3.08**。初始 **30 GB + Gmail Professional Add-on** 订阅凭证显示：每月 US$0.89 + US$2.00，另加 US$0.14 州销售税和 US$0.05 地方销售税，初始套餐合计 **US$3.08/月**。这是真实订阅费用，而非银行卡验证预授权或 Google AI Ultra 的续费价格。凭证仅记录初始套餐，不能证明后续变更的费用或结果。税费、资格、额外收费及续费价格可能不同。确认前请核对每次 Google Play 结账页面。不保证持续访问或退款。
+![ePlus AI Toolkit 界面](images/terminal-ui-overview.png)
+
+*CI 使用模拟数据生成的界面示例*
+
+## 更新已安装的工具
+
+先退出工具，在最初克隆的目录中打开终端。查看当前分支，然后从它跟踪的远程分支获取更新。如果 Git 提示冲突或提交历史已分叉，请先处理，再重新启动。
+
+```shell
+git status -sb
+git pull --ff-only
+```
+
+更新完成后，使用对应操作系统的命令重新启动。
+
+| Windows | macOS | Linux |
+| --- | --- | --- |
+| `.\run-all.ps1` | `sh run-macos.sh` | `sh run-linux.sh` |
+
+**Settings** 会将开发分支与 GitHub 上的 dev 比较，其他 Git 工作副本则与 main 比较。对于带标签的发布版 ZIP，工具会检查最新稳定版。如果使用 ZIP 安装，请将新版解压到单独的目录。 [GitHub Releases](https://github.com/hoangsvit/google-ai/releases)
 
 ## 免责声明
 
@@ -61,15 +78,6 @@
 ```powershell
 git clone https://github.com/hoangsvit/google-ai.git
 cd google-ai
-.\run-all.ps1
-```
-
-已克隆仓库时：
-
-```powershell
-git fetch origin
-git switch main
-git pull --ff-only origin main
 .\run-all.ps1
 ```
 
@@ -147,6 +155,8 @@ sh run-linux.sh
 
 界面包含 **Settings**、**Ultra** 和 **Pro** 三个标签页。默认情况下，**Ultra** 使用下拉框（`Ultra 30 TB · g1.ai.pro` 或 `Ultra 20 TB · g1.20tb.v2`）与 **Run this step** 执行一次性组合扫描和付费结账，而点击 **Legacy steps  +** 可展开原有的三步 Plan A 受控流程（参阅 [Ultra 组合结账说明](docs/ultra-bundle-checkout.md)）。**Pro** 标签页（**Scan and review Pro offers**）扫描零元 Pro 试用优惠并展示筛选控件；Continue 会请求在 Android 上打开结账，但不保证成功。
 
+在 **Legacy steps  +** (Initial → Add Ultra → Strip base) 中，**Run this step** 用于运行所选步骤。以引导模式启动时，同一个按钮会显示为 **Start sequence**。后续每个付费步骤仍需单独确认。
+
 > [!WARNING]
 > **Antigravity 兼容性警告：** 社区报告称，15 个月 Pro 试用（`g1.2tb.ai.15months_eft`）可能限制高级 Antigravity 模型的访问。Google 尚未确认此 SKU 存在特定限制。其他试用也不保证兼容，请通过 Google 官方服务核实权益。
 
@@ -156,9 +166,7 @@ sh run-linux.sh
 
 | | **Ultra** | **Pro** |
 |---|---|---|
-| 界面标签页 | **Ultra**：默认一次性组合（`30 TB` `g1.ai.pro` 或 `20 TB` `g1.20tb.v2`），另有 **Legacy steps  +**（CLI/历史为 Step 2–4） | **Pro**：一步，**Run this step** |
-| 功能 | 一次性组合将 `$0` Pro 试用与所选付费 Ultra 放在同一结账；**Legacy steps  +** 从 **30 GB + Gmail Add-on** 开始，换为 **Ultra** 再移除 **30 GB** | 扫描 Pro 试用优惠信息并显示选择界面 |
-| 所需资金 | 真实的订阅费用。一次性组合会按当地月价计费；文档记载的 Plan A 初始组合为 US$3.08，详见本 README 开头 | 价格和银行卡验证要求由 Google 决定，请查看官方结账页面 |
+| 所需资金 | Google Play 会显示 Ultra 在当地的月费和当天应付金额。退款没有保证。 | 价格和银行卡验证要求由 Google 决定，请查看官方结账页面 |
 | 结账之前 | 每次打开结账都需要单独确认（列出项目、价格和警告） | 显示优惠以及 Continue 和 Cancel；Android 上的 Google One 和 Google Pay 可能被关闭 |
 | 最终确认 | 由你在 Google Play 中确认 | Continue 请求在 Android 上打开结账；确认前请检查实际条款。工具不会自动确认订阅 |
 | 账号 | 读取当前激活的 Play 账号；Plan A 第 3–4 步需要匹配的已有购买记录 | 资格由 Google 决定 |
@@ -167,7 +175,7 @@ sh run-linux.sh
 
 两个标签页都不保证符合资格、免费订阅或退款。一次性 Ultra 组合与 Pro 流程尚未在真实的 Windows、macOS、Linux 设备或线上 Google Play 上验证。
 
-在 **Settings** 中检查设备和优惠，在 **Ultra** / **Pro** 中查看并操作方案。**Ultra** 展开 **Legacy steps  +** 后的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。工具名称旁显示当前版本号或简短的提交 ID。可在 [GitHub 发布页面](https://github.com/hoangsvit/google-ai/releases) 对照版本号。顶部还会显示本地日期、时间和 UTC 偏移。底栏左侧有 **Debug**、**Run** 和 **Quit**。右侧的 **Support** 提供两个 Telegram 链接：**Announcements** 用于查看公告，**Group Chat** 用于加入交流群。启动时，**Settings** 会将 Git 工作副本与 GitHub 上的 `main` 分支对照，将发布版 ZIP 与最新稳定版对照。检查会提示可用更新或分支历史分叉，不会修改本地文件。带标签的发布版显示准确的版本号。`main` 分支在发布之后的提交会在上一稳定版本号后附上提交 ID。其他无标签的工作副本使用 `dev-` 前缀。
+在 **Settings** 中检查设备和优惠，在 **Ultra** / **Pro** 中查看并操作方案。**Ultra** 展开 **Legacy steps  +** 后的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。工具名称旁显示当前版本号或简短的提交 ID。可在 [GitHub 发布页面](https://github.com/hoangsvit/google-ai/releases) 对照版本号。顶部还会显示本地日期、时间和 UTC 偏移。底栏左侧有 **Debug**、**Run** 和 **Quit**。右侧的 **Support** 提供两个 Telegram 链接：**Announcements** 用于查看公告，**Group Chat** 用于加入交流群。
 
 在 **Ultra** 标签页，默认可在下拉框选择 `Ultra 30 TB · g1.ai.pro` 或 `Ultra 20 TB · g1.20tb.v2` 并点击 **Run this step** 执行一次性组合结账（参阅 [Ultra 组合结账说明](docs/ultra-bundle-checkout.md)）；如需旧版三步 Plan A，可展开 **Legacy steps  +**（第 1–3 步对应命令行和历史记录中的步骤 2–4）。**Check Device & Offers** 为可选操作。确认窗口会显示当前 Play 账号。如需指定其他账号，请使用 **Choose account**。工具会在打开付款页面前核对设备、当前 Play 账号和优惠。
 
@@ -175,21 +183,9 @@ Step 2、3、4 可以分别运行。Step 3 需要在所选 Play 账号下找到 
 
 请分别查看 **Due today**、**Upcoming charges** 以及生效日期。在 Google Play 手动确认后，点击 **Check subscription** 核实结果。如果交易正在处理，请先查看订单状态再重试。
 
-在 **Ultra** 中，可选择：
-
-**Run this step** 仅运行所选步骤。如果通过启动命令以引导模式打开面板，**Start sequence** 会从所选的 Ultra 步骤开始。
-
-| 步骤 | 用途 | 风险 |
-| --- | --- | --- |
-| **0 — Environment** | 准备/诊断 Android、ADB、Frida | 不结账，但可能修改本地/模拟器设置 |
-| **1 — Available offers** | 查询 Google Play 优惠 | 不结账，但预检查可能修改环境 |
-| **2 — Initial** | 订阅 30 GB 和 Gmail 附加服务。 | **可能扣费** |
-| **3 — Add Ultra** | 保留 30 GB，将 Gmail 附加服务替换为 Ultra。 | **可能扣费** |
-| **4 — Strip base** | 移除 30 GB，保留 Ultra。 | **可能扣费** |
-
 TUI 中**每个结账步骤均需单独批准**。当工具提示已尝试提交结账时，请到 [Google Play Subscriptions](https://play.google.com/store/account/subscriptions) 亲自确认实际套餐、收费与续订日期。只有确认订阅确实改变后才能选择 **Verified in Google Play → Next**；工具本身**无法独立证明激活成功**。
 
-**停止与退出：**Step 0–1 的 **Stop check** 会请求终止本地检查。Ultra/Pro 扫描期间的 **Stop scan** 会立即结束只读扫描进程（在 **Ultra** 中，**Stop scan** 替换方案行上的 **Run this step**，切换标签页时显示在 **Live Status**；在 **Pro** 中显示在 **Live Status**）；确认审查后按钮会显示 **Opening...**，此阶段无法强制中止打开结账。Step 2–4 的 **Stop after this step** 只阻止后续步骤，**不会强制中断正在进行的支付**。**Q / Exit** 在打开 Ultra/Pro 结账或 Step 2–4 支付期间会等当前步骤结束；**D** 切换技术日志，**R** 执行当前选择。
+**停止与退出：**Step 0–1 的 **Stop check** 会请求终止本地检查。Ultra/Pro 扫描期间的 **Stop scan** 会立即结束只读扫描进程（在 **Ultra** 中，**Stop scan** 替换方案行上的 **Run this step**，切换标签页时显示在 **Live Status**；在 **Pro** 中显示在 **Live Status**）；确认审查后按钮会显示 **Opening...**，此阶段无法强制中止打开结账。Step 2–4 的 **Stop after this step** 只阻止后续步骤，**不会强制中断正在进行的支付**。**Q / Exit** 在打开 Ultra/Pro 结账或 Step 2–4 支付期间会等当前步骤结束；**D** 切换技术日志，**R** 执行当前标签页的操作。
 
 ### 设备、账号与历史记录
 
@@ -207,7 +203,7 @@ Device 卡片显示读取到的 Android 版本、SDK、ABI 和 ADB 连接信息�
 
 ## 4. 旧版命令行
 
-请使用当前 界面。旧命令行脚本可能自动发起实际交易，不适合作为当前 订阅指南。
+Windows 命令行用于环境配置和诊断。旧版 Pro 直接付款命令已停用。请通过仪表盘更改订阅，分享日志前请隐去账号和付款信息。
 
 ## 5. 查看结果与排查问题
 
@@ -240,7 +236,7 @@ Device 卡片显示读取到的 Android 版本、SDK、ABI 和 ADB 连接信息�
 | `run-macos.sh`、`ePlus-AI-Toolkit.command`、`macos_runner.py` | 在 Mac 上启动、运行 Steps 0–4；尚未验证真实支付 |
 | `tui.py`、`tui_core.py`、`ultra0.py`、`setup_env.py`、`device_selector.py`、`query_sku.py` | 工具当前使用的 Python 组件 |
 | [`tools/windows/`](tools/windows/README.md) | 按需使用的 Windows 手动配置工具 |
-| [`legacy/windows/`](legacy/windows/README.md) | 旧版 .bat 脚本；部分脚本使用 `--force` 跳过账户检查，**可能产生实际费用** |
+| [`legacy/windows/`](legacy/windows/README.md) | 旧版 Windows 快捷方式 |
 | `scripts/`、`assets/` | 辅助脚本及 Android/Frida 资源 |
 | `tests/`、`.github/workflows/`、`docs/` | 自动测试、GitHub Actions 与文档 |
 

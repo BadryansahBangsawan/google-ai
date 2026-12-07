@@ -1,20 +1,37 @@
 # ePlus AI Toolkit — Bahasa Indonesia
 
-<!-- Source README.md git-blob: 9b187dc0004800a081d742991759567a6a0e8dcf -->
+<!-- Source README.md git-blob: cb16c14d77e838c5e51795dde76e00beca202acf -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · **Bahasa Indonesia** · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
 Toolkit terminal untuk **Windows, macOS dan Linux** guna memeriksa penawaran Google One serta meninjau perubahan langganan Google AI melalui Android, ADB, Frida dan Google Play. Windows memakai peluncur PowerShell/Python; macOS dan Linux memakai shell asli dengan adaptor Python bersama.
 
-![Dasbor awal ePlus AI Toolkit](images/terminal-ui-overview.png)
-
-*Dasbor terbaru dari CI. [Semua pratinjau terminal](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). Semua akun, penawaran dan hasil pembayaran merupakan simulasi; tidak ada pembayaran nyata.*
+> [!NOTE]
+> Dasbor terbuka di tab **Pro**. Buka **Settings** untuk memeriksa perangkat, akun, dan versi yang terpasang. Tab **Ultra** menyediakan opsi berbayar dan menyimpan alur lama di **Legacy steps  +**.
 
 > [!CAUTION]
-> **Proyek tidak resmi; pembayaran nyata mungkin terjadi.** Langkah dasbor **2–4** dapat membuka halaman pembayaran Google Play untuk konfirmasi manual. Skrip CLI lama mungkin memulai pembelian otomatis; gunakan dasbor yang dipelihara. Periksa akun, tagihan hari ini, harga berikutnya dan tanggal perpanjangan di Google Play. Daftar penawaran dan pesan pembayaran saja tidak membuktikan kelayakan atau aktivasi.
+> Google Play dapat menagih biaya bulanan penuh hari ini. Sebelum mengonfirmasi di Android, periksa akun, jumlah tagihan, dan tanggal perpanjangan. Munculnya layar pembayaran belum memastikan aktivasi atau pengembalian dana.
 
-> [!NOTE]
-> **Biaya awal berpotensi serendah US$3.08 termasuk pajak.** Menurut pengelola, total biaya awal perubahan langganan bisa sebesar itu apabila perubahan berikutnya tidak dikenai biaya tambahan. Langganan awal **30 GB + Gmail Professional Add-on** terdiri dari US$0.89/bulan + US$2.00/bulan, pajak negara bagian US$0.14 dan pajak lokal US$0.05, total US$3.08/bulan untuk paket awal. Ini biaya langganan nyata, bukan penahanan dana verifikasi kartu atau harga berulang Google AI Ultra. Bukti pembayaran awal tidak menetapkan biaya atau keberhasilan perubahan berikutnya. Pajak, kelayakan, biaya tambahan dan harga perpanjangan dapat berbeda. Tinjau setiap pembayaran sebelum mengonfirmasi; akses lanjutan dan pengembalian dana tidak dijamin.
+![Dasbor awal ePlus AI Toolkit](images/terminal-ui-overview.png)
+
+*Pratinjau CI dengan data simulasi*
+
+## Memperbarui instalasi yang sudah ada
+
+Tutup aplikasi dan buka terminal di folder hasil kloning. Periksa cabang aktif, lalu perbarui dari cabang jarak jauh yang dilacaknya. Jika Git melaporkan konflik atau riwayat yang menyimpang, selesaikan dahulu sebelum membuka kembali aplikasi.
+
+```shell
+git status -sb
+git pull --ff-only
+```
+
+Setelah pembaruan selesai, jalankan kembali perintah untuk sistem operasi Anda.
+
+| Windows | macOS | Linux |
+| --- | --- | --- |
+| `.\run-all.ps1` | `sh run-macos.sh` | `sh run-linux.sh` |
+
+Di **Settings**, cabang pengembangan dibandingkan dengan cabang dev di GitHub, sedangkan salinan Git lainnya dibandingkan dengan main. Untuk ZIP rilis bertag, aplikasi memeriksa rilis stabil terbaru. Ekstrak rilis baru ke folder terpisah untuk memperbarui instalasi ZIP. [GitHub Releases](https://github.com/hoangsvit/google-ai/releases)
 
 ## 1. Penafian
 
@@ -60,15 +77,6 @@ Buka PowerShell di folder instalasi:
 ```powershell
 git clone https://github.com/hoangsvit/google-ai.git
 cd google-ai
-.\run-all.ps1
-```
-
-Jika sudah dikloning, perbarui dahulu:
-
-```powershell
-git fetch origin
-git switch main
-git pull --ff-only origin main
 .\run-all.ps1
 ```
 
@@ -124,6 +132,8 @@ Android 16 dan lebih baru diblokir sebelum persiapan karena Frida 16.5.9 belum m
 
 Dasbor memiliki tiga tab: **Settings**, **Ultra**, dan **Pro**. Secara bawaan, **Ultra** menyediakan pemindaian dan checkout paket satu kali lewat dropdown (`Ultra 30 TB · g1.ai.pro` atau `Ultra 20 TB · g1.20tb.v2`) dan **Run this step**, sementara **Legacy steps  +** membuka alur tiga langkah Plan A yang terlindungi ([panduan paket Ultra satu kali](docs/ultra-bundle-checkout.md)). **Pro** (Google AI Pro, **Scan and review Pro offers**) memindai penawaran uji coba Pro `$0` dan menampilkan kontrol pilihan; Continue meminta halaman pembayaran Android tanpa menjamin keberhasilan.
 
+Di **Legacy steps  +**, tombol **Run this step** menjalankan langkah yang dipilih. Jika dasbor dibuka dalam mode terpandu, tombol yang sama bertuliskan **Start sequence**. Setiap langkah berbayar berikutnya memerlukan persetujuan tersendiri.
+
 > [!WARNING]
 > Laporan komunitas mengaitkan penawaran Pro 15 bulan (`g1.2tb.ai.15months_eft`) dengan pembatasan model Antigravity lanjutan. Google belum mengonfirmasi pembatasan per SKU. Penawaran lain pun tidak menjamin Antigravity; verifikasi manfaat melalui layanan resmi.
 
@@ -133,9 +143,7 @@ Status Ready → Scanning → Review. Continue meminta pembukaan pembayaran; pem
 
 | | Ultra | Pro |
 | --- | --- | --- |
-| Tab | **Ultra** — paket satu kali bawaan (`30 TB` `g1.ai.pro` atau `20 TB` `g1.20tb.v2`), plus **Legacy steps  +** (CLI/riwayat 2–4) | Pro, satu langkah, **Run this step** |
-| Fungsi | Menggabungkan uji coba Pro `$0` + Ultra berbayar terpilih di akhir; **Legacy steps  +** meninjau perubahan 30 GB + Gmail Add-on, Ultra, lalu 30 GB | Memindai metadata penawaran Pro |
-| Biaya | Biaya nyata; alur satu kali menagih tarif bulanan lokal Ultra hari ini; paket awal Plan A terdokumentasi US$3.08 | Harga dan verifikasi kartu ditentukan Google |
+| Biaya | Google Play menampilkan harga bulanan Ultra setempat dan jumlah yang ditagih hari ini. Pengembalian dana tidak dijamin. | Harga dan verifikasi kartu ditentukan Google |
 | Sebelum pembayaran | Dialog persetujuan terpisah (item, harga, peringatan) tiap pembayaran | Continue/Cancel; Google One dan Google Pay dapat tertutup di Android |
 | Konfirmasi | Manual di Google Play | Tinjau syarat resmi; toolkit tidak otomatis mengonfirmasi |
 | Akun | Membaca akun Play aktif; langkah 3–4 Plan A butuh pembelian sebelumnya yang sesuai | Google menentukan kelayakan |
@@ -172,7 +180,7 @@ Setiap langkah berbayar memiliki persetujuan terpisah. Konfirmasi manual di Goog
 
 Langkah 1 tidak memulai pembelian, tetapi persiapan dapat memasang/memperbaiki ADB/Frida dan mengubah emulator/jaringan. Langkah 0 adalah diagnostik/persiapan, bukan jaminan tanpa efek lokal.
 
-Baris Ultra menyoroti langkah berjalan; Verified muncul setelah konfirmasi. Kartu perangkat/akun diperbarui dari keluaran dan menyamarkan identitas akun. Di sebelah nama alat tertera versi rilis yang terpasang atau ID komit singkat. Bandingkan versi rilis dengan daftar [rilis di GitHub](https://github.com/hoangsvit/google-ai/releases). Bagian atas juga menampilkan tanggal dan waktu setempat beserta selisihnya dari UTC. Di kiri bawah terdapat **Debug**, **Run**, dan **Quit**. Di kanan bawah, **Support** menyediakan dua tautan Telegram: **Announcements** untuk pengumuman dan **Group Chat** untuk grup obrolan. Saat dimulai, **Settings** memeriksa salinan Git terhadap cabang `main` di GitHub dan ZIP rilis terhadap rilis stabil terbaru. Pemeriksaan menampilkan pembaruan yang tersedia atau riwayat yang bercabang tanpa mengubah berkas lokal. Rilis bertag menampilkan nomor versinya. Komit di `main` setelah rilis menampilkan versi stabil sebelumnya diikuti ID komit. Salinan lain yang tidak bertag memakai awalan `dev-`.
+Baris Ultra menyoroti langkah berjalan; Verified muncul setelah konfirmasi. Kartu perangkat/akun diperbarui dari keluaran dan menyamarkan identitas akun. Di sebelah nama alat tertera versi rilis yang terpasang atau ID komit singkat. Bandingkan versi rilis dengan daftar [rilis di GitHub](https://github.com/hoangsvit/google-ai/releases). Bagian atas juga menampilkan tanggal dan waktu setempat beserta selisihnya dari UTC. Di kiri bawah terdapat **Debug**, **Run**, dan **Quit**. Di kanan bawah, **Support** menyediakan dua tautan Telegram: **Announcements** untuk pengumuman dan **Group Chat** untuk grup obrolan.
 
 Kartu Device menunjukkan versi Android, SDK, ABI CPU dan transport ADB; arahkan penunjuk untuk detail. Choose account menampilkan akun Android. Pilih profil yang dimaksud di Play Store dan Google One sebelum mencoba ulang; akun Play aktif diverifikasi terpisah.
 
@@ -182,27 +190,13 @@ Panel tindakan memuat kontrol; Live Status menampilkan aktivitas terbaru, langka
 
 Pemberitahuan koneksi muncul jika Android tidak tersedia saat mulai atau terputus saat menganggur; setelah ditutup, muncul lagi hanya bila status berubah. **Retry connection** menampilkan **Retrying…** serta detik berlalu. Windows mencoba koneksi emulator lokal yang ada, termasuk saat langkah tidak menemukan perangkat ADB online. Got it menutup popup. Pemeriksaan hanya-baca mencoba satu kali memulai ulang aplikasi bila gagal. Jika tetap gagal, buka ulang MuMu, tunggu Android siap, ulangi langkah 1. Windows langkah 1–4 membuka ulang Play Store dan Google One sebelum membaca penawaran atau perubahan. **Reload** di **Settings** memulai ulang dasbor yang menganggur dengan kode lokal dan sesi baru.
 
-### Opsi tambahan
-
-Run this step hanya menjalankan langkah terpilih; **Start sequence** memulai mode terpandu dari langkah Ultra terpilih. Persetujuan eksplisit per langkah tetap wajib. Setelah laporan percobaan pembayaran, periksa langganan dan perpanjangan nyata. Toolkit tidak dapat memastikan aktivasi/perpanjangan secara independen. Verified in Google Play → Next hanya jika terverifikasi, dan langkah berikut tetap memerlukan persetujuan. Hasil gagal atau ambigu tidak mengizinkan lanjut.
-
-| Langkah | Tujuan | Risiko |
-| --- | --- | --- |
-| 0 — Environment | Persiapan/diagnostik Android, ADB, Frida | Tidak meminta pembayaran, perubahan lokal mungkin |
-| 1 — Available offers | Daftar akun Play aktif | Tidak meminta pembayaran, persiapan mungkin mengubah konfigurasi |
-| 2 — Initial | Paket awal | Biaya nyata mungkin |
-| 3 — Add Ultra | Perubahan paket | Biaya nyata mungkin |
-| 4 — Strip base | Perubahan paket | Biaya nyata mungkin |
-
-Jika paket yang diperlukan telah ada di Google Play, pilih tahap perubahan yang cocok; periksa harga dan perpanjangan sebelum konfirmasi.
-
 ### Kontrol, Stop dan Exit
 
-Saat langkah berjalan, Check Device & Offers, Run, Run mode dan Step terkunci; log **Debug** tetap dapat dibuka. **Stop check** (0–1) meminta pembatalan proses lokal; bisa gagal jika proses macet. **Stop scan** (tab Ultra dan Pro) menghentikan proses pemindaian hanya-baca (di **Ultra**, menggantikan **Run this step** atau muncul di **Live Status** saat pindah tab; di **Pro**, muncul di **Live Status**). Setelah tinjauan disetujui, tombol menampilkan **Opening...** dan pembukaan pembayaran tidak dapat dihentikan. Stop after this step (2–4) mencegah langkah berikut dan membiarkan transaksi saat ini selesai. Exit toolkit/Q keluar saat menganggur, meminta pembatalan 0–1 atau pemindaian Ultra/Pro, menunggu saat checkout Ultra/Pro sedang dibuka, atau antre keluar setelah langkah berbayar 2–4. D membuka detail teknis, R memakai mode terpilih; Next hanya tersedia untuk hasil yang dapat ditinjau dalam urutan terpandu. Stop atau penutupan terminal tidak membatalkan transaksi Google Play yang sudah terjadi.
+Saat langkah berjalan, Check Device & Offers, Run dan pemilih langkah terkunci; log **Debug** tetap dapat dibuka. **Stop check** (0–1) meminta pembatalan proses lokal; bisa gagal jika proses macet. **Stop scan** (tab Ultra dan Pro) menghentikan proses pemindaian hanya-baca (di **Ultra**, menggantikan **Run this step** atau muncul di **Live Status** saat pindah tab; di **Pro**, muncul di **Live Status**). Setelah tinjauan disetujui, tombol menampilkan **Opening...** dan pembukaan pembayaran tidak dapat dihentikan. Stop after this step (2–4) mencegah langkah berikut dan membiarkan transaksi saat ini selesai. Exit toolkit/Q keluar saat menganggur, meminta pembatalan 0–1 atau pemindaian Ultra/Pro, menunggu saat checkout Ultra/Pro sedang dibuka, atau antre keluar setelah langkah berbayar 2–4. D membuka detail teknis, R memakai mode terpilih; Next hanya tersedia untuk hasil yang dapat ditinjau dalam urutan terpandu. Stop atau penutupan terminal tidak membatalkan transaksi Google Play yang sudah terjadi.
 
 ## 5. Diagnostik baris perintah (Windows)
 
-Gunakan dasbor yang dipelihara untuk perubahan langganan. CLI dan batch lama hanya untuk kompatibilitas historis dan mungkin memulai tagihan nyata otomatis. Jangan gunakan sebagai panduan langganan saat ini. Samarkan data akun dan pembelian dari log sebelum berbagi.
+CLI Windows digunakan untuk penyiapan dan diagnostik. Perintah pembayaran langsung Pro sudah dihentikan. Gunakan dasbor untuk mengubah langganan dan samarkan data akun serta pembayaran sebelum membagikan log.
 
 ## Pemecahan masalah dan hasil
 
@@ -236,7 +230,7 @@ Pengguna Telegram Premium dapat secara opsional [boost @eplus_news](https://t.me
 | run-linux.sh | Ubuntu x86_64, Android USB ber-root, uji nyata tertunda |
 | tui.py, tui_core.py, ultra0.py, setup_env.py, device_selector.py, query_sku.py | Modul Python aktif, tetap di root demi kompatibilitas |
 | [tools/windows/](tools/windows/README.md) | Pintasan persiapan Windows opsional |
-| [legacy/windows/](legacy/windows/README.md) | Batch historis, beberapa memakai --force dan bisa menagih; gunakan peluncur aktif |
+| [legacy/windows/](legacy/windows/README.md) | Pintasan Windows lama |
 | scripts/, assets/ | Alat bantu dan aset Android/Frida |
 | tests/, .github/workflows/, docs/ | Pengujian offline, CI, referensi |
 

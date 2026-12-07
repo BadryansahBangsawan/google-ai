@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 한국어
 
-<!-- Source README.md git-blob: 9b187dc0004800a081d742991759567a6a0e8dcf -->
+<!-- Source README.md git-blob: cb16c14d77e838c5e51795dde76e00beca202acf -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · **한국어** · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -8,15 +8,32 @@
 
 **ePlus AI Toolkit**은 Android 기기의 Google One과 Google Play에 표시되는 Google AI Pro 혜택을 확인하는 도구입니다. **Windows**에서는 PowerShell로, **macOS**와 **Linux**에서는 Terminal(zsh/bash)로 실행합니다. Textual 화면과 명령줄 방식은 모두 Python·ADB·Frida 기반의 동일한 실행 엔진을 사용합니다.
 
-![ePlus AI Toolkit 화면](images/terminal-ui-overview.png)
-
-*CI에서 생성한 최신 화면입니다. [전체 터미널 미리보기](https://github.com/hoangsvit/google-ai/pull/123#issuecomment-7405691121). 계정, 혜택, 결제 결과는 모두 모의 데이터이며 실제 결제는 수행하지 않았습니다.*
+> [!NOTE]
+> 기본으로 실행하면 **Pro** 탭이 열립니다. **Settings**에서 기기, 계정 및 설치 버전을 확인할 수 있습니다. **Ultra**에는 유료 옵션이 있으며 기존 절차는 **Legacy steps  +**에서 열 수 있습니다.
 
 > [!CAUTION]
-> **비공식 도구이며 실제 요금이 청구될 수 있습니다.** 대시보드의 Step 2–4에서는 Google Play 결제 화면이 열리며 사용자가 직접 확인합니다. 기존 Pro CLI의 Step 2–5는 확인 절차를 거친 뒤 **Subscribe**를 자동으로 누를 수 있습니다. Google Play에서 계정, 오늘 결제할 금액, 갱신 요금과 날짜를 확인하세요. 혜택 목록이나 결제 메시지만으로 구독을 확인할 수 없습니다.
+> Google Play에서 오늘 월 요금 전액을 청구할 수 있습니다. Android에서 결제를 확정하기 전에 계정, 청구 금액, 갱신일을 확인하세요. 결제 화면이 열렸다고 해서 구독이 활성화되거나 환불이 보장되지는 않습니다.
 
-> [!NOTE]
-> **총 초기 비용 — 세금 포함 US$3.08까지 낮아질 수 있습니다.** 유지관리자에 따르면 이후 구독 변경에 추가 요금이 발생하지 않는다면 전체 절차의 초기 비용은 **US$3.08**에 그칠 수 있습니다. 초기 **30 GB + Gmail Professional Add-on** 구독 내역은 월 US$0.89 + US$2.00, 주 판매세 US$0.14 및 지방 판매세 US$0.05로 초기 요금제의 합계는 **월 US$3.08**입니다. 이는 실제 구독 요금이며 카드 확인용 승인 보류나 Google AI Ultra의 갱신 요금이 아닙니다. 영수증은 초기 요금제만 보여 주며 이후 변경 비용이나 성공 여부를 증명하지 않습니다. 세금, 자격, 추가 요금, 갱신 요금은 다를 수 있습니다. 확정 전 매번 Google Play 결제 화면을 확인하세요. 지속적인 이용이나 환불은 보장되지 않습니다.
+![ePlus AI Toolkit 화면](images/terminal-ui-overview.png)
+
+*모의 데이터를 사용한 CI 화면 예시*
+
+## 기존 설치 업데이트
+
+도구를 종료하고 복제한 폴더에서 터미널을 여세요. 현재 브랜치를 확인한 뒤 추적 중인 원격 브랜치에서 업데이트를 받으세요. Git에서 충돌이나 기록 분기를 알리면 먼저 해결한 후 다시 실행하세요.
+
+```shell
+git status -sb
+git pull --ff-only
+```
+
+업데이트가 끝나면 운영체제에 맞는 명령으로 다시 실행하세요.
+
+| Windows | macOS | Linux |
+| --- | --- | --- |
+| `.\run-all.ps1` | `sh run-macos.sh` | `sh run-linux.sh` |
+
+**Settings**에서는 개발 브랜치를 GitHub의 dev와 비교하고 다른 Git 작업 사본은 main과 비교합니다. 태그가 있는 릴리스 ZIP은 최신 안정 버전과 비교합니다. ZIP 설치를 업데이트하려면 새 릴리스를 별도 폴더에 압축 해제하세요. [GitHub Releases](https://github.com/hoangsvit/google-ai/releases)
 
 ## 면책 고지
 
@@ -61,15 +78,6 @@ PowerShell에서 실행:
 ```powershell
 git clone https://github.com/hoangsvit/google-ai.git
 cd google-ai
-.\run-all.ps1
-```
-
-이미 저장소를 다운로드했다면:
-
-```powershell
-git fetch origin
-git switch main
-git pull --ff-only origin main
 .\run-all.ps1
 ```
 
@@ -147,6 +155,8 @@ Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한
 
 대시보드에는 **Settings**, **Ultra**, **Pro** 탭이 있습니다. **Ultra**의 기본 화면은 드롭다운(`Ultra 30 TB · g1.ai.pro` 또는 `Ultra 20 TB · g1.20tb.v2`)과 **Run this step**을 이용한 원샷 묶음 결제를 제공하며, **Legacy steps  +**를 펼치면 기존의 보호된 3단계 Plan A 흐름을 사용할 수 있습니다([Ultra 원샷 묶음 결제 안내](docs/ultra-bundle-checkout.md)). **Pro** 탭(**Scan and review Pro offers**)은 `$0` Pro 체험 혜택을 스캔해 선택 화면을 표시하며, Continue는 Android 결제 화면 열기를 요청하지만 성공은 보장되지 않습니다.
 
+**Legacy steps  +** (Initial → Add Ultra → Strip base)에서 **Run this step**을 누르면 선택한 단계가 실행됩니다. 안내 모드로 시작하면 같은 버튼에 **Start sequence**가 표시됩니다. 이후 유료 단계마다 별도 승인이 필요합니다.
+
 > [!WARNING]
 > **Antigravity 호환성 경고:** 15개월 Pro 체험판(`g1.2tb.ai.15months_eft`)에서 고급 Antigravity 모델 접근이 제한될 수 있다는 커뮤니티 보고가 있습니다. Google은 이 SKU의 특정 제한을 확인하지 않았습니다. 다른 체험판도 호환성이 보장되지 않으므로 Google 공식 서비스에서 혜택을 확인하세요.
 
@@ -156,9 +166,7 @@ Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한
 
 | | **Ultra** | **Pro** |
 |---|---|---|
-| 대시보드 탭 | **Ultra**: 기본 원샷 묶음(`30 TB` `g1.ai.pro` / `20 TB` `g1.20tb.v2`) + **Legacy steps  +**(CLI와 기록에서는 Step 2–4) | **Pro**: 한 단계, **Run this step** |
-| 기능 | `$0` Pro 체험 + 선택한 유료 Ultra를 마지막에 묶어 결제 요청; **Legacy steps  +**는 **30 GB + Gmail Add-on**에서 **Ultra**로 바꾼 뒤 **30 GB** 제거 | Pro 체험 혜택 정보를 검색하고 선택 화면 표시 |
-| 필요한 금액 | 실제 구독 요금이 청구됩니다. 원샷 묶음은 당일 월간 Ultra 금액이 청구될 수 있으며, 문서에 기록된 Plan A 초기 묶음은 US$3.08입니다(상단 참조) | 가격과 카드 확인 요건은 Google이 결정합니다. 공식 결제 화면을 확인하세요 |
+| 필요한 금액 | Google Play에서 현지 Ultra 월 요금과 오늘 청구될 금액을 확인하세요. 환불은 보장되지 않습니다. | 가격과 카드 확인 요건은 Google이 결정합니다. 공식 결제 화면을 확인하세요 |
 | 결제 전 | 결제마다 항목·금액·경고가 포함된 별도 승인 대화상자 표시 | 검색 결과와 Continue 및 Cancel을 표시; Android의 Google One과 Google Pay가 종료될 수 있습니다 |
 | 최종 확인 | Google Play에서 직접 확인합니다 | Continue는 Android 결제 화면 열기를 요청합니다. 확인 전에 실제 조건을 검토하세요. 도구는 구독을 자동으로 확인하지 않습니다 |
 | 계정 | 활성 Play 계정을 읽습니다; Plan A Step 3–4는 일치하는 이전 구매 내역 필요 | 자격은 Google이 결정합니다 |
@@ -167,7 +175,7 @@ Windows에서 **Check Device & Offers**를 실행하면 ADB를 찾고, 필요한
 
 어느 탭도 자격, 무료 구독, 환불을 보장하지 않습니다. 원샷 Ultra 묶음과 Pro 절차는 실제 Windows·macOS·Linux 기기나 실제 Google Play에서 아직 검증되지 않았습니다.
 
-**Settings**에서는 기기와 혜택을, **Pro**에서는 혜택 정보를 확인할 수 있습니다. **Ultra** 진행 줄은 현재 실행 중인 단계를 강조하며, 사용자가 Google Play에서 결과를 확인한 뒤 **Verified**를 표시합니다. 도구 이름 옆에는 설치된 릴리스의 버전 또는 짧은 커밋 ID가 표시됩니다. 버전 번호는 [GitHub 릴리스 목록](https://github.com/hoangsvit/google-ai/releases)과 비교할 수 있습니다. 상단에는 현지 날짜와 시간, UTC 오프셋도 표시됩니다. 하단 왼쪽에는 **Debug**, **Run**, **Quit**가 있습니다. 오른쪽의 **Support**에는 텔레그램 공지 채널인 **Announcements**와 대화방인 **Group Chat** 링크가 있습니다. 시작 시 **Settings**에서 Git 작업 복사본은 GitHub의 `main` 브랜치와, 릴리스 ZIP은 최신 안정 버전과 비교합니다. 업데이트가 있거나 브랜치 이력이 갈라졌을 때 알려 주며 로컬 파일은 변경하지 않습니다. 태그가 붙은 릴리스는 정확한 버전을 표시합니다. 릴리스 이후 `main`의 커밋은 직전 안정 버전에 커밋 ID를 덧붙이고, 다른 태그 없는 작업 복사본은 `dev-` 접두사를 사용합니다.
+**Settings**에서는 기기와 혜택을, **Pro**에서는 혜택 정보를 확인할 수 있습니다. **Ultra** 진행 줄은 현재 실행 중인 단계를 강조하며, 사용자가 Google Play에서 결과를 확인한 뒤 **Verified**를 표시합니다. 도구 이름 옆에는 설치된 릴리스의 버전 또는 짧은 커밋 ID가 표시됩니다. 버전 번호는 [GitHub 릴리스 목록](https://github.com/hoangsvit/google-ai/releases)과 비교할 수 있습니다. 상단에는 현지 날짜와 시간, UTC 오프셋도 표시됩니다. 하단 왼쪽에는 **Debug**, **Run**, **Quit**가 있습니다. 오른쪽의 **Support**에는 텔레그램 공지 채널인 **Announcements**와 대화방인 **Group Chat** 링크가 있습니다.
 
 **Ultra** 탭에서는 기본적으로 드롭다운에서 `Ultra 30 TB · g1.ai.pro` 또는 `Ultra 20 TB · g1.20tb.v2`를 선택한 뒤 **Run this step**을 눌러 원샷 묶음 결제를 진행합니다([Ultra 원샷 묶음 결제 안내](docs/ultra-bundle-checkout.md)). 기존 3단계 Plan A를 쓰려면 **Legacy steps  +**를 펼쳐 Step 1, 2, 3 중 하나(명령줄과 기록에서는 Step 2–4)를 선택한 뒤 **Run this step**을 누르세요. **Check Device & Offers**는 선택 사항입니다. 확인 창에는 활성 Play 계정이 표시됩니다. 다른 계정을 지정하려면 **Choose account**를 사용하세요. 도구는 결제 화면을 열기 전에 기기, 활성 Play 계정, 혜택을 확인합니다.
 
@@ -175,21 +183,9 @@ Step 2, 3, 4는 개별적으로 실행할 수 있습니다. Step 3을 실행하�
 
 **Due today**, **Upcoming charges**, 적용 날짜를 각각 확인하세요. Google Play에서 직접 확인한 뒤 **Check subscription**을 눌러 결과를 확인합니다. 결제가 보류 중이라면 다시 시도하기 전에 주문 상태를 확인하세요.
 
-**Ultra** 모드:
-
-**Run this step**은 선택한 단계만 실행합니다. 실행 명령에서 안내 모드로 대시보드를 열면 **Start sequence**가 선택한 Ultra 단계에서 연속 실행을 시작합니다.
-
-| Step | 기능 | 위험 |
-| --- | --- | --- |
-| **0 — Environment** | Android / ADB / Frida 점검과 준비 | 결제 없음. 환경 설정은 변경될 수 있음 |
-| **1 — Available offers** | Google Play 프로모션 조회 | 결제 없음. 사전 점검 중 환경 변경 가능 |
-| **2 — Initial** | 30 GB 및 Gmail 부가 기능을 구독합니다. | **실제 결제 가능** |
-| **3 — Add Ultra** | 30 GB를 유지하며 Gmail 부가 기능을 Ultra로 바꿉니다. | **실제 결제 가능** |
-| **4 — Strip base** | 30 GB를 제거하고 Ultra를 유지합니다. | **실제 결제 가능** |
-
 TUI에서 **각 결제 단계는 별도 승인이 필요합니다**. 도구가 결제 제출을 시도했다고 표시해도 [Google Play 구독 관리](https://play.google.com/store/account/subscriptions)에서 실제 구독, 요금과 갱신일을 확인하세요. 직접 변경 사항을 확인한 경우에만 **Verified in Google Play → Next**를 선택하세요. 도구는 구독 성공을 독립적으로 증명할 수 없습니다.
 
-**중지/종료:** Step 0–1에서는 **Stop check**가 로컬 검사를 종료하도록 요청합니다. Ultra/Pro 읽기 전용 스캔 중에는 **Stop scan**으로 스캔 프로세스를 즉시 중단할 수 있습니다(**Ultra**에서는 플랜 행의 **Run this step** 자리에 나타나며 다른 탭으로 이동하면 **Live Status**에 표시되고, **Pro**에서는 **Live Status**에 표시됩니다). 검토 승인 후 결제를 여는 중에는 버튼이 **Opening...**으로 표시되며 중단할 수 없습니다. Step 2–4의 **Stop after this step**은 이후 단계를 막을 뿐 **진행 중인 결제를 강제 종료하지 않습니다**. Ultra/Pro 결제 열기나 Step 2–4 중 **Q / Exit**는 현재 단계 종료 후 종료합니다. **D**는 기술 로그, **R**은 선택한 모드 실행입니다.
+**중지/종료:** Step 0–1에서는 **Stop check**가 로컬 검사를 종료하도록 요청합니다. Ultra/Pro 읽기 전용 스캔 중에는 **Stop scan**으로 스캔 프로세스를 즉시 중단할 수 있습니다(**Ultra**에서는 플랜 행의 **Run this step** 자리에 나타나며 다른 탭으로 이동하면 **Live Status**에 표시되고, **Pro**에서는 **Live Status**에 표시됩니다). 검토 승인 후 결제를 여는 중에는 버튼이 **Opening...**으로 표시되며 중단할 수 없습니다. Step 2–4의 **Stop after this step**은 이후 단계를 막을 뿐 **진행 중인 결제를 강제 종료하지 않습니다**. Ultra/Pro 결제 열기나 Step 2–4 중 **Q / Exit**는 현재 단계 종료 후 종료합니다. **D**는 기술 로그, **R**은 현재 탭의 작업을 실행합니다.
 
 ### 기기 정보, 계정 및 기록
 
@@ -207,7 +203,7 @@ Windows에서 사용할 MuMu 인스턴스만 ADB로 연결한 뒤 **Choose accou
 
 ## 4. 이전 명령줄
 
-현재 대시보드를 사용하세요. 이전 CLI는 실제 거래를 자동으로 시작할 수 있습니다.
+Windows CLI는 환경 설정과 진단에 사용합니다. Pro의 기존 직접 결제 명령은 폐지되었습니다. 구독을 변경할 때는 대시보드를 사용하고 로그를 공유하기 전에 계정 및 결제 정보를 가리세요.
 
 ## 5. 결과와 문제 해결
 
@@ -240,7 +236,7 @@ ePlus AI Toolkit 설치나 사용에 문제가 있다면 [ePlus Telegram 지원�
 | `run-macos.sh`, `ePlus-AI-Toolkit.command`, `macos_runner.py` | Mac에서 Steps 0–4 실행 및 제어. 실기기 결제는 미검증 |
 | `tui.py`, `tui_core.py`, `ultra0.py`, `setup_env.py`, `device_selector.py`, `query_sku.py` | 현재 사용하는 Python 모듈과 보조 도구 |
 | [`tools/windows/`](tools/windows/README.md) | 필요한 경우 사용하는 Windows 수동 설정 |
-| [`legacy/windows/`](legacy/windows/README.md) | 이전 .bat 파일. 일부는 `--force`로 계정 확인을 건너뛰므로 **실제 요금이 발생할 수 있음** |
+| [`legacy/windows/`](legacy/windows/README.md) | 기존 Windows 바로 가기 |
 | `scripts/`, `assets/` | 보조 스크립트 및 Android/Frida 리소스 |
 | `tests/`, `.github/workflows/`, `docs/` | 자동 테스트, GitHub Actions, 문서 |
 

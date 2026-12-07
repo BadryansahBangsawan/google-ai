@@ -81,7 +81,14 @@ def phases(row):
                 or not isinstance(currency, str) or not re.fullmatch(r"[A-Z]{3}", currency)
                 or not isinstance(period, str) or not re.fullmatch(r"P[0-9YMWD]{1,20}", period)):
             raise ValueError("Missing local price or period")
-        result.append({"micros": int(amount), "formatted": formatted, "currency": currency, "period": period})
+        normalized = {"micros": int(amount), "formatted": formatted, "currency": currency, "period": period}
+        # Missing cycle information remains unknown; do not invent recurrence.
+        if "cycles" in phase:
+            cycles = phase["cycles"]
+            if type(cycles) is not int or cycles < 0:
+                raise ValueError("Invalid billing cycle count")
+            normalized["cycles"] = cycles
+        result.append(normalized)
     return result
 
 
@@ -235,6 +242,14 @@ def parse_scan(output):
     return None
 
 
+def _review_period(period):
+    units = {"Y": "year", "M": "month", "W": "week", "D": "day"}
+    parts = re.findall(r"(\d+)([YMWD])", period)
+    if not parts or "P" + "".join(n + unit for n, unit in parts) != period:
+        return period
+    return " ".join(f"{int(n)} {units[unit]}{'s' if int(n) != 1 else ''}" for n, unit in parts)
+
+
 def review_text(rows, account):
     ultra = rows[-1]
     trials = rows[:-1]
@@ -242,20 +257,21 @@ def review_text(rows, account):
     label = ULTRA_LABELS[ultra["product"]]
     # Keep this short: the approval modal only shows the first screenful
     # before scrolling, and the terminal preview checks the warning is visible.
-    lines = [WARNING, f"Account: {account}"]
+    lines = [WARNING, f"Account: {account}",
+             f"Ultra {label}: {price['formatted']} ({price['currency']}) per month — added last.",
+             f"Estimated due today: {price['formatted']} ({price['currency']}). Confirm actual total in Google Play."]
     if trials:
         lines.append(f"Pro free trials in this checkout ({len(trials)}, $0 today):")
         for trial in trials:
-            months = trial.get("months") or period_to_months(trial["phases"][0]["period"])
-            count = int(round(months))
-            unit = "month" if count == 1 else "months"
-            lines.append(f"- {trial['product']}: {count} {unit} · {trial['phases'][0]['formatted']}")
-    lines.append(f"Ultra {label}: {price['formatted']} ({price['currency']}) per month — added last.")
-    if trials:
-        lines.append(f"Due today per Play: {price['formatted']} — every Pro trial above is $0 today; "
-                     "trials renew at their own paid phase afterwards.")
+            first = trial["phases"][0]
+            line = f"- {trial['product']}: {_review_period(first['period'])} · {first['formatted']}"
+            for phase in trial["phases"][1:]:
+                cycles = phase.get("cycles")
+                recurrence = f" × {cycles}" if cycles else ""
+                line += f"; then {phase['formatted']} ({phase['currency']}) / {_review_period(phase['period'])}{recurrence}"
+            lines.append(line)
     else:
-        lines.append(f"Due today per Play: {price['formatted']} (Ultra only; no eligible Pro trials observed).")
+        lines.append("Ultra only; no eligible Pro trials observed.")
     lines.append("Confirm in Google Play: its total and renewal date are authoritative. "
                  "Continue only opens checkout.")
     return "\n".join(lines)

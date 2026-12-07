@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Tiếng Việt
 
-<!-- Source README.md git-blob: f87d101b16555ad505749f9560d2c5d6cdefb710 -->
+<!-- Source README.md git-blob: 9b187dc0004800a081d742991759567a6a0e8dcf -->
 
 [English](README.md) · **Tiếng Việt** · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -135,7 +135,7 @@ Dùng phiên bản có tệp `run-linux.sh`. Tập lệnh mở giao diện và c
 
 ## 3. Sử dụng giao diện
 
-Nhấn **Check Device & Offers** để chạy **Step 1 — Available offers** và kiểm tra ưu đãi mà **không bắt đầu thanh toán**. Bạn có thể theo dõi tiến trình tại **Live Status**, chọn **Technical details** để xem thông tin kỹ thuật và kiểm tra đúng tài khoản trong Google Play. Nếu 30 giây không có thông báo mới, công cụ sẽ cảnh báo; điều đó **chưa có nghĩa là chương trình đã bị treo**.
+Nhấn **Check Device & Offers** để chạy **Step 1 — Available offers** và kiểm tra ưu đãi mà **không bắt đầu thanh toán**. Bạn có thể theo dõi tiến trình tại **Live Status**, chọn **Debug** để xem thông tin kỹ thuật và kiểm tra đúng tài khoản trong Google Play. Nếu 30 giây không có thông báo mới, công cụ sẽ cảnh báo; điều đó **chưa có nghĩa là chương trình đã bị treo**.
 
 Trong giao diện, **Check Device & Offers** chạy một lượt truy vấn chỉ đọc cho `g1.30gb`, `g1.workspace_addon` và `g1.ai.pro`. Kết quả hiển thị các gói trả phí theo tháng có một kỳ giá do Google Play trả về. Cuộn danh sách để xem chi tiết. Dùng **Stop check** hoặc Exit để yêu cầu dừng. Việc gói xuất hiện trong danh sách không xác nhận tài khoản đủ điều kiện hay cho phép thanh toán. Xem [kiểm tra SKU](docs/SKU-EXPLORER.md).
 
@@ -143,35 +143,35 @@ Step 1 không mua hàng, nhưng quá trình chuẩn bị vẫn có thể tải h
 
 Khi giao diện đang rảnh, công cụ kiểm tra các kết nối ADB hiện có khoảng 5 giây/lần. Nếu không tìm thấy ADB hoặc thiết bị Android, popup sẽ hướng dẫn cách xử lý. Công cụ tiếp tục kiểm tra và cập nhật trạng thái thiết bị; kết nối lại không tự mở khóa bước thanh toán. Việc theo dõi tạm dừng khi một bước đang chạy hoặc có hộp thoại khác. Công cụ không cài hay tự kết nối thiết bị ở chế độ nền, dù lệnh `adb devices` có thể khởi động máy chủ ADB trên máy tính.
 
-Trên Windows, khi chạy **Check Device & Offers**, công cụ tìm ADB và thử tải Android SDK Platform-Tools chính thức nếu cần. Quá trình tải hoặc cài có thể thất bại; hãy xem **Technical details** khi gặp lỗi. Trên macOS, cài Platform-Tools theo hướng dẫn dành cho Mac. Người dùng cần tự cài và mở MuMu, bật root và ADB debugging, rồi đăng nhập Google Play và Google One.
+Trên Windows, khi chạy **Check Device & Offers**, công cụ tìm ADB và thử tải Android SDK Platform-Tools chính thức nếu cần. Quá trình tải hoặc cài có thể thất bại; hãy xem **Debug** khi gặp lỗi. Trên macOS, cài Platform-Tools theo hướng dẫn dành cho Mac. Người dùng cần tự cài và mở MuMu, bật root và ADB debugging, rồi đăng nhập Google Play và Google One.
 
 ### Chọn gói — Ultra hay Pro
 
-Giao diện có hai tab gói. **Ultra** thay đổi gói đăng ký hiện có qua ba bước có kiểm soát. Tab Pro hiển thị thông tin ưu đãi và lựa chọn; Continue yêu cầu mở checkout trên Android, không bảo đảm thành công.
+Giao diện có ba tab **Settings**, **Ultra** và **Pro**. Mặc định, **Ultra** dùng luồng gộp một lần (one-shot) qua menu thả xuống (`Ultra 30 TB · g1.ai.pro` hoặc `Ultra 20 TB · g1.20tb.v2`) và nút **Run this step**, còn **Legacy steps  +** mở rộng quy trình 3 bước Plan A có kiểm soát ([hướng dẫn gói gộp Ultra một lần](docs/ultra-bundle-checkout.md)). Tab **Pro** (**Scan and review Pro offers**) quét các ưu đãi dùng thử Pro giá $0 và hiển thị bộ lọc lựa chọn; Continue yêu cầu mở trang thanh toán trên Android, không bảo đảm thành công.
 
 > [!WARNING]
 > **Cảnh báo tương thích Antigravity:** Cộng đồng báo cáo trial Pro 15 tháng (`g1.2tb.ai.15months_eft`) có thể bị giới hạn quyền truy cập mô hình nâng cao của Antigravity. Google chưa xác nhận giới hạn riêng cho SKU này. Các trial khác cũng không được bảo đảm tương thích; hãy kiểm tra quyền lợi qua dịch vụ chính thức của Google.
 
-Trong **Pro**, chọn **Run this step** để quét ưu đãi, sau đó chọn **All Offers** (mặc định), **Exclude 15-Month Offer** hoặc **Custom Selection**. Bộ lọc thay đổi lựa chọn xem xét. Hành vi lựa chọn đã được kiểm tra bằng test offline, chưa kiểm thử checkout trên Android thực tế. Ưu đãi hiển thị không chứng minh đủ điều kiện. Chọn **Continue** để kiểm tra và đăng ký ưu đãi đủ điều kiện qua Google.
+Ở tab **Ultra** (luồng gộp mặc định), chọn `Ultra 30 TB · g1.ai.pro` hoặc `Ultra 20 TB · g1.20tb.v2` rồi nhấn **Run this step** để xác minh tài khoản Google Play đang hoạt động và truy vấn 17 ưu đãi dùng thử Pro cùng SKU Ultra đã chọn (loại bỏ các gói 15 và 18 tháng). Các gói dùng thử có kỳ đầu tiên `$0` được sắp xếp từ ngắn nhất đến dài nhất và đặt gói Ultra trả phí hằng tháng ở cuối, sau đó hiện hộp thoại xem lại trước khi **Continue** mở một phiên thanh toán Google Play (**Opening...**). Trong **Pro**, chọn **Run this step** cạnh **Scan and review Pro offers**, sau đó chọn **All Offers** (mặc định), **Exclude 15-Month Offer** hoặc **Custom Selection**. Bộ lọc thay đổi danh sách xem xét. Hành vi lựa chọn đã được kiểm tra bằng test offline, chưa kiểm thử thanh toán trên Android thực tế. Ưu đãi hiển thị không chứng minh đủ điều kiện. Chọn **Continue** để kiểm tra và đăng ký ưu đãi đủ điều kiện qua Google.
 
-Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review**. Continue yêu cầu mở thanh toán trên Android; không bảo đảm mở thành công. Quét hoặc mở thanh toán thất bại hiển thị **Failed**; quét thành công nhưng không có ưu đãi hiển thị **Completed**. Nhấn Cancel hoặc Esc để hủy và trở về **Ready** mà không bắt đầu thanh toán. Continue bị vô hiệu hóa khi không chọn ưu đãi nào. Completed nghĩa là quét thành công nhưng không có ưu đãi hoặc hệ thống báo đã mở checkout. Cả hai không xác nhận đăng ký đã kích hoạt. Nếu chưa rõ kết quả, kiểm tra Google Play trước khi thử lại.
+Trạng thái chuyển từ **Ready** sang **Scanning**, rồi **Review**. Continue yêu cầu mở thanh toán trên Android; không bảo đảm mở thành công. Quét hoặc mở thanh toán thất bại hiển thị **Failed**; quét Pro thành công nhưng không có ưu đãi hiển thị **Completed**. Nhấn Cancel hoặc Esc để hủy và trở về **Ready** mà không bắt đầu thanh toán. Continue bị vô hiệu hóa khi không chọn ưu đãi nào. Completed nghĩa là quét Pro thành công nhưng không có ưu đãi hoặc hệ thống báo đã mở trang thanh toán. Cả hai không xác nhận đăng ký đã kích hoạt. Nếu chưa rõ kết quả, hãy kiểm tra Google Play trước khi thử lại.
 
 | | **Ultra** | **Pro** |
 |---|---|---|
-| Tab trong giao diện | **Ultra** — ba bước (Step 2–4 trong CLI và lịch sử) | **Pro** — một bước, **Run this step** |
-| Chức năng | Bắt đầu từ **30 GB + Gmail Add-on**, đổi Gmail Add-on thành **Ultra**, rồi gỡ **30 GB** | Quét thông tin ưu đãi Pro và hiển thị lựa chọn |
-| Số tiền cần có | Phí đăng ký thật. Gói ban đầu theo tài liệu là US$3.08, như nêu ở đầu README này | Google quyết định giá và yêu cầu xác minh thẻ; kiểm tra trang thanh toán chính thức |
-| Trước khi thanh toán | Mỗi bước cần được duyệt riêng | Hiển thị ưu đãi với Continue và Cancel Google One và Google Pay trên Android có thể bị đóng. |
-| Xác nhận cuối | Bạn xác nhận trong Google Play | Continue yêu cầu mở checkout trên Android; kiểm tra điều khoản thực tế trước khi xác nhận. Công cụ không tự xác nhận đăng ký. |
-| Tài khoản | Cần có giao dịch khớp cho bước thứ hai và thứ ba | Google quyết định điều kiện ưu đãi |
+| Tab trong giao diện | **Ultra** — mặc định gộp một lần (`30 TB` `g1.ai.pro` hoặc `20 TB` `g1.20tb.v2`), kèm **Legacy steps  +** (Step 2–4 trong CLI/lịch sử) | **Pro** — một bước, **Run this step** |
+| Chức năng | Luồng gộp đặt các trial Pro `$0` trước + SKU Ultra trả phí đã chọn ở cuối; **Legacy steps  +** bắt đầu từ **30 GB + Gmail Add-on**, đổi Gmail Add-on thành **Ultra**, rồi gỡ **30 GB** | Quét thông tin ưu đãi dùng thử Pro và hiển thị lựa chọn |
+| Số tiền cần có | Phí đăng ký thật. Luồng gộp thu toàn bộ giá Ultra hằng tháng ngay hôm nay; gói Plan A ban đầu theo tài liệu là US$3.08, như nêu ở đầu README này | Google quyết định giá và yêu cầu xác minh thẻ; kiểm tra trang thanh toán chính thức |
+| Trước khi thanh toán | Hộp thoại duyệt riêng (hiển thị các mục, giá và cảnh báo) cho mỗi lần thanh toán | Hiển thị ưu đãi với Continue và Cancel; Google One và Google Pay trên Android có thể bị đóng |
+| Xác nhận cuối | Bạn xác nhận trong Google Play | Continue yêu cầu mở trang thanh toán trên Android; kiểm tra điều khoản thực tế trước khi xác nhận. Công cụ không tự xác nhận đăng ký |
+| Tài khoản | Đọc tài khoản Play đang hoạt động; Plan A Step 3–4 cần giao dịch khớp trước đó | Google quyết định điều kiện ưu đãi |
 | Gia hạn | Theo Google Play | Kiểm tra điều khoản trên Google One / Google Play |
 | Kết quả | Kiểm tra trong Google Play | Kiểm tra trong Google One hoặc mục đăng ký Google Play; không đảm bảo đủ điều kiện |
 
-Không tab nào đảm bảo đủ điều kiện, đăng ký miễn phí hay hoàn tiền. Quy trình Pro chưa được kiểm chứng trên thiết bị Windows, macOS, Linux thật hay Google Play thật.
+Không tab nào đảm bảo đủ điều kiện, đăng ký miễn phí hay hoàn tiền. Luồng gộp Ultra một lần và quy trình Pro chưa được kiểm chứng trên thiết bị Windows, macOS, Linux thật hay Google Play thật.
 
-Mở **Settings** để kiểm tra thiết bị và ưu đãi, hoặc **Pro** để xem thông tin ưu đãi. Trong **Ultra**, hàng trạng thái làm nổi bật bước đang chạy và chỉ hiện **Verified** sau khi bạn xác nhận trên Google Play. Đồng hồ địa phương nằm ở đầu màn hình, liên kết **Support** nằm ở góc dưới bên phải. Mở **Help** để xem thông tin tác giả hoặc tải lại công cụ.
+Mở **Settings** để kiểm tra thiết bị và ưu đãi, hoặc **Ultra** / **Pro** để quét và mở thanh toán. Trong **Ultra**, hàng tiến trình **Legacy steps  +** làm nổi bật bước đang chạy và chỉ hiện **Verified** sau khi bạn xác nhận trên Google Play. Ngay sau tên công cụ là phiên bản đang chạy hoặc mã commit rút gọn. Bạn có thể đối chiếu số phiên bản với [các bản phát hành trên GitHub](https://github.com/hoangsvit/google-ai/releases). Đầu màn hình cũng hiển thị ngày, giờ địa phương và độ lệch UTC. Bên trái thanh dưới cùng là **Debug**, **Run** và **Quit**. Mục **Support** ở bên phải có hai liên kết Telegram: **Announcements** để xem thông báo và **Group Chat** để vào nhóm trao đổi. Khi mở công cụ, **Settings** đối chiếu bản clone Git với nhánh `main` trên GitHub và bản ZIP phát hành với bản ổn định mới nhất. Công cụ báo khi có bản cập nhật hoặc lịch sử hai nhánh đã tách, đồng thời giữ nguyên các tệp trên máy. Bản phát hành có tag hiển thị đúng số phiên bản. Với commit trên `main` sau bản phát hành, tiêu đề thêm mã commit sau số phiên bản ổn định gần nhất. Các checkout khác chưa có tag dùng tiền tố `dev-`.
 
-Trên Windows, mở tab **Ultra**, chọn bước 1, 2 hoặc 3 (tương ứng Step 2–4 trong dòng lệnh và lịch sử) rồi bấm **Run this step**. **Check Device & Offers** là tùy chọn. Hộp xác nhận hiển thị hồ sơ Play đang hoạt động. Dùng **Choose account** nếu muốn chọn hồ sơ khác. Công cụ kiểm tra thiết bị, tài khoản Play đang hoạt động và ưu đãi trước khi mở thanh toán.
+Trên tab **Ultra**, mặc định bạn chọn `Ultra 30 TB · g1.ai.pro` hoặc `Ultra 20 TB · g1.20tb.v2` rồi bấm **Run this step** cho luồng gộp một lần ([hướng dẫn gói gộp Ultra](docs/ultra-bundle-checkout.md)). Nếu cần dùng quy trình 3 bước Plan A cũ, hãy mở **Legacy steps  +** (bước 1–3 tương ứng Step 2–4 trong dòng lệnh và lịch sử). **Check Device & Offers** là tùy chọn. Hộp xác nhận hiển thị hồ sơ Play đang hoạt động. Dùng **Choose account** nếu muốn chọn hồ sơ khác. Công cụ kiểm tra thiết bị, tài khoản Play đang hoạt động và ưu đãi trước khi mở thanh toán.
 
 Chọn riêng Step 2, 3 hoặc 4 theo gói hiện có. Step 3 cần một giao dịch **30 GB + Gmail Add-on** trên đúng tài khoản Play. Step 4 cần **30 GB + Ultra** và có thể gỡ 30 GB vào ngày gia hạn. Toolkit có thể đối chiếu cả gói mua bên ngoài công cụ với bản ghi Google Play của tài khoản đã chọn.
 
@@ -193,13 +193,13 @@ Trước **mỗi bước thanh toán trên giao diện**, bạn phải xác nh�
 
 Khi một bước đang chạy, các nút **Check Device & Offers**, **Run** và các tùy chọn chế độ hoặc bước sẽ tạm khóa để tránh chạy nhiều thao tác cùng lúc. Bạn vẫn có thể xem trợ giúp và nhật ký kỹ thuật. Nút **Next** chỉ xuất hiện khi kết quả thanh toán có thể được kiểm tra trước khi tiếp tục; nếu xảy ra lỗi hoặc chưa rõ kết quả, công cụ không cho chuyển sang bước kế tiếp.
 
-**Dừng hoặc thoát:** Với Steps 0–1, bạn có thể yêu cầu dừng tiến trình trên máy. Với Steps 2–4, **Stop after this step** chỉ ngăn công cụ chạy tiếp bước sau, **không buộc dừng giao dịch đang xử lý**. Nếu nhấn **Q / Exit** trong lúc thanh toán, công cụ sẽ đợi bước hiện tại kết thúc rồi mới thoát. Phím **D** bật/tắt nhật ký kỹ thuật, còn **R** chạy theo chế độ đã chọn.
+**Dừng hoặc thoát:** Với Steps 0–1, dùng **Stop check** để yêu cầu dừng tiến trình trên máy. Với **Stop scan** (trên tab Ultra và Pro), khi đang quét chỉ đọc trước lúc duyệt, nút này sẽ dừng ngay tiến trình quét (trên tab **Ultra**, **Stop scan** thay vào vị trí **Run this step**, hoặc hiện ở **Live Status** nếu bạn chuyển tab; trên tab **Pro**, nút nằm ở **Live Status**). Sau khi đã xác nhận mở thanh toán, nút chuyển thành **Opening...** và không thể hủy giữa chừng. Với Steps 2–4, **Stop after this step** chỉ ngăn chạy tiếp bước sau, **không buộc dừng giao dịch đang xử lý**. Nếu nhấn **Q / Exit** trong lúc đang mở hoặc chờ thanh toán, công cụ sẽ đợi bước hiện tại kết thúc rồi mới thoát. Phím **D** bật/tắt nhật ký kỹ thuật, còn **R** chạy theo chế độ đã chọn.
 
 ### Thông tin thiết bị, tài khoản và lịch sử
 
 Ô Device hiển thị phiên bản Android, SDK, ABI và kết nối ADB khi đọc được; rê chuột để xem đầy đủ. **Choose account** nằm cạnh ô Account và liệt kê tài khoản đã đăng nhập trên Android. Chọn đúng hồ sơ trong Play Store và Google One rồi thử lại bước cần chạy. Công cụ dùng email hồ sơ đang hoạt động khi Play Store cung cấp thông tin rõ ràng.
 
-**Live Status** hiển thị trạng thái và thời gian chạy. **Technical details** mở nhật ký, còn **Run this step** chạy bước bạn đã chọn.
+**Live Status** hiển thị trạng thái và thời gian chạy. **Debug** mở nhật ký, còn **Run this step** chạy bước bạn đã chọn.
 
 Trên Windows, chỉ kết nối phiên MuMu cần dùng qua ADB rồi mở **Choose account** rồi bấm **Remove account in Android**. Trong phần cài đặt Android, chọn tài khoản rồi xác nhận **Xóa tài khoản**. Android sẽ gỡ tài khoản và dữ liệu đã đồng bộ khỏi phiên đó. Các gói đăng ký được quản lý riêng trong Google Play. Quay lại giao diện toolkit, bấm **Done managing** rồi chạy Step 1 cho tài khoản bạn muốn dùng. Nếu dùng PowerShell, hãy đợi bước đang chạy kết thúc, đóng giao diện rồi chạy `.\run-all.ps1 -ManageAndroidAccounts -Serial <exact-adb-serial>` với mã thiết bị từ `adb devices`.
 
@@ -207,7 +207,7 @@ Trên Windows, chỉ kết nối phiên MuMu cần dùng qua ADB rồi mở **Ch
 
 Khi mở toolkit mà chưa có thiết bị Android, hoặc khi kết nối bị mất lúc đang chờ, thông báo sẽ tự hiện. Sau khi bạn đóng, thông báo chỉ hiện lại khi trạng thái kết nối thay đổi.
 
-Popup mất kết nối có **Retry connection**, hiển thị **Retrying…** cùng số giây; **Got it** đóng popup. Trên Windows, nút thử nối lại máy ảo cục bộ; khi bắt đầu bước mà ADB chưa có thiết bị, công cụ cũng thử nối lại. Trong lượt tra cứu, nếu ứng dụng chưa khởi động, công cụ thử mở lại một lần. Nếu vẫn lỗi, đóng MuMu, mở lại, đợi Android khởi động xong rồi chạy Step 1. Trên giao diện của Windows, Step 1–4 mở lại cả Google Play Store và Google One trước khi tra cứu ưu đãi hoặc bắt đầu thay đổi gói. **Reload** nạp lại giao diện bằng code cục bộ khi rảnh và tạo phiên mới.
+Popup mất kết nối có **Retry connection**, hiển thị **Retrying…** cùng số giây; **Got it** đóng popup. Trên Windows, nút thử nối lại máy ảo cục bộ; khi bắt đầu bước mà ADB chưa có thiết bị, công cụ cũng thử nối lại. Trong lượt tra cứu, nếu ứng dụng chưa khởi động, công cụ thử mở lại một lần. Nếu vẫn lỗi, đóng MuMu, mở lại, đợi Android khởi động xong rồi chạy Step 1. Trên giao diện của Windows, Step 1–4 mở lại cả Google Play Store và Google One trước khi tra cứu ưu đãi hoặc bắt đầu thay đổi gói. Trong **Settings**, **Reload** nạp lại giao diện bằng code cục bộ khi rảnh và tạo phiên mới.
 
 ## 4. Dòng lệnh cũ
 
@@ -255,7 +255,7 @@ Các tệp khởi chạy và mô-đun Python chính vẫn nằm tại thư mục
 
 [README tiếng Anh](README.md) · [Wiki Install](https://github.com/hoangsvit/google-ai/wiki/Install) · [Hướng dẫn kỹ thuật](docs/DETAILED-GUIDE.md) · [Các bước gốc](docs/ORIGINAL-STEPS.md) · [Disclaimer](DISCLAIMER.md) · [Bảo mật](SECURITY.md) · [Đóng góp](CONTRIBUTING.md) · [Thông báo bản quyền](THIRD_PARTY_NOTICES.md)
 
-Bạn cũng có thể tham khảo [cấu trúc dự án](docs/PROJECT.md), [cách dùng dashboard và CLI](docs/USAGE.md), [an toàn thanh toán](docs/SAFETY.md), [lưu ý tác giả](docs/AUTHOR-NOTES.md) và [hướng dẫn AI agent](AGENTS.md). GitHub Actions kiểm tra Python, PowerShell, Textual và các tình huống mô phỏng Frida/Billing; **không thực hiện giao dịch Google Play thật**. CI thành công không chứng minh thiết bị tương thích hoặc tài khoản đủ điều kiện.
+Bạn cũng có thể tham khảo [cấu trúc dự án](docs/PROJECT.md), [cách dùng dashboard và CLI](docs/USAGE.md), [gói gộp Ultra một lần](docs/ultra-bundle-checkout.md), [ưu đãi dùng thử Pro](docs/PRO-TRIALS.md), [an toàn thanh toán](docs/SAFETY.md), [lưu ý tác giả](docs/AUTHOR-NOTES.md) và [hướng dẫn AI agent](AGENTS.md). GitHub Actions kiểm tra Python, PowerShell, Textual và các tình huống mô phỏng Frida/Billing; **không thực hiện giao dịch Google Play thật**. CI thành công không chứng minh thiết bị tương thích hoặc tài khoản đủ điều kiện.
 
 ## Ghi công
 

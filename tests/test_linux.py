@@ -164,7 +164,7 @@ class LinuxAdapterTests(unittest.TestCase):
                         args.append("--active-confirmed")
                     self.assertEqual(adapter.main(args), 1)
                 engine.assert_not_called()
-                adb.assert_called_with("/example/adb", [
+                adb.assert_called_with(os.path.abspath("/example/adb"), [
                     "-s", "mock-device", "shell", "getprop", "ro.build.version.sdk",
                 ])
                 self.assertIn("predates Android 16" if sdk else "Could not read", errors.getvalue())
@@ -176,7 +176,7 @@ class LinuxAdapterTests(unittest.TestCase):
              patch("macos_runner.online_serials", return_value=["mock-device"]), \
              patch("device_diagnostics._run", return_value=subprocess.CompletedProcess(
                  [], 0, "35\n", "")):
-            self.assertEqual(adapter.preflight(), ("/example/adb", "mock-device"))
+            self.assertEqual(adapter.preflight(), (os.path.abspath("/example/adb"), "mock-device"))
 
     def test_retired_native_stage_never_runs_engine(self):
         for step in range(2, 6):

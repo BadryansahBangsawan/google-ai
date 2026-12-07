@@ -3,10 +3,11 @@ import asyncio
 import json
 import os
 from pathlib import Path
+import subprocess
 import tempfile
 import time
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 from tui_core import (
     Outcome, cli_issue_outcome, command_for_step, mask_email, needs_setup, outcome_for_stage,
@@ -16,6 +17,157 @@ from tui_core import (
 
 
 class CoreTests(unittest.TestCase):
+    def test_run_child_reports_process_and_returns_output(self):
+        import sys
+        from tui import run_child
+
+        seen = []
+        result = run_child([sys.executable, "-c", "print('scan-ok')"], timeout=60,
+                           cancellable=True, on_start=seen.append)
+        self.assertEqual(0, result.returncode)
+        self.assertEqual("scan-ok", result.stdout.strip())
+        self.assertEqual(2, len(seen))
+        self.assertIsNotNone(seen[0])
+        self.assertIsNone(seen[1])
+
+    def test_run_child_timeout_ends_the_child(self):
+        import sys
+        from tui import run_child
+
+        seen = []
+        with self.assertRaises(subprocess.TimeoutExpired):
+            run_child([sys.executable, "-c", "import time; time.sleep(30)"], timeout=1,
+                      cancellable=True, on_start=seen.append)
+        self.assertIsNotNone(seen[0].poll())
+        self.assertIsNone(seen[-1])
+
+    def test_non_cancellable_child_has_no_killing_deadline(self):
+        from tui import run_child
+        with patch("tui.subprocess.Popen") as popen:
+            child = popen.return_value
+            child.communicate.return_value = ("ok", "")
+            child.returncode = 0
+            result = run_child(["mock"], timeout=240, cancellable=False)
+            child.communicate.assert_called_once_with(timeout=None)
+            child.kill.assert_not_called()
+            self.assertEqual(result.stdout, "ok")
+
+    def test_ultra_failure_maps_issues_safe_details_and_timeouts(self):
+        from tui import GoogleAITUI
+
+        status, message, notice = GoogleAITUI._ultra_failure("TIMEOUT", launching=False)
+        self.assertIn("timed out", status)
+        self.assertIn("No checkout opened", message)
+        self.assertIsNone(notice)
+
+        status, message, notice = GoogleAITUI._ultra_failure("START_FAILED", launching=True)
+        self.assertIn("Could not start", status)
+        self.assertIn("Google Play", message)
+        self.assertIsNone(notice)
+
+        status, message, notice = GoogleAITUI._ultra_failure(
+            "EPLUS_ISSUE:app_not_started\n[X] Google One did not start.", launching=False)
+        self.assertIn("Google One could not be opened", status)
+        self.assertIn("No checkout opened", message)
+        self.assertIsNotNone(notice)
+
+        status, message, notice = GoogleAITUI._ultra_failure(
+            "[X] Account private@example.com has no offer.", launching=False)
+        self.assertIn("Could not verify offers", status)
+        self.assertNotIn("private@example.com", message)
+        self.assertIn("[account hidden]", message)
+        self.assertIsNone(notice)
+
+    def test_record_ultra_output_redacts_identifiers_and_scan_json(self):
+        from tui import GoogleAITUI
+
+        with tempfile.TemporaryDirectory() as directory:
+            app = GoogleAITUI(repo=Path(directory))
+            app._record_ultra_output(
+                "EPLUS_ULTRA_SCAN:[{\"product\":\"g1.ai.pro\"}]\n"
+                "EPLUS_ISSUE:app_not_started\n"
+                "Checking tester@example.com on emulator-5554\n"
+                "EPLUS_ULTRA_LAUNCHED\n",
+                "stderr line for tester@example.com on emulator-5554\n",
+                "emulator-5554",
+            )
+            logged = "\n".join(app._last_output)
+            self.assertIn("Ultra bundle scan completed.", logged)
+            self.assertIn("Google One could not be opened", logged)
+            self.assertIn("Ultra checkout launch requested on Android.", logged)
+            self.assertNotIn("EPLUS_ULTRA_SCAN:", logged)
+            self.assertNotIn("EPLUS_ISSUE:", logged)
+            self.assertNotIn("tester@example.com", logged)
+            self.assertNotIn("emulator-5554", logged)
+            self.assertIn("[account hidden]", logged)
+            self.assertIn("[device hidden]", logged)
+    def test_toolkit_version_identifies_exact_tags_and_untagged_builds(self):
+        from tui_core import ToolkitBuild, toolkit_build
+
+        commit = "abc1234" + "0" * 33
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory)
+            with patch("tui_core.subprocess.run") as run:
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("unknown"))
+                run.assert_not_called()
+                (repo / ".git").touch()
+                run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/dev, tag: refs/tags/2.0.0-rc.1"
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("v2.0.0-rc.1", commit, True))
+                run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/main, tag: refs/tags/2.0.0-rc.1, tag: refs/tags/2.0.0"
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("v2.0.0", commit, True))
+                run.return_value.stdout = f"{commit}\nHEAD -> refs/heads/2.0.0, tag: refs/tags/preview"
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("dev-abc1234", commit, True))
+                run.side_effect = [
+                    subprocess.CompletedProcess([], 0, f"{commit}\nHEAD -> refs/heads/main"),
+                    subprocess.CompletedProcess([], 0, "1.3.0\n"),
+                ]
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("v1.3.0+abc1234", commit, True))
+                self.assertEqual(run.call_args.args[0][-1], commit)
+                run.side_effect = [
+                    subprocess.CompletedProcess([], 0, f"{commit}\nHEAD -> refs/heads/main"),
+                    subprocess.CalledProcessError(128, "git describe"),
+                ]
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("main-abc1234", commit, True))
+                run.side_effect = FileNotFoundError
+                self.assertEqual(toolkit_build(repo), ToolkitBuild("unknown", checkout=True))
+
+    def test_update_check_compares_startup_checkout_to_current_main(self):
+        from tui_core import ToolkitBuild, UpdateStatus, check_toolkit_update
+
+        repo = Path("fixture")
+        current, main = "a" * 40, "b" * 40
+        build = ToolkitBuild(current[:7], current, True)
+        with patch("tui_core._github_json", return_value={"object": {"sha": main}}) as github:
+            for counts, expected in (
+                ("0 4", UpdateStatus("Update available: 4 commits behind main", True)),
+                ("2 4", UpdateStatus("Branch differs from main: 4 missing, 2 local", True)),
+                ("2 0", UpdateStatus("Includes main plus 2 local commits")),
+            ):
+                with self.subTest(counts=counts), patch("tui_core._git_output", side_effect=["false", counts]) as git:
+                    self.assertEqual(check_toolkit_update(repo, build), expected)
+                    git.assert_called_with(repo, "rev-list", "--left-right", "--count", f"{current}...{main}")
+            github.assert_called_with("git/ref/heads/main")
+
+        with patch("tui_core._git_output", return_value="true"), patch("tui_core._github_json", side_effect=[
+            {"object": {"sha": main}}, {"behind_by": 0, "ahead_by": 4},
+        ]) as github:
+            self.assertTrue(check_toolkit_update(repo, build).notice)
+            github.assert_called_with(f"compare/{current}...{main}?per_page=1")
+
+        with patch("tui_core._github_json", side_effect=OSError):
+            self.assertEqual(check_toolkit_update(repo, build), UpdateStatus("Could not check for updates"))
+
+    def test_update_check_compares_archive_release_versions_numerically(self):
+        from tui_core import ToolkitBuild, check_toolkit_update
+
+        with patch("tui_core._github_json", return_value={"tag_name": "1.10.0"}) as github:
+            for version, needs_update in (
+                ("v1.9.0", True), ("v1.10.0-rc.1", True), ("v1.10.0", False), ("v1.11.0", False),
+            ):
+                with self.subTest(version=version):
+                    self.assertEqual(check_toolkit_update(Path("fixture"), ToolkitBuild(version)).notice, needs_update)
+            github.assert_called_with("releases/latest")
+
     def test_structured_cli_error_shows_actionable_failure(self):
         result = cli_issue_outcome(["Device emulator-5554", "EPLUS_ISSUE:app_missing"], 1)
         self.assertEqual(result.code, "app_missing")
@@ -365,6 +517,116 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(mask_email("example@gmail.com"), "ex***@gmail.com")
         self.assertEqual(mask_email("invalid"), "Not detected")
 
+    def test_account_runtime_value_registers_scan_child_while_scanning(self):
+        import base64
+        import tui
+        from tui import GoogleAITUI
+
+        payload = base64.b64encode(b'{"status":"ready"}').decode("ascii")
+        events = []
+
+        class FakeProc:
+            pid = 999
+            returncode = 0
+
+            def communicate(self, timeout=None):
+                events.append(("communicate", timeout))
+                return (f"RUNTIME_RESULT:{payload}\n", "")
+
+        with tempfile.TemporaryDirectory() as directory:
+            app = GoogleAITUI(repo=Path(directory))
+            app.busy = True
+            app._scan_kind = "Ultra"
+            proc = FakeProc()
+            def register(child):
+                app._scan_child = child
+                events.append(("register", child))
+
+            with patch.object(tui.subprocess, "Popen", return_value=proc) as popen, \
+                 patch.object(app, "_register_scan_child", side_effect=register):
+                value = app._account_runtime_value("active-play-profile", close_apps=True, scan_owner=True)
+            self.assertEqual(value, '{"status":"ready"}')
+            self.assertEqual(popen.call_args.kwargs["stdin"], subprocess.DEVNULL)
+            self.assertEqual(events[0], ("register", proc))
+            self.assertEqual(events[1], ("communicate", 60))
+            self.assertEqual(events[2], ("register", None))
+            app._scan_child = proc
+            with patch.object(tui.subprocess, "run", return_value=subprocess.CompletedProcess(
+                    [], 0, f"RUNTIME_RESULT:{payload}\n", "")), \
+                 patch.object(app, "_register_scan_child") as register:
+                self.assertEqual(app._account_runtime_value("active-play-profile"), '{"status":"ready"}')
+            register.assert_not_called()
+            self.assertIs(app._scan_child, proc)
+
+    def test_sync_stop_button_states_for_ultra_scan_and_opening(self):
+        from tui import GoogleAITUI
+
+        class FakeControl:
+            def __init__(self, *, display=True, disabled=False, label=""):
+                self.display = display
+                self.disabled = disabled
+                self.label = label
+                self.classes = set()
+                self.focused = None
+                self.is_mounted = False
+                self.focus_calls = 0
+
+            def set_class(self, enabled, name):
+                self.classes.add(name) if enabled else self.classes.discard(name)
+
+            def focus(self):
+                self.focus_calls += 1
+
+        controls = {
+            "#stop": FakeControl(display=False, disabled=True),
+            "#ultra_stop": FakeControl(display=False),
+            "#ultra_scan_stop": FakeControl(display=False),
+            "#ultra_checkout": FakeControl(display=True, label="Run this step"),
+            "#stack_pro_step": FakeControl(display=True, label="Run this step"),
+            "#footer_run": FakeControl(display=True),
+            "#run": FakeControl(display=True),
+            "#run_row": FakeControl(display=True),
+            "#welcome_panel": FakeControl(display=True),
+        }
+        screen = FakeControl()
+        with tempfile.TemporaryDirectory() as directory:
+            app = GoogleAITUI(repo=Path(directory))
+            app.busy = True
+            app._scan_kind = "Ultra"
+            app._scan_cancel = False
+            app._opening_checkout = None
+            controls["#stop"].disabled = False
+            controls["#stop"].label = "Stop scan"
+            with patch.object(app, "query_one", side_effect=lambda sel, *_: controls[sel]), \
+                 patch.object(GoogleAITUI, "screen", new=property(lambda self: screen)):
+                app._sync_stop_button()
+                self.assertTrue(controls["#ultra_scan_stop"].display)
+                self.assertFalse(controls["#ultra_scan_stop"].disabled)
+                self.assertEqual(controls["#ultra_scan_stop"].label, "Stop scan")
+                self.assertFalse(controls["#ultra_checkout"].display)
+                self.assertFalse(controls["#stop"].display)
+
+                app._scan_cancel = True
+                controls["#stop"].disabled = True
+                app._sync_stop_button()
+                self.assertEqual(controls["#ultra_scan_stop"].label, "Stopping...")
+                self.assertTrue(controls["#ultra_scan_stop"].disabled)
+
+                app._scan_kind = None
+                app._scan_cancel = False
+                app._opening_checkout = "Ultra"
+                app._sync_stop_button()
+                self.assertFalse(controls["#ultra_scan_stop"].display)
+                self.assertFalse(controls["#stop"].display)
+                self.assertTrue(controls["#ultra_checkout"].display)
+                self.assertEqual(controls["#ultra_checkout"].label, "Opening...")
+
+                app.busy = False
+                app._opening_checkout = None
+                app._sync_stop_button()
+                self.assertEqual(controls["#ultra_checkout"].label, "Run this step")
+
+
 
 class AccountCommandTests(unittest.TestCase):
     @unittest.skipUnless(os.name == "nt", "Windows subprocess environment")
@@ -424,6 +686,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
             with patch.object(app, "_poll_connection"), patch.object(app, "run_stage") as worker:
                 async with app.run_test(size=(90, 20)) as pilot:
                     await pilot.click("#tab_ultra")
+                    await pilot.pause()
+                    if not app.advanced_visible:
+                        app.advanced_pressed()
+                    await pilot.pause()
                     app._start(3, False, active_profile=("test@example.invalid", "emulator-5554"))
                     await pilot.pause()
                     self.assertTrue(app.query_one("#stage_3").has_class("running"))
@@ -487,14 +753,16 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
         patcher.start()
         self.addCleanup(patcher.stop)
 
-    async def test_header_clock_shows_local_time_and_utc_offset(self):
+    async def test_header_clock_shows_local_date_time_and_utc_offset(self):
         from datetime import datetime, timedelta, timezone
         from tui import GoogleAITUI, LocalClock
+        from tui_core import ToolkitBuild
 
         local_zone = timezone(timedelta(hours=7))
-        for size in ((58, 20), (90, 20), (110, 35)):
+        for size in ((44, 20), (58, 20), (77, 20), (78, 20), (90, 20), (110, 35)):
             with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
-                app = GoogleAITUI(repo=Path(directory))
+                with patch("tui.toolkit_build", return_value=ToolkitBuild("v2.0.0")):
+                    app = GoogleAITUI(repo=Path(directory))
                 with patch("tui.datetime") as host_time:
                     host_time.now.return_value.astimezone.return_value = datetime(
                         2026, 11, 25, 23, 59, 59, tzinfo=local_zone,
@@ -502,17 +770,28 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     async with app.run_test(size=size) as pilot:
                         await pilot.pause()
                         clock = app.query_one(LocalClock)
-                        self.assertEqual(str(clock.render()), "23:59:59 UTC+07:00")
+                        self.assertEqual(str(clock.render()), "25/11/2026 23:59:59 UTC+07:00")
                         self.assertGreaterEqual(clock.region.width, len(str(clock.render())))
-                        self.assertLessEqual(app.query_one("#dashboard_title").region.right, clock.region.x)
+                        title = app.query_one("#dashboard_title")
+                        self.assertEqual(str(title.render()), "ePlus AI Toolkit · v2.0.0")
+                        self.assertEqual(app.title, str(title.render()))
+                        self.assertGreaterEqual(title.region.width, len(str(title.render())))
+                        if size[0] < 57:
+                            self.assertEqual(title.region.bottom, clock.region.y)
+                        else:
+                            self.assertLessEqual(title.region.right, clock.region.x)
                         link = app.query_one("#play_subscriptions")
-                        self.assertLessEqual(clock.region.right, link.region.x)
+                        if size[0] < 78:
+                            self.assertEqual(link.region.y, clock.region.bottom)
+                        else:
+                            self.assertEqual(link.region.y, clock.region.y)
+                            self.assertLessEqual(clock.region.right, link.region.x)
                         self.assertLessEqual(link.region.right, size[0])
                         host_time.now.return_value.astimezone.return_value = datetime(
                             2026, 11, 26, tzinfo=local_zone,
                         )
                         clock.update_time()
-                        self.assertEqual(str(clock.render()), "00:00:00 UTC+07:00")
+                        self.assertEqual(str(clock.render()), "26/11/2026 00:00:00 UTC+07:00")
 
     async def test_mode_refresh_ignores_unmounted_widgets(self):
         from tui import GoogleAITUI
@@ -836,6 +1115,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 with patch.object(GoogleAITUI, "_confirm_stage") as confirm:
                     async with app.run_test(size=size) as pilot:
                         await pilot.click("#tab_ultra")
+                        await pilot.pause()
+                        if not app.advanced_visible:
+                            app.advanced_pressed()
+                        await pilot.pause()
                         # Windows runners can need several refreshes for the
                         # deferred scroll and layout to settle.
                         for _ in range(30):
@@ -864,6 +1147,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 with patch.object(GoogleAITUI, "_confirm_stage"):
                     async with app.run_test(size=size) as pilot:
                         await pilot.click("#tab_ultra")
+                        await pilot.pause()
+                        if not app.advanced_visible:
+                            app.advanced_pressed()
+                        await pilot.pause()
                         for _ in range(30):
                             await pilot.pause(0.1)
                             viewport = app.query_one("#results").region
@@ -1023,42 +1310,96 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(GoogleAITUI.TITLE, "ePlus AI Toolkit")
         self.assertEqual(GoogleAITUI.SUB_TITLE, "ePlus.DEV")
 
-    async def test_telegram_support_channel_is_clickable(self):
-        from textual.widgets import Link, Static
+    async def test_footer_groups_controls_left_and_support_links_right(self):
+        from textual.widgets import Button, Link, RichLog
         from tui import GoogleAITUI
 
-        for size in ((110, 35), (90, 20)):
+        for size in ((110, 35), (90, 20), (67, 20), (58, 20), (44, 20)):
             with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
                 app = GoogleAITUI(repo=Path(directory))
-                with patch("tui.subprocess.Popen") as launch:
+                with patch("tui.subprocess.Popen") as launch, patch.object(app, "open_url") as open_url:
                     async with app.run_test(size=size) as pilot:
                         await pilot.pause()
-                        channel = app.query_one("#support_link", Link)
-                        self.assertEqual(channel.url, "https://t.me/eplus_news")
-                        self.assertTrue(channel.display)
-                        self.assertGreater(channel.region.width, 8)
-                        self.assertIn("Support:", channel.text)
-                        self.assertEqual(channel.region.bottom, size[1])
-                        self.assertEqual(channel.region.right, size[0] - 1)
+                        footer = app.query_one("#dashboard_footer")
+                        actions = list(footer.query_one("#footer_actions").children)
+                        self.assertEqual([widget.id for widget in actions],
+                                         ["debug", "footer_run", "exit"])
+                        support = footer.query_one("#footer_support")
+                        channel = support.query_one("#announcements_link", Link)
+                        chat = support.query_one("#chat_link", Link)
+                        self.assertEqual((channel.text, channel.url),
+                                         ("Announcements", "https://t.me/eplus_news"))
+                        self.assertEqual((chat.text, chat.url),
+                                         ("Group Chat", "https://t.me/+Qhyc6jQvh0xlYjI1"))
+                        self.assertEqual(chat.region.right, footer.content_region.right)
+                        self.assertEqual(chat.region.bottom, size[1])
+                        if size[0] < 67:
+                            self.assertEqual(actions[-1].region.bottom, channel.region.y)
+                        else:
+                            self.assertEqual(actions[-1].region.y, channel.region.y)
+                            self.assertLess(actions[-1].region.right, support.region.x)
+                        for widget in actions:
+                            self.assertTrue(footer.content_region.contains_region(widget.region))
+                        for left, right in zip(actions, actions[1:]):
+                            self.assertEqual(right.region.x - left.region.right, 1)
+                        debug = footer.query_one("#debug", Button)
+                        self.assertEqual(str(debug.label), "D Debug")
+                        await pilot.click("#debug")
+                        self.assertTrue(app.query_one("#debug_log", RichLog).display)
+                        await pilot.press("d")
+                        self.assertFalse(app.query_one("#debug_log", RichLog).display)
+                        self.assertEqual(str(debug.label), "D Debug")
+                        self.assertTrue(await pilot.click("#announcements_link"))
+                        chat.focus()
+                        await pilot.press("enter")
+                        self.assertEqual(open_url.call_args_list, [call(channel.url), call(chat.url)])
                     launch.assert_not_called()
 
-    async def test_github_credits_are_clickable_links(self):
-        from textual.widgets import Link
+    async def test_update_status_is_shown_without_disabling_run_controls(self):
+        from textual.widgets import Button
+        from tui import GoogleAITUI
+        from tui_core import ToolkitBuild, UpdateStatus
+
+        build = ToolkitBuild("aaaaaaa", "a" * 40, True)
+        status = UpdateStatus("Update available: 4 commits behind main", True)
+        with tempfile.TemporaryDirectory() as directory, patch("tui.toolkit_build", return_value=build):
+            app = GoogleAITUI(repo=Path(directory), startup_probe=True)
+            with patch("tui.check_toolkit_update", return_value=status) as check, patch.object(app, "notify") as notify:
+                async with app.run_test(size=(90, 20)):
+                    await app.workers.wait_for_complete()
+                    check.assert_called_once_with(app.repo, build)
+                    self.assertEqual(str(app.update_status.render()), status.message)
+                    notify.assert_any_call(status.message, title="Toolkit update")
+                    self.assertFalse(app.query_one("#quickstart", Button).disabled)
+
+    async def test_settings_reload_is_visible_without_help_or_credit_row(self):
+        import sys
+        from textual.widgets import Button
         from tui import GoogleAITUI
 
-        with tempfile.TemporaryDirectory() as directory:
-            app = GoogleAITUI(repo=Path(directory))
-            with patch("tui.subprocess.Popen") as popen:
-                async with app.run_test(size=(110, 35)):
-                    self.assertEqual(
-                        app.query_one("#original_author", Link).url,
-                        "https://github.com/gylive",
-                    )
-                    self.assertEqual(
-                        app.query_one("#maintainer", Link).url,
-                        "https://github.com/hoangsvit",
-                    )
-                popen.assert_not_called()
+        for size in ((44, 20), (90, 20), (110, 35)):
+            with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
+                app = GoogleAITUI(repo=Path(directory))
+                with patch("tui.os.execv") as restart:
+                    async with app.run_test(size=size) as pilot:
+                        self.assertFalse(app.query("#nav_help, #credit"))
+                        await pilot.press("?")
+                        self.assertFalse(app.query("#nav_help, #credit"))
+                        await pilot.pause()
+                        reload = app.query_one("#settings_group #reload", Button)
+                        self.assertTrue(reload.visible)
+                        self.assertFalse(reload.disabled)
+                        self.assertFalse(app.busy or app._diagnosing or app._accounts_loading)
+                        self.assertTrue(await pilot.click("#reload"))
+                        # A mouse click queues Button.Pressed; slow Windows CI
+                        # may return before the application dispatches it.
+                        for _ in range(40):
+                            if restart.called:
+                                break
+                            await pilot.pause(0.05)
+                        restart.assert_called_once_with(
+                            sys.executable, [sys.executable, str(app.repo / "tui.py")],
+                        )
 
     async def test_play_subscriptions_link_is_visible_and_opens_on_request(self):
         from textual.widgets import Link
@@ -1072,7 +1413,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     async with app.run_test(size=size) as pilot:
                         await pilot.pause()
                         link = app.query_one("#play_subscriptions", Link)
-                        support = app.query_one("#support_link", Link)
+                        support = app.query_one("#announcements_link", Link)
                         self.assertEqual(link.url, url)
                         self.assertLess(link.region.y, support.region.y)
                         self.assertLessEqual(link.region.right, size[0])
@@ -1125,6 +1466,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                 async with app.run_test(size=(110, 35)) as pilot:
                     await pilot.pause()
                     await pilot.click("#tab_ultra")
+                    await pilot.pause()
+                    if not app.advanced_visible:
+                        app.advanced_pressed()
+                    await pilot.pause()
                     area = app.query_one("#welcome_panel").region
                     for selector in ("#step", "#run"):
                         widget = app.query_one(selector)
@@ -1156,6 +1501,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         await pilot.pause()
                         if not sequence:
                             self.assertTrue(await pilot.click("#tab_ultra"))
+                            await pilot.pause()
+                            if not app.advanced_visible:
+                                app.advanced_pressed()
+                            await pilot.pause()
                             await pilot.pause()
                         self.assertTrue(app.query_one("#welcome_panel").display)
                         app.query_one("#step", Select).value = 3
@@ -1263,7 +1612,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     app._start(3, True)
                     self.assertIsNone(app._verified_account)
 
-    async def test_busy_state_locks_run_controls_but_keeps_help_available(self):
+    async def test_busy_state_locks_run_and_reload_but_keeps_debug_available(self):
         from textual.widgets import Button, Select
         from tui import GoogleAITUI
         with tempfile.TemporaryDirectory() as directory:
@@ -1274,7 +1623,7 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     self.assertTrue(app.query_one("#run", Button).disabled)
                     self.assertTrue(app.query_one("#step", Select).disabled)
                     self.assertTrue(app.query_one("#quickstart", Button).disabled)
-                    self.assertFalse(app.query_one("#nav_help", Button).disabled)
+                    self.assertTrue(app.query_one("#reload", Button).disabled)
                     self.assertFalse(app.query_one("#debug", Button).disabled)
                     self.assertTrue(app.query_one("#stop", Button).display)
 
@@ -1448,6 +1797,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
         app = pilot.app
         if open_tab:
             self.assertTrue(await pilot.click("#tab_ultra"))
+            await pilot.pause()
+            if not app.advanced_visible:
+                app.advanced_pressed()
+            await pilot.pause()
         run = app.query_one("#run", Button)
         # Wait for the layout refresh before clicking the button once.
         for _ in range(50):
@@ -1559,17 +1912,232 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     self.assertFalse(app.query_one("#workflow_actions").display)
                     self.assertTrue(app.query_one("#status_panel").display)
 
-    async def test_advanced_controls_are_explicitly_opt_in(self):
+    async def test_ultra_scan_can_be_stopped_without_opening_checkout(self):
+        import threading
+        import tui
         from tui import GoogleAITUI
+
+        children = []
+
+        class BlockingChild:
+            def __init__(self, command, **kwargs):
+                self.command, self.kwargs, self.pid, self.returncode = command, kwargs, 4242, None
+                self.released = threading.Event()
+                children.append(self)
+
+            def poll(self):
+                return self.returncode
+
+            def communicate(self, timeout=None):
+                self.released.wait(10)
+                return ("", "")
+
+        def kill(child):
+            child.returncode = 1
+            child.released.set()
+
+        profile = json.dumps({"status": "ready", "serial": "emulator-5554", "account": "tester@example.com"})
         with tempfile.TemporaryDirectory() as directory:
             app = GoogleAITUI(repo=Path(directory))
-            async with app.run_test(size=(110, 35)) as pilot:
-                self.assertFalse(app.query_one("#workflow_actions").display)
-                await pilot.click("#tab_ultra")
-                await pilot.pause()
-                self.assertTrue(app.query_one("#workflow_actions").display)
-                app.advanced_pressed()
-                self.assertFalse(app.query_one("#workflow_actions").display)
+            with patch.object(GoogleAITUI, "_account_runtime_value", return_value=profile), \
+                 patch.object(tui.subprocess, "Popen", BlockingChild), \
+                 patch.object(GoogleAITUI, "_kill_process_tree", side_effect=kill) as killer, \
+                 patch.object(GoogleAITUI, "push_screen") as push:
+                async with app.run_test(size=(90, 20)) as pilot:
+                    await pilot.click("#tab_ultra")
+                    app.ultra_checkout_pressed()
+                    for _ in range(50):
+                        if children:
+                            break
+                        await pilot.pause(0.05)
+                    self.assertEqual(len(children), 1)
+                    self.assertIn("--scan", children[0].command)
+                    self.assertNotIn("--approve", children[0].command)
+                    stop = app.query_one("#ultra_scan_stop")
+                    self.assertTrue(stop.display)
+                    self.assertFalse(stop.disabled)
+                    self.assertEqual(str(stop.label), "Stop scan")
+                    self.assertEqual(stop.region.y, app.query_one("#ultra_product").region.y)
+                    self.assertFalse(app.query_one("#ultra_checkout").display)
+                    self.assertFalse(app.query_one("#stop").display)
+                    self.assertTrue(app.query_one("#ultra_checkout").disabled)
+                    await pilot.click("#tab_settings")
+                    self.assertTrue(app.query_one("#stop").display)
+                    await pilot.click("#tab_ultra")
+                    self.assertFalse(app.query_one("#stop").display)
+                    self.assertTrue(app.query_one("#ultra_scan_stop").display)
+                    self.assertFalse(app.query_one("#ultra_scan_stop").disabled)
+                    self.assertFalse(app.query_one("#ultra_checkout").display)
+                    await pilot.click("#ultra_scan_stop")
+                    for _ in range(50):
+                        if not app.busy:
+                            break
+                        await pilot.pause(0.05)
+                    self.assertFalse(app.busy)
+                    killer.assert_called_once_with(children[0])
+                    self.assertIn("Scan stopped", str(app.query_one("#state").render()))
+                    self.assertIn("Ultra · Ready", str(app.query_one("#stage_ultra_direct").render()))
+                    self.assertFalse(app.query_one("#stop").display)
+                    self.assertFalse(app.query_one("#ultra_scan_stop").display)
+                    self.assertTrue(app.query_one("#ultra_checkout").display)
+                    self.assertFalse(app.query_one("#ultra_checkout").disabled)
+                    push.assert_not_called()
+                    self.assertEqual(len(children), 1)
+
+    async def test_ultra_checkout_opening_has_no_stop(self):
+        import threading
+        import tui
+        from tui import GoogleAITUI
+        from ultra_checkout import ULTRA
+
+        children = []
+
+        class BlockingChild:
+            def __init__(self, command, **kwargs):
+                self.command, self.kwargs, self.pid, self.returncode = command, kwargs, 4243, None
+                self.released = threading.Event()
+                children.append(self)
+
+            def poll(self):
+                return self.returncode
+
+            def communicate(self, timeout=None):
+                self.released.wait(10)
+                self.returncode = 0
+                return ("", "")
+
+        with tempfile.TemporaryDirectory() as directory:
+            app = GoogleAITUI(repo=Path(directory))
+            with patch.object(tui.subprocess, "Popen", BlockingChild), \
+                 patch.object(GoogleAITUI, "_kill_process_tree") as killer:
+                async with app.run_test(size=(90, 20)) as pilot:
+                    await pilot.click("#tab_ultra")
+                    step, locks = app._lock_pro_controls("Open Ultra checkout", "test", ultra=True)
+                    app.run_ultra_checkout("emulator-5554", "tester@example.com", "0" * 64, step, locks, ULTRA)
+                    for _ in range(50):
+                        if children:
+                            break
+                        await pilot.pause(0.05)
+                    self.assertIn("--approve", children[0].command)
+                    self.assertNotIn("creationflags", children[0].kwargs)
+                    self.assertNotIn("start_new_session", children[0].kwargs)
+                    self.assertFalse(app.query_one("#stop").display)
+                    self.assertFalse(app.query_one("#ultra_scan_stop").display)
+                    self.assertEqual(str(app.query_one("#ultra_checkout").label), "Opening...")
+                    app.stop_pressed()
+                    app.action_quit_safely()
+                    killer.assert_not_called()
+                    self.assertTrue(app.busy)
+                    with patch.object(app, "exit") as exit_app:
+                        children[0].released.set()
+                        for _ in range(50):
+                            if not app.busy:
+                                break
+                            await pilot.pause(0.05)
+                        exit_app.assert_called_once()
+                    killer.assert_not_called()
+
+    async def test_ultra_profile_failure_shows_actionable_notice_and_logs_debug(self):
+        from tui import GoogleAITUI, SetupNotice
+
+        cases = (
+            (json.dumps({"status": "adb_missing"}), "ADB is unavailable"),
+            (json.dumps({"status": "device_missing"}), "Android is not connected"),
+            (json.dumps({"status": "ready", "serial": "emulator-5554", "account": "other@example.com"}),
+             "Google Play is using a different account"),
+        )
+        for profile_payload, expected_title in cases:
+            with self.subTest(expected_title=expected_title), tempfile.TemporaryDirectory() as directory:
+                app = GoogleAITUI(repo=Path(directory))
+                app._selected_account = "selected@example.com"
+                with patch.object(GoogleAITUI, "_account_runtime_value", return_value=profile_payload), \
+                     patch("tui.run_child") as child:
+                    async with app.run_test(size=(90, 20)) as pilot:
+                        await pilot.click("#tab_ultra")
+                        app.ultra_checkout_pressed()
+                        await app.workers.wait_for_complete()
+                        await pilot.pause()
+                        self.assertFalse(app.busy)
+                        self.assertIsInstance(app.screen, SetupNotice)
+                        self.assertEqual(app.screen.notice_title, expected_title)
+                        child.assert_not_called()
+
+    async def test_ultra_scan_error_surfaces_issue_and_redacts_debug_log(self):
+        import tui
+        from tui import GoogleAITUI, SetupNotice
+
+        profile = json.dumps({"status": "ready", "serial": "emulator-5554", "account": "tester@example.com"})
+        failed = subprocess.CompletedProcess(
+            ["ultra_checkout.py"], 1,
+            stdout="EPLUS_ISSUE:app_not_started\n[X] Google One did not start for tester@example.com on emulator-5554.\n",
+            stderr="",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            app = GoogleAITUI(repo=Path(directory))
+            with patch.object(GoogleAITUI, "_account_runtime_value", return_value=profile), \
+                 patch.object(tui, "run_child", return_value=failed):
+                async with app.run_test(size=(90, 20)) as pilot:
+                    await pilot.click("#tab_ultra")
+                    app.ultra_checkout_pressed()
+                    await app.workers.wait_for_complete()
+                    await pilot.pause()
+                    self.assertFalse(app.busy)
+                    self.assertIsInstance(app.screen, SetupNotice)
+                    self.assertEqual(app.screen.notice_title, "Google One could not be opened")
+                    logged = "\n".join(app._last_output)
+                    self.assertNotIn("tester@example.com", logged)
+                    self.assertNotIn("emulator-5554", logged)
+                    self.assertNotIn("EPLUS_ISSUE:", logged)
+
+    async def test_ultra_product_dropdown_switches_to_20tb_plan(self):
+        from textual.widgets import Select
+        from tui import GoogleAITUI
+
+        with tempfile.TemporaryDirectory() as directory:
+            app = GoogleAITUI(repo=Path(directory))
+            with patch.object(app, "run_ultra_checkout") as runner:
+                async with app.run_test(size=(110, 35)) as pilot:
+                    await pilot.click("#tab_ultra")
+                    picker = app.query_one("#ultra_product", Select)
+                    from sku_catalog import CATALOG
+                    products = CATALOG.ultra_monthly_products
+                    self.assertEqual(picker.value, products["30 TB"])
+                    self.assertEqual(picker._options, [
+                        (f"Ultra {label} · {sku}", sku) for label, sku in products.items()
+                    ])
+                    picker.value = products["20 TB"]
+                    await pilot.pause()
+                    await pilot.click("#ultra_checkout")
+                    runner.assert_called_once()
+                    self.assertEqual(runner.call_args.args[5], products["20 TB"])
+                    self.assertTrue(picker.disabled)
+
+    async def test_advanced_controls_are_explicitly_opt_in(self):
+        from textual.widgets import Button
+        from tui import GoogleAITUI
+        for size in ((110, 35), (90, 20)):
+            with self.subTest(size=size), tempfile.TemporaryDirectory() as directory:
+                app = GoogleAITUI(repo=Path(directory))
+                async with app.run_test(size=size) as pilot:
+                    self.assertFalse(app.query_one("#workflow_actions").display)
+                    await pilot.click("#tab_ultra")
+                    await pilot.pause()
+                    toggle = app.query_one("#advanced_toggle", Button)
+                    self.assertEqual(toggle.content_region.height, 1)
+                    self.assertGreaterEqual(toggle.content_region.width, len("Legacy steps  +"))
+                    self.assertFalse(app.query_one("#workflow_actions").display)
+                    self.assertTrue(app.query_one("#ultra_direct_row").display)
+                    self.assertEqual(str(app.query_one("#ultra_checkout").label), "Run this step")
+                    self.assertEqual(str(app.query_one("#ultra_checkout").label), str(app.query_one("#stack_pro_step").label))
+                    self.assertIn("Ultra · Ready", str(app.query_one("#stage_ultra_direct").render()))
+                    self.assertTrue(await pilot.click("#advanced_toggle"))
+                    await pilot.pause()
+                    self.assertEqual(toggle.content_region.height, 1)
+                    self.assertGreaterEqual(toggle.content_region.width, len("Hide legacy steps  −"))
+                    self.assertTrue(app.query_one("#workflow_actions").display)
+                    self.assertFalse(app.query_one("#ultra_direct_row").display)
+                    app.advanced_pressed()
+                    self.assertFalse(app.query_one("#workflow_actions").display)
 
     async def test_welcome_keeps_checkout_notice_out_of_the_read_only_view(self):
         from tui import GoogleAITUI
@@ -1584,6 +2152,61 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertGreater(app.query_one("#status_panel").region.height, 3)
                         self.assertTrue(app.query_one("#quickstart").display)
                     launch.assert_not_called()
+
+    async def test_connection_popup_aligns_actions_and_stacks_them_when_narrow(self):
+        from textual.app import App
+        from textual.widgets import Button
+        from tui import ConnectionNotice
+
+        for platform in ("win32", "linux"):
+            with self.subTest(platform=platform):
+                app = App()
+                async with app.run_test(size=(110, 35)) as pilot:
+                    notice = ConnectionNotice(
+                        "Android is not connected",
+                        "Start MuMu, enable ADB debugging and approve any Android authorization prompt. "
+                        "The connection will be checked again automatically.",
+                    )
+                    with patch("tui.sys.platform", platform):
+                        await app.push_screen(notice)
+                    await pilot.pause()
+                    buttons = list(notice.query(Button))
+                    expected = ["connection_retry", "notice_close"]
+                    if platform == "win32":
+                        expected.insert(0, "connection_start_mumu")
+                    self.assertEqual([button.id for button in buttons], expected)
+
+                    for width, height in ((110, 35), (90, 20), (44, 18), (68, 20), (44, 18)):
+                        with self.subTest(size=(width, height)):
+                            await pilot.resize_terminal(width, height)
+                            await pilot.pause()
+                            regions = [button.region for button in buttons]
+                            widths = [region.width for region in regions]
+                            self.assertLessEqual(max(widths) - min(widths), 1)
+                            actions = notice.query_one("#connection_actions").region
+                            card = notice.query_one("#notice_card").content_region
+                            self.assertTrue(card.contains_region(actions))
+                            self.assertTrue(all(actions.contains_region(region) for region in regions))
+                            if width == 44:
+                                self.assertTrue(all(region.x == actions.x for region in regions))
+                                for above, below in zip(regions, regions[1:]):
+                                    self.assertEqual(below.y - above.bottom, 1)
+                            else:
+                                self.assertTrue(all(region.y == actions.y for region in regions))
+                                self.assertEqual(regions[0].x, actions.x)
+                                self.assertEqual(regions[-1].right, actions.right)
+                                for left, right in zip(regions, regions[1:]):
+                                    self.assertEqual(right.x - left.right, 1)
+                            for button in buttons:
+                                label_width = len(str(button.label)) + 2 * button.styles.line_pad
+                                self.assertGreaterEqual(button.content_region.width, label_width)
+
+                    buttons[0].focus()
+                    for button in buttons[1:]:
+                        await pilot.press("tab")
+                        self.assertIs(notice.focused, button)
+                    await pilot.press("enter")
+                    self.assertIsNot(app.screen, notice)
 
     async def test_start_mumu_popup_restores_controls_on_failure(self):
         from tui import ConnectionNotice, GoogleAITUI
@@ -1796,7 +2419,8 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                         self.assertGreater(status.region.height, welcome.region.height)
                     await pilot.click("#tab_ultra")
                     self.assertGreaterEqual(status.region.height, 5)
-                    self.assertTrue(app.query_one("#workflow_actions").display)
+                    self.assertFalse(app.query_one("#workflow_actions").display)
+                    self.assertTrue(app.query_one("#ultra_direct_row").display)
 
     async def test_live_status_shows_latest_activity_above_other_details(self):
         from textual.widgets import Static
@@ -1929,6 +2553,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     app._update_run_mode()
                     await pilot.click("#tab_ultra")
                     await pilot.pause()
+                    if not app.advanced_visible:
+                        app.advanced_pressed()
+                    await pilot.pause()
+                    await pilot.pause()
                     await pilot.click("#run")
                     await pilot.pause()
                     self.assertIsInstance(app.screen, Approval)
@@ -1967,6 +2595,10 @@ class TextualSmokeTests(unittest.IsolatedAsyncioTestCase):
                     self.assertFalse(app.busy)
                     run.assert_not_called()
                     await pilot.click("#tab_ultra")
+                    await pilot.pause()
+                    if not app.advanced_visible:
+                        app.advanced_pressed()
+                    await pilot.pause()
                     await pilot.pause()
                     app.action_run_selected()
                     await app.workers.wait_for_complete()

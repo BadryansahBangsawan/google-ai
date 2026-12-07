@@ -6,7 +6,10 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from tui import GoogleAITUI, ProOfferReview  # noqa: E402
+from tui import GoogleAITUI, ProOfferReview, Approval  # noqa: E402
+from ultra_checkout import (ULTRA, LAUNCHED, review_text,  # noqa: E402
+                            select_offers, public_rows)
+from rich.markup import escape  # noqa: E402
 from tui_core import Outcome  # noqa: E402
 from device_diagnostics import ConnectionStatus  # noqa: E402
 from textual.widgets import Button, Select, SelectionList, Static  # noqa: E402
@@ -15,7 +18,35 @@ SCENARIOS = {"startup", "disconnected", "offer_found", "step_picker", "approval"
              "linux_startup", "linux_step_picker", "sku_offers", "sku_missing",
              "sku_extra_steps",
              "environment_ready", "adb_missing", "account_picker", "offer_error", "offer_running", "approval_3", "approval_4", "review_3", "review_4", "retry_3", "account_unverified", "approval_2", "direct_step_picker",
-             "pro_startup", "pro_review_all", "pro_review_exclude15", "pro_review_custom"}
+             "pro_startup", "pro_review_all", "pro_review_exclude15", "pro_review_custom",
+             "ultra_review", "ultra_opened"}
+
+
+def _fixture_phase(micros, formatted, period):
+    return {"micros": micros, "formatted": formatted, "currency": "USD", "period": period}
+
+
+def _fixture_trial(product, period):
+    return {"product": product, "id": "fixture-trial", "token": "fixture-token",
+            "phases": [_fixture_phase(0, "$0.00", period), _fixture_phase(19990000, "$19.99", "P1M")]}
+
+
+# Synthetic Play rows in returned order. They go through the real selector so
+# the preview shows the archive rules: the first offer per trial product only
+# (6 months is skipped because its first offer is paid), equal durations kept
+# in Play order (student before g1.ai.2tb) and the first paid monthly Ultra last.
+ULTRA_BUNDLE_FIXTURE = [
+    _fixture_trial("g1.play.2tb.ai.student", "P12M"),
+    {"product": "g1.2tb.ai.6months_eft", "id": "fixture-base", "token": "fixture-token",
+     "phases": [_fixture_phase(19990000, "$19.99", "P1M")]},
+    _fixture_trial("g1.2tb.ai.6months_eft", "P6M"),
+    _fixture_trial("g1.ai.2tb.12months_eft", "P12M"),
+    _fixture_trial("g1.2tb.ai.2months_eft", "P2M"),
+    {"product": ULTRA, "id": "fixture-monthly", "token": "fixture-token",
+     "phases": [_fixture_phase(199990000, "$199.99", "P1M")]},
+    {"product": ULTRA, "id": "fixture-monthly-b", "token": "fixture-token",
+     "phases": [_fixture_phase(299990000, "$299.99", "P1M")]},
+]
 scenario = os.environ.get("PREVIEW_SCENARIO", "")
 if scenario not in SCENARIOS:
     raise SystemExit("Invalid preview scenario")
@@ -43,6 +74,14 @@ class PreviewApp(GoogleAITUI):
     def run_pro_stack(self, *args, **kwargs):
         raise RuntimeError("Real Pro operations are disabled in terminal previews")
 
+    def run_ultra_checkout(self, *args, **kwargs):
+        raise RuntimeError("Real Ultra checkout is disabled in terminal previews")
+
+    def _legacy_ultra(self):
+        self._show_group("ultra")
+        if not self.advanced_visible:
+            self.advanced_pressed()
+
     def _save_history(self, account, step, status):
         pass  # Do not persist fixture accounts or history.
 
@@ -50,7 +89,7 @@ class PreviewApp(GoogleAITUI):
         raise RuntimeError("Real account lookups are disabled in terminal previews")
 
     def _preview_ready(self):
-        self._show_group("ultra")
+        self._legacy_ultra()
         self._checked_device = "emulator-5554"
         self._connection_state = ConnectionStatus("connected", ("emulator-5554",))
         self._selected_account = self._verified_account = "preview.one@example.invalid"
@@ -68,6 +107,19 @@ class PreviewApp(GoogleAITUI):
 
     def prepare_scenario(self):
         if scenario in {"startup", "linux_startup", "pro_startup"}:
+            return
+        if scenario in {"ultra_review", "ultra_opened"}:
+            self._show_group("ultra")
+            if scenario == "ultra_review":
+                self._set_ultra_state("Review")
+                rows = public_rows(select_offers(ULTRA_BUNDLE_FIXTURE, ULTRA))
+                self.push_screen(Approval("Review Ultra checkout (paid)",
+                                          escape(review_text(rows, "p***@example.invalid"))))
+            else:
+                # Real completion handler with a synthetic launch marker; nothing is opened.
+                step, locks = self._lock_pro_controls("Open Ultra checkout", "SIMULATED", ultra=True)
+                self.ultra_checkout_finished(True, LAUNCHED, "emulator-5554", "preview@example.invalid",
+                                             "0" * 64, step, locks, ULTRA)
             return
         if scenario.startswith("pro_review_"):
             # Use the actual read-only modal with synthetic observations only.
@@ -144,7 +196,7 @@ class PreviewApp(GoogleAITUI):
             return
         if scenario == "direct_step_picker":
             # Direct step selection without a prior catalogue scan.
-            self._show_group("ultra")
+            self._legacy_ultra()
             self.query_one("#step", Select).value = 3
             self._update_run_mode()
             # Display the step hint in the same screenshot as Run.
@@ -183,7 +235,7 @@ class PreviewApp(GoogleAITUI):
             self._preview_ready()
             self._confirm_stage(2, True)
         elif scenario == "review":
-            self._show_group("ultra")
+            self._legacy_ultra()
             self._offer_check_ready = True
             self.sequence = True
             self.current_step = 2

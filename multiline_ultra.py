@@ -201,15 +201,30 @@ function getActivity() {
   try {
     var AT = Java.use("android.app.ActivityThread");
     var Activity = Java.use("android.app.Activity");
-    var activities = AT.currentActivityThread().mActivities.value;
-    var iterator = activities.values().iterator();
-    while (iterator.hasNext()) {
-      var record = iterator.next();
-      var field = record.getClass().getDeclaredField("activity");
-      field.setAccessible(true);
-      var activity = Java.cast(field.get(record), Activity);
-      if (!activity.isFinishing() && !activity.isDestroyed()) return activity;
+    var thread = AT.currentActivityThread();
+    var activities = thread ? thread.mActivities.value : null;
+    if (activities) {
+      var iterator = activities.values().iterator();
+      while (iterator.hasNext()) {
+        var record = iterator.next();
+        var field = record.getClass().getDeclaredField("activity");
+        field.setAccessible(true);
+        var activity = Java.cast(field.get(record), Activity);
+        if (activity && !activity.isFinishing() && !activity.isDestroyed()) return activity;
+      }
     }
+  } catch (e) { S({ev: "getActivity_thread_err", message: String(e).slice(0, 200)}); }
+  try {
+    var found = null;
+    Java.choose("android.app.Activity", {
+      onMatch: function(a) {
+        try {
+          if (!found && a && !a.isFinishing() && !a.isDestroyed()) found = a;
+        } catch (_) {}
+      },
+      onComplete: function() {}
+    });
+    if (found) return found;
   } catch (e) { S({ev: "error", where: "getActivity", message: String(e)}); }
   return null;
 }
@@ -267,7 +282,8 @@ function queryProducts(products) {
                   micros: String(phase.getPriceAmountMicros()),
                   period: String(phase.getBillingPeriod()),
                   cycles: phase.getBillingCycleCount(),
-                  formatted: String(phase.getFormattedPrice())
+                  formatted: String(phase.getFormattedPrice()),
+                  currency: String(phase.getPriceCurrencyCode())
                 });
               }
               rows.push({

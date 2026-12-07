@@ -15,11 +15,12 @@ Choose **Play subscriptions** at the top of the dashboard to open Google Play su
 While idle, the dashboard checks existing ADB connections roughly every five seconds. If Android is not connected, it shows a dismissible notice and checks again; connecting does not by itself unlock paid steps. Monitoring pauses during stages and other dialogs. It only reads `adb devices` (which can start the local ADB server); it does not scan ports, connect devices, or install ADB in the background.
 
 1. In **Settings**, select **Check Device & Offers** to run **Step 1 — Available offers**. Use **Environment** there to run Step 0.
-2. Watch the top line of **Live Status** for the latest activity. The stage, elapsed time and result appear below it. **Technical details** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
+2. Watch the top line of **Live Status** for the latest activity. The stage, elapsed time and result appear below it. **Debug** reveals execution output. A warning after 30 seconds without new output indicates inactivity, **not proof of a hang**.
+   The header shows the installed release version or short commit ID next to the toolkit name. Compare a release version with [GitHub Releases](https://github.com/hoangsvit/google-ai/releases). The header also shows the local date, time and UTC offset. The footer groups **Debug**, **Run** and **Quit** on the left. On the right, **Support** has separate Telegram links for **Announcements** and **Group Chat**. At startup, **Settings** checks a Git checkout against GitHub’s `main` branch and a release ZIP against the latest stable release. The check reports available updates or diverged history and leaves local files unchanged. A tagged release shows its version exactly. A checkout on `main` after a release adds the commit ID to the previous stable version, and other untagged checkouts use a `dev-` prefix.
 3. Check the account and offer information on the Android screen. A listed offer is **not** a guarantee of eligibility or a successful subscription.
-4. In **Ultra**, choose Step 1, 2, or 3 and select **Run this step**. **Check Device & Offers** is optional. Each paid stage checks the device, active Play account and offer before checkout. Use **Choose account** to specify a different profile.
+4. In **Ultra**, select `Ultra 30 TB · g1.ai.pro` or `Ultra 20 TB · g1.20tb.v2` in the dropdown and select **Run this step** to run the one-shot bundle checkout (see [Ultra one-shot bundle checkout](ultra-bundle-checkout.md)). For the three-step Plan A workflow, expand **Legacy steps  +**, choose Step 1, 2, or 3, and select **Run this step**. **Check Device & Offers** is optional. Each paid stage checks the device, active Play account and offer before checkout. Use **Choose account** to specify a different profile.
 
-In **Pro**, select **Check Pro offers** and **Run this step** to read pricing metadata in the same **Live Status** panel. **Step 2 · Stack free trials** (optional) can open one Google Play checkout and requires its own approval; see the [Pro guide](PRO-TRIALS.md).
+In **Pro**, select **Run this step** beside **Scan and review Pro offers** to check zero-price first phases on the active Google Play account and open the offer review dialog (`All Offers (Default)`, `Exclude 15-Month Offer`, or `Custom Selection`); **Continue** can open one Google Play checkout and requires its own approval. See the [Pro guide](PRO-TRIALS.md).
 
 On Windows, Step 1 is optional for Plan A. Use it to view monthly plans for 30 GB, Gmail add-on and Ultra. After confirming a change in Google Play, use **Check subscription** to check the result.
 
@@ -71,18 +72,19 @@ If Google Play already shows the required bundle, select the matching change sta
 
 ### Controls, Stop and Exit
 
-While a stage is running, **Check Device & Offers**, Run, Run mode and Step selection are locked so another stage cannot be started. Help and technical details remain accessible.
+While a stage is running, **Check Device & Offers**, Run, Run mode and Step selection are locked so another stage cannot be started. The **Debug** log remains accessible.
 During Step 1, the **Check Device & Offers** button displays the elapsed time in seconds.
 During Steps 2–4, the running button displays the step and elapsed time until it finishes.
 The **Run this step** button in step selection also shows the running step and elapsed seconds.
-**Reload toolkit** restarts the idle dashboard with the current local code.
+**Reload** in **Settings** restarts the idle dashboard with the current local code.
 In the Windows Plan A dashboard, Steps 1–4 reopen Google Play Store and then Google One before working with the plan. **Check subscription** verifies the resulting purchase without restarting either app. **Live Status** reports when this restart begins. A failed stop command ends the attempt.
 The action panel fits its controls, and **Live Status** fills the remaining height. Expanding the step controls keeps them in a scrollable panel.
 
 - **Stop check (Steps 0–1):** requests cancellation of the local process tree. Cancellation can fail if a child process is stuck; inspect technical details.
 - **Stop after this step (Steps 2–4)** prevents further stages and lets the current stage finish.
-- **Exit toolkit / Q** exits immediately while idle, requests cancellation during Steps 0–1, or queues exit after the current paid step during Steps 2–4.
-- **D** toggles technical details. Opening the log jumps to the latest line and follows new output. **R** uses the selected advanced run mode. A **Next** button is available only for a reviewable checkout outcome in a guided sequence.
+- **Stop scan (Ultra and Pro tabs):** while **Run this step** is scanning offers (read-only, no checkout), ends the scan process tree (on **Ultra**, **Stop scan** replaces **Run this step** in the plan row, or shows in **Live Status** if you switch tabs; on **Pro**, it shows in **Live Status**). After you approve the review, the button changes to **Opening...** and opening checkout cannot be stopped.
+- **Exit toolkit / Q** exits immediately while idle, requests cancellation during Steps 0–1 or an Ultra/Pro scan, waits for an Ultra/Pro checkout that is opening, or queues exit after the current paid step during Steps 2–4.
+- **D** toggles the **Debug** log. Opening the log jumps to the latest line and follows new output. **R** uses the selected advanced run mode. A **Next** button is available only for a reviewable checkout outcome in a guided sequence.
 
 Neither Stop nor closing the terminal reverses an existing Google Play transaction. Always verify the real transaction and subscription status directly.
 

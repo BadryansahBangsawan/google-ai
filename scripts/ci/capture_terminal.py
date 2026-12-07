@@ -25,13 +25,14 @@ CASES = [
      ("Settings", "Ultra", "Pro", "Check Device & Offers", "Auto-detect", "Not checked", "Live Status")),
     ("02-disconnected", "disconnected", 110, 35, ("Android is not connected", "Got it")),
     ("03-offer-found", "offer_found", 110, 35, ("Review the offer check", "Got it")),
-    ("04-step-picker-compact", "step_picker", 90, 20, ("30 GB + Gmail Add-on", "Run this step", "Live Status")),
+    ("04-step-picker-compact", "step_picker", 90, 20,
+     ("Ultra 30 TB · g1.ai.pro", "Run this step", "Ultra · Ready", "Refunds are not guaranteed.", "Live Status")),
     ("05-approval-compact", "approval", 90, 20, ("Review the 30 GB plan and Gmail add-on?", "Cancel", "Continue")),
     ("06-play-review", "review", 110, 35, ("Verified in Google Play",)),
     ("07-linux-startup", "linux_startup", 110, 35,
      ("Settings", "Check Device & Offers", "Diagnose Android", "Live Status", "Ready")),
     ("08-linux-step-picker", "linux_step_picker", 110, 35,
-     ("Step 1 · 30 GB + Gmail Add-on", "Run this step", "Live Status")),
+     ("Ultra 30 TB · g1.ai.pro", "Run this step", "Ultra · Ready", "Refunds are not guaranteed.", "Live Status")),
     ("09-step1-sku-offers", "sku_offers", 120, 55,
      ("OBSERVED OFFERS (READ-ONLY)", "g1.30gb", "Currency: USD", "Check Device & Offers")),
     ("10-step1-sku-missing", "sku_missing", 120, 55,
@@ -78,7 +79,18 @@ CASES = [
     ("31-pro-review-compact", "pro_review_all", 90, 20,
      ("Offer Selection", "All Offers (Default)", "3 observed offer(s) shown.",
       "12 months  |  g1.2tb.ai.12months_eft", "Continue", "Cancel")),
+    ("33-ultra-review", "ultra_review", 120, 42,
+     ("Review Ultra checkout (paid)", "Refunds are not guaranteed", "Pro free trials in this checkout (3",
+      "g1.2tb.ai.2months_eft", "g1.play.2tb.ai.student", "g1.ai.2tb.12months_eft",
+      "Ultra 30 TB:", "$199.99", "Estimated due today", "Continue", "Cancel")),
+    ("34-ultra-opened", "ultra_opened", 110, 35,
+     ("Ultra · Completed", "Ultra · Checkout opened", "nothing is confirmed yet", "Live Status")),
 ]
+
+
+def _in_order(visible, labels):
+    positions = [visible.find(label) for label in labels]
+    return all(p >= 0 for p in positions) and positions == sorted(positions)
 
 
 def main():
@@ -140,6 +152,13 @@ def main():
                             matches = matches and "Review offers" not in visible
                         if scenario == "pro_review_exclude15":
                             matches = matches and "g1.2tb.ai.15months_eft" not in visible
+                        if scenario == "ultra_review":
+                            # Archive rules: paid-first 6-month product skipped, second
+                            # Ultra offer ignored, equal durations kept in Play order.
+                            matches = matches and "6months" not in visible and "$299.99" not in visible
+                            matches = matches and _in_order(visible, (
+                                "Ultra 30 TB:", "g1.2tb.ai.2months_eft",
+                                "g1.play.2tb.ai.student", "g1.ai.2tb.12months_eft"))
                         if scenario == "pro_review_custom":
                             matches = matches and "|  g1.2tb.ai.15months_eft" not in visible
                             matches = matches and "|  g1.2tb.ai.18months_eft" not in visible

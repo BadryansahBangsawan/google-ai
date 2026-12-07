@@ -14,6 +14,8 @@ on:
       - 'stage_history.py'
       - 'offer_discovery.py'
       - 'pro_trial_stack.py'
+      - 'ultra_checkout.py'
+      - 'tests/test_ultra_checkout.py'
       - 'pro_trials.py'
       - 'sku_check_core.py'
       - 'sku_check_runner.py'
@@ -65,6 +67,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_macos*.py' -v
           python -m unittest discover -s tests -p 'test_device_diagnostics.py' -v
+          python -m unittest discover -s tests -p 'test_ultra_checkout.py' -v
       - name: Package runnable macOS source bundle and SHA-256
         shell: bash
         run: |
@@ -76,7 +79,7 @@ jobs:
             tui.py tui_core.py stage_history.py ultra0.py multiline_ultra.py device_selector.py device_diagnostics.py \
             requirements.txt requirements-tui.txt \
             scripts/runtime-lookup.py \
-            offer_discovery.py sku_catalog.py sku_check_core.py \
+            offer_discovery.py sku_catalog.py sku_check_core.py sku_check_runner.py pro_trials.py pro_trial_stack.py ultra_checkout.py \
             assets/catalog/sku_catalog.json \
             assets/frida/billing.js assets/modules/module_521.b64 \
             README.md docs/MACOS-PREVIEW.md \

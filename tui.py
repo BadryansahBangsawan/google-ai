@@ -81,7 +81,7 @@ def run_child(command, *, timeout, cancellable=False, on_start=None, **kwargs):
         if on_start:
             on_start(child)
         try:
-            stdout, stderr = child.communicate(timeout=timeout)
+            stdout, stderr = child.communicate(timeout=timeout if cancellable else None)
         except subprocess.TimeoutExpired:
             if cancellable:
                 try:
@@ -927,14 +927,14 @@ class GoogleAITUI(App[None]):
         self.discover_account_candidates()
 
     def _account_runtime_value(self, command: str, serial: str = "", *, timeout: int = 60,
-                               close_apps: bool = False) -> str:
+                               close_apps: bool = False, scan_owner: bool = False) -> str:
         lookup = self.repo / "scripts" / "runtime-lookup.py"
         args = [sys.executable, str(lookup), command]
         if serial:
             args.extend(["--serial", serial])
         if close_apps:
             args.append("--close-apps")
-        if self.busy and self._scan_kind is not None:
+        if scan_owner:
             options = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}
                        if os.name == "nt" else {"start_new_session": True})
             proc = subprocess.Popen(
@@ -949,7 +949,8 @@ class GoogleAITUI(App[None]):
                 proc.communicate()
                 raise
             finally:
-                self._register_scan_child(None)
+                if self._scan_child is proc:
+                    self._register_scan_child(None)
             returncode = proc.returncode
         else:
             result = subprocess.run(args, capture_output=True, text=True, errors="replace",
@@ -1940,11 +1941,10 @@ class GoogleAITUI(App[None]):
         self._sync_stop_button()
         self._set_status(f"Stopping {self._scan_kind} scan...")
         self._set_message("Stopping the read-only scan. No checkout was opened.")
-        self.terminate_scan()
+        self.terminate_scan(self._scan_child)
 
     @work(thread=True, exclusive=True, group="scan-cancel")
-    def terminate_scan(self) -> None:
-        child = self._scan_child
+    def terminate_scan(self, child) -> None:
         if child is None:
             return  # Not started yet; the worker stops it as soon as it starts.
         try:
@@ -2013,7 +2013,9 @@ class GoogleAITUI(App[None]):
         try:
             if scanning:
                 try:
-                    raw_profile = self._account_runtime_value("active-play-profile", close_apps=True)
+                    raw_profile = self._account_runtime_value(
+                        "active-play-profile", self._selected_account_device or "",
+                        close_apps=True, scan_owner=True)
                 except subprocess.TimeoutExpired:
                     if not self._scan_cancel:
                         profile_issue = "lookup_timeout"
@@ -2453,6 +2455,7 @@ class GoogleAITUI(App[None]):
         self.query_one("#review_step2", Button).disabled = True
         self.query_one("#reload", Button).disabled = True
         self.query_one("#refresh_offers", Button).disabled = True
+        self._update_run_mode()
         self.sequence = sequence
         self.current_step = step
         if step >= 2:

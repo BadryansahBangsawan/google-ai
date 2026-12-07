@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Filipino
 
-<!-- Source README.md git-blob: 33f536c99d1721a15742f05df459e3c403936c38 -->
+<!-- Source README.md git-blob: 9b187dc0004800a081d742991759567a6a0e8dcf -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · **Filipino** · [Русский](README.ru.md)
 
@@ -122,26 +122,26 @@ Sa Android 16 pataas, humihinto ang Linux launcher bago device setup dahil mas l
 
 ## 3. Piliin ang plan — Ultra o Pro
 
-Dalawang tab ang dashboard. Ang **Ultra** ay para sa pagbabago ng subscription sa tatlong hakbang na may kumpirmasyon. Ipinapakita ng **Pro** (Google AI Pro) ang mga natukoy na alok; humihiling ng Android checkout ang Continue, walang garantiya ng tagumpay.
+Tatlong tab ang nasa dashboard: **Settings**, **Ultra**, at **Pro**. Sa default, may one-shot bundle scan at bayad na checkout ang **Ultra** gamit ang dropdown (`Ultra 30 TB · g1.ai.pro` o `Ultra 20 TB · g1.20tb.v2`) at **Run this step**, habang ipinapakita ng **Legacy steps  +** ang tatlong-hakbang na Plan A flow ([gabay sa Ultra bundle checkout](docs/ultra-bundle-checkout.md)). Ipinapakita ng **Pro** (Google AI Pro, **Scan and review Pro offers**) ang mga `$0` na Pro trial at controls sa pagpili; humihiling ng Android checkout ang Continue, walang garantiya ng tagumpay.
 
 > [!WARNING]
 > May mga ulat sa komunidad na maaaring limitado ang advanced Antigravity models sa 15-buwang Pro trial (`g1.2tb.ai.15months_eft`). Hindi pa kinukumpirma ng Google ang restriction para sa SKU na iyon. Hindi rin garantisado ang Antigravity sa ibang trial; beripikahin ang benepisyo sa opisyal na serbisyo.
 
-Sa Pro, pindutin ang **Run this step** para mag-scan. Piliin ang All Offers (default), Exclude 15-Month Offer, o Custom Selection. Binabago ng filter ang pagpipilian para sa review. Offline lamang ang tests ng pagpili, hindi totoong Android checkout. Hindi patunay ng eligibility ang listahan. Continue ang humihiling ng checkout para sa eligible na alok.
+Sa **Ultra** (default one-shot flow), piliin ang `Ultra 30 TB · g1.ai.pro` o `Ultra 20 TB · g1.20tb.v2` at pindutin ang **Run this step** para suriin ang aktibong Google Play account at i-query ang 17 Pro trial candidates kasama ang napiling Ultra SKU (hindi kasama ang 15- at 18-buwang trial). Naka-sort mula pinakamaikli ang `$0` first-phase trials at nasa huli ang bayad na buwanang Ultra bago ipakita ang review dialog; matapos ang **Continue**, nagiging **Opening...** ang button habang nagbubukas ng iisang Google Play checkout. Sa Pro, pindutin ang **Run this step** katabi ng **Scan and review Pro offers** para mag-scan. Piliin ang All Offers (default), Exclude 15-Month Offer, o Custom Selection. Binabago ng filter ang pagpipilian para sa review. Offline lamang ang tests ng pagpili, hindi totoong Android checkout. Hindi patunay ng eligibility ang listahan. Continue ang humihiling ng checkout para sa eligible na alok.
 
-Ready → Scanning → Review ang status. Maaaring mabigo ang pagbubukas ng checkout. Failed kung bigo ang scan/checkout; Completed kung matagumpay ang scan ngunit walang alok. Cancel o Esc ay babalik sa Ready nang walang checkout. Disabled ang Continue kung walang napili. Hindi patunay ng activation ang Completed; kung hindi malinaw ang resulta, tingnan ang Google Play bago ulitin.
+Ready → Scanning → Review ang status. Maaaring mabigo ang pagbubukas ng checkout. Failed kung bigo ang scan/checkout; Completed kung matagumpay ang Pro scan ngunit walang alok. Cancel o Esc ay babalik sa Ready nang walang checkout. Disabled ang Continue kung walang napili. Hindi patunay ng activation ang Completed; kung hindi malinaw ang resulta, tingnan ang Google Play bago ulitin.
 
 | | Ultra | Pro |
 | --- | --- | --- |
-| Tab | Ultra, tatlong hakbang (CLI/history 2–4) | Pro, isang hakbang |
-| Gawain | Pagsusuri ng pagbabago sa 30 GB + Gmail Add-on, Ultra at 30 GB | Scan ng Pro offer metadata |
-| Gastos | Totoong singil; US$3.08 ang nakatalang unang bundle | Google ang nagtatakda ng presyo at card verification |
-| Bago ang checkout | Hiwalay na approval sa bawat step | Continue/Cancel; maaaring magsara ang Google One at Google Pay sa Android |
+| Tab | **Ultra** — default na one-shot bundle (`30 TB` `g1.ai.pro` o `20 TB` `g1.20tb.v2`), dagdag ang **Legacy steps  +** (CLI/history 2–4) | Pro, isang hakbang, **Run this step** |
+| Gawain | Ibinubundol ang `$0` Pro trials + napiling bayad na Ultra sa dulo; sinusuri ng **Legacy steps  +** ang 30 GB + Gmail Add-on, Ultra at 30 GB | Scan ng Pro offer metadata |
+| Gastos | Totoong singil; buwanang lokal na presyo ng Ultra ang sinisingil ngayon sa one-shot; US$3.08 ang nakatalang unang Plan A bundle | Google ang nagtatakda ng presyo at card verification |
+| Bago ang checkout | Hiwalay na approval dialog (mga item, presyo, babala) bawat checkout | Continue/Cancel; maaaring magsara ang Google One at Google Pay sa Android |
 | Kumpirmasyon | Manu-mano sa Google Play | Suriin ang terms; hindi awtomatikong kinukumpirma ng toolkit |
-| Account | Tugmang purchase para sa kasunod na pagbabago | Google ang nagtatakda ng eligibility |
+| Account | Binabasa ang aktibong Play account; kailangan ng tugmang naunang purchase para sa Plan A Steps 3–4 | Google ang nagtatakda ng eligibility |
 | Renewal/resulta | Suriin sa Google Play | Suriin sa Google One o Google Play |
 
-Walang garantiya ng eligibility, libreng subscription o refund. Hindi pa napatunayan ang Pro flow sa aktuwal na Windows, macOS, Linux device o live Google Play.
+Walang garantiya ng eligibility, libreng subscription o refund. Hindi pa napatunayan ang one-shot Ultra bundle at Pro flow sa aktuwal na Windows, macOS, Linux device o live Google Play.
 
 ## 4. Paggamit ng dashboard (inirerekomenda)
 
@@ -150,7 +150,7 @@ Walang garantiya ng eligibility, libreng subscription o refund. Hindi pa napatun
 1. Sa **Settings**, piliin ang **Check Device & Offers** (Step 1, listahan lamang, hindi checkout).
 2. Tingnan ang Live Status para sa step, oras, aktibidad at resulta. Debug ang execution output. Ang warning matapos ang 30 segundo na walang bagong output ay hindi patunay na nag-hang.
 3. Suriin sa Android screen ang account at alok; hindi garantiya ng eligibility o subscription ang listahan.
-4. Buksan ang Ultra o Pro; parehong gumagamit ng Run this step.
+4. Buksan ang **Ultra** (`30 TB` / `20 TB` dropdown o **Legacy steps  +**) o **Pro** (**Scan and review Pro offers**); parehong gumagamit ng **Run this step**.
 
 Isang read-only query ang ginagawa para sa `g1.30gb`, `g1.workspace_addon` at `g1.ai.pro`. Mga single-phase paid monthly plan mula Google Play ang listahan; mag-scroll para suriin. Stop check o Exit ang humihiling ng cancellation. Hindi awtorisasyon sa pagbabayad ang listahan. [SKU inspection](docs/SKU-EXPLORER.md).
 
@@ -160,7 +160,7 @@ Sa Windows, maaaring i-download ng Check Device & Offers ang opisyal na Platform
 
 ### Patakbuhin o beripikahin ang pagbabago
 
-Ang Ultra Steps 1–3 sa dashboard ay CLI/history Steps 2–4. Opsyonal ang device/offer check sa Settings. Piliin ang step at Run this step; susuriin ang device at aktibong Play account. **Choose account** para pumili ng account.
+Sa **Ultra**, piliin ang `Ultra 30 TB · g1.ai.pro` o `Ultra 20 TB · g1.20tb.v2` at **Run this step** para sa one-shot bundle checkout ([gabay sa Ultra bundle](docs/ultra-bundle-checkout.md)). Para sa lumang tatlong-hakbang na Plan A, buksan ang **Legacy steps  +**, kung saan ang Ultra Steps 1–3 ay CLI/history Steps 2–4. Opsyonal ang device/offer check sa Settings. Susuriin ang device at aktibong Play account; **Choose account** para pumili ng account.
 
 - Step 2 — Initial: unang bundle na 30 GB + Gmail Add-on, kung hindi aktibo o pending.
 - Step 3 — Add Ultra: kailangan ng tugmang purchase na 30 GB + Gmail Add-on sa napiling account.
@@ -198,7 +198,7 @@ Kung nasa Google Play na ang kinakailangang bundle, piliin ang tugmang stage. Su
 
 ### Controls, Stop at Exit
 
-Habang tumatakbo ang step, naka-lock ang Check Device & Offers, Run, Run mode at Step; available pa rin ang log sa **Debug**. Stop check (0–1) ay humihiling ng cancellation sa lokal na process tree; maaaring mabigo kung stuck. Stop after this step (2–4) ay pumipigil sa kasunod na step at hinahayaang matapos ang kasalukuyan. Exit toolkit/Q ay lalabas kung idle, magre-request ng cancellation sa 0–1, o maghihintay matapos ang paid step. D para sa Debug, R para sa napiling advanced mode; Next lamang para sa reviewable outcome sa guided sequence. Hindi binabawi ng Stop o pagsara ng terminal ang transaksyon sa Google Play.
+Habang tumatakbo ang step, naka-lock ang Check Device & Offers, Run, Run mode at Step; available pa rin ang log sa **Debug**. **Stop check** (0–1) ay humihiling ng cancellation sa lokal na process tree; maaaring mabigo kung stuck. Pinapatigil ng **Stop scan** (Ultra at Pro tabs) ang read-only scan process (sa **Ultra**, pinapalitan nito ang **Run this step** o lumalabas sa **Live Status** kapag lumipat ng tab; sa **Pro**, nasa **Live Status**). Kapag na-approve ang review, magiging **Opening...** ang button at hindi na maaaring itigil ang pagbukas ng checkout. Stop after this step (2–4) ay pumipigil sa kasunod na step at hinahayaang matapos ang kasalukuyan. Exit toolkit/Q ay lalabas kung idle, magre-request ng cancellation sa 0–1 o Ultra/Pro scan, maghihintay kapag nagbubukas ng Ultra/Pro checkout, o maghihintay matapos ang paid step (2–4). D para sa Debug, R para sa napiling advanced mode; Next lamang para sa reviewable outcome sa guided sequence. Hindi binabawi ng Stop o pagsara ng terminal ang transaksyon sa Google Play.
 
 ## 5. Command-line diagnostics (Windows)
 
@@ -242,7 +242,7 @@ Ang [Muse Invite Hub](https://github.com/ePlus-DEV/muse-invite-hub) ([tingnan/ib
 
 ## Dokumentasyon at pag-aambag
 
-- [Documentation hub](docs/README.md), [structure at maintenance](docs/PROJECT.md), [dashboard/CLI](docs/USAGE.md), [Linux](docs/LINUX.md), [billing safety](docs/SAFETY.md).
+- [Documentation hub](docs/README.md), [structure at maintenance](docs/PROJECT.md), [dashboard/CLI](docs/USAGE.md), [Ultra one-shot bundle](docs/ultra-bundle-checkout.md), [Pro trials](docs/PRO-TRIALS.md), [Linux](docs/LINUX.md), [billing safety](docs/SAFETY.md).
 - [Wiki](https://github.com/hoangsvit/google-ai/wiki/Install), [detalyadong setup](docs/DETAILED-GUIDE.md), [historical reference](docs/ORIGINAL-STEPS.md), [tala ng may-akda](docs/AUTHOR-NOTES.md).
 - [Disclaimer](DISCLAIMER.md), [seguridad](SECURITY.md), [pag-aambag](CONTRIBUTING.md), [AI agent guidelines](AGENTS.md), [third-party notices](THIRD_PARTY_NOTICES.md).
 

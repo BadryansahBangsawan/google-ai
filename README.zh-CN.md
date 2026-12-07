@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — 简体中文
 
-<!-- Source README.md git-blob: 33f536c99d1721a15742f05df459e3c403936c38 -->
+<!-- Source README.md git-blob: 9b187dc0004800a081d742991759567a6a0e8dcf -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · **简体中文** · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · [Français](README.fr.md) · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -145,31 +145,31 @@ sh run-linux.sh
 
 ### 选择方案：Ultra 还是 Pro
 
-界面有两个方案标签页。**Ultra** 通过三个受控步骤更改现有订阅。Pro 标签页显示优惠信息和选择控件；Continue 请求在 Android 上打开结账页面，但不保证成功。
+界面包含 **Settings**、**Ultra** 和 **Pro** 三个标签页。默认情况下，**Ultra** 使用下拉框（`Ultra 30 TB · g1.ai.pro` 或 `Ultra 20 TB · g1.20tb.v2`）与 **Run this step** 执行一次性组合扫描和付费结账，而点击 **Legacy steps  +** 可展开原有的三步 Plan A 受控流程（参阅 [Ultra 组合结账说明](docs/ultra-bundle-checkout.md)）。**Pro** 标签页（**Scan and review Pro offers**）扫描零元 Pro 试用优惠并展示筛选控件；Continue 会请求在 Android 上打开结账，但不保证成功。
 
 > [!WARNING]
 > **Antigravity 兼容性警告：** 社区报告称，15 个月 Pro 试用（`g1.2tb.ai.15months_eft`）可能限制高级 Antigravity 模型的访问。Google 尚未确认此 SKU 存在特定限制。其他试用也不保证兼容，请通过 Google 官方服务核实权益。
 
-在 **Pro** 中选择 **Run this step** 扫描优惠，然后选择 **All Offers**（默认）、**Exclude 15-Month Offer** 或 **Custom Selection**。筛选会改变查看选择。选择行为已通过离线测试，尚未在真实 Android 设备上验证结账。显示优惠不代表符合资格。通过 **Continue** 在官方服务中查看并订阅符合资格的优惠。
+在 **Ultra**（默认一次性组合流程）中选择 `Ultra 30 TB · g1.ai.pro` 或 `Ultra 20 TB · g1.20tb.v2`，点击 **Run this step** 会校验当前激活的 Google Play 账号并查询 17 个 Pro 试用候选及所选 Ultra SKU（排除 15 个月和 18 个月试用）。首期 `$0` 试用按时长由短到长排序，末尾附上按月付费的 Ultra 方案，确认后再打开一次 Google Play 结账（按钮显示 **Opening...**）。在 **Pro** 中点击 **Scan and review Pro offers** 旁的 **Run this step** 扫描优惠，然后选择 **All Offers**（默认）、**Exclude 15-Month Offer** 或 **Custom Selection**。筛选会改变查看选择。选择行为已通过离线测试，尚未在真实 Android 设备上验证结账。显示优惠不代表符合资格。通过 **Continue** 在官方服务中查看并订阅符合资格的优惠。
 
-状态从 **Ready** 变为 **Scanning**，然后是 **Review**。Continue 会请求在 Android 上打开结账页面，但不保证成功。扫描或打开结账失败显示 **Failed**；成功但无优惠时显示 **Completed**。按 Cancel 或 Esc 取消并返回 **Ready**，不会开始结账。未选择任何优惠时 Continue 不可用。Completed 表示扫描成功但无优惠，或系统报告已打开结账页面。两者均不表示订阅已激活。结果未知时，请先检查 Google Play 再重试。
+状态从 **Ready** 变为 **Scanning**，然后是 **Review**。Continue 会请求在 Android 上打开结账页面，但不保证成功。扫描或打开结账失败显示 **Failed**；Pro 扫描成功但无优惠时显示 **Completed**。按 Cancel 或 Esc 取消并返回 **Ready**，不会开始结账。未选择任何优惠时 Continue 不可用。Completed 表示 Pro 扫描成功但无优惠，或系统报告已打开结账页面。两者均不表示订阅已激活。结果未知时，请先检查 Google Play 再重试。
 
 | | **Ultra** | **Pro** |
 |---|---|---|
-| 界面标签页 | **Ultra**：三个步骤（CLI 和历史记录中为 Step 2–4） | **Pro**：一步，**Run this step** |
-| 功能 | 从 **30 GB + Gmail Add-on** 开始，把 Gmail Add-on 换成 **Ultra**，再移除 **30 GB** | 扫描 Pro 优惠信息并显示选择界面 |
-| 所需资金 | 真实的订阅费用。文档记载的初始组合为 US$3.08，详见本 README 开头 | 价格和银行卡验证要求由 Google 决定，请查看官方结账页面 |
-| 结账之前 | 每一步都要单独批准 | 显示优惠以及 Continue 和 Cancel Android 上的 Google One 和 Google Pay 可能被关闭。 |
-| 最终确认 | 由你在 Google Play 中确认 | Continue 请求在 Android 上打开结账；确认前请检查实际条款。 工具不会自动确认订阅。 |
-| 账号 | 第二、第三步需要有匹配的购买记录 | 资格由 Google 决定 |
+| 界面标签页 | **Ultra**：默认一次性组合（`30 TB` `g1.ai.pro` 或 `20 TB` `g1.20tb.v2`），另有 **Legacy steps  +**（CLI/历史为 Step 2–4） | **Pro**：一步，**Run this step** |
+| 功能 | 一次性组合将 `$0` Pro 试用与所选付费 Ultra 放在同一结账；**Legacy steps  +** 从 **30 GB + Gmail Add-on** 开始，换为 **Ultra** 再移除 **30 GB** | 扫描 Pro 试用优惠信息并显示选择界面 |
+| 所需资金 | 真实的订阅费用。一次性组合会按当地月价计费；文档记载的 Plan A 初始组合为 US$3.08，详见本 README 开头 | 价格和银行卡验证要求由 Google 决定，请查看官方结账页面 |
+| 结账之前 | 每次打开结账都需要单独确认（列出项目、价格和警告） | 显示优惠以及 Continue 和 Cancel；Android 上的 Google One 和 Google Pay 可能被关闭 |
+| 最终确认 | 由你在 Google Play 中确认 | Continue 请求在 Android 上打开结账；确认前请检查实际条款。工具不会自动确认订阅 |
+| 账号 | 读取当前激活的 Play 账号；Plan A 第 3–4 步需要匹配的已有购买记录 | 资格由 Google 决定 |
 | 续费 | 以 Google Play 为准 | 在 Google One / Google Play 查看条款 |
 | 结果 | 请在 Google Play 中核实 | 在 Google One 或 Google Play 订阅中核实；不保证符合资格 |
 
-两个标签页都不保证符合资格、免费订阅或退款。Pro 流程尚未在真实的 Windows、macOS、Linux 设备或线上 Google Play 上验证。
+两个标签页都不保证符合资格、免费订阅或退款。一次性 Ultra 组合与 Pro 流程尚未在真实的 Windows、macOS、Linux 设备或线上 Google Play 上验证。
 
-在 **Settings** 中检查设备和优惠，在 **Pro** 中查看优惠。**Ultra** 的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。工具名称旁显示当前版本号或简短的提交 ID。可在 [GitHub 发布页面](https://github.com/hoangsvit/google-ai/releases) 对照版本号。顶部还会显示本地日期、时间和 UTC 偏移。底栏左侧有 **Debug**、**Run** 和 **Quit**。右侧的 **Support** 提供两个 Telegram 链接：**Announcements** 用于查看公告，**Group Chat** 用于加入交流群。 启动时，**Settings** 会将 Git 工作副本与 GitHub 上的 `main` 分支对照，将发布版 ZIP 与最新稳定版对照。检查会提示可用更新或分支历史分叉，不会修改本地文件。 带标签的发布版显示准确的版本号。`main` 分支在发布之后的提交会在上一稳定版本号后附上提交 ID。其他无标签的工作副本使用 `dev-` 前缀。
+在 **Settings** 中检查设备和优惠，在 **Ultra** / **Pro** 中查看并操作方案。**Ultra** 展开 **Legacy steps  +** 后的进度栏会突出显示正在运行的步骤，只有在你确认 Google Play 上的结果后才会显示 **Verified**。工具名称旁显示当前版本号或简短的提交 ID。可在 [GitHub 发布页面](https://github.com/hoangsvit/google-ai/releases) 对照版本号。顶部还会显示本地日期、时间和 UTC 偏移。底栏左侧有 **Debug**、**Run** 和 **Quit**。右侧的 **Support** 提供两个 Telegram 链接：**Announcements** 用于查看公告，**Group Chat** 用于加入交流群。启动时，**Settings** 会将 Git 工作副本与 GitHub 上的 `main` 分支对照，将发布版 ZIP 与最新稳定版对照。检查会提示可用更新或分支历史分叉，不会修改本地文件。带标签的发布版显示准确的版本号。`main` 分支在发布之后的提交会在上一稳定版本号后附上提交 ID。其他无标签的工作副本使用 `dev-` 前缀。
 
-在 Windows 上，打开 **Ultra**，选择第 1、2 或 3 步（对应命令行和历史记录中的步骤 2–4），然后点击 **Run this step**。**Check Device & Offers** 为可选操作。确认窗口会显示当前 Play 账号。如需指定其他账号，请使用 **Choose account**。工具会在打开付款页面前核对设备、当前 Play 账号和优惠。
+在 **Ultra** 标签页，默认可在下拉框选择 `Ultra 30 TB · g1.ai.pro` 或 `Ultra 20 TB · g1.20tb.v2` 并点击 **Run this step** 执行一次性组合结账（参阅 [Ultra 组合结账说明](docs/ultra-bundle-checkout.md)）；如需旧版三步 Plan A，可展开 **Legacy steps  +**（第 1–3 步对应命令行和历史记录中的步骤 2–4）。**Check Device & Offers** 为可选操作。确认窗口会显示当前 Play 账号。如需指定其他账号，请使用 **Choose account**。工具会在打开付款页面前核对设备、当前 Play 账号和优惠。
 
 Step 2、3、4 可以分别运行。Step 3 需要在所选 Play 账号下找到 **30 GB + Gmail 附加服务** 的购买记录。Step 4 需要已有 **30 GB + Ultra**，移除 30 GB 可能在续费日生效。即使套餐是在工具之外购买的，也可通过所选账号的 Google Play 购买记录进行匹配。
 
@@ -189,7 +189,7 @@ Step 2、3、4 可以分别运行。Step 3 需要在所选 Play 账号下找到 
 
 TUI 中**每个结账步骤均需单独批准**。当工具提示已尝试提交结账时，请到 [Google Play Subscriptions](https://play.google.com/store/account/subscriptions) 亲自确认实际套餐、收费与续订日期。只有确认订阅确实改变后才能选择 **Verified in Google Play → Next**；工具本身**无法独立证明激活成功**。
 
-**停止与退出：**Step 0–1 的 Stop 会请求终止本地检查。Step 2–4 的 **Stop after this step** 只阻止后续步骤，**不会强制中断正在进行的支付**。**Q / Exit** 在结账期间会等当前步骤结束；**D** 切换技术日志，**R** 执行当前选择。
+**停止与退出：**Step 0–1 的 **Stop check** 会请求终止本地检查。Ultra/Pro 扫描期间的 **Stop scan** 会立即结束只读扫描进程（在 **Ultra** 中，**Stop scan** 替换方案行上的 **Run this step**，切换标签页时显示在 **Live Status**；在 **Pro** 中显示在 **Live Status**）；确认审查后按钮会显示 **Opening...**，此阶段无法强制中止打开结账。Step 2–4 的 **Stop after this step** 只阻止后续步骤，**不会强制中断正在进行的支付**。**Q / Exit** 在打开 Ultra/Pro 结账或 Step 2–4 支付期间会等当前步骤结束；**D** 切换技术日志，**R** 执行当前选择。
 
 ### 设备、账号与历史记录
 
@@ -248,7 +248,7 @@ Device 卡片显示读取到的 Android 版本、SDK、ABI 和 ADB 连接信息�
 
 [英文 README](README.md) · [安装 Wiki](https://github.com/hoangsvit/google-ai/wiki/Install) · [详细指南](docs/DETAILED-GUIDE.md) · [原始步骤说明](docs/ORIGINAL-STEPS.md) · [免责声明](DISCLAIMER.md) · [安全说明](SECURITY.md) · [贡献](CONTRIBUTING.md) · [第三方版权声明](THIRD_PARTY_NOTICES.md)
 
-另请参阅[项目结构](docs/PROJECT.md)、[控制台/CLI 用法](docs/USAGE.md)、[支付安全](docs/SAFETY.md)、[原作者备注](docs/AUTHOR-NOTES.md)及 [AI 代理规则](AGENTS.md)。GitHub Actions 仅测试 Python、PowerShell、Textual 及模拟的 Frida/Billing 行为，**不会执行真实 Google Play 交易**。CI 测试通过并不代表工具一定能在你的设备上运行，也不能证明账户符合优惠条件。
+另请参阅[项目结构](docs/PROJECT.md)、[控制台/CLI 用法](docs/USAGE.md)、[Ultra 组合结账](docs/ultra-bundle-checkout.md)、[Pro 试用详情](docs/PRO-TRIALS.md)、[支付安全](docs/SAFETY.md)、[原作者备注](docs/AUTHOR-NOTES.md)及 [AI 代理规则](AGENTS.md)。GitHub Actions 仅测试 Python、PowerShell、Textual 及模拟的 Frida/Billing 行为，**不会执行真实 Google Play 交易**。CI 测试通过并不代表工具一定能在你的设备上运行，也不能证明账户符合优惠条件。
 
 ## 致谢
 

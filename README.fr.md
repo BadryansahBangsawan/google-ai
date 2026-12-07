@@ -1,6 +1,6 @@
 # ePlus AI Toolkit — Français
 
-<!-- Source README.md git-blob: 33f536c99d1721a15742f05df459e3c403936c38 -->
+<!-- Source README.md git-blob: 9b187dc0004800a081d742991759567a6a0e8dcf -->
 
 [English](README.md) · [Tiếng Việt](README.vi.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md) · [한국어](README.ko.md) · [Español](README.es.md) · **Français** · [Bahasa Indonesia](README.id.md) · [Filipino](README.fil.md) · [Русский](README.ru.md)
 
@@ -147,31 +147,31 @@ Sous Windows, **Check Device & Offers** recherche ADB et tente, si nécessaire, 
 
 ### Choisir un forfait : Ultra ou Pro
 
-Le tableau de bord comporte deux onglets. **Ultra** modifie un abonnement existant en trois étapes protégées. L’onglet Pro affiche les offres observées et les contrôles de sélection. Continue demande l’ouverture du paiement sur Android, sans garantie de réussite.
+Le tableau de bord comporte trois onglets : **Settings**, **Ultra** et **Pro**. Par défaut, **Ultra** propose un paiement groupé en une étape via la liste déroulante (`Ultra 30 TB · g1.ai.pro` ou `Ultra 20 TB · g1.20tb.v2`) et **Run this step**, tandis que **Legacy steps  +** affiche les trois étapes protégées du Plan A ([guide du lot Ultra en une étape](docs/ultra-bundle-checkout.md)). L’onglet **Pro** (**Scan and review Pro offers**) recherche les offres d’essai Pro à $0 et affiche les contrôles de sélection ; Continue demande l’ouverture du paiement sur Android, sans garantie de réussite.
 
 > [!WARNING]
 > **Avertissement de compatibilité Antigravity :** Des membres de la communauté signalent que l’essai Pro de 15 mois (`g1.2tb.ai.15months_eft`) pourrait limiter l’accès aux modèles avancés d’Antigravity. Google n’a pas confirmé de restriction propre à ce SKU. La compatibilité des autres essais n’est pas garantie ; vérifiez les avantages auprès des services officiels de Google.
 
-Dans **Pro**, sélectionnez **Run this step** pour consulter les offres, puis **All Offers** (par défaut), **Exclude 15-Month Offer** ou **Custom Selection**. Les filtres modifient la sélection à examiner. Le comportement de la sélection a été vérifié par des tests hors ligne, pas par des paiements sur de véritables appareils Android. Les offres affichées ne garantissent pas l’éligibilité. Utilisez **Continue** pour vérifier les offres éligibles et vous abonner via le service officiel.
+Dans **Ultra** (flux direct par défaut), sélectionnez `Ultra 30 TB · g1.ai.pro` ou `Ultra 20 TB · g1.20tb.v2` puis **Run this step** pour vérifier le compte Google Play actif et interroger les 17 essais Pro plus le SKU Ultra choisi (en excluant les essais de 15 et 18 mois). Les essais à `$0` en première phase sont triés du plus court au plus long avec l’offre mensuelle payante Ultra en dernier avant la boîte de révision ; après **Continue**, le bouton affiche **Opening...** pendant l’ouverture d’un seul paiement Google Play. Dans **Pro**, sélectionnez **Run this step** à côté de **Scan and review Pro offers**, puis **All Offers** (par défaut), **Exclude 15-Month Offer** ou **Custom Selection**. Les filtres modifient la sélection à examiner. Le comportement de la sélection a été vérifié par des tests hors ligne, pas par des paiements sur de véritables appareils Android. Les offres affichées ne garantissent pas l’éligibilité. Utilisez **Continue** pour vérifier les offres éligibles et vous abonner via le service officiel.
 
-L’état passe de **Ready** à **Scanning**, puis à **Review**. Continue demande l’ouverture du paiement sur Android, sans garantie de réussite. Un échec d’analyse ou d’ouverture du paiement affiche **Failed** ; une consultation réussie sans offre affiche **Completed**. Appuyez sur Cancel ou Échap pour annuler et revenir à **Ready** sans démarrer de paiement. Continue est désactivé si aucune offre n’est sélectionnée. Completed indique une consultation réussie sans offre ou une ouverture du paiement signalée. Aucun de ces résultats ne confirme l’activation de l’abonnement. Si le résultat est inconnu, vérifiez Google Play avant de réessayer.
+L’état passe de **Ready** à **Scanning**, puis à **Review**. Continue demande l’ouverture du paiement sur Android, sans garantie de réussite. Un échec d’analyse ou d’ouverture du paiement affiche **Failed** ; une consultation Pro réussie sans offre affiche **Completed**. Appuyez sur Cancel ou Échap pour annuler et revenir à **Ready** sans démarrer de paiement. Continue est désactivé si aucune offre n’est sélectionnée. Completed indique une consultation Pro réussie sans offre ou une ouverture du paiement signalée. Aucun de ces résultats ne confirme l’activation de l’abonnement. Si le résultat est inconnu, vérifiez Google Play avant de réessayer.
 
 | | **Ultra** | **Pro** |
 |---|---|---|
-| Onglet du tableau de bord | **Ultra** : trois étapes (étapes 2–4 dans la ligne de commande et l’historique) | **Pro** : une étape, **Run this step** |
-| Fonction | Part de **30 GB + Gmail Add-on**, remplace Gmail Add-on par **Ultra**, puis retire **30 GB** | Consulte les informations des offres Pro et affiche les contrôles de sélection |
-| Somme nécessaire | Un vrai paiement d’abonnement. Le lot initial documenté est de US$3.08, comme indiqué en haut de ce README | Google détermine le prix et les exigences de vérification de la carte ; consultez le paiement officiel |
-| Avant le paiement | Approbation distincte pour chaque étape | Affiche les offres observées avec Continue et Cancel Google One et Google Pay peuvent être fermés sur Android. |
-| Confirmation finale | Vous confirmez dans Google Play | Continue demande l’ouverture du paiement sur Android ; vérifiez les conditions réelles avant de confirmer. L’outil ne confirme pas automatiquement un abonnement. |
-| Compte | Nécessite un achat correspondant pour les deuxième et troisième étapes | Google détermine l’éligibilité |
+| Onglet du tableau de bord | **Ultra** : lot par défaut en une étape (`30 TB` `g1.ai.pro` ou `20 TB` `g1.20tb.v2`), plus **Legacy steps  +** (étapes 2–4 dans la CLI/historique) | **Pro** : une étape, **Run this step** |
+| Fonction | Regroupe les essais Pro à `$0` puis l’offre payante Ultra choisie en dernier ; **Legacy steps  +** part de **30 GB + Gmail Add-on**, remplace Gmail Add-on par **Ultra**, puis retire **30 GB** | Consulte les informations des offres Pro et affiche les contrôles de sélection |
+| Somme nécessaire | Un vrai paiement d’abonnement. Le flux direct facture le tarif mensuel local Ultra du jour ; le lot initial Plan A documenté est de US$3.08, comme indiqué en haut de ce README | Google détermine le prix et les exigences de vérification de la carte ; consultez le paiement officiel |
+| Avant le paiement | Approbation distincte (articles, montants et avertissements) pour chaque paiement | Affiche les offres observées avec Continue et Cancel ; Google One et Google Pay peuvent être fermés sur Android |
+| Confirmation finale | Vous confirmez dans Google Play | Continue demande l’ouverture du paiement sur Android ; vérifiez les conditions réelles avant de confirmer. L’outil ne confirme pas automatiquement un abonnement |
+| Compte | Lit le compte Play actif ; les étapes 3–4 du Plan A nécessitent un achat correspondant préalable | Google détermine l’éligibilité |
 | Renouvellement | Selon Google Play | Consultez les conditions dans Google One / Google Play |
 | Résultat | À vérifier dans Google Play | Vérifiez dans Google One ou les abonnements Google Play ; l’éligibilité n’est pas garantie |
 
-Aucun des deux onglets ne garantit l’éligibilité, un abonnement gratuit ou un remboursement. Le procédé Pro n’a pas été vérifié sur de vrais appareils Windows, macOS ou Linux ni sur Google Play en production.
+Aucun des deux onglets ne garantit l’éligibilité, un abonnement gratuit ou un remboursement. Le flux Ultra en une étape et le procédé Pro n’ont pas été vérifiés sur de vrais appareils Windows, macOS ou Linux ni sur Google Play en production.
 
 Utilisez **Settings** pour vérifier l’appareil et les offres, et **Pro** pour consulter les offres. Dans **Ultra**, la ligne de progression met en évidence l’étape en cours. La mention **Verified** s’affiche après votre confirmation dans Google Play. La version installée ou l’identifiant court du commit figure à côté du nom de l’outil. Vous pouvez comparer la version aux [versions publiées sur GitHub](https://github.com/hoangsvit/google-ai/releases). L’en-tête affiche aussi la date, l’heure locale et le décalage UTC. Dans la barre inférieure, **Debug**, **Run** et **Quit** sont à gauche. À droite, **Support** propose deux liens Telegram, **Announcements** pour les annonces et **Group Chat** pour le groupe de discussion. Au démarrage, **Settings** compare une copie Git à la branche `main` sur GitHub et une archive ZIP de publication à la dernière version stable. La vérification signale une mise à jour ou un historique divergent sans modifier les fichiers locaux. Une version publiée porte son numéro exact. Sur `main`, les commits qui suivent une publication affichent la version stable précédente suivie de l’identifiant du commit. Les autres copies sans tag utilisent le préfixe `dev-`.
 
-Sous Windows, ouvrez **Ultra**, choisissez l’étape 1, 2 ou 3 (étapes 2–4 dans la ligne de commande et l’historique) et cliquez sur **Run this step**. **Check Device & Offers** est facultatif. La fenêtre de confirmation affiche le profil Play actif. Utilisez **Choose account** pour indiquer un autre profil. L’outil vérifie l’appareil, le compte Play actif et l’offre avant d’ouvrir l’écran de paiement.
+Dans **Ultra**, choisissez `Ultra 30 TB · g1.ai.pro` ou `Ultra 20 TB · g1.20tb.v2` puis cliquez sur **Run this step** pour préparer le lot en une étape ([guide du lot Ultra](docs/ultra-bundle-checkout.md)). Pour utiliser plutôt le parcours Plan A en 3 étapes, ouvrez **Legacy steps  +**, choisissez l’étape 1, 2 ou 3 (étapes 2–4 dans la ligne de commande et l’historique) et cliquez sur **Run this step**. **Check Device & Offers** est facultatif. La fenêtre de confirmation affiche le profil Play actif. Utilisez **Choose account** pour indiquer un autre profil. L’outil vérifie l’appareil, le compte Play actif et l’offre avant d’ouvrir l’écran de paiement.
 
 Vous pouvez lancer les étapes 2, 3 et 4 séparément. L’étape 3 requiert un achat **30 Go + option Gmail** sur le compte Play choisi. L’étape 4 requiert **30 Go + Ultra** et la suppression des 30 Go peut prendre effet au renouvellement. Le tableau de bord peut reconnaître un achat effectué hors de l’outil dans l’historique Google Play du compte sélectionné.
 
@@ -191,7 +191,7 @@ Dans **Ultra** :
 
 Dans le TUI, **chaque étape de paiement exige une approbation distincte**. Même si un envoi de paiement est signalé, vérifiez le forfait actif, les frais et le renouvellement dans les [abonnements Google Play](https://play.google.com/store/account/subscriptions). Ne sélectionnez **Verified in Google Play → Next** que si vous avez confirmé personnellement la modification. L'outil **ne prouve pas à lui seul** l'activation.
 
-**Arrêt/sortie :** Stop pour les étapes 0–1 demande l'arrêt du processus local. Pour les étapes 2–4, **Stop after this step** bloque les étapes suivantes, mais **n'interrompt pas de force un paiement en cours**. Pendant un paiement, **Q / Exit** attend la fin de l'étape actuelle. **D** affiche/masque le journal technique ; **R** lance le mode choisi.
+**Arrêt/sortie :** **Stop check** pour les étapes 0–1 demande l'arrêt du processus local. Pendant l'analyse Ultra ou Pro, **Stop scan** arrête le processus de lecture (dans **Ultra**, **Stop scan** remplace **Run this step**, ou s'affiche dans **Live Status** si vous changez d'onglet ; dans **Pro**, il s'affiche dans **Live Status**). Une fois la révision approuvée, le bouton affiche **Opening...** et l'ouverture du paiement ne peut pas être interrompue. Pour les étapes 2–4, **Stop after this step** bloque les étapes suivantes, mais **n'interrompt pas de force un paiement en cours**. Pendant un paiement ou une ouverture Ultra/Pro, **Q / Exit** attend la fin de l'étape actuelle. **D** affiche/masque le journal technique ; **R** lance le mode choisi.
 
 ### Appareil, compte et historique
 
@@ -250,7 +250,7 @@ Les scripts de démarrage et les modules Python principaux restent à la racine 
 
 [README anglais](README.md) · [Wiki Install](https://github.com/hoangsvit/google-ai/wiki/Install) · [Guide détaillé](docs/DETAILED-GUIDE.md) · [Étapes d'origine](docs/ORIGINAL-STEPS.md) · [Décharge](DISCLAIMER.md) · [Sécurité](SECURITY.md) · [Contribuer](CONTRIBUTING.md) · [Mentions légales](THIRD_PARTY_NOTICES.md)
 
-Voir aussi [structure et maintenance](docs/PROJECT.md), [utilisation et CLI](docs/USAGE.md), [sécurité des paiements](docs/SAFETY.md), [notes historiques](docs/AUTHOR-NOTES.md) et [consignes pour agents](AGENTS.md). GitHub Actions vérifie Python, PowerShell, Textual et Frida/Billing au moyen de simulations, **sans véritables paiements**. Des tests CI réussis ne garantissent ni la compatibilité avec votre appareil ni l'éligibilité de votre compte.
+Voir aussi [structure et maintenance](docs/PROJECT.md), [utilisation et CLI](docs/USAGE.md), [lot Ultra en une étape](docs/ultra-bundle-checkout.md), [essais Pro](docs/PRO-TRIALS.md), [sécurité des paiements](docs/SAFETY.md), [notes historiques](docs/AUTHOR-NOTES.md) et [consignes pour agents](AGENTS.md). GitHub Actions vérifie Python, PowerShell, Textual et Frida/Billing au moyen de simulations, **sans véritables paiements**. Des tests CI réussis ne garantissent ni la compatibilité avec votre appareil ni l'éligibilité de votre compte.
 
 ## Crédits
 
